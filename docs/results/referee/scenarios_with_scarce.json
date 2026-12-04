@@ -1,0 +1,46 @@
+[
+ {
+  "name": "default-50",
+  "ticks": 50,
+  "tick_ms": 500,
+  "round_s": 2,
+  "auction_strategy": "SEQUENTIAL",
+  "game": {}
+ },
+ {
+  "name": "hidden-70",
+  "ticks": 70,
+  "tick_ms": 500,
+  "round_s": 2,
+  "auction_strategy": "SEQUENTIAL",
+  "game": {
+   "demandPerCustomer": 2.2,
+   "demandElasticityK": 2.4,
+   "contractCancelPenaltyPercent": 35,
+   "initialRating": 2.5
+  }
+ },
+ {
+  "name": "parallel-60",
+  "ticks": 60,
+  "tick_ms": 500,
+  "round_s": 3,
+  "auction_strategy": "ZONE_PARALLEL",
+  "game": {
+   "demandPerCustomer": 1.2,
+   "demandElasticityK": 3.5,
+   "contractCancelPenaltyPercent": 10,
+   "auctionMaxStoresPerTeam": 3
+  }
+ },
+ {
+  "name": "scarce-50",
+  "ticks": 50,
+  "tick_ms": 500,
+  "round_s": 2,
+  "auction_strategy": "SEQUENTIAL",
+  "game": {
+   "auctionMaxStoresPerTeam": 3
+  }
+ }
+]

@@ -1,0 +1,467 @@
+{
+  "candidate": "cpp@a9b05467695e7889a16334f91d493476f0f388b4:auction_a1:{\"a1_haircut\":0.1931735499366078,\"a1_wc_cycles\":0.47666851302986446,\"cash_shrink_qty\":true,\"hold_price_until_stock\":true,\"must_win_cap_frac\":0.5907087906861901,\"must_win_rounds_left\":6,\"must_win_spread\":true,\"reserve_cash\":36474,\"s2_frontload\":true,\"s2_min_margin\":-0.046585569155815076,\"stock_buffer_frac\":0.29971277193888446}",
+  "champion": "py@a9b05467695e7889a16334f91d493476f0f388b4:baseline:{\"hold_price_until_stock\":true}",
+  "zoo": [],
+  "games_per_scenario": 4,
+  "gain": 0.1236066366569104,
+  "decision": "ACCEPT",
+  "reasons": [],
+  "scenarios": {
+    "default-50": {
+      "cand": [
+        282944,
+        220605,
+        223698,
+        196298,
+        212380,
+        204746,
+        271353,
+        196926
+      ],
+      "champ": [
+        198133,
+        179342,
+        267503,
+        211611,
+        216152,
+        180157,
+        204657,
+        200920
+      ],
+      "cand_zero": 0,
+      "champ_zero": 0,
+      "cand_err": 0,
+      "champ_err": 0,
+      "runs": [
+        "/home/matei/Repositories/contests/SpiceRush/runs/20261204-174624-comboA-default-50-g0",
+        "/home/matei/Repositories/contests/SpiceRush/runs/20261204-174826-comboA-default-50-g1",
+        "/home/matei/Repositories/contests/SpiceRush/runs/20261204-174952-comboA-default-50-g2",
+        "/home/matei/Repositories/contests/SpiceRush/runs/20261204-175118-comboA-default-50-g3"
+      ],
+      "panel_stats": {
+        "cand": {
+          "scores": [
+            282944,
+            220605,
+            223698,
+            196298,
+            212380,
+            204746,
+            271353,
+            196926
+          ],
+          "zero": 0,
+          "errors": 0
+        },
+        "opponent:py@043b96d4085f1e50b3b6c2630549302f95564e74:baseline:{\"hold_price_until_stock\":true,\"price_discount\":4}": {
+          "scores": [
+            233477,
+            211051,
+            235016
+          ],
+          "zero": 0,
+          "errors": 0
+        },
+        "opponent:py@043b96d4085f1e50b3b6c2630549302f95564e74:baseline:{\"hold_price_until_stock\":true}": {
+          "scores": [
+            218474,
+            182668,
+            283933,
+            265107
+          ],
+          "zero": 0,
+          "errors": 0
+        },
+        "champ": {
+          "scores": [
+            198133,
+            179342,
+            267503,
+            211611,
+            216152,
+            180157,
+            204657,
+            200920
+          ],
+          "zero": 0,
+          "errors": 0
+        },
+        "opponent:py@043b96d4085f1e50b3b6c2630549302f95564e74:baseline:{\"hold_price_until_stock\":true,\"reserve_cash\":35000,\"value_haircut\":0.28}": {
+          "scores": [
+            191587,
+            189979,
+            179977
+          ],
+          "zero": 0,
+          "errors": 0
+        },
+        "opponent:py@043b96d4085f1e50b3b6c2630549302f95564e74:baseline:{\"hold_price_until_stock\":true,\"max_supplier_premium\":7,\"stock_buffer_frac\":0.35}": {
+          "scores": [
+            190294,
+            172450,
+            278837,
+            218648
+          ],
+          "zero": 0,
+          "errors": 0
+        },
+        "opponent:py@043b96d4085f1e50b3b6c2630549302f95564e74:baseline:{\"hold_price_until_stock\":true,\"must_win_cap_frac\":0.8,\"must_win_rounds_left\":6}": {
+          "scores": [
+            286503,
+            201493
+          ],
+          "zero": 0,
+          "errors": 0
+        }
+      },
+      "ratio": 1.0675777965713047
+    },
+    "hidden-70": {
+      "cand": [
+        321900,
+        262946,
+        235963,
+        231218,
+        237175,
+        231375,
+        296993,
+        201779
+      ],
+      "champ": [
+        210484,
+        184898,
+        237733,
+        208225,
+        270617,
+        233778,
+        218167,
+        217276
+      ],
+      "cand_zero": 0,
+      "champ_zero": 0,
+      "cand_err": 0,
+      "champ_err": 0,
+      "runs": [
+        "/home/matei/Repositories/contests/SpiceRush/runs/20261204-175244-comboA-hidden-70-g0",
+        "/home/matei/Repositories/contests/SpiceRush/runs/20261204-175420-comboA-hidden-70-g1",
+        "/home/matei/Repositories/contests/SpiceRush/runs/20261204-175555-comboA-hidden-70-g2",
+        "/home/matei/Repositories/contests/SpiceRush/runs/20261204-175731-comboA-hidden-70-g3"
+      ],
+      "panel_stats": {
+        "cand": {
+          "scores": [
+            321900,
+            262946,
+            235963,
+            231218,
+            237175,
+            231375,
+            296993,
+            201779
+          ],
+          "zero": 0,
+          "errors": 0
+        },
+        "opponent:py@043b96d4085f1e50b3b6c2630549302f95564e74:baseline:{\"hold_price_until_stock\":true}": {
+          "scores": [
+            212980,
+            193300,
+            185952,
+            254170
+          ],
+          "zero": 0,
+          "errors": 0
+        },
+        "champ": {
+          "scores": [
+            210484,
+            184898,
+            237733,
+            208225,
+            270617,
+            233778,
+            218167,
+            217276
+          ],
+          "zero": 0,
+          "errors": 0
+        },
+        "opponent:py@043b96d4085f1e50b3b6c2630549302f95564e74:baseline:{\"hold_price_until_stock\":true,\"reserve_cash\":35000,\"value_haircut\":0.28}": {
+          "scores": [
+            193327,
+            203064,
+            191270
+          ],
+          "zero": 0,
+          "errors": 0
+        },
+        "opponent:py@043b96d4085f1e50b3b6c2630549302f95564e74:baseline:{\"hold_price_until_stock\":true,\"max_supplier_premium\":7,\"stock_buffer_frac\":0.35}": {
+          "scores": [
+            182468,
+            207450,
+            286545,
+            179590
+          ],
+          "zero": 0,
+          "errors": 0
+        },
+        "opponent:py@043b96d4085f1e50b3b6c2630549302f95564e74:baseline:{\"hold_price_until_stock\":true,\"price_discount\":4}": {
+          "scores": [
+            135358,
+            216615,
+            202968
+          ],
+          "zero": 0,
+          "errors": 0
+        },
+        "opponent:py@043b96d4085f1e50b3b6c2630549302f95564e74:baseline:{\"hold_price_until_stock\":true,\"must_win_cap_frac\":0.8,\"must_win_rounds_left\":6}": {
+          "scores": [
+            203234,
+            212863
+          ],
+          "zero": 0,
+          "errors": 0
+        }
+      },
+      "ratio": 1.0865670133634022
+    },
+    "parallel-60": {
+      "cand": [
+        398057,
+        290301,
+        407505,
+        299569,
+        466026,
+        230325,
+        397203,
+        284361
+      ],
+      "champ": [
+        282739,
+        276601,
+        323633,
+        276364,
+        329894,
+        266680,
+        385201,
+        278884
+      ],
+      "cand_zero": 0,
+      "champ_zero": 0,
+      "cand_err": 0,
+      "champ_err": 0,
+      "runs": [
+        "/home/matei/Repositories/contests/SpiceRush/runs/20261204-175907-comboA-parallel-60-g0",
+        "/home/matei/Repositories/contests/SpiceRush/runs/20261204-180010-comboA-parallel-60-g1",
+        "/home/matei/Repositories/contests/SpiceRush/runs/20261204-180112-comboA-parallel-60-g2",
+        "/home/matei/Repositories/contests/SpiceRush/runs/20261204-180215-comboA-parallel-60-g3"
+      ],
+      "panel_stats": {
+        "cand": {
+          "scores": [
+            398057,
+            290301,
+            407505,
+            299569,
+            466026,
+            230325,
+            397203,
+            284361
+          ],
+          "zero": 0,
+          "errors": 0
+        },
+        "opponent:py@043b96d4085f1e50b3b6c2630549302f95564e74:baseline:{\"hold_price_until_stock\":true}": {
+          "scores": [
+            315996,
+            329208,
+            319118,
+            336608
+          ],
+          "zero": 0,
+          "errors": 0
+        },
+        "opponent:py@043b96d4085f1e50b3b6c2630549302f95564e74:baseline:{\"hold_price_until_stock\":true,\"reserve_cash\":35000,\"value_haircut\":0.28}": {
+          "scores": [
+            313267,
+            284263,
+            202893
+          ],
+          "zero": 0,
+          "errors": 0
+        },
+        "opponent:py@043b96d4085f1e50b3b6c2630549302f95564e74:baseline:{\"hold_price_until_stock\":true,\"price_discount\":4}": {
+          "scores": [
+            301956,
+            238140,
+            294144
+          ],
+          "zero": 0,
+          "errors": 0
+        },
+        "champ": {
+          "scores": [
+            282739,
+            276601,
+            323633,
+            276364,
+            329894,
+            266680,
+            385201,
+            278884
+          ],
+          "zero": 0,
+          "errors": 0
+        },
+        "opponent:py@043b96d4085f1e50b3b6c2630549302f95564e74:baseline:{\"hold_price_until_stock\":true,\"max_supplier_premium\":7,\"stock_buffer_frac\":0.35}": {
+          "scores": [
+            221347,
+            266043,
+            296341,
+            241473
+          ],
+          "zero": 0,
+          "errors": 0
+        },
+        "opponent:py@043b96d4085f1e50b3b6c2630549302f95564e74:baseline:{\"hold_price_until_stock\":true,\"must_win_cap_frac\":0.8,\"must_win_rounds_left\":6}": {
+          "scores": [
+            285042,
+            258991
+          ],
+          "zero": 0,
+          "errors": 0
+        }
+      },
+      "ratio": 1.2406400735012633
+    },
+    "scarce-50": {
+      "cand": [
+        233031,
+        217359,
+        234871,
+        218170,
+        233724,
+        214376,
+        288919,
+        244692
+      ],
+      "champ": [
+        248084,
+        202878,
+        237005,
+        204913,
+        256603,
+        214496,
+        209965,
+        192117
+      ],
+      "cand_zero": 0,
+      "champ_zero": 0,
+      "cand_err": 0,
+      "champ_err": 0,
+      "runs": [
+        "/home/matei/Repositories/contests/SpiceRush/runs/20261204-180317-comboA-scarce-50-g0",
+        "/home/matei/Repositories/contests/SpiceRush/runs/20261204-180443-comboA-scarce-50-g1",
+        "/home/matei/Repositories/contests/SpiceRush/runs/20261204-180609-comboA-scarce-50-g2",
+        "/home/matei/Repositories/contests/SpiceRush/runs/20261204-180734-comboA-scarce-50-g3"
+      ],
+      "panel_stats": {
+        "champ": {
+          "scores": [
+            248084,
+            202878,
+            237005,
+            204913,
+            256603,
+            214496,
+            209965,
+            192117
+          ],
+          "zero": 0,
+          "errors": 0
+        },
+        "cand": {
+          "scores": [
+            233031,
+            217359,
+            234871,
+            218170,
+            233724,
+            214376,
+            288919,
+            244692
+          ],
+          "zero": 0,
+          "errors": 0
+        },
+        "opponent:py@043b96d4085f1e50b3b6c2630549302f95564e74:baseline:{\"hold_price_until_stock\":true,\"max_supplier_premium\":7,\"stock_buffer_frac\":0.35}": {
+          "scores": [
+            216768,
+            214446,
+            259038,
+            200516
+          ],
+          "zero": 0,
+          "errors": 0
+        },
+        "opponent:py@043b96d4085f1e50b3b6c2630549302f95564e74:baseline:{\"hold_price_until_stock\":true,\"price_discount\":4}": {
+          "scores": [
+            211732,
+            211628,
+            213337
+          ],
+          "zero": 0,
+          "errors": 0
+        },
+        "opponent:py@043b96d4085f1e50b3b6c2630549302f95564e74:baseline:{\"hold_price_until_stock\":true,\"reserve_cash\":35000,\"value_haircut\":0.28}": {
+          "scores": [
+            207663,
+            240204,
+            214085
+          ],
+          "zero": 0,
+          "errors": 0
+        },
+        "opponent:py@043b96d4085f1e50b3b6c2630549302f95564e74:baseline:{\"hold_price_until_stock\":true}": {
+          "scores": [
+            186611,
+            229633,
+            207147,
+            203389
+          ],
+          "zero": 0,
+          "errors": 0
+        },
+        "opponent:py@043b96d4085f1e50b3b6c2630549302f95564e74:baseline:{\"hold_price_until_stock\":true,\"must_win_cap_frac\":0.8,\"must_win_rounds_left\":6}": {
+          "scores": [
+            198864,
+            188962
+          ],
+          "zero": 0,
+          "errors": 0
+        }
+      },
+      "ratio": 1.0996416631916712
+    }
+  },
+  "rule": {
+    "MIN_GAIN": 0.02,
+    "MAX_SCENARIO_REGRESSION": 0.03,
+    "MAX_WORST_DROP": 0.1
+  },
+  "opponent_pool": {
+    "research": [
+      "py@043b96d4085f1e50b3b6c2630549302f95564e74:baseline:{\"hold_price_until_stock\":true,\"reserve_cash\":35000,\"value_haircut\":0.28}",
+      "py@043b96d4085f1e50b3b6c2630549302f95564e74:baseline:{\"hold_price_until_stock\":true,\"price_discount\":4}",
+      "py@043b96d4085f1e50b3b6c2630549302f95564e74:baseline:{\"hold_price_until_stock\":true,\"max_supplier_premium\":7,\"stock_buffer_frac\":0.35}",
+      "py@043b96d4085f1e50b3b6c2630549302f95564e74:baseline:{\"hold_price_until_stock\":true,\"must_win_cap_frac\":0.8,\"must_win_rounds_left\":6}"
+    ],
+    "elite": [
+      "py@043b96d4085f1e50b3b6c2630549302f95564e74:baseline:{\"hold_price_until_stock\":true,\"max_supplier_premium\":7,\"stock_buffer_frac\":0.35}",
+      "py@043b96d4085f1e50b3b6c2630549302f95564e74:baseline:{\"hold_price_until_stock\":true}"
+    ],
+    "extra": []
+  },
+  "candidate_sha": "a9b05467695e7889a16334f91d493476f0f388b4",
+  "champion_sha": "a9b05467695e7889a16334f91d493476f0f388b4"
+}
