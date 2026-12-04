@@ -80,3 +80,6 @@ Format: `HH:MM — done / next / SIGNAL ... / CLAIM B<n> / DONE B<n> <commit>`
 14:10 — NOTE M3b A2 = 8 paired engine rollouts/store (run_game inside the policy, ForcedOwner players, ownership by closed rounds + scarcity q, hidden settings + game length from the prior, CRN), 30% quantile of profit/tick gain x (T-2) x 0.5 + working-capital cap. ~1 s per 8-team game with 2 A2 teams
 14:10 — NOTE M3b held-out: vs baseline 1.157/1.405; vs A1 default 1.120/1.098; vs TUNED A1 (same non-auction params) 0.973/1.011 (haircut 0.3: 0.995/1.030), worse tails -> its gain is lower bids; rollouts over the prior know no more than A1. Kept for M6 stacking
 14:10 — FIG M3b docs/results/M3b/a2.png A2 vs baseline / A1 / tuned A1, held-out median and worst decile
+14:10 — DONE M3b 3ad3d1a
+14:10 — SIGNAL POLICY_READY auction_a2 3ad3d1a
+14:10 — START M5 GBDT -> C++ (A3)
