@@ -69,22 +69,25 @@ If `arena.board next <role>` prints `NONE`, end the iteration immediately (idle)
    someone else has it — drop it and pick the next one. Never `--force`.
 3. **Only the evaluator merges code into `main`.** The engineer only pushes `exp/*` branches.
 4. **Defaults never change behaviour.** Every new behaviour is a param defaulting to the champion's
-   behaviour; the champion is `workflow/champion.json` = `ref` + `params` (accepted params
-   accumulate there). Competition runs use the champion: `scripts/run-champion.sh`.
+   behaviour; the champion is `workflow/champion.json` = `ref` + `runtime` (`cpp` = `spicebot_cpp`, `py` =
+   `spicebot`) + `strategy` + `params` (accepted params accumulate there). Currently the C++ bot with
+   `auction_a1`. Competition runs use the champion: `scripts/run-champion.sh`.
 5. **Own clone, own toolchain, own server per agent.** One clone per agent (normally one per
    machine; `scripts/agent-setup.sh <role>`), its own local game server on the role's port
    (evaluator 8081, engineer 8082, planner 8083 — distinct so two roles can also share a machine;
    8080 stays free for humans). Never run two matches on one server at once (`arena.match` cancels
    running games). Evaluations are comparable across machines only through `arena.evaluate`
    (candidate and champion always play in the *same* games on the *same* machine).
+6. **No silent rule changes.** `GAME_MANUAL.md` is the authority. The game rules in `game-server/`, the manual,
+   the decision constants in `arena/evaluate.py` and `scenarios.json` change only through a card. (The local
+   Simulation Dashboard — `/simulator`, `/admin/simulator/*`, `SimulationClock`, `BotLauncher` — is tooling:
+   `local` profile only, inert unless a person uses it, never part of an evaluation.)
+7. **Never push to `upstream`** (organizers' repo). Only local demo keys/secrets in code.
+8. Commit messages: `<ID>: <what>` and the repo's co-author trailer.
 9. **Identity and time.** Owners are `role@machine` (from `.agent-role`); all card times are UTC.
    A `building`/`evaluating` claim not updated for 3 h is flagged `STALE` by `arena.board`; the
    planner resets it (`building → ready`, `evaluating → built`) so a dead machine never blocks the
    loop. Before starting long work, re-check after `git fetch` that the card is still yours.
-6. **No silent rule changes.** `GAME_MANUAL.md` is the authority. `game-server/`, the manual, the
-   decision constants in `arena/evaluate.py` and `scenarios.json` change only through a card.
-7. **Never push to `upstream`** (organizers' repo). Only local demo keys/secrets in code.
-8. Commit messages: `<ID>: <what>` and the repo's co-author trailer.
 
 ## Starting the loop (one machine per agent)
 
@@ -110,6 +113,8 @@ competition: freeze — evaluator stops merging; `scripts/run-champion.sh` runs 
 
 ## Live opponent pool
 
-From `bots/`, run `python -m arena.opponents` to see the current field. Every standard game has **20 seats on a 40-store map** (`workflow/maps/final20-s*.zip`, built by `python -m arena.maps`), like competition day: two seats of every C++ zoo bot (`zoo_copies`; `engine/policies/zoo.cpp`, built from the pinned `zoo_ref`) and the two defending elite play every game, two research profiles rotate, and candidate and champion get 2 + 2 seats. All scenarios follow `docs/RULES_UPDATE.md` (SEQUENTIAL only, max 2 stores per team, 20 teams). Definitions and research provenance are in `workflow/opponents.json`. Use `python -m arena.opponents --bot cash_guard` to get an individual bot spec. Standard four-game rotations give each candidate and champion one turn in each of the eight team slots per scenario.
+From `bots/`, run `python -m arena.opponents` to see the current field. Every standard game has **20 seats on a 40-store map** (`workflow/maps/final20-s*.zip`), like competition day: two seats of every C++ zoo bot (`zoo_copies`; `engine/policies/zoo.cpp`, built from the pinned `zoo_ref`) and the two defending elite play every game, two research profiles rotate, and candidate and champion get 2 + 2 seats. All scenarios follow `docs/RULES_UPDATE.md` (SEQUENTIAL only, max 2 stores per team, 20 teams). Definitions and research provenance are in `workflow/opponents.json`. Use `python -m arena.opponents --bot cash_guard` to get an individual bot spec. Seats shift by four team slots from one game to the next, so in a standard four-game scenario the candidate and champion seats each visit eight different team slots.
+
+The four committed maps were built by `python -m arena.maps` with the generator as it was on 2026-12-04. Since 2026-12-05 the generator draws its parameters per map from normal priors (`engine/src/mapgen.cpp`), so re-running `arena.maps` now produces different maps; rebuild them only together with a fresh referee baseline.
 
 Full evaluations with the configured champion produce a ranked `opponent_update` in the JSON report. Subsequent evaluations replay matching updates in completion order; partial scenarios and diagnostics do not replace the field. Ranking uses the mean of per-scenario median scores relative to the champion, excluding versions with errors, missing finish logs or zero-store seats. Published reports and reachable Git commits let teammates reproduce the pool. Historical champion-vs-candidate results used a different field; compare within each report. See the [skill](../.agents/skills/spicerush-bot-development/SKILL.md) for commands.
