@@ -43,3 +43,6 @@ Format: `HH:MM — done / next / SIGNAL ... / CLAIM B<n> / DONE B<n> <commit>`
 13:13 — NOTE M3d P3 = RLS/Kalman (lambda 0.97) on sold/customer = a - b p (uncensored ticks) + Thompson sampling + feedforward optimum rationed to stock + integral fill-ratio loop (f_ref 0.95), RST pole placement K=(1-alpha)/|g|, g=-bC/stock, alpha 0.5; PI baseline fixed K; anti-windup clamp 15%. Design: docs/research/ALGOS_REPORT.md
 13:13 — NOTE M3d held-out vs P1: best (RST, no Thompson, baseline supply) 1.000/0.989 (worse tails); RST>PI by ~1%; Thompson -3%; supply sized at P3's own price closes a 2nd loop -> 0.91/0.92. P1 on the exact demand model is near-optimal; control adds lag. Pricing track closed: money is in cash + auction
 13:13 — FIG M3d docs/results/M3d/p3_vs_p1.png P3 variants (RST/PI, Thompson, supply coupling) vs P1, held-out median and worst decile
+13:14 — DONE M3d 5d31fd6
+13:14 — SIGNAL POLICY_READY pricing_p3 5d31fd6 (neutral at best; documented)
+13:14 — START B-liquidity: liquidity-trap rescue (MATEI-proposed, from M3c)
