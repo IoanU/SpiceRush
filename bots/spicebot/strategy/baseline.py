@@ -64,6 +64,10 @@ class BaselineParams:
     # --- online learning of hidden settings (demand/customer, elasticity k, cancel penalty)
     explore_ticks: int = 6  # alternate price +/- delta on the first N ticks with stock (identifies k)
     explore_delta_frac: float = 0.06
+    # --- C001: no stock -> post an unsellable price. The fulfilment penalty is measured against
+    # *willing* demand (GAME_MANUAL "How Ratings Work"): price >= R => willing 0 => no penalty;
+    # only actual sales set the zone average, and there is nothing to sell anyway.
+    hold_price_until_stock: bool = False
     reestimate_every: int = 5  # once confident, re-fit every N ticks
 
 
@@ -266,7 +270,13 @@ class BaselineStrategy(Strategy):
         """Stock with no price sells for free: price every owned store immediately."""
         for st in self.s.my_stores():
             if st.price is None:
-                await self.set_price(st, self.initial_price())
+                await self.set_price(st, self.empty_shelf_price(self.initial_price()))
+
+    HOLD_PRICE = 1_000_000  # API maximum; >= any reservation price
+
+    def empty_shelf_price(self, normal: int) -> int:
+        """Price to post when the store will have no stock at the next shopping (C001)."""
+        return self.HOLD_PRICE if self.p.hold_price_until_stock else normal
 
     def initial_price(self) -> int:
         R = econ.reservation_price(self.avg_w() or 20.0, self.ctx.settings.econ.elasticity_k)
@@ -449,8 +459,8 @@ class BaselineStrategy(Strategy):
                 price = self.choose_price(pools, stock_next, unit_value)
                 if not final:
                     price = self.explore(price)
-            else:  # nothing to sell: any price "works"; keep the long-run price
-                price = ideal_price
+            else:  # nothing to sell: keep the long-run price, or hold an unsellable one (C001)
+                price = self.empty_shelf_price(ideal_price)
             await self.set_price(st, price)
             if st.price is not None:  # remember the prediction to learn from tick t+1
                 self.pending_obs[st.id] = {"price": st.price, "stock": stock_next,
