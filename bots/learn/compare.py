@@ -62,6 +62,19 @@ def _map(g: int, players: int):
     return "default" if g % 4 == 0 else engine.eval_kernel({"op": "generate_map", "seed": g, "players": players})
 
 
+TRUE_VALUE = "TRUE"  # param value replaced per game by the true hidden setting (e.g. playing_ticks: "TRUE")
+
+
+def resolve_true(spec, settings: dict):
+    """{"playing_ticks": "TRUE"} -> the game's real playing_ticks (what a bot knows if told / carried
+    over from an earlier round with the same settings)."""
+    if isinstance(spec, str) or not spec.get("params"):
+        return spec
+    params = {k: (settings[k if k in settings else "playing_ticks"] if v == TRUE_VALUE else v)
+              for k, v in spec["params"].items()}
+    return {**spec, "params": params}
+
+
 def play_pair(g: int, field: str, cand: dict, base: dict, override: dict | None = None,
               regime: str = "cap") -> dict:
     OVERRIDE.clear()
@@ -77,7 +90,7 @@ def play_pair(g: int, field: str, cand: dict, base: dict, override: dict | None 
     for tag, spec in (("base", base), ("cand", cand)):
         pols, it = [], iter(others)
         for i in range(n):
-            pols.append(regime_spec(spec if i in subject_seats else next(it), regime))
+            pols.append(regime_spec(resolve_true(spec, st) if i in subject_seats else next(it), regime))
         r = engine.run_one({"map": m, "settings": st, "policies": pols, "seed": g})
         out[tag] = sum(r["scores"][i] for i in subject_seats) / N_SUBJECT
         out[tag + "_zero"] = sum(r["stores_won"][i] == 0 for i in subject_seats)

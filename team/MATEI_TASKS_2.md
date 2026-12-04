@@ -38,7 +38,8 @@ Done: M1–M9, B4, B9, liquidity rescue, auction-regime emulation. Key facts the
    snapshot build). Not reproduced on Linux. With Ioan's `runs/*` logs: find whether it is the snapshot build,
    the runtime (X's `engine/bot/**` → `SIGNAL NEED fix …`) or a policy exception (then fix in
    `engine/policies/**` + a regression doctest). Blocks any C++ combo from becoming champion.
-3. **Game length during the auction** (largest unknown in store value). Ideas: the auction length / round
+3. ~~**Game length during the auction**~~ — DONE 2026-12-04: not readable by players; knowing it does not help
+   (common multiplier of all store values; `docs/results/game-length/known_T.json`). Old notes: Ideas: the auction length / round
    timing, map size and the organizers' round numbers as priors; posterior over T from public signals;
    bid as a function of the T-distribution (value is linear in T, risk is not). Evaluate with `compare.py`
    on settings with varied `playing_ticks` (held-out), both auction regimes. Target: tails (p10) ≥ 0.97.

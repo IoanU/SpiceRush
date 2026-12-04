@@ -97,6 +97,11 @@ Why each combo:
   passes the referee bar in the sim, and it does not depend on how rivals bid. Choose it if the team wants
   the safest step first, then A after the referee has seen a scarce field.
 
-Referee status (real server, Ioan's league): `cpp:baseline` (= champion logic) rejected −2.44 % with two
+**Real-server referee (2026-12-04, Ioan's league, local Java server, 4 scenarios × 4 games incl. a scarce
+field of 8 teams × 3 stores): A ✅ ACCEPT +12.4 % (1.068 / 1.087 / 1.241 / 1.100) · C ✅ ACCEPT +10.6 %
+(1.041 / 1.171 / 1.119 / 1.093); no errors, no zero-store games, no C++ deaths (32 C++ seat-games). A and C
+differ by less than the referee's noise (±11 % per scenario at 4 games). Reports: `docs/results/referee/`.**
+
+Earlier referee status (real server, Ioan's league): `cpp:baseline` (= champion logic) rejected −2.44 % with two
 "silent C++ deaths at tick 1" on the evaluator machine — **not reproduced** on Linux (3 games of the same
 scenarios, 6 C++ seats, 0 errors). Fix or explain that before any C++ combo goes to the referee.
