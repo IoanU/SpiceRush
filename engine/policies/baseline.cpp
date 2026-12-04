@@ -39,6 +39,7 @@ BaselineParams BaselineParams::from_json(const std::string& params_json) {
     set("reserve_cash", p.reserve_cash);
     set("must_win_rounds_left", p.must_win_rounds_left);
     set("must_win_cap_frac", p.must_win_cap_frac);
+    set("must_win_batch_aware", p.must_win_batch_aware);
     set("bid_increment_frac", p.bid_increment_frac);
     set("snipe_min_margin_ms", p.snipe_min_margin_ms);
     set("snipe_max_margin_ms", p.snipe_max_margin_ms);
@@ -219,7 +220,9 @@ int64_t BaselinePolicy::single_cap(const AuctionObs& o, int si) const {
   const double value = store_value(o, si);
   const double spendable = static_cast<double>(o.cash - p_.reserve_cash);
   double cap = std::min(value, spendable);
-  const int rounds_left = o.rounds_left + 1;  // spicebot counts the open round too
+  int rounds_left = o.rounds_left + 1;  // spicebot counts the open round too
+  if (p_.must_win_batch_aware && o.open_rounds.size() > 1)  // rounds after this batch, + this one
+    rounds_left = std::max(1, o.rounds_left + 2 - static_cast<int>(o.open_rounds.size()));
   if (o.owned == 0 && rounds_left <= p_.must_win_rounds_left) cap = std::max(cap, spendable * p_.must_win_cap_frac);
   return static_cast<int64_t>(std::max(0.0, cap));
 }

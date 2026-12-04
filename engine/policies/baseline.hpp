@@ -24,6 +24,9 @@ struct BaselineParams {
   int64_t reserve_cash = 20000;
   int must_win_rounds_left = 3;
   double must_win_cap_frac = 0.6;
+  // C++-only fix (default off = Python parity): in ZONE_PARALLEL count rounds left AFTER the open
+  // batch, so the never-DNQ escalation also fires in the final batch
+  bool must_win_batch_aware = false;
   // live sniper timing (used by the live runtime, not by the policy itself)
   double bid_increment_frac = 0.02;
   double snipe_min_margin_ms = 30.0, snipe_max_margin_ms = 400.0, snipe_safety_ms = 25.0;
@@ -77,7 +80,7 @@ class BaselinePolicy : public Policy {
   int contract_cap() const;
   bool trick_enabled(int d) const;
   double unit_cost(const MapSpec& m) const;
-  double store_value(const AuctionObs& o, int store_index) const;
+  virtual double store_value(const AuctionObs& o, int store_index) const;  // A1/A2/A3 override
   int64_t single_cap(const AuctionObs& o, int store_index) const;
 
   struct LiveC {  // live contract as the Python sees it (end = submitted + duration)
