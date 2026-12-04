@@ -171,7 +171,7 @@ dialog::backdrop{background:#0007}.dh{padding:14px 18px;border-bottom:4px solid 
 <div class="legend" id="legend"></div><div id="wrap" style="overflow-x:auto;padding:0 6px"></div>
 <dialog id="dlg"></dialog>
 <div class="row"><div class="box"><h3>Signals (who unblocked whom)</h3><ul id="sig"></ul></div>
-<div class="box"><h3>Latest commits on origin/main</h3><ul id="log"></ul></div></div>
+<div class="box"><details><summary style="cursor:pointer;font-weight:600">Latest commits on origin/main</summary><ul id="log" style="margin-top:8px"></ul></details></div></div>
 <script>
 const FICON={done:"✓",doing:"…",claimed:"◇",blocked:"✕",todo:""};
 function wrapText(t,n){const w=String(t).split(" ");const out=[];let cur="";for(const x of w){if((cur+" "+x).trim().length>n){if(cur)out.push(cur);cur=x}else cur=(cur+" "+x).trim()}if(cur)out.push(cur);return out}
@@ -260,8 +260,10 @@ function openTask(ids){ids=String(ids).split(",");const tt=(S.tasks||[]).filter(
    <div style="margin:6px 0;padding:8px 10px;border-left:3px solid ${c};background:var(--bg)"><b>Technical overview:</b> ${esc(t.tech||"")}</div>
    <div style="margin:6px 0"><b>Latest:</b> ${esc(t.note)||'<span class="mut">no report yet</span>'}</div>
    ${(t.figs||[]).length?`<div style="display:flex;flex-wrap:wrap;gap:8px;margin:8px 0">${t.figs.map(f=>/[.](png|svg|jpg|gif)$/i.test(f.path)?`<figure style="margin:0;max-width:100%"><a href="/files/${esc(f.path)}" target="_blank"><img src="/files/${esc(f.path)}" style="max-width:100%;max-height:320px;border:1px solid var(--line);border-radius:6px"></a><figcaption class="mut" style="font-size:11.5px">${esc(f.caption)}</figcaption></figure>`:`<a href="/files/${esc(f.path)}" target="_blank">📄 ${esc(f.caption||f.path)}</a>`).join("")}</div>`:""}
-   ${(t.history||[]).slice().reverse().map(e=>`<div class="ev"><span class="mut">${esc(e.time)}</span><span>${esc(e.who)}</span><span class="k">${esc(e.kind)}</span><span>${esc(e.text)}</span></div>`).join("")}
-   ${(t.commits||[]).map(c=>`<div class="ev"><code>${esc(c.hash)}</code><span>${esc(c.author)}</span><span class="mut">${esc(c.when)}</span><span>${esc(c.subject)}</span></div>`).join("")}`).join("")}</div>`;
+   ${(t.history||[]).filter(e=>e.kind==="NOTE").length?`<div style="margin:8px 0"><b>Findings</b><ul style="margin:4px 0 0 18px;padding:0">${t.history.filter(e=>e.kind==="NOTE").slice().reverse().map(e=>`<li style="list-style:disc;margin:3px 0">${esc(e.text)} <span class="mut">(${esc(e.who)} ${esc(e.time)})</span></li>`).join("")}</ul></div>`:""}
+   <details style="margin-top:8px"><summary class="mut" style="cursor:pointer">Log (${(t.history||[]).filter(e=>e.kind!=="NOTE").length} events, ${(t.commits||[]).length} commits)</summary>
+   ${(t.history||[]).filter(e=>e.kind!=="NOTE").slice().reverse().map(e=>`<div class="ev"><span class="mut">${esc(e.time)}</span><span>${esc(e.who)}</span><span class="k">${esc(e.kind)}</span><span>${esc(e.text)}</span></div>`).join("")}
+   ${(t.commits||[]).map(c=>`<div class="ev"><code>${esc(c.hash)}</code><span>${esc(c.author)}</span><span class="mut">${esc(c.when)}</span><span>${esc(c.subject)}</span></div>`).join("")}</details>`).join("")}</div>`;
   if(!d.open)d.showModal();}
 document.addEventListener("click",e=>{const el=e.target.closest(".n[data-ids]");if(el)openTask(el.dataset.ids)});
 document.getElementById("dlg").addEventListener("close",()=>OPEN=null);
