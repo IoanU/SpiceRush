@@ -28,18 +28,41 @@ BaselineParams BaselineParams::from_json(const std::string& params_json) {
   for (auto it = j.begin(); it != j.end(); ++it) {
     const std::string& k = it.key();
     const auto& v = it.value();
-#define SP_F(name) else if (k == #name) v.get_to(p.name);
-    if (false) {
-    }
-    SP_F(value_haircut) SP_F(reserve_cash) SP_F(must_win_rounds_left) SP_F(must_win_cap_frac)
-    SP_F(bid_increment_frac) SP_F(snipe_min_margin_ms) SP_F(snipe_max_margin_ms) SP_F(snipe_safety_ms)
-    SP_F(price_discount) SP_F(use_cancel_trick) SP_F(min_order_qty) SP_F(cash_buffer)
-    SP_F(max_supplier_premium) SP_F(stock_buffer_frac) SP_F(explore_ticks) SP_F(explore_delta_frac)
-    SP_F(hold_price_until_stock) SP_F(reestimate_every) SP_F(learn) SP_F(prior_playing_ticks)
-    SP_F(playing_ticks) SP_F(prior_dpc) SP_F(prior_k) SP_F(prior_penalty_pct) SP_F(max_contract_fraction)
-    SP_F(max_stores_wanted) SP_F(fixed_price_frac)
-    else throw std::invalid_argument("unknown baseline param: " + k);
-#undef SP_F
+    bool found = false;
+    auto set = [&](const char* name, auto& field) {
+      if (!found && k == name) {
+        v.get_to(field);
+        found = true;
+      }
+    };
+    set("value_haircut", p.value_haircut);
+    set("reserve_cash", p.reserve_cash);
+    set("must_win_rounds_left", p.must_win_rounds_left);
+    set("must_win_cap_frac", p.must_win_cap_frac);
+    set("bid_increment_frac", p.bid_increment_frac);
+    set("snipe_min_margin_ms", p.snipe_min_margin_ms);
+    set("snipe_max_margin_ms", p.snipe_max_margin_ms);
+    set("snipe_safety_ms", p.snipe_safety_ms);
+    set("price_discount", p.price_discount);
+    set("use_cancel_trick", p.use_cancel_trick);
+    set("min_order_qty", p.min_order_qty);
+    set("cash_buffer", p.cash_buffer);
+    set("max_supplier_premium", p.max_supplier_premium);
+    set("stock_buffer_frac", p.stock_buffer_frac);
+    set("explore_ticks", p.explore_ticks);
+    set("explore_delta_frac", p.explore_delta_frac);
+    set("hold_price_until_stock", p.hold_price_until_stock);
+    set("reestimate_every", p.reestimate_every);
+    set("learn", p.learn);
+    set("prior_playing_ticks", p.prior_playing_ticks);
+    set("playing_ticks", p.playing_ticks);
+    set("prior_dpc", p.prior_dpc);
+    set("prior_k", p.prior_k);
+    set("prior_penalty_pct", p.prior_penalty_pct);
+    set("max_contract_fraction", p.max_contract_fraction);
+    set("max_stores_wanted", p.max_stores_wanted);
+    set("fixed_price_frac", p.fixed_price_frac);
+    if (!found) throw std::invalid_argument("unknown baseline param: " + k);
   }
   return p;
 }
