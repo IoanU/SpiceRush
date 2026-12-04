@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Simulator Tests</title>
+  <style>
+    body { background: #0d1117; color: #e6e9ef; font: 13px/1.5 ui-monospace, Consolas, monospace; padding: 16px; }
+    .pass { color: #58c38a; } .fail { color: #e0675f; } #summary { font-weight: 700; margin-bottom: 8px; }
+  </style>
+</head>
+<body>
+<!-- In-browser unit tests for the dashboard's pure logic (no server data is read or written). -->
+<div id="summary">running…</div>
+<div id="out"></div>
+<script src="/admin/game-configuration.js"></script>
+<script type="module" src="js/tests.mjs"></script>
+</body>
+</html>

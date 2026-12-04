@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Spice Rush Simulator</title>
+  <link rel="stylesheet" href="/map-renderer/map.css">
+  <link rel="stylesheet" href="simulator.css">
+</head>
+<body>
+<div id="login" class="login" hidden>
+  <form id="login-form" class="login-card" onsubmit="return false">
+    <h1>Spice Rush / Simulator</h1>
+    <p>Local control center. Enter the admin secret of this server (local profile: <code>changeme-local</code> unless <code>ADMIN_SECRET</code> is set). It is kept in memory only.</p>
+    <input id="login-secret" type="password" autocomplete="off" placeholder="Admin secret" required>
+    <button type="submit">Open</button>
+    <p id="login-error" class="error" role="alert"></p>
+  </form>
+</div>
+
+<div id="app" class="app" hidden>
+  <header class="topbar">
+    <div class="brand">SPICE RUSH <span>/ SIMULATOR</span></div>
+    <div class="status">
+      <span id="phase" class="phase" data-phase="">—</span>
+      <span id="tick">Tick —</span>
+      <div class="progress" title="Playing progress"><div id="progress-bar"></div></div>
+      <span id="conn" class="conn">stream: —</span>
+      <span id="game-name" class="muted"></span>
+    </div>
+    <div class="controls">
+      <button id="btn-start-auction" disabled>Start auction</button>
+      <button id="btn-cancel" class="danger" disabled>Cancel game</button>
+      <button id="btn-new">New simulation</button>
+      <span class="unsupported" title="The server has no pause, step or speed control; tick interval is fixed per game.">pause / step / speed: not supported by server</span>
+    </div>
+  </header>
+
+  <section class="kpis" id="kpis"></section>
+
+  <main class="layout">
+    <aside class="side left" id="side-left">
+      <nav class="tabs" role="tablist">
+        <button data-tab="setup" class="active">Setup</button>
+        <button data-tab="roster">Teams</button>
+        <button data-tab="auction">Auction</button>
+        <button data-tab="market">Market</button>
+        <button data-tab="player">Player</button>
+        <button data-tab="results">Results</button>
+      </nav>
+      <div class="tab-body">
+        <section data-panel="setup" class="panel active" id="panel-setup"></section>
+        <section data-panel="roster" class="panel" id="panel-roster"></section>
+        <section data-panel="auction" class="panel" id="panel-auction"></section>
+        <section data-panel="market" class="panel" id="panel-market"></section>
+        <section data-panel="player" class="panel" id="panel-player"></section>
+        <section data-panel="results" class="panel" id="panel-results"></section>
+      </div>
+      <button class="collapse" data-collapse="side-left" title="Collapse panel">⟨</button>
+    </aside>
+
+    <section class="center">
+      <div class="map-card">
+        <div class="card-head">
+          <h2 id="map-title">Map</h2>
+          <div class="map-tools">
+            <label>Team filter <select id="map-team-filter"><option value="">All teams</option></select></label>
+            <span id="map-source" class="muted"></span>
+          </div>
+        </div>
+        <div id="map-controls" class="map-controls"></div>
+        <div class="map-wrap" id="map-wrap">
+          <canvas id="map-canvas" aria-label="Game map"></canvas>
+
+          <div id="map-empty" class="map-empty" hidden></div>
+        </div>
+        <div id="map-legend" class="legend"></div>
+      </div>
+      <div class="lower">
+        <div class="card chart-card">
+          <div class="card-head"><h2>History <small class="muted">(observed in this browser, one point per tick)</small></h2>
+            <select id="chart-metric">
+              <option value="score">Net worth (score)</option>
+              <option value="balance">Cash balance</option>
+              <option value="revenue">Total revenue</option>
+              <option value="rank">Rank</option>
+              <option value="avgRating">Avg store rating</option>
+              <option value="inventory">Inventory (units)</option>
+              <option value="shelfUtil">Shelf utilization</option>
+            </select>
+          </div>
+          <canvas id="chart" height="220"></canvas>
+          <div id="chart-teams" class="chips"></div>
+        </div>
+        <div class="card events-card">
+          <div class="card-head"><h2>Event inspector</h2>
+            <div class="event-tools">
+              <select id="ev-kind"><option value="">all kinds</option><option>sse</option><option>http</option><option>phase</option><option>auction</option><option>ownership</option><option>contract</option><option>connection</option><option>error</option></select>
+              <input id="ev-search" placeholder="search team/store/text">
+              <label><input type="checkbox" id="ev-follow" checked> auto-scroll</label>
+              <button id="ev-clear">Clear</button>
+            </div>
+          </div>
+          <div id="events" class="events"></div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="side right" id="side-right">
+      <div class="card-head"><h2>Live leaderboard</h2></div>
+      <div id="leaderboard"></div>
+      <div id="inspector" class="inspector"></div>
+      <button class="collapse" data-collapse="side-right" title="Collapse panel">⟩</button>
+    </aside>
+  </main>
+</div>
+<script src="/admin/game-configuration.js"></script>
+<script type="module" src="js/app.mjs"></script>
+</body>
+</html>

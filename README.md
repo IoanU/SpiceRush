@@ -321,6 +321,39 @@ zones and live store ownership; no third-party map tiles are used at runtime. Se
 
 ---
 
+## 8b. Simulation Dashboard (local control center)
+
+For running, watching and comparing local matches between bots:
+
+```bash
+cd game-server
+mvn spring-boot:run "-Dspring-boot.run.profiles=local"
+```
+
+Open **http://localhost:8080/simulator/index.html** and enter the admin secret (`changeme-local` in the local
+profile unless `ADMIN_SECRET` is set; kept in memory only, never in URLs, storage or exports).
+
+| Area | What it does |
+| --- | --- |
+| **Setup** | All `GameInitRequest` fields with the server's limits, map choice (a map's saved game configuration is loaded when it has one), team selection, estimated duration, local presets. **Create & publish** = draft + publish → LOBBY. |
+| **Top bar** | Phase, tick / total, progress, stream status; **Start auction**, **Cancel game**, **New simulation** (clears all client state). Pause / step / speed are not offered: the server has no such controls. |
+| **Map** | The shared `map-renderer` with zoom/pan, tooltips, team filter, owner colors + per-team symbols, rating rings, ⚑ on open auction targets. Uploaded maps without geometry are drawn as a clearly labelled *schematic* (not geographic). Click a store or zone for details. |
+| **Leaderboard / charts** | Official leaderboard from the `tick` stream (rank changes, offline / DNS / DNQ / DSQ badges); per-tick history *observed by this browser* for net worth, cash, revenue, rank, rating, inventory and shelf utilization, per selectable team. Ticks that were not observed are never filled in. |
+| **Teams** | Connection status per participant, **Issue key** (re-keys a team; the server shows a key once), copyable launch commands for the Go reference bot (`playbot/`) and `bots/spicebot`. External bots just connect with their key; the dashboard never starts processes. |
+| **Auction** | Open rounds with countdown, high bid, leader and observed bid changes; closed rounds with the server's outcome (`HIGH_BIDDER` / `FALLBACK` / `NO_BIDS` / `NO_WINNER`) and the actual owner. |
+| **Market** | Stores (owner, rating, price, stock, shelf, utilization), suppliers (price, capacity, use) and contracts (all statuses), filterable and sortable. |
+| **Player** | Optional manual play for one team with its own key: bids, prices, contracts, cancellations, with phase checks and server validation errors. |
+| **Results** | Official final standings and store ownership, JSON / CSV export, locally saved runs and a side-by-side comparison. |
+| **Event inspector** | SSE frames, HTTP calls (credentials redacted), phase changes, ownership and contract changes, reconnects and errors; filter, search, auto-scroll, clear; bounded to 2,000 entries. |
+
+Data sources: the admin SSE stream (`/stream` with `X-Admin-Secret`; reconnects and resyncs), `/admin/*`, `/game/state`,
+`/game/map`, `/stores/{id}`, and one read-only endpoint that exists only in the `local` profile:
+`GET /admin/simulator/snapshot` (admin secret required) with every store's inventory/shelf/prices, zone membership,
+all contracts and supplier capacity use, refreshed once per tick. Tests: `mvn test -Dtest=SimulatorDashboardTest`
+(server side) and `http://localhost:8080/simulator/tests.html` (dashboard logic, in the browser).
+
+---
+
 ## 9. Reset
 
 For the next match, finish or cancel the active game, then create and publish a new draft. Publication resets live state and opens a fresh LOBBY. Cancelling during AUCTION/PLAYING archives the current results, saves status `CANCELLED`, and sends phase `FINISHED` to players; cancelling a DRAFT/CREATED game does not produce a results snapshot.
