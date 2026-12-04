@@ -67,18 +67,23 @@ TEST_CASE("deterministic by seed") {
 }
 
 TEST_CASE("settings priors stay in range") {
+  double ticks = 0;
   for (uint64_t seed = 1; seed <= 5000; ++seed) {
     GameSettings g = sample_settings(seed);
-    CHECK(g.playing_ticks >= 30);
-    CHECK(g.playing_ticks <= 600);
-    CHECK(g.n_teams >= 6);
-    CHECK(g.n_teams <= 20);
-    CHECK(g.demand_per_customer >= 1.0);
-    CHECK(g.demand_per_customer <= 2.2);
+    CHECK(g.playing_ticks >= 450);   // organizers: "around 500"
+    CHECK(g.playing_ticks <= 550);
+    CHECK(g.n_teams == 20);
+    CHECK(g.max_stores_per_team == 2);
+    CHECK(g.demand_per_customer >= 0.8);
+    CHECK(g.demand_per_customer <= 2.5);
     CHECK(g.elasticity_k >= 2.0);
-    CHECK(g.elasticity_k <= 4.0);
-    CHECK(g.max_stores_per_team >= 1);
+    CHECK(g.elasticity_k <= 4.5);
+    CHECK(g.cancel_penalty_pct >= 0);
+    CHECK(g.cancel_penalty_pct <= 60);
+    ticks += g.playing_ticks;
   }
+  CHECK(ticks / 5000 > 495);
+  CHECK(ticks / 5000 < 505);
 }
 
 TEST_CASE("two-zone stores get Default-sized shelves") {

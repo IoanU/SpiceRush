@@ -10,8 +10,8 @@
 // unit, 5 027 units/tick in total = population × 1.66 × 1.13).
 // The world is rejected and redrawn (Las Vegas) until every structural constraint holds.
 //
-// sample_settings: hidden game settings drawn from wide priors (Monte Carlo), so policies are tuned
-// for robustness instead of for the defaults.
+// sample_settings: hidden game settings drawn from normal priors around the known values (Monte Carlo),
+// so policies are tuned for robustness instead of for the defaults.
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -190,23 +190,18 @@ MapSpec generate_map(uint64_t seed, int players, int stores_per_player) {
 
 GameSettings sample_settings(uint64_t seed) {
   std::mt19937_64 rng(seed ^ 0xD1B54A32D192ED03ull);
-  std::uniform_real_distribution<double> U(0.0, 1.0);
-  auto pick = [&](std::initializer_list<int> xs) { return *(xs.begin() + rng() % xs.size()); };
   GameSettings g;
-  // organizers 2026-12-04: playing phase "around 500" ticks (team/ORGANIZER_FACTS.md) -> weight the long tail
-  g.playing_ticks = pick({30, 40, 50, 50, 60, 70, 80, 100, 120, 150, 200, 300, 400, 500, 500, 600});
-  (void)(rng() % 15);  // was 6–20 teams; competition day: 20 teams on a 40-store map (draw kept)
+  // Stated for competition day (docs/RULES_UPDATE.md R1-R3, team/ORGANIZER_FACTS.md): 20 teams, at most 2
+  // stores each, SEQUENTIAL auction, a playing phase of "around 500" ticks. Everything else is not stated,
+  // so it is a normal prior centred on the server default (docs/GAME_MANUAL.md).
+  g.playing_ticks = static_cast<int>(std::lround(normal(rng, 500, 25, 450, 550)));
   g.n_teams = 20;
-  // docs/RULES_UPDATE.md: R2 max 2 stores per team, R1 SEQUENTIAL only. The old random draws are kept
-  // so every other setting sampled for a given seed stays the same as before the rule change.
-  (void)pick({1, 2, 2, 2, 3});
   g.max_stores_per_team = 2;
-  (void)U(rng);
   g.auction = AuctionStrategy::Sequential;
-  g.demand_per_customer = std::round((1.0 + U(rng) * 1.2) * 100) / 100;  // 1.0–2.2
-  g.elasticity_k = std::round((2.0 + U(rng) * 2.0) * 100) / 100;         // 2–4
-  g.cancel_penalty_pct = pick({10, 20, 20, 30, 35, 50});
-  g.initial_rating = std::round((2.5 + U(rng) * 1.0) * 10) / 10;         // 2.5–3.5
+  g.demand_per_customer = std::round(normal(rng, 1.5, 0.25, 0.8, 2.5) * 100) / 100;
+  g.elasticity_k = std::round(normal(rng, 3.0, 0.4, 2.0, 4.5) * 100) / 100;
+  g.cancel_penalty_pct = static_cast<int>(std::lround(normal(rng, 20, 8, 0, 60)));
+  g.initial_rating = std::round(normal(rng, 3.0, 0.3, 2.0, 4.0) * 10) / 10;
   return g;
 }
 
