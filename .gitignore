@@ -32,3 +32,4 @@ data/
 engine/build/
 deploy/aws/server.env
 *.pem
+.claude/worktrees/
