@@ -89,6 +89,24 @@ class BaselinePolicy : public Policy {
     bool active;
   };
   struct Pending { int store_id, supplier_id, qty, last; };
+  // ---- extension points (P2/P3 override pricing; defaults = the Python champion)
+  struct PriceCtx {
+    const TickObs* o;
+    int si;                    // store index
+    const StoreObs* so;
+    const std::vector<int64_t>& customers;  // per zone, next shopping (exact)
+    const std::vector<int64_t>& pools;      // customers x dpc
+    int64_t stock_next;        // stock at the next shopping
+    bool final_tick;
+    double unit_value;         // value of an unsold unit (min supplier price on the final tick)
+    double unit_cost;          // replacement cost per unit
+    int ideal;                 // myopic unconstrained optimum
+    double aw;                 // average listed supplier price
+    int T;                     // planned game length
+  };
+  virtual int tick_price(const PriceCtx& c);                    // price for the next shopping
+  virtual int supply_price(const PriceCtx& c, int price) const;  // price the supply target assumes
+  virtual void on_observe(const TickObs&) {}                    // after the learners, every tick
   bool trick_applies(const LiveC& c) const;
   int planned_last_delivery(const LiveC& c) const { return trick_applies(c) ? c.end_tick - 1 : c.end_tick; }
   std::vector<int64_t> my_customers(const TickObs& o, int store_index) const;

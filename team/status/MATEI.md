@@ -31,3 +31,9 @@ Format: `HH:MM — done / next / SIGNAL ... / CLAIM B<n> / DONE B<n> <commit>`
 12:49 — DONE M3a 791118c
 12:49 — SIGNAL POLICY_READY auction_a1 791118c (params: baseline keys + a1_haircut, a1_wait, a1_wc_cycles)
 12:49 — SIGNAL CANDIDATE auction_a1 {} median x1.12-1.18 held-out sim, p10 0.83-0.87 (fails 0.97) -> referee I1 should judge; haircut 0.35 stronger, goes to M7
+13:01 — START M3c pricing P2 MPC
+13:01 — NOTE M3c P2 = per store, simulate the rest of the game (40 ticks + terminal) for (next-shopping price p0, steady price p): customer split by rating, learned dpc/k, fulfilment + sales-weighted price rating terms; rival zone average price inferred from OUR rating changes (term -> avg = p/(1-term/0.05)); falls back to P1 with no rival, while exploring, empty shelf, or short cash
+13:01 — NOTE M3c held-out paired: P2 vs P1 median 1.000/1.001 (zoo/self); A1+P2 vs A1 0.999/1.000. With ratings x5 (rating_delta_scale 0.25): 1.004/1.006 if P2 assumes default, 1.004/1.035 (mean 1.048) if it knows the scale -> myopic P1 is near-optimal under default constants; the rating channel only pays if strong AND known (online scale learning = follow-up)
+13:01 — NOTE M3c bug class found: LIQUIDITY TRAP — thin margins + prepaid supply -> cash stuck at cash_buffer, no stock, no revenue for the rest of the game (P2 g180 final 2k vs 103k; baseline seat in g354 too, 5k). P2 cash guard added; A1 working-capital cap keeps teams out of it. Python champion is exposed too -> candidate card (rescue rule)
+13:01 — NOTE M3c baseline refactor: virtual tick_price / supply_price / on_observe hooks (parity test still exact); A1 class exposed (auction_analytic.hpp) so pricing/supply variants stack on it via a1_enabled; compare.py --override for hidden-setting sensitivity
+13:01 — FIG M3c docs/results/M3c/p2_vs_p1.png MPC pricing vs myopic: held-out median and worst-decile ratios under default and 5x rating sensitivity

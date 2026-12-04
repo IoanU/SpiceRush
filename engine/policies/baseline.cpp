@@ -441,6 +441,23 @@ void BaselinePolicy::plan_supply(const TickObs& o, int si, int t, int64_t target
   }
 }
 
+int BaselinePolicy::tick_price(const PriceCtx& c) {
+  int price;
+  if (p_.fixed_price_frac > 0) {
+    price = std::max(1, static_cast<int>(p_.fixed_price_frac * reservation_price(c.aw, k_)));
+  } else if (c.stock_next > 0) {
+    price = choose_price(c.pools, c.stock_next, true, c.unit_value, c.aw);
+    if (!c.final_tick) price = explore(price);
+  } else {
+    price = p_.hold_price_until_stock ? kHoldPrice : c.ideal;
+  }
+  return price;
+}
+
+int BaselinePolicy::supply_price(const PriceCtx& c, int price) const {
+  return p_.fixed_price_frac > 0 ? price : c.ideal;
+}
+
 void BaselinePolicy::on_tick(const TickObs& o, TickAction& out) {
   index_map(o.map);
   const MapSpec& m = *o.map;
@@ -458,6 +475,7 @@ void BaselinePolicy::on_tick(const TickObs& o, TickAction& out) {
   pending_.clear();
   if (m.suppliers.empty()) return;
   learn_from_tick(o);
+  on_observe(o);
   const int T = horizon_.plan_T();
   // cancel: the cancel trick on ACTIVE contracts, and QUEUED ones stuck for 2 activations
   for (const auto& c : live_) {
@@ -493,22 +511,14 @@ void BaselinePolicy::on_tick(const TickObs& o, TickAction& out) {
     const double uc = unit_cost(m);
     const double unit_value = final_tick ? static_cast<double>(min_price) : uc;
     const int ideal = choose_price(pools, 0, false, uc, aw);
-    int price;
-    const bool fixed = p_.fixed_price_frac > 0;
-    if (fixed) {
-      price = std::max(1, static_cast<int>(p_.fixed_price_frac * reservation_price(aw, k_)));
-    } else if (stock_next > 0) {
-      price = choose_price(pools, stock_next, true, unit_value, aw);
-      if (!final_tick) price = explore(price);
-    } else {
-      price = p_.hold_price_until_stock ? kHoldPrice : ideal;
-    }
+    const PriceCtx pc{&o, si, &so, customers, pools, stock_next, final_tick, unit_value, uc, ideal, aw, T};
+    int price = tick_price(pc);
     price = std::max(1, std::min(kHoldPrice, price));
     if (so.price != price) out.prices.push_back({so.store_id, price});
     pending_obs_.push_back({so.store_id, {price, stock_next, customers}});
     // --- supply for ticks >= t+2 (expected sales + buffer, minus the expected carry-over)
     if (t + 2 > T) continue;
-    const int64_t sales = willing(pools, fixed ? price : ideal, aw);
+    const int64_t sales = willing(pools, supply_price(pc, price), aw);
     const double buffer = p_.stock_buffer_frac * static_cast<double>(sales);
     const double carry = std::max(0.0, static_cast<double>(stock_next - willing(pools, price, aw)));
     const double want = std::max(0.0, static_cast<double>(sales) + buffer - carry);

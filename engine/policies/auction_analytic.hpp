@@ -1,11 +1,40 @@
+// M3a auction A1 (see auction_analytic.cpp). Exposed so pricing/supply variants can stack on it:
+// every A1-derived policy accepts a1_enabled (false = the baseline valuation).
 #pragma once
 #include <memory>
 #include <string>
+#include <utility>
+#include <vector>
 
-#include "spice/api.hpp"
+#include "baseline.hpp"
+#include "json.hpp"
 
 namespace spice {
-// "auction_a1": baseline + analytic/portfolio/scarcity store valuation (M3a). Params = baseline
-// keys + a1_haircut (default 0.5), a1_wait (default 0).
+
+struct A1Params {
+  bool enabled = true;
+  double haircut = 0.5;
+  double wait = 0.0;
+  double wc_cycles = 1.0;  // keep cash to prepay this many full contract cycles for the store
+  // removes the a1_* keys from j (the rest are baseline params); A1 on -> batch-aware guard on
+  static A1Params take(nlohmann::json& j);
+};
+
+class AuctionA1Policy : public BaselinePolicy {
+ public:
+  AuctionA1Policy(BaselineParams bp, A1Params a) : BaselinePolicy(bp), a_(a) {}
+  const char* name() const override { return "auction_a1"; }
+  void explain(std::vector<std::pair<std::string, double>>& out) const override;
+
+ protected:
+  double store_value(const AuctionObs& o, int si) const override;
+  A1Params a_;
+
+ private:
+  mutable double last_gain_ = 0, last_own_ = 0, last_q_ = 0, last_val_ = 0;
+};
+
+// "auction_a1": params = baseline keys + a1_enabled, a1_haircut, a1_wait, a1_wc_cycles
 std::unique_ptr<Policy> make_auction_a1(const std::string& params_json);
-}
+
+}  // namespace spice

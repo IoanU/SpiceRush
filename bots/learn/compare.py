@@ -31,11 +31,15 @@ FIELDS = {
 N_SUBJECT = 2
 
 
+OVERRIDE: dict = {}  # --override: fixed hidden settings on top of the sampled ones (sensitivity runs)
+
+
 def _settings(g: int) -> dict:
     st = engine.eval_kernel({"op": "sample_settings", "seed": g})
     s = {k: st[k] for k in ("playing_ticks", "max_stores_per_team", "demand_per_customer", "elasticity_k",
                             "cancel_penalty_pct", "initial_rating")}
     s["auction"] = "ZONE_PARALLEL" if st["zone_parallel"] else "SEQUENTIAL"
+    s.update(OVERRIDE)
     return s
 
 
@@ -43,7 +47,9 @@ def _map(g: int, players: int):
     return "default" if g % 4 == 0 else engine.eval_kernel({"op": "generate_map", "seed": g, "players": players})
 
 
-def play_pair(g: int, field: str, cand: dict, base: dict) -> dict:
+def play_pair(g: int, field: str, cand: dict, base: dict, override: dict | None = None) -> dict:
+    OVERRIDE.clear()
+    OVERRIDE.update(override or {})
     others = FIELDS[field]
     n = len(others) + N_SUBJECT
     rng = random.Random(7919 * g + sorted(FIELDS).index(field))  # deterministic (no str hash)
@@ -62,11 +68,12 @@ def play_pair(g: int, field: str, cand: dict, base: dict) -> dict:
     return out
 
 
-def run(cand: dict, base: dict, games: int, fields: list[str], workers: int, start: int = 0) -> list[dict]:
+def run(cand: dict, base: dict, games: int, fields: list[str], workers: int, start: int = 0,
+        override: dict | None = None) -> list[dict]:
     jobs = [(g, f) for f in fields for g in range(start, start + games)]
     with ProcessPoolExecutor(max_workers=workers) as ex:
         return list(ex.map(play_pair, [j[0] for j in jobs], [j[1] for j in jobs], [cand] * len(jobs),
-                           [base] * len(jobs), chunksize=8))
+                           [base] * len(jobs), [override] * len(jobs), chunksize=8))
 
 
 def metrics(rows: list[dict]) -> dict:
@@ -109,10 +116,12 @@ def main() -> None:
     ap.add_argument("--games", type=int, default=400)
     ap.add_argument("--fields", default="zoo,self")
     ap.add_argument("--workers", type=int, default=max(1, (os.cpu_count() or 2) - 2))
+    ap.add_argument("--override", default=None, help='hidden settings JSON, e.g. {"rating_delta_scale": 0.25}')
     ap.add_argument("--out", type=Path, default=None)
     a = ap.parse_args()
     cand, base = spec(a.cand, a.params), spec(a.base, a.base_params)
-    rows = run(cand, base, a.games, a.fields.split(","), a.workers)
+    rows = run(cand, base, a.games, a.fields.split(","), a.workers,
+               override=json.loads(a.override) if a.override else None)
     rep = report(rows)
     for k, m in rep.items():
         print(f"{k:14s} n={m['n']:4d} median {m['median_ratio']:.3f} mean {m['mean_ratio']:.3f} "

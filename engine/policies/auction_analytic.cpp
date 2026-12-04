@@ -22,125 +22,113 @@
 #include "json.hpp"
 
 namespace spice {
-namespace {
-using nlohmann::json;
 using namespace spice::pol;
 
-struct A1Params {
-  double haircut = 0.5;
-  double wait = 0.0;
-  double wc_cycles = 1.0;  // keep cash to prepay this many full contract cycles for the store
-};
+void AuctionA1Policy::explain(std::vector<std::pair<std::string, double>>& out) const {
+  BaselinePolicy::explain(out);
+  out.push_back({"a1_gain_customers", last_gain_});
+  out.push_back({"a1_own_customers", last_own_});
+  out.push_back({"a1_q", last_q_});
+  out.push_back({"a1_value", last_val_});
+}
 
-class AuctionA1Policy final : public BaselinePolicy {
- public:
-  AuctionA1Policy(BaselineParams bp, A1Params a) : BaselinePolicy(bp), a_(a) {}
-  const char* name() const override { return "auction_a1"; }
-
-  void explain(std::vector<std::pair<std::string, double>>& out) const override {
-    BaselinePolicy::explain(out);
-    out.push_back({"a1_gain_customers", last_gain_});
-    out.push_back({"a1_own_customers", last_own_});
-    out.push_back({"a1_q", last_q_});
-    out.push_back({"a1_value", last_val_});
+A1Params A1Params::take(nlohmann::json& j) {
+  A1Params a;
+  for (const char* k : {"a1_enabled", "a1_haircut", "a1_wait", "a1_wc_cycles"}) {
+    if (!j.contains(k)) continue;
+    const std::string key = k;
+    if (key == "a1_enabled") a.enabled = j[k].get<bool>();
+    if (key == "a1_haircut") a.haircut = j[k].get<double>();
+    if (key == "a1_wait") a.wait = j[k].get<double>();
+    if (key == "a1_wc_cycles") a.wc_cycles = j[k].get<double>();
+    j.erase(k);
   }
+  if (a.enabled && !j.contains("must_win_batch_aware")) j["must_win_batch_aware"] = true;
+  return a;
+}
 
- protected:
-  double store_value(const AuctionObs& o, int si) const override {
-    const MapSpec& m = *o.map;
-    const StoreSpec& st = m.stores[si];
-    if (st.zones.empty()) return BaselinePolicy::store_value(o, si);  // nothing known: baseline
-    const double R = reservation_price(avg_w(m), k_);
-    const double c = unit_cost(m);
-    if (R <= c) return 0.0;
-    const int ns = static_cast<int>(m.stores.size());
-    // scarcity: remaining slots over remaining (not yet auctioned) stores
-    std::vector<int> owned_by(std::max(1, o.n_teams), 0);
-    int remaining = 0;
-    for (int j = 0; j < ns; ++j) {
-      const int w = j < static_cast<int>(o.closed_winner.size()) ? o.closed_winner[j] : -2;
-      if (w >= 0 && w < static_cast<int>(owned_by.size())) ++owned_by[w];
-      if (w == -2) ++remaining;
-    }
-    int slots = 0;
-    for (int t = 0; t < static_cast<int>(owned_by.size()); ++t)
-      slots += std::max(0, o.max_stores_per_team - owned_by[t]);
-    const double q = remaining > 0 ? std::min(1.0, static_cast<double>(slots) / remaining) : 1.0;
-    // average stores per zone when the topology is not fully known
-    const double avg_members = m.zones.empty() ? 3.0 : std::max(1.0, static_cast<double>(ns) / m.zones.size());
-    double own = 0.0, gain = 0.0;
-    for (int zid : st.zones) {
-      auto zp = zone_pop_.find(zid);
-      if (zp == zone_pop_.end()) continue;
-      double others = 0.0;
-      int mine = 0;
-      auto zm = zone_members_.find(zid);
-      if (topology_complete_ && zm != zone_members_.end()) {
+double AuctionA1Policy::store_value(const AuctionObs& o, int si) const {
+if (!a_.enabled) return BaselinePolicy::store_value(o, si);
+  const MapSpec& m = *o.map;
+  const StoreSpec& st = m.stores[si];
+  if (st.zones.empty()) return BaselinePolicy::store_value(o, si);  // nothing known: baseline
+  const double R = reservation_price(avg_w(m), k_);
+  const double c = unit_cost(m);
+  if (R <= c) return 0.0;
+  const int ns = static_cast<int>(m.stores.size());
+  // scarcity: remaining slots over remaining (not yet auctioned) stores
+  std::vector<int> owned_by(std::max(1, o.n_teams), 0);
+  int remaining = 0;
+  for (int j = 0; j < ns; ++j) {
+    const int w = j < static_cast<int>(o.closed_winner.size()) ? o.closed_winner[j] : -2;
+    if (w >= 0 && w < static_cast<int>(owned_by.size())) ++owned_by[w];
+    if (w == -2) ++remaining;
+  }
+  int slots = 0;
+  for (int t = 0; t < static_cast<int>(owned_by.size()); ++t)
+    slots += std::max(0, o.max_stores_per_team - owned_by[t]);
+  const double q = remaining > 0 ? std::min(1.0, static_cast<double>(slots) / remaining) : 1.0;
+  // average stores per zone when the topology is not fully known
+  const double avg_members = m.zones.empty() ? 3.0 : std::max(1.0, static_cast<double>(ns) / m.zones.size());
+  double own = 0.0, gain = 0.0;
+  for (int zid : st.zones) {
+    auto zp = zone_pop_.find(zid);
+    if (zp == zone_pop_.end()) continue;
+    double others = 0.0;
+    int mine = 0;
+    auto zm = zone_members_.find(zid);
+    if (topology_complete_ && zm != zone_members_.end()) {
+      for (int j : zm->second) {
+        if (j == si) continue;
+        const int w = j < static_cast<int>(o.closed_winner.size()) ? o.closed_winner[j] : -2;
+        if (w == o.my_team) ++mine;
+        else if (w >= 0) others += 1.0;
+        else if (w == -2) others += q;
+      }
+    } else {
+      int known = 0;  // stores already known to serve z (auction events so far)
+      if (zm != zone_members_.end())
         for (int j : zm->second) {
           if (j == si) continue;
+          ++known;
           const int w = j < static_cast<int>(o.closed_winner.size()) ? o.closed_winner[j] : -2;
           if (w == o.my_team) ++mine;
           else if (w >= 0) others += 1.0;
           else if (w == -2) others += q;
         }
-      } else {
-        int known = 0;  // stores already known to serve z (auction events so far)
-        if (zm != zone_members_.end())
-          for (int j : zm->second) {
-            if (j == si) continue;
-            ++known;
-            const int w = j < static_cast<int>(o.closed_winner.size()) ? o.closed_winner[j] : -2;
-            if (w == o.my_team) ++mine;
-            else if (w >= 0) others += 1.0;
-            else if (w == -2) others += q;
-          }
-        others += std::max(0.0, avg_members - 1 - known) * q;
-      }
-      const double pop = zp->second;
-      own += pop / (1.0 + mine + others);
-      const double with = pop * (mine + 1) / (mine + 1 + others);
-      const double without = mine > 0 ? pop * mine / (mine + others) : 0.0;
-      gain += with - without;
+      others += std::max(0.0, avg_members - 1 - known) * q;
     }
-    last_own_ = own;
-    last_gain_ = gain;
-    last_q_ = q;
-    if (own <= 0) return 0.0;
-    const double pool = own * dpc_;
-    const int shelf = st.shelf_capacity;
-    double units = pool * (R - c) / (2 * R);
-    double price = (R + c) / 2;
-    if (units > shelf && shelf > 0) {
-      units = shelf;
-      price = R * (1 - shelf / pool);
-    }
-    const double per_tick = std::max(0.0, (price - c) * units) * (gain / own);
-    double v = per_tick * std::max(0, horizon_.plan_T() - 2) * a_.haircut * (1 - a_.wait * (1 - q));
-    // working capital: a store we cannot stock is worth little — never bid into the cash the
-    // store needs to prepay its supply (units x unit cost x contract length)
-    const double wc = a_.wc_cycles * c * units * contract_cap();
-    v = std::min(v, static_cast<double>(o.cash - p_.reserve_cash) - wc);
-    last_val_ = v;
-    return std::max(0.0, v);
+    const double pop = zp->second;
+    own += pop / (1.0 + mine + others);
+    const double with = pop * (mine + 1) / (mine + 1 + others);
+    const double without = mine > 0 ? pop * mine / (mine + others) : 0.0;
+    gain += with - without;
   }
-
- private:
-  A1Params a_;
-  mutable double last_gain_ = 0, last_own_ = 0, last_q_ = 0, last_val_ = 0;
-};
-}  // namespace
+  last_own_ = own;
+  last_gain_ = gain;
+  last_q_ = q;
+  if (own <= 0) return 0.0;
+  const double pool = own * dpc_;
+  const int shelf = st.shelf_capacity;
+  double units = pool * (R - c) / (2 * R);
+  double price = (R + c) / 2;
+  if (units > shelf && shelf > 0) {
+    units = shelf;
+    price = R * (1 - shelf / pool);
+  }
+  const double per_tick = std::max(0.0, (price - c) * units) * (gain / own);
+  double v = per_tick * std::max(0, horizon_.plan_T() - 2) * a_.haircut * (1 - a_.wait * (1 - q));
+  // working capital: a store we cannot stock is worth little — never bid into the cash the
+  // store needs to prepay its supply (units x unit cost x contract length)
+  const double wc = a_.wc_cycles * c * units * contract_cap();
+  v = std::min(v, static_cast<double>(o.cash - p_.reserve_cash) - wc);
+  last_val_ = v;
+  return std::max(0.0, v);
+}
 
 std::unique_ptr<Policy> make_auction_a1(const std::string& params_json) {
-  json j = json::parse(params_json.empty() ? "{}" : params_json);
-  A1Params a;
-  json rest = json::object();
-  for (auto it = j.begin(); it != j.end(); ++it) {
-    if (it.key() == "a1_haircut") a.haircut = it.value().get<double>();
-    else if (it.key() == "a1_wait") a.wait = it.value().get<double>();
-    else if (it.key() == "a1_wc_cycles") a.wc_cycles = it.value().get<double>();
-    else rest[it.key()] = it.value();
-  }
-  if (!rest.contains("must_win_batch_aware")) rest["must_win_batch_aware"] = true;  // A1 default: fixed guard
-  return std::make_unique<AuctionA1Policy>(BaselineParams::from_json(rest.dump()), a);
+  auto j = nlohmann::json::parse(params_json.empty() ? "{}" : params_json);
+  const A1Params a = A1Params::take(j);
+  return std::make_unique<AuctionA1Policy>(BaselineParams::from_json(j.dump()), a);
 }
 }  // namespace spice

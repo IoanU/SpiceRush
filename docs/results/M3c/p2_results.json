@@ -1,0 +1,11 @@
+{
+ "note": "paired CRN, held-out games (game % 10 >= 7), 120 (400-game runs) or 90 (300-game runs) per field; rating_delta_scale default 0.05",
+ "scenarios": {
+  "P2 vs P1 (default rating constants)": {"base": "baseline", "zoo": {"median": 1.000, "p10": 0.976, "mean": 1.000}, "self": {"median": 1.001, "p10": 0.968, "mean": 1.019}},
+  "A1+P2 vs A1 (default constants)": {"base": "auction_a1", "zoo": {"median": 0.999, "p10": 0.969, "mean": 0.994}, "self": {"median": 1.000, "p10": 0.972, "mean": 0.998}},
+  "A1+P2 vs A1, ratings x5, P2 assumes default": {"base": "auction_a1", "override": {"rating_delta_scale": 0.25}, "zoo": {"median": 1.004, "p10": 0.980, "mean": 1.008}, "self": {"median": 1.006, "p10": 0.978, "mean": 1.015}},
+  "A1+P2 vs A1, ratings x5, P2 knows the scale": {"base": "auction_a1", "override": {"rating_delta_scale": 0.25}, "zoo": {"median": 1.004, "p10": 0.948, "mean": 1.012}, "self": {"median": 1.035, "p10": 0.964, "mean": 1.048}}
+ },
+ "finding": "Myopic pricing (P1) is near-optimal under the default rating constants: lowering the price to gain rating costs more margin than the extra customer share returns. P2 pays (+3.5% median vs a baseline field) only if ratings are ~5x more price-sensitive AND the scale is known.",
+ "bugs_found": ["liquidity trap: thin margins + prepaid supply -> cash stuck at the buffer, no stock, no revenue (P2 game 180; baseline too in game 354) -> P2 cash guard; A1 working-capital cap avoids entering the trap"]
+}
