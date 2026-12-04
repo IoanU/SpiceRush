@@ -1,0 +1,130 @@
+// C++ port of bots/spicebot/strategy/baseline.py (BaselineStrategy) — M1.
+// ADR-1: this is also the live C++ bot's strategy, so every decision must equal the Python
+// champion's on the same observations (bots/tests/test_pol_baseline_parity.py replays engine
+// games recorded with the "record" policy through the real Python strategy).
+// Sim/live differences handled here: the sim states one cap per round (no sniper; the live
+// runtime turns the cap into snipes), the contract cap is in TickObs from tick 0 (the Python
+// probes it at PLAYING start), and every order is assumed accepted (as the Python does).
+#pragma once
+#include <cstdint>
+#include <map>
+#include <set>
+#include <string>
+#include <utility>
+#include <vector>
+
+#include "estimate.hpp"
+#include "spice/api.hpp"
+
+namespace spice {
+
+struct BaselineParams {
+  // auction
+  double value_haircut = 0.5;
+  int64_t reserve_cash = 20000;
+  int must_win_rounds_left = 3;
+  double must_win_cap_frac = 0.6;
+  // live sniper timing (used by the live runtime, not by the policy itself)
+  double bid_increment_frac = 0.02;
+  double snipe_min_margin_ms = 30.0, snipe_max_margin_ms = 400.0, snipe_safety_ms = 25.0;
+  // pricing
+  int price_discount = 0;
+  // supply
+  bool use_cancel_trick = true;
+  int min_order_qty = 5;
+  int64_t cash_buffer = 2000;
+  int max_supplier_premium = 3;
+  double stock_buffer_frac = 0.1;
+  // online learning
+  int explore_ticks = 6;
+  double explore_delta_frac = 0.06;
+  bool hold_price_until_stock = false;
+  int reestimate_every = 5;
+  bool learn = true;
+  // priors (the hidden settings are unknown to players; same defaults as spicebot)
+  int prior_playing_ticks = 50;
+  int playing_ticks = 0;  // > 0 only if the organizers announce it
+  double prior_dpc = pol::kDefaultDpc, prior_k = pol::kDefaultK;
+  int prior_penalty_pct = pol::kDefaultPenaltyPct;
+  double max_contract_fraction = 0.1;
+
+  static BaselineParams from_json(const std::string& params_json);  // unknown keys -> throw
+};
+
+class BaselinePolicy : public Policy {
+ public:
+  explicit BaselinePolicy(BaselineParams p = {}) : p_(p) { reset(0, -1); }
+  const char* name() const override { return "baseline"; }
+  void reset(uint64_t seed, int team_index) override;
+  int64_t bid_cap(const AuctionObs& obs) override;
+  void on_tick(const TickObs& obs, TickAction& out) override;
+  void explain(std::vector<std::pair<std::string, double>>& out) const override;
+
+  // --- learned / believed settings (tests + explain)
+  double dpc() const { return dpc_; }
+  double k() const { return k_; }
+  int penalty_pct() const { return pen_; }
+  bool penalty_known() const { return penalty_known_; }
+  int plan_T() const { return horizon_.plan_T(); }
+  const BaselineParams& params() const { return p_; }
+
+ protected:
+  // valuation helpers (exposed to subclasses: A1/P1/S1 variants reuse them)
+  double avg_w(const MapSpec& m) const;
+  int contract_cap() const;
+  bool trick_enabled(int d) const;
+  double unit_cost(const MapSpec& m) const;
+  double store_value(const AuctionObs& o, int store_index) const;
+  int64_t single_cap(const AuctionObs& o, int store_index) const;
+
+  struct LiveC {  // live contract as the Python sees it (end = submitted + duration)
+    int64_t id;
+    int supplier_id, store_id, qty, offered_price, duration, start_tick, end_tick;
+    bool active;
+  };
+  struct Pending { int store_id, supplier_id, qty, last; };
+  bool trick_applies(const LiveC& c) const;
+  int planned_last_delivery(const LiveC& c) const { return trick_applies(c) ? c.end_tick - 1 : c.end_tick; }
+  std::vector<int64_t> my_customers(const TickObs& o, int store_index) const;
+  int64_t willing(const std::vector<int64_t>& pools, int price, double aw) const;
+  int choose_price(const std::vector<int64_t>& pools, int64_t stock, bool capped, double unit_value, double aw) const;
+  int explore(int price);
+  void learn_from_tick(const TickObs& o);
+  void plan_supply(const TickObs& o, int store_index, int t, int64_t target, TickAction& out);
+  int coverage(int store_id, int x) const;
+
+  BaselineParams p_;
+  int team_ = -1;
+  // believed settings
+  double dpc_, k_;
+  int pen_;
+  bool penalty_known_ = false;
+  int cap_ = 0;  // contract cap from the obs (0 = unknown -> from the horizon belief)
+  pol::HorizonBelief horizon_;
+  // learning state
+  bool has_est_ = false;
+  pol::DemandEstimator est_{1.0, pol::kDefaultDpc, pol::kDefaultK};
+  bool demand_confident_ = false;
+  struct PendObs { int price; int64_t stock; std::vector<int64_t> customers; };
+  std::vector<std::pair<int, PendObs>> pending_obs_;  // store id -> prediction, insertion order
+  int pending_obs_tick_ = -1000;
+  bool has_prev_rev_ = false;
+  int64_t prev_revenue_ = 0;
+  int explore_count_ = 0;
+  // supply state
+  std::map<int, int> supplier_premium_;
+  std::set<int64_t> cancelled_;
+  std::vector<LiveC> live_;
+  std::vector<Pending> pending_;
+  int64_t cash_ = 0;  // balance as tracked during this tick (orders debit it)
+  // map lookups (rebuilt when the map changes)
+  void index_map(const MapSpec* m);
+  const MapSpec* map_ = nullptr;
+  std::map<int, int> store_idx_, zone_pop_, zone_id_rank_;
+  std::map<int, std::vector<int>> zone_members_;  // zone id -> store indices (store id order)
+  bool topology_complete_ = false;
+  // explain
+  double last_value_ = 0, last_cap_ = 0;
+};
+
+}  // namespace spice

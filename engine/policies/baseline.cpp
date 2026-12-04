@@ -1,0 +1,479 @@
+// C++ port of bots/spicebot/strategy/baseline.py — see baseline.hpp. Line-by-line mirror of the
+// Python (same iteration orders and float expressions) so decisions are identical.
+#include "baseline.hpp"
+
+#include <algorithm>
+#include <cmath>
+#include <stdexcept>
+
+#include "json.hpp"
+
+namespace spice {
+using namespace spice::pol;
+
+namespace {
+// Python floor division for possibly negative numerators
+int64_t floordiv(int64_t a, int64_t b) {
+  int64_t q = a / b;
+  if ((a % b != 0) && ((a < 0) != (b < 0))) --q;
+  return q;
+}
+constexpr int kHoldPrice = 1000000;
+}  // namespace
+
+BaselineParams BaselineParams::from_json(const std::string& params_json) {
+  BaselineParams p;
+  const auto j = nlohmann::json::parse(params_json.empty() ? "{}" : params_json);
+  if (!j.is_object()) throw std::invalid_argument("baseline params must be a JSON object");
+  for (auto it = j.begin(); it != j.end(); ++it) {
+    const std::string& k = it.key();
+    const auto& v = it.value();
+#define SP_F(name) else if (k == #name) v.get_to(p.name);
+    if (false) {
+    }
+    SP_F(value_haircut) SP_F(reserve_cash) SP_F(must_win_rounds_left) SP_F(must_win_cap_frac)
+    SP_F(bid_increment_frac) SP_F(snipe_min_margin_ms) SP_F(snipe_max_margin_ms) SP_F(snipe_safety_ms)
+    SP_F(price_discount) SP_F(use_cancel_trick) SP_F(min_order_qty) SP_F(cash_buffer)
+    SP_F(max_supplier_premium) SP_F(stock_buffer_frac) SP_F(explore_ticks) SP_F(explore_delta_frac)
+    SP_F(hold_price_until_stock) SP_F(reestimate_every) SP_F(learn) SP_F(prior_playing_ticks)
+    SP_F(playing_ticks) SP_F(prior_dpc) SP_F(prior_k) SP_F(prior_penalty_pct) SP_F(max_contract_fraction)
+    else throw std::invalid_argument("unknown baseline param: " + k);
+#undef SP_F
+  }
+  return p;
+}
+
+void BaselinePolicy::reset(uint64_t, int team_index) {
+  team_ = team_index;
+  dpc_ = p_.prior_dpc;
+  k_ = p_.prior_k;
+  pen_ = p_.prior_penalty_pct;
+  penalty_known_ = false;
+  cap_ = 0;
+  horizon_ = pol::HorizonBelief{};
+  horizon_.prior = p_.prior_playing_ticks;
+  horizon_.exact = p_.playing_ticks;
+  horizon_.fraction = p_.max_contract_fraction;
+  has_est_ = false;
+  demand_confident_ = false;
+  pending_obs_.clear();
+  pending_obs_tick_ = -1000;
+  has_prev_rev_ = false;
+  prev_revenue_ = 0;
+  explore_count_ = 0;
+  supplier_premium_.clear();
+  cancelled_.clear();
+  live_.clear();
+  pending_.clear();
+  cash_ = 0;
+  map_ = nullptr;
+}
+
+void BaselinePolicy::index_map(const MapSpec* m) {
+  if (m == map_) return;
+  map_ = m;
+  store_idx_.clear();
+  zone_pop_.clear();
+  zone_id_rank_.clear();
+  zone_members_.clear();
+  if (!m) return;
+  for (size_t i = 0; i < m->zones.size(); ++i) zone_pop_[m->zones[i].id] = m->zones[i].population;
+  std::vector<std::pair<int, int>> by_id;  // (store id, index)
+  for (size_t i = 0; i < m->stores.size(); ++i) {
+    store_idx_[m->stores[i].id] = static_cast<int>(i);
+    by_id.push_back({m->stores[i].id, static_cast<int>(i)});
+  }
+  std::sort(by_id.begin(), by_id.end());
+  for (auto [sid, i] : by_id)
+    for (int z : m->stores[i].zones) zone_members_[z].push_back(i);
+  topology_complete_ = !m->stores.empty();
+  for (const auto& s : m->stores)
+    if (s.zones.empty()) topology_complete_ = false;
+}
+
+// ------------------------------------------------------------------ helpers
+double BaselinePolicy::avg_w(const MapSpec& m) const {
+  std::vector<int> prices;
+  for (const auto& s : m.suppliers) prices.push_back(s.price);
+  return average_wholesale(prices);
+}
+
+int BaselinePolicy::contract_cap() const {
+  return cap_ > 0 ? cap_ : max_contract_duration(horizon_.plan_T(), p_.max_contract_fraction);
+}
+
+bool BaselinePolicy::trick_enabled(int d) const {
+  if (d == 0) d = contract_cap();
+  if (!p_.use_cancel_trick || d < 3) return false;
+  const double keep = 1 - pen_ / 100.0;
+  return 2 * keep > static_cast<double>(d) / (d - 1);
+}
+
+double BaselinePolicy::unit_cost(const MapSpec& m) const {
+  if (m.suppliers.empty()) return 0.0;
+  int mn = m.suppliers[0].price;
+  for (const auto& s : m.suppliers) mn = std::min(mn, s.price);
+  const int d = contract_cap();
+  const double mult = trick_enabled(d) ? unit_cost_multiplier(d, d - 2, pen_)
+                      : d >= 2         ? unit_cost_multiplier(d, -1, pen_)
+                                       : 2.0;
+  return mn * mult;
+}
+
+// ------------------------------------------------------------------ AUCTION
+double BaselinePolicy::store_value(const AuctionObs& o, int si) const {
+  const MapSpec& m = *o.map;
+  const double R = reservation_price(avg_w(m), k_);
+  const double c = unit_cost(m);
+  if (R <= c) return 0.0;
+  // expected_pool (spicebot: max-demand units/tick before price elasticity)
+  const StoreSpec& st = m.stores[si];
+  const int n_stores = std::max<int>(1, static_cast<int>(m.stores.size()));
+  const int n_teams = std::max(1, o.n_teams ? o.n_teams : 8);
+  const double own_ratio = std::min(1.0, static_cast<double>(n_teams * o.max_stores_per_team) / n_stores);
+  double pool = 0.0;
+  if (st.zones.empty()) {
+    int64_t total_pop = 0;
+    for (const auto& z : m.zones) total_pop += z.population;
+    pool = static_cast<double>(total_pop) / n_stores / own_ratio * dpc_;
+  } else {
+    double avg_per_zone = 0.0;  // 0 = Python None
+    if (!topology_complete_) {
+      int64_t links = 0;
+      for (const auto& s : m.stores) links += static_cast<int64_t>(s.zones.size());
+      avg_per_zone = std::max(1.0, static_cast<double>(links) / std::max<size_t>(1, m.zones.size()));
+    }
+    for (int zid : st.zones) {
+      auto zp = zone_pop_.find(zid);
+      if (zp == zone_pop_.end()) continue;
+      auto zm = zone_members_.find(zid);
+      const bool has_members = zm != zone_members_.end() && !zm->second.empty();
+      const double members = topology_complete_ && has_members ? static_cast<double>(zm->second.size())
+                             : avg_per_zone != 0.0           ? avg_per_zone
+                                                             : 3.0;
+      const double owned_est = std::max(1.0, members * own_ratio);
+      pool += zp->second / owned_est;
+    }
+    pool = pool * dpc_;
+  }
+  const int shelf = st.shelf_capacity;
+  double units = pool * (R - c) / (2 * R);
+  double price = (R + c) / 2;
+  if (units > shelf) {
+    units = shelf;
+    price = R * (1 - shelf / pool);
+  }
+  const double per_tick = std::max(0.0, (price - c) * units);
+  return per_tick * std::max(0, horizon_.plan_T() - 2) * p_.value_haircut;
+}
+
+int64_t BaselinePolicy::single_cap(const AuctionObs& o, int si) const {
+  if (o.owned >= o.max_stores_per_team) return 0;
+  const double value = store_value(o, si);
+  const double spendable = static_cast<double>(o.cash - p_.reserve_cash);
+  double cap = std::min(value, spendable);
+  const int rounds_left = o.rounds_left + 1;  // spicebot counts the open round too
+  if (o.owned == 0 && rounds_left <= p_.must_win_rounds_left) cap = std::max(cap, spendable * p_.must_win_cap_frac);
+  return static_cast<int64_t>(std::max(0.0, cap));
+}
+
+int64_t BaselinePolicy::bid_cap(const AuctionObs& o) {
+  index_map(o.map);
+  if (o.open_rounds.size() <= 1) {
+    const int64_t cap = single_cap(o, o.store_index);
+    last_cap_ = static_cast<double>(cap);
+    return cap;
+  }
+  // ZONE_PARALLEL (spicebot feed_sniper): pursue at most `free slots` rounds, best surplus first,
+  // each cap limited by spendable cash. In the sim nobody leads yet (simultaneous caps).
+  const int64_t spendable = o.cash - p_.reserve_cash;
+  const int free_slots = o.max_stores_per_team - o.owned;
+  std::vector<std::pair<int64_t, int>> ranked;  // (cap, store index), open-round order
+  for (int si : o.open_rounds) ranked.push_back({std::min(single_cap(o, si), spendable), si});
+  std::stable_sort(ranked.begin(), ranked.end(), [](const auto& a, const auto& b) { return a.first > b.first; });
+  int pursued = 0;
+  int64_t mine = 0;
+  for (auto [cap, si] : ranked) {
+    if (pursued >= std::max(0, free_slots)) cap = 0;
+    else ++pursued;
+    if (si == o.store_index) mine = std::max<int64_t>(0, cap);
+  }
+  last_cap_ = static_cast<double>(mine);
+  return mine;
+}
+
+// ------------------------------------------------------------------ PLAYING
+std::vector<int64_t> BaselinePolicy::my_customers(const TickObs& o, int si) const {
+  const MapSpec& m = *o.map;
+  std::vector<int> zones = m.stores[si].zones;
+  std::sort(zones.begin(), zones.end());
+  std::vector<int64_t> out;
+  for (int zid : zones) {
+    auto zp = zone_pop_.find(zid);
+    if (zp == zone_pop_.end()) continue;
+    std::vector<int> members;
+    auto zm = zone_members_.find(zid);
+    if (zm != zone_members_.end())
+      for (int j : zm->second)
+        if (o.store_owner[j] >= 0) members.push_back(j);
+    if (std::find(members.begin(), members.end(), si) == members.end()) members.push_back(si);
+    std::vector<double> ratings;
+    for (int j : members) ratings.push_back(o.store_rating[j]);
+    const auto cust = split_customers(zp->second, ratings);
+    out.push_back(cust[std::find(members.begin(), members.end(), si) - members.begin()]);
+  }
+  return out;
+}
+
+int64_t BaselinePolicy::willing(const std::vector<int64_t>& pools, int price, double aw) const {
+  int64_t s = 0;
+  for (int64_t p : pools) s += willing_demand(p, price, aw, k_);
+  return s;
+}
+
+int BaselinePolicy::choose_price(const std::vector<int64_t>& pools, int64_t stock, bool capped, double unit_value,
+                                 double aw) const {
+  const double R = reservation_price(aw, k_);
+  int best = 1;
+  double best_val = -kInf;
+  const int hi = std::max(2, static_cast<int>(R));
+  for (int price = 1; price <= hi; ++price) {
+    const int64_t w = willing(pools, price, aw);
+    const int64_t sold = capped ? std::min(w, stock) : w;
+    const double val = (price - unit_value) * static_cast<double>(sold);
+    if (val > best_val) {
+      best = price;
+      best_val = val;
+    }
+  }
+  return std::max(1, best - p_.price_discount);
+}
+
+int BaselinePolicy::explore(int price) {
+  if (!p_.learn || explore_count_ >= p_.explore_ticks) return price;
+  const int delta = static_cast<int>(std::max<int64_t>(2, py_round(price * p_.explore_delta_frac)));
+  ++explore_count_;
+  return std::max(1, price + (explore_count_ % 2 ? delta : -delta));
+}
+
+bool BaselinePolicy::trick_applies(const LiveC& c) const {
+  if (!trick_enabled(c.duration)) return false;
+  if (c.end_tick > horizon_.plan_T() - 3) return false;
+  const int start = c.start_tick >= 0 ? c.start_tick : c.end_tick - c.duration + 1;
+  return c.duration - ((c.end_tick - 1) - start) >= 2;
+}
+
+void BaselinePolicy::learn_from_tick(const TickObs& o) {
+  const int t = o.tick;
+  horizon_.observe_tick(t);
+  if (!p_.learn) return;
+  const MapSpec& m = *o.map;
+  const bool has_rev = o.my_team >= 0 && o.my_team < static_cast<int>(o.team_revenue.size());
+  const int64_t rev = has_rev ? o.team_revenue[o.my_team] : 0;
+  if (!has_est_ && !m.suppliers.empty()) {
+    est_ = DemandEstimator(avg_w(m), dpc_, k_);
+    has_est_ = true;
+  }
+  // 1) sales observations, validated against the team's revenue delta
+  if (has_est_ && !pending_obs_.empty() && pending_obs_tick_ == t - 1 && has_rev && has_prev_rev_) {
+    std::vector<SalesObs> obs;
+    for (const auto& [sid, po] : pending_obs_) {
+      const StoreObs* so = nullptr;
+      for (const auto& s : o.my_stores)
+        if (s.store_id == sid) so = &s;
+      if (so == nullptr || po.stock <= 0) continue;
+      const int64_t sold = po.stock - so->inventory;
+      if (!(0 <= sold && sold <= po.stock)) {
+        obs.clear();
+        break;
+      }
+      obs.push_back({t, sid, po.price, po.customers, sold, so->inventory == 0});
+    }
+    std::vector<std::pair<int64_t, int64_t>> ps;
+    for (const auto& x : obs) ps.push_back({x.price, x.sold});
+    if (!obs.empty() && revenue_consistent(rev - prev_revenue_, ps)) {
+      for (const auto& x : obs) est_.add(x);
+      const int n = static_cast<int>(est_.size());
+      if (!demand_confident_ || n % p_.reestimate_every == 0) {
+        const DemandEstimate e = est_.estimate();
+        if (e.confident || e.n_exact == 0) {
+          dpc_ = e.dpc;
+          k_ = e.k;
+        }
+        demand_confident_ = e.confident;
+      }
+    }
+  }
+  if (has_rev) {
+    prev_revenue_ = rev;
+    has_prev_rev_ = true;
+  } else {
+    has_prev_rev_ = false;
+  }
+  pending_obs_.clear();
+  // 2) cancel penalty: score - cash - shelf*min price == sum of refunds(penalty)
+  if (!penalty_known_ && !live_.empty() && !m.suppliers.empty() && o.my_team >= 0 &&
+      o.my_team < static_cast<int>(o.team_score.size())) {
+    int64_t shelf = 0;
+    for (const auto& s : o.my_stores) shelf += s.inventory;
+    int mn = m.suppliers[0].price;
+    for (const auto& s : m.suppliers) mn = std::min(mn, s.price);
+    std::vector<LiveContract> lc;
+    for (const auto& c : live_) lc.push_back({c.offered_price, c.qty, c.duration, c.end_tick, c.start_tick});
+    const int pen = infer_penalty_percent(o.team_score[o.my_team], o.cash, shelf, mn, lc, t);
+    if (pen >= 0) {
+      pen_ = pen;
+      penalty_known_ = true;
+    }
+  }
+}
+
+int BaselinePolicy::coverage(int store_id, int x) const {
+  int q = 0;
+  for (const auto& c : live_) {
+    if (c.store_id != store_id || cancelled_.count(c.id)) continue;
+    if (x <= planned_last_delivery(c)) q += c.qty;
+  }
+  for (const auto& p : pending_)
+    if (p.store_id == store_id && x <= p.last) q += p.qty;
+  return q;
+}
+
+void BaselinePolicy::plan_supply(const TickObs& o, int si, int t, int64_t target, TickAction& out) {
+  const MapSpec& m = *o.map;
+  const int T = horizon_.plan_T();
+  const int store_id = m.stores[si].id;
+  const int minq = std::max(p_.min_order_qty, 1);
+  int64_t shortfall = target - coverage(store_id, t + 2);
+  if (shortfall < minq) return;
+  const int d = std::min(contract_cap(), T - t);
+  if (d < 2) return;
+  std::map<int, int64_t> reserved;
+  for (const auto& p : pending_) reserved[p.supplier_id] += p.qty;
+  auto premium = [&](int sid) {
+    auto f = supplier_premium_.find(sid);
+    return f == supplier_premium_.end() ? 0 : f->second;
+  };
+  std::vector<int> cand(m.suppliers.size());
+  for (size_t i = 0; i < cand.size(); ++i) cand[i] = static_cast<int>(i);
+  auto sup_free = [&](int i) {
+    const int used = i < static_cast<int>(o.supplier_used.size()) ? o.supplier_used[i] : 0;
+    return static_cast<int64_t>(m.suppliers[i].capacity) - used;
+  };
+  std::stable_sort(cand.begin(), cand.end(), [&](int a, int b) {
+    const int pa = m.suppliers[a].price + premium(m.suppliers[a].id);
+    const int pb = m.suppliers[b].price + premium(m.suppliers[b].id);
+    if (pa != pb) return pa < pb;
+    return sup_free(a) > sup_free(b);
+  });
+  for (int i : cand) {
+    const SupplierSpec& sp = m.suppliers[i];
+    const int64_t free = sup_free(i) - (reserved.count(sp.id) ? reserved[sp.id] : 0);
+    int64_t qty = std::min<int64_t>({shortfall, free, sp.capacity});
+    if (qty < minq) continue;
+    const int64_t offer = sp.price + premium(sp.id);
+    const int64_t cash = cash_ - p_.cash_buffer;
+    int dd = d;
+    while (dd >= 2 && offer * qty * dd > cash) --dd;
+    if (dd < 2) {
+      qty = offer > 0 ? floordiv(cash, offer * 2) : 0;
+      dd = 2;
+      if (qty < minq) return;
+    }
+    out.orders.push_back({sp.id, store_id, static_cast<int>(qty), static_cast<int>(offer), dd});
+    cash_ -= offer * qty * dd;
+    const int last = (trick_enabled(dd) && t + dd <= T - 3) ? t + dd - 1 : t + dd;
+    pending_.push_back({store_id, sp.id, static_cast<int>(qty), last});
+    shortfall -= qty;
+    if (shortfall < minq) return;
+  }
+}
+
+void BaselinePolicy::on_tick(const TickObs& o, TickAction& out) {
+  index_map(o.map);
+  const MapSpec& m = *o.map;
+  const int t = o.tick;
+  if (team_ < 0) team_ = o.my_team;
+  if (cap_ == 0 && o.max_contract_duration > 0) {  // spicebot probes the cap at PLAYING start
+    cap_ = o.max_contract_duration;
+    horizon_.set_cap(cap_);
+  }
+  live_.clear();
+  for (const auto& c : o.my_contracts)
+    live_.push_back({c.id, c.supplier_id, c.store_id, c.qty_per_tick, c.offered_price, c.duration,
+                     c.active ? c.start_tick : -1, c.submitted_tick + c.duration, c.active});
+  cash_ = o.cash;
+  pending_.clear();
+  if (m.suppliers.empty()) return;
+  learn_from_tick(o);
+  const int T = horizon_.plan_T();
+  // cancel: the cancel trick on ACTIVE contracts, and QUEUED ones stuck for 2 activations
+  for (const auto& c : live_) {
+    if (cancelled_.count(c.id)) continue;
+    bool cancel = false;
+    if (c.active && trick_applies(c) && t == c.end_tick - 1) {
+      cancel = true;
+    } else if (!c.active && t >= (c.end_tick - c.duration) + 2 && t < c.end_tick) {
+      cancel = true;
+      supplier_premium_[c.supplier_id] = std::min(p_.max_supplier_premium, supplier_premium_[c.supplier_id] + 1);
+    }
+    if (!cancel) continue;
+    out.cancel_ids.push_back(c.id);
+    cancelled_.insert(c.id);
+  }
+  int min_price = m.suppliers[0].price;
+  for (const auto& s : m.suppliers) min_price = std::min(min_price, s.price);
+  const double aw = avg_w(m);
+  for (const auto& so : o.my_stores) {
+    auto f = store_idx_.find(so.store_id);
+    if (f == store_idx_.end()) continue;
+    const int si = f->second;
+    const auto customers = my_customers(o, si);
+    if (customers.empty()) continue;
+    std::vector<int64_t> pools;
+    for (int64_t c : customers) pools.push_back(demand_pool(c, dpc_));
+    // --- price for the shopping of tick t+1
+    int64_t q = 0;
+    for (const auto& c : live_)
+      if (c.store_id == so.store_id && c.active && c.end_tick >= t + 1 && !cancelled_.count(c.id)) q += c.qty;
+    const int64_t stock_next = so.inventory + std::max<int64_t>(0, std::min<int64_t>(q, so.shelf_capacity - so.inventory));
+    const bool final_tick = t + 1 >= T;
+    const double uc = unit_cost(m);
+    const double unit_value = final_tick ? static_cast<double>(min_price) : uc;
+    const int ideal = choose_price(pools, 0, false, uc, aw);
+    int price;
+    if (stock_next > 0) {
+      price = choose_price(pools, stock_next, true, unit_value, aw);
+      if (!final_tick) price = explore(price);
+    } else {
+      price = p_.hold_price_until_stock ? kHoldPrice : ideal;
+    }
+    price = std::max(1, std::min(kHoldPrice, price));
+    if (so.price != price) out.prices.push_back({so.store_id, price});
+    pending_obs_.push_back({so.store_id, {price, stock_next, customers}});
+    // --- supply for ticks >= t+2 (expected sales + buffer, minus the expected carry-over)
+    if (t + 2 > T) continue;
+    const int64_t sales = willing(pools, ideal, aw);
+    const double buffer = p_.stock_buffer_frac * static_cast<double>(sales);
+    const double carry = std::max(0.0, static_cast<double>(stock_next - willing(pools, price, aw)));
+    const double want = std::max(0.0, static_cast<double>(sales) + buffer - carry);
+    const double shelf = static_cast<double>(so.shelf_capacity);
+    const int64_t target = py_round(std::min(shelf, want));
+    plan_supply(o, si, t, target, out);
+  }
+  pending_obs_tick_ = t;
+}
+
+void BaselinePolicy::explain(std::vector<std::pair<std::string, double>>& out) const {
+  out.push_back({"dpc", dpc_});
+  out.push_back({"k", k_});
+  out.push_back({"penalty_pct", static_cast<double>(pen_)});
+  out.push_back({"penalty_known", penalty_known_ ? 1.0 : 0.0});
+  out.push_back({"plan_T", static_cast<double>(horizon_.plan_T())});
+  out.push_back({"contract_cap", static_cast<double>(contract_cap())});
+  out.push_back({"last_bid_cap", last_cap_});
+  out.push_back({"demand_obs", static_cast<double>(est_.size())});
+  out.push_back({"demand_confident", demand_confident_ ? 1.0 : 0.0});
+}
+
+}  // namespace spice

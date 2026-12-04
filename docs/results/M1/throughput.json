@@ -1,0 +1,8 @@
+{
+ "games_per_s_incl_ctypes_json": {
+  "fixed \u00d78": 8992.294682692664,
+  "baseline \u00d78": 165.97704826025463,
+  "baseline \u00d74 + fixed \u00d74": 307.24876400620815
+ },
+ "note": "1 thread, Default map, 50 ticks, via spice_run_one (JSON + ctypes overhead included)"
+}

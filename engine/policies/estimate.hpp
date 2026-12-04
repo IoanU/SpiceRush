@@ -1,0 +1,282 @@
+// Online learners of the hidden game settings: exact C++ port of bots/spicebot/estimate.py.
+//   DemandEstimator  -> demandPerCustomer (dpc) and elasticity k from own sales
+//   infer_penalty    -> contractCancelPenaltyPercent from score - cash - shelf value
+//   HorizonBelief    -> playingTicks from the contract-cap probe + ticks seen
+#pragma once
+#include <cmath>
+#include <cstdint>
+#include <set>
+#include <utility>
+#include <vector>
+
+#include "pol_econ.hpp"
+
+namespace spice::pol {
+
+struct SalesObs {
+  int tick;
+  int store_id;
+  int price;
+  std::vector<int64_t> customers;  // per served zone (zone id order)
+  int64_t sold;
+  bool censored;  // sold out: willing >= sold
+};
+
+inline int64_t predict_willing(const std::vector<int64_t>& customers, int price, double dpc, double k, double avg_w) {
+  const double frac = willing_fraction(price, avg_w, k);
+  int64_t s = 0;
+  for (int64_t c : customers) s += java_round(static_cast<double>(demand_pool(c, dpc)) * frac);
+  return s;
+}
+
+struct DemandEstimate {
+  double dpc, k;
+  int n_exact, n_prices;
+  double rms;
+  bool confident;
+};
+
+class DemandEstimator {
+ public:
+  DemandEstimator(double avg_w, double prior_dpc, double prior_k, int max_obs = 60)
+      : avg_w_(avg_w), prior_dpc_(prior_dpc), prior_k_(prior_k), max_obs_(max_obs) {}
+
+  void add(const SalesObs& o) {
+    int64_t c = 0;
+    for (int64_t x : o.customers) c += x;
+    if (o.sold < 0 || c <= 0) return;
+    obs_.push_back(o);
+    if (static_cast<int>(obs_.size()) > max_obs_) obs_.erase(obs_.begin(), obs_.end() - max_obs_);
+  }
+  size_t size() const { return obs_.size(); }
+  const std::vector<SalesObs>& obs() const { return obs_; }
+
+  // bound: stop once the partial sum reaches it (every term is >= 0, callers only keep a strictly
+  // smaller loss, so the decision is unchanged — a pure speed-up)
+  double loss(double dpc, double k, double bound = kInf) const {
+    double err = 0.0;
+    for (const auto& o : obs_) {
+      const int64_t pred = predict_willing(o.customers, o.price, dpc, k, avg_w_);
+      if (!o.censored) {
+        const int64_t e = pred - o.sold;
+        err += static_cast<double>(e * e);
+      } else if (pred < o.sold) {
+        const int64_t e = o.sold - pred;
+        err += static_cast<double>(e * e);
+      }
+      if (err >= bound) return err;
+    }
+    return err;
+  }
+
+  // loss() with the pools precomputed (same terms; integer squares, so the sum is exact in any order)
+  double loss_pools(const std::vector<int64_t>& pools, double k, double bound) const {
+    double err = 0.0;
+    size_t z = 0;
+    for (const auto& o : obs_) {
+      const double frac = willing_fraction(o.price, avg_w_, k);
+      int64_t pred = 0;
+      for (size_t n = 0; n < o.customers.size(); ++n) pred += java_round(static_cast<double>(pools[z++]) * frac);
+      if (!o.censored) {
+        const int64_t e = pred - o.sold;
+        err += static_cast<double>(e * e);
+      } else if (pred < o.sold) {
+        const int64_t e = o.sold - pred;
+        err += static_cast<double>(e * e);
+      }
+      if (err >= bound) return err;
+    }
+    return err;
+  }
+
+  std::pair<double, double> k_bounds() const {
+    const double w = avg_w_;
+    bool any_lo = false, any_hi = false;
+    double lo = 0, hi = 0;
+    for (const auto& o : obs_) {
+      if (o.sold > 0 && o.price > 0) {
+        const double v = o.price / w;
+        lo = any_lo ? std::max(lo, v) : v;
+        any_lo = true;
+      }
+      if (o.sold == 0 && !o.censored && o.price > 0) {
+        const double v = o.price / w;
+        hi = any_hi ? std::min(hi, v) : v;
+        any_hi = true;
+      }
+    }
+    return {any_lo ? lo : 1.0, any_hi ? hi : kInf};
+  }
+
+  double clamp_k(double k) const {
+    auto [lo, hi] = k_bounds();
+    if (hi < kInf && k >= hi) k = std::max(lo * 1.001, lo > 1.0 ? (lo + hi) / 2 : hi * 0.85);
+    if (k <= lo) k = hi == kInf ? lo * 1.05 : (lo + std::min(hi, lo * 1.1)) / 2;
+    return k;
+  }
+
+  DemandEstimate estimate() const {
+    std::vector<const SalesObs*> exact;
+    std::set<int> prices;
+    for (const auto& o : obs_)
+      if (!o.censored && o.price > 0 && o.sold > 0) {
+        exact.push_back(&o);
+        prices.insert(o.price);
+      }
+    if (exact.empty()) return {prior_dpc_, clamp_k(prior_k_), 0, 0, kInf, false};
+    const double w = avg_w_;
+    double best_loss, dpc, k;
+    if (prices.size() >= 2) {
+      double s11 = 0, s12 = 0, s22 = 0, t1 = 0, t2 = 0;
+      for (const SalesObs* o : exact) {
+        int64_t c = 0;
+        for (int64_t x : o->customers) c += x;
+        const double x1 = static_cast<double>(c);
+        const double x2 = static_cast<double>(-c * o->price);
+        s11 += x1 * x1;
+        s12 += x1 * x2;
+        s22 += x2 * x2;
+        t1 += x1 * static_cast<double>(o->sold);
+        t2 += x2 * static_cast<double>(o->sold);
+      }
+      const double det = s11 * s22 - s12 * s12;
+      double dpc0, k0;
+      if (std::abs(det) > 1e-9) {
+        const double a = (t1 * s22 - t2 * s12) / det;
+        const double b = (s11 * t2 - s12 * t1) / det;
+        dpc0 = a > 0 ? a : prior_dpc_;
+        k0 = (b > 0 && a > 0) ? a / (b * w) : prior_k_;
+      } else {
+        dpc0 = prior_dpc_;
+        k0 = prior_k_;
+      }
+      dpc0 = std::min(std::max(dpc0, 0.05), 20.0);
+      k0 = std::min(std::max(k0, 1.01), 50.0);
+      best_loss = loss(dpc0, k0);
+      dpc = dpc0;
+      k = k0;
+      std::vector<int64_t> pools;  // demand pools of every obs for one dpc (independent of k)
+      for (double scale : {0.15, 0.04, 0.01}) {
+        const double bd = dpc, bk = k;
+        for (int i = -8; i <= 8; ++i) {
+          const double d = bd * (1 + scale * i / 8);
+          if (d <= 0) continue;
+          pools.clear();
+          for (const auto& o : obs_)
+            for (int64_t c : o.customers) pools.push_back(demand_pool(c, d));
+          for (int j = -8; j <= 8; ++j) {
+            const double kk = bk * (1 + scale * j / 8);
+            if (kk <= 1.0) continue;
+            const double l = loss_pools(pools, kk, best_loss);
+            if (l < best_loss) {
+              best_loss = l;
+              dpc = d;
+              k = kk;
+            }
+          }
+        }
+      }
+    } else {
+      k = clamp_k(prior_k_);
+      const double frac = willing_fraction(*prices.begin(), w, k);
+      int64_t num = 0;
+      double den = 0.0;
+      for (const SalesObs* o : exact) num += o->sold;
+      for (const SalesObs* o : exact) {
+        int64_t c = 0;
+        for (int64_t x : o->customers) c += x;
+        den += static_cast<double>(c) * frac;
+      }
+      dpc = den > 0 ? static_cast<double>(num) / den : prior_dpc_;
+      best_loss = loss(dpc, k);
+      for (double scale : {0.1, 0.02})
+        for (int i = -10; i <= 10; ++i) {
+          const double d = dpc * (1 + scale * i / 10);
+          if (d > 0) {
+            const double l = loss(d, k, best_loss);
+            if (l < best_loss) {
+              best_loss = l;
+              dpc = d;
+            }
+          }
+        }
+    }
+    const double rms = std::sqrt(best_loss / std::max<size_t>(1, exact.size()));
+    size_t max_zones = 0;
+    for (const SalesObs* o : exact) max_zones = std::max(max_zones, o->customers.size());
+    const bool confident = exact.size() >= 3 && rms <= 1.5 + 0.5 * static_cast<double>(max_zones);
+    return {dpc, k, static_cast<int>(exact.size()), static_cast<int>(prices.size()), rms, confident};
+  }
+
+ private:
+  double avg_w_, prior_dpc_, prior_k_;
+  int max_obs_;
+  std::vector<SalesObs> obs_;
+};
+
+struct LiveContract {
+  int64_t offered_price, qty, duration, end_tick, start_tick;  // start_tick < 0 = QUEUED
+};
+
+// Solve score = cash + shelf*min_price + sum refund(pi) for the integer penalty pi; -1 = unknown
+inline int infer_penalty_percent(int64_t score, int64_t cash, int64_t shelf_units, int64_t min_supplier_price,
+                                 const std::vector<LiveContract>& contracts, int64_t current_tick) {
+  if (contracts.empty()) return -1;
+  const int64_t target = score - cash - shelf_units * min_supplier_price;
+  int first = -1, lo = 1000, hi = -1;
+  for (int pi = 0; pi <= 100; ++pi) {
+    int64_t total = 0;
+    for (const auto& c : contracts)
+      total += contract_refund(c.offered_price, c.qty, c.duration, c.end_tick, c.start_tick, current_tick, pi);
+    if (total == target) {
+      if (first < 0) first = pi;
+      lo = std::min(lo, pi);
+      hi = std::max(hi, pi);
+    }
+  }
+  if (first < 0) return -1;
+  if (hi - lo > 1) return -1;  // ambiguous
+  return first;
+}
+
+// Belief over playingTicks (see estimate.py HorizonBelief for the reasoning)
+struct HorizonBelief {
+  int exact = 0;  // 0 = unknown
+  int prior = 50;
+  double fraction = 0.1;
+  int cap = 0;  // 0 = not probed yet
+  int min_seen = 0;
+  double quantile = 0.8;
+  bool has_bounds = false;
+  int lo = 0, hi = 0;
+
+  void set_cap(int c) {
+    cap = c;
+    has_bounds = true;
+    if (c <= 1) {
+      lo = 1;
+      hi = std::max(1, static_cast<int>(std::ceil(2 / fraction)) - 1);
+    } else {
+      lo = static_cast<int>(std::ceil(c / fraction));
+      hi = static_cast<int>(std::ceil((c + 1) / fraction)) - 1;
+    }
+  }
+  void observe_tick(int t) { min_seen = std::max(min_seen, t); }
+  int plan_T() const {
+    if (exact) return exact;
+    if (!has_bounds) return std::max(prior, min_seen + 1);
+    if (min_seen > hi) return std::max(prior, static_cast<int>(1.5 * min_seen) + 5);
+    if (min_seen < lo) return lo;
+    const int rest_lo = min_seen + 1;
+    return std::max(rest_lo, static_cast<int>(py_round(rest_lo + quantile * (hi - rest_lo))));
+  }
+};
+
+inline bool revenue_consistent(int64_t observed_delta, const std::vector<std::pair<int64_t, int64_t>>& price_sold) {
+  int64_t s = 0;
+  for (auto [p, q] : price_sold)
+    if (p > 0) s += p * q;
+  return observed_delta == s;
+}
+
+}  // namespace spice::pol

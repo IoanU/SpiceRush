@@ -1,0 +1,175 @@
+// M1: C++ baseline port — learners and decision guards on hand-made observations (no engine).
+// Decision-for-decision equality with the Python champion is in bots/tests/test_pol_baseline_parity.py.
+#define DOCTEST_CONFIG_IMPLEMENT_WITH_MAIN
+#include "doctest.h"
+
+#include <random>
+
+#include "baseline.hpp"
+#include "estimate.hpp"
+#include "pol_econ.hpp"
+#include "registry.hpp"
+
+using namespace spice;
+using namespace spice::pol;
+
+TEST_CASE("econ: manual / slide examples") {
+  CHECK(contract_refund(50, 10, 5, 15, 11, 13, 20) == 1200);
+  CHECK(contract_refund(10, 10, 10, 20, -1, 3, 20) == 800);   // QUEUED
+  CHECK(contract_refund(10, 10, 10, 20, 5, 10, 20) == 400);   // ACTIVE, 5 of 10 elapsed
+  CHECK(contract_refund(333, 3, 1, 10, -1, 1, 20) == 800);    // floor of the penalty
+  CHECK(max_contract_duration(50, 0.1) == 5);
+  CHECK(max_contract_duration(1800, 0.1) == 180);
+  CHECK(java_round(2.5) == 3);
+  CHECK(java_round(-2.5) == -2);
+  CHECK(py_round(2.5) == 2);  // Python round(): ties to even
+  CHECK(py_round(3.5) == 4);
+  // cancel trick: d = 5, cancel after 3 deliveries, 20% -> 1.1333x list
+  CHECK(unit_cost_multiplier(5, 3, 20) == doctest::Approx(1.1333333).epsilon(1e-6));
+  CHECK(unit_cost_multiplier(5, -1, 20) == doctest::Approx(1.25));
+}
+
+TEST_CASE("DemandEstimator recovers dpc and k from exact sales at two prices") {
+  const double avg_w = 20.0, dpc = 2.2, k = 2.4;
+  DemandEstimator est(avg_w, 1.5, 3.0);
+  std::mt19937 rng(7);
+  for (int t = 0; t < 10; ++t) {
+    const int price = t % 2 ? 26 : 30;
+    std::vector<int64_t> cust{static_cast<int64_t>(300 + rng() % 200), static_cast<int64_t>(150 + rng() % 100)};
+    est.add({t, 1, price, cust, predict_willing(cust, price, dpc, k, avg_w), false});
+  }
+  const auto e = est.estimate();
+  CHECK(e.confident);
+  CHECK(e.n_prices == 2);
+  CHECK(e.dpc == doctest::Approx(dpc).epsilon(0.03));
+  CHECK(e.k == doctest::Approx(k).epsilon(0.03));
+}
+
+TEST_CASE("DemandEstimator: zero sales with stock pull k below p/w") {
+  DemandEstimator est(20.0, 1.5, 3.0);
+  est.add({1, 1, 50, {400}, 0, false});  // p/w = 2.5 -> k < 2.5
+  const auto e = est.estimate();
+  CHECK(e.n_exact == 0);
+  CHECK(e.k < 2.5);
+}
+
+TEST_CASE("infer_penalty_percent solves the score identity") {
+  const std::vector<LiveContract> cs{{10, 10, 10, 20, 5}, {12, 7, 5, 14, -1}};
+  for (int pen : {10, 20, 35, 50}) {
+    int64_t refunds = 0;
+    for (const auto& c : cs) refunds += contract_refund(c.offered_price, c.qty, c.duration, c.end_tick, c.start_tick, 9, pen);
+    const int64_t score = 50000 + 30 * 8 + refunds;
+    CHECK(infer_penalty_percent(score, 50000, 30, 8, cs, 9) == pen);
+  }
+  CHECK(infer_penalty_percent(1, 1, 0, 8, {}, 9) == -1);
+}
+
+TEST_CASE("HorizonBelief: cap probe -> round-number lower bound, then the quantile") {
+  HorizonBelief h;
+  CHECK(h.plan_T() == 50);  // prior
+  h.set_cap(7);
+  CHECK(h.lo == 70);
+  CHECK(h.hi == 79);
+  CHECK(h.plan_T() == 70);
+  h.observe_tick(72);
+  CHECK(h.plan_T() == 78);  // 73 + 0.8 * 6 = 77.8 -> 78
+  h.observe_tick(90);       // outlived the range: geometric fallback
+  CHECK(h.plan_T() == 140);
+}
+
+namespace {
+MapSpec tiny_map() {
+  MapSpec m;
+  m.zones = {{1, 1000}, {2, 600}};
+  m.stores = {{11, 200, {1}}, {12, 200, {1}}, {13, 150, {2}}, {14, 150, {1, 2}}};
+  m.suppliers = {{1, 10, 500}, {2, 12, 500}, {3, 14, 500}};
+  return m;
+}
+AuctionObs auction_obs(const MapSpec& m, int store, int64_t cash, int owned, int rounds_left) {
+  AuctionObs o{};
+  o.round_id = 1;
+  o.store_index = store;
+  o.high_bid = 0;
+  o.leader = -1;
+  o.cash = cash;
+  o.owned = owned;
+  o.rounds_left = rounds_left;
+  o.my_team = 0;
+  o.n_teams = 4;
+  o.max_stores_per_team = 2;
+  o.map = &m;
+  o.closed_winner.assign(m.stores.size(), -2);
+  o.closed_price.assign(m.stores.size(), 0);
+  return o;
+}
+}  // namespace
+
+TEST_CASE("baseline auction: value cap, reserve, store limit, never-DNQ guard") {
+  const MapSpec m = tiny_map();
+  BaselinePolicy p;
+  p.reset(1, 0);
+  const int64_t normal = p.bid_cap(auction_obs(m, 0, 100000, 0, 10));
+  CHECK(normal > 0);
+  CHECK(normal <= 100000 - 20000);
+  CHECK(p.bid_cap(auction_obs(m, 0, 100000, 2, 10)) == 0);  // store limit
+  CHECK(p.bid_cap(auction_obs(m, 0, 15000, 1, 10)) == 0);   // below the reserve
+  // never-DNQ: with 0 stores and <= 3 rounds left the cap escalates to 60% of spendable
+  const int64_t must = p.bid_cap(auction_obs(m, 0, 100000, 0, 1));
+  CHECK(must >= static_cast<int64_t>(0.6 * 80000));
+  CHECK(must >= normal);
+}
+
+TEST_CASE("baseline ZONE_PARALLEL: pursues at most the free slots") {
+  const MapSpec m = tiny_map();
+  BaselinePolicy p;
+  p.reset(1, 0);
+  int pursued = 0;
+  for (int si = 0; si < 4; ++si) {
+    AuctionObs o = auction_obs(m, si, 100000, 1, 10);  // one free slot
+    o.open_rounds = {0, 1, 2, 3};
+    pursued += p.bid_cap(o) > 0;
+  }
+  CHECK(pursued == 1);
+}
+
+TEST_CASE("baseline tick: prices below R, orders within cap, learners initialised") {
+  const MapSpec m = tiny_map();
+  auto pol = make_policy("baseline", R"({"explore_ticks": 0})");
+  pol->reset(1, 0);
+  TickObs o{};
+  o.tick = 0;
+  o.cash = 60000;
+  o.my_team = 0;
+  o.max_contract_duration = 5;
+  o.map = &m;
+  o.store_owner = {0, 1, -1, -1};
+  o.store_rating = {3.0, 3.0, 3.0, 3.0};
+  o.supplier_used = {0, 0, 0};
+  o.team_score = {60000, 70000};
+  o.team_revenue = {0, 0};
+  o.team_balance = {60000, 70000};
+  o.my_stores = {{11, 3.0, 0, 200, -1}};
+  TickAction a;
+  pol->on_tick(o, a);
+  REQUIRE(a.prices.size() == 1);
+  const double R = 3.0 * 12.0;
+  CHECK(a.prices[0].price < R);
+  CHECK(a.prices[0].price > 10);
+  REQUIRE(!a.orders.empty());
+  for (const auto& x : a.orders) {
+    CHECK(x.duration <= 5);
+    CHECK(x.duration >= 2);
+    CHECK(x.qty_per_tick >= 5);
+    CHECK(x.store_id == 11);
+  }
+  CHECK(a.orders[0].supplier_id == 1);  // cheapest first
+}
+
+TEST_CASE("baseline params: JSON round trip and unknown keys rejected") {
+  auto p = BaselineParams::from_json(R"({"value_haircut": 0.7, "use_cancel_trick": false, "min_order_qty": 8})");
+  CHECK(p.value_haircut == 0.7);
+  CHECK_FALSE(p.use_cancel_trick);
+  CHECK(p.min_order_qty == 8);
+  CHECK_THROWS(BaselineParams::from_json(R"({"no_such_param": 1})"));
+  CHECK_THROWS(make_policy("baseline", R"({"value_haircut": "x"})"));
+}
