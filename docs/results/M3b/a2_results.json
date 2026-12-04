@@ -1,0 +1,7 @@
+{"note": "paired CRN, held-out 90 games per field (300-game runs), max-bid (cap) auction regime; A2 = 8 paired engine rollouts per store, 30% quantile, haircut 0.5; ~1 s per 8-team game with 2 A2 teams (~100x A1)",
+ "scenarios": {
+  "A2 vs baseline": {"zoo": {"median": 1.157, "p10": 0.826, "mean": 1.329}, "self": {"median": 1.405, "p10": 0.959, "mean": 3.243}},
+  "A2 vs A1 (defaults)": {"zoo": {"median": 1.120, "p10": 0.876, "mean": 1.161}, "self": {"median": 1.098, "p10": 0.876, "mean": 1.212}},
+  "A2 vs tuned A1 (same non-auction params)": {"zoo": {"median": 0.973, "p10": 0.790, "mean": 0.969}, "self": {"median": 1.011, "p10": 0.847, "mean": 1.051}},
+  "A2 haircut 0.3 vs tuned A1": {"zoo": {"median": 0.995, "p10": 0.788, "mean": 0.979}, "self": {"median": 1.030, "p10": 0.893, "mean": 1.061}}},
+ "finding": "A2's raw gain over A1 is its lower bids (risk quantile x haircut); against the tuned A1 it is a tie with worse tails at ~100x the cost: rollouts over the prior cannot know more than the analytic value (M4: store value is mostly hidden settings + luck). Kept as an M6 stacking input."}

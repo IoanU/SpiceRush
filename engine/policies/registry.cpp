@@ -3,6 +3,7 @@
 #include <stdexcept>
 
 #include "auction_analytic.hpp"
+#include "auction_mc.hpp"
 #include "baseline.hpp"
 #include "control_rst.hpp"
 #include "pricing_mpc.hpp"
@@ -29,6 +30,7 @@ std::unique_ptr<Policy> make_policy(const std::string& name, const std::string& 
   if (name == "fixed") return std::make_unique<FixedPolicy>();
   if (name == "baseline") return std::make_unique<BaselinePolicy>(BaselineParams::from_json(params_json));
   if (name == "auction_a1") return make_auction_a1(params_json);
+  if (name == "auction_a2") return make_auction_a2(params_json);
   if (name == "pricing_p2") return make_pricing_p2(params_json);
   if (name == "pricing_p3") return make_pricing_p3(params_json);
   if (name == "record") return make_record_policy(params_json);
@@ -37,7 +39,7 @@ std::unique_ptr<Policy> make_policy(const std::string& name, const std::string& 
   throw std::invalid_argument("unknown policy: " + name);
 }
 std::vector<std::string> policy_names() {
-  std::vector<std::string> v{"fixed", "baseline", "record", "auction_a1", "pricing_p2", "pricing_p3", "sniper"};
+  std::vector<std::string> v{"fixed", "baseline", "record", "auction_a1", "auction_a2", "pricing_p2", "pricing_p3", "sniper"};
   for (auto& z : zoo_policy_names()) v.push_back(z);
   return v;
 }

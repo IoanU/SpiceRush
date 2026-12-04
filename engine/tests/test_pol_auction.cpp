@@ -126,3 +126,21 @@ TEST_CASE("sniper wrapper: interested -> small random bid, uninterested -> 0, pl
   }
   CHECK(w->bid_cap(aobs(m, 0, 2, 10)) == 0);  // store limit: inner says 0
 }
+
+TEST_CASE("A2: rollouts value a store >= 0, deterministic per seed; no topology -> A1's value") {
+  const MapSpec m = zmap();
+  auto a = make_policy("auction_a2", R"({"a2_rollouts": 4})");
+  auto b = make_policy("auction_a2", R"({"a2_rollouts": 4})");
+  a->reset(9, 0);
+  b->reset(9, 0);
+  const int64_t va = a->bid_cap(aobs(m, 3, 0, 10)), vb = b->bid_cap(aobs(m, 3, 0, 10));
+  CHECK(va >= 0);
+  CHECK(va == vb);
+  MapSpec blind = zmap();
+  for (auto& s : blind.stores) s.zones.clear();
+  auto a2 = make_policy("auction_a2", R"({"a2_rollouts": 4})");
+  auto a1 = make_policy("auction_a1");
+  a2->reset(1, 0);
+  a1->reset(1, 0);
+  CHECK(a2->bid_cap(aobs(blind, 3, 0, 10)) == a1->bid_cap(aobs(blind, 3, 0, 10)));
+}

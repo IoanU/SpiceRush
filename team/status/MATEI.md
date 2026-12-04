@@ -75,3 +75,8 @@ Format: `HH:MM — done / next / SIGNAL ... / CLAIM B<n> / DONE B<n> <commit>`
 13:51 — NOTE M4 held-out (split by map seed): store profit from auction-time observables R2 0.03-0.045 (XGB agrees 0.78); +game length 0.59; +all hidden 0.75 -> game length is the big unknown. Profit PER TICK observable R2 0.25, calibrated (A3 = that x planned T). Price quantiles coverage 0.12/0.50/0.86 (P(win|bid) usable). Next-tick sales GBDT 0.94 vs exact formula 0.99999 -> keep formula
 13:51 — FIG M4 docs/results/M4/surrogates.png held-out R2 per target, profit-per-tick calibration, price-quantile coverage
 13:51 — DONE M4 39d5bdc
+14:10 — DONE B4 47fe71d (rival zoo = M2)
+14:10 — START M3b auction A2 Monte Carlo
+14:10 — NOTE M3b A2 = 8 paired engine rollouts/store (run_game inside the policy, ForcedOwner players, ownership by closed rounds + scarcity q, hidden settings + game length from the prior, CRN), 30% quantile of profit/tick gain x (T-2) x 0.5 + working-capital cap. ~1 s per 8-team game with 2 A2 teams
+14:10 — NOTE M3b held-out: vs baseline 1.157/1.405; vs A1 default 1.120/1.098; vs TUNED A1 (same non-auction params) 0.973/1.011 (haircut 0.3: 0.995/1.030), worse tails -> its gain is lower bids; rollouts over the prior know no more than A1. Kept for M6 stacking
+14:10 — FIG M3b docs/results/M3b/a2.png A2 vs baseline / A1 / tuned A1, held-out median and worst decile

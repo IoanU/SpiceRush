@@ -12,6 +12,7 @@ game seed % 10 ≥ 7. Ratios are candidate ÷ base per game.
 |---|---|---|---|
 | Auction | A1 analytic + portfolio + scarcity + working capital (M3a) | **1.12 / 1.18** vs baseline | candidate; tails fail the 0.97 bar |
 | Auction | A1, haircut 0.35 | **1.18 / 1.33** | tune in M7 |
+| Auction | A2 Monte Carlo rollouts (M3b) | 1.157 / 1.405 vs baseline; **0.973 / 1.011 vs tuned A1** | tie with the tuned A1 at ~100× cost |
 | Pricing | P2 MPC with rating dynamics (M3c) | 1.000 / 1.001 vs P1 | neutral (default constants) |
 | Pricing | P2 with 5× rating sensitivity, scale known | 1.004 / 1.035 | pays only if strong + known |
 | Pricing | P3 RLS + RST fill controller (M3d), best variant | 1.000 / 0.989 vs P1 | neutral / slightly worse |
@@ -108,6 +109,16 @@ Confirmed on 300 fresh seeds (≥ 5000). What the loop learned: **bid much less*
 **keep more reserve** (36 k), **stock more** (buffer 0.30), escalate earlier (6 rounds).
 Caveat: the sim auction is a cap model (winner pays second cap + 1); the live sniping dynamics and
 real opponents must confirm it (real-server referee).
+
+## A2 — Monte Carlo auction valuation (M3b)
+
+K = 8 paired engine rollouts per store (`spice::run_game` inside the policy): ownership of closed rounds
+as observed, unsold stores to random rivals with probability q (scarcity), hidden settings incl. game
+length from the Monte Carlo prior, all teams the baseline with learning off, CRN between the with /
+without arms; value = 30 % quantile of the profit-per-tick gain × (T − 2) × haircut, then A1's
+working-capital cap. Its gain over the untuned A1 (+12 % / +10 %) is its lower bids; against the tuned
+A1 it ties (0.97 / 1.01) with worse tails, at ~100× the cost: rollouts over the prior cannot know more
+than the analytic value (M4: value is mostly hidden settings + luck).
 
 ## M4 — GBDT surrogates (LightGBM default, XGBoost cross-check)
 
