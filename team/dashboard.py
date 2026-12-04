@@ -152,6 +152,9 @@ h1{font-size:20px;margin:0}.mut{color:var(--mut)}.pill{padding:2px 8px;border-ra
 .box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}.box h3{margin:2px 0 8px;font-size:14px}
 .box li{margin:3px 0;font-size:12.5px;list-style:none}.box ul{padding:0;margin:0}
 code{font-size:12px}
+svg{display:block;margin:0 auto 30px}
+svg text{fill:var(--fg)}.n{cursor:pointer}.n:hover rect{filter:brightness(1.06)}
+
 .t{cursor:pointer}.t:hover{transform:translateY(-1px)}.t:focus-visible{outline:2px solid var(--c);outline-offset:2px}
 .mini{height:4px;border-radius:2px;background:var(--line);margin-top:5px;overflow:hidden}.mini i{display:block;height:100%;background:var(--c)}
 dialog{border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--fg);width:min(720px,92vw);padding:0}
@@ -160,65 +163,16 @@ dialog::backdrop{background:#0007}.dh{padding:14px 18px;border-bottom:4px solid 
 .ev{display:grid;grid-template-columns:52px 70px 80px 1fr;gap:6px;font-size:12.5px;padding:3px 0;border-bottom:1px dashed var(--line)}
 .k{font-weight:600}.close{float:right;border:1px solid var(--line);background:none;color:var(--fg);border-radius:6px;padding:2px 10px;cursor:pointer}
 </style></head><body>
-<header><h1>Spice Rush — who is doing what</h1><span class="mut" id="meta"></span><span class="pill" id="ci"></span><a href="/flow">flow diagram</a></header>
-<div class="legend" id="legend"></div><div class="lanes" id="lanes"></div>
+<header><h1>Spice Rush — who is doing what</h1><span class="mut" id="meta"></span><span class="pill" id="ci"></span></header>
+<div class="legend" id="legend"></div><div id="wrap" style="overflow-x:auto;padding:0 12px"></div>
 <dialog id="dlg"></dialog>
 <div class="row"><div class="box"><h3>Signals (who unblocked whom)</h3><ul id="sig"></ul></div>
 <div class="box"><h3>Latest commits on origin/main</h3><ul id="log"></ul></div></div>
 <script>
-const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const ICON={done:"✅",doing:"⏳",claimed:"🔖",blocked:"⛔",todo:"☐"};
-function render(s){
-  const m=s.members||{};document.getElementById("meta").textContent=`origin/main ${s.head||""} · checked ${s.updated||""}`;
-  document.getElementById("ci").textContent="CI: "+(s.ci||"?");
-  document.getElementById("legend").innerHTML=Object.entries(m).map(([k,v])=>`<span><i class="sw" style="background:${v.color}"></i>${esc(v.label)}</span>`).join("")+
-    `<span class="mut">✅ done · ⏳ in progress · 🔖 claimed · ⛔ blocked · ☐ to do</span>`;
-  document.getElementById("lanes").innerHTML=Object.entries(m).map(([k,v])=>{
-    const ts=(s.tasks||[]).filter(t=>t.owner===k);const d=ts.filter(t=>t.state==="done").length;const pct=ts.length?Math.round(100*d/ts.length):0;
-    return `<div class="lane" style="--c:${v.color}"><div><h2 style="color:${v.color}">${esc(v.label)}</h2><div class="mut">${d}/${ts.length} done</div>
-      <div class="bar"><i style="width:${pct}%;background:${v.color}"></i></div></div><div class="tasks">${ts.map(t=>
-      `<div class="t ${t.state}" tabindex="0" data-id="${esc(t.id)}" title="${esc(t.note)}"><span class="ck">${ICON[t.state]}</span><div class="id">${esc(t.id)}${t.signal?` → ${esc(t.signal)}`:""}</div>
-       <div class="tt">${esc(t.title)}</div><div class="st">${t.state==="todo"?"":esc(t.state)+(t.by&&t.owner==="SHARED"?" by "+esc(t.by):"")}${t.pct?" · "+t.pct+"%":""}</div>
-       <div class="mini"><i style="width:${t.pct||0}%"></i></div></div>`).join("")}</div></div>`}).join("");
-  document.getElementById("sig").innerHTML=(s.signals||[]).slice().reverse().map(x=>`<li><b>${esc(x.name)}</b> <span class="mut">from ${esc(x.by)}</span> ${esc(x.note)}</li>`).join("")||'<li class="mut">none yet</li>';
-  document.getElementById("log").innerHTML=(s.commits||[]).map(c=>`<li><code>${esc(c.hash)}</code> <b>${esc(c.author)}</b> <span class="mut">${esc(c.when)}</span> — ${esc(c.subject)}</li>`).join("");
-}
-let S={},OPEN=null;
-function openTask(id){const t=(S.tasks||[]).find(x=>x.id===id);if(!t)return;OPEN=id;const c=(S.members[t.owner]||{}).color||"#888";
-  const d=document.getElementById("dlg");d.style.setProperty("--c",c);
-  d.innerHTML=`<div class="dh"><button class="close" onclick="this.closest('dialog').close()">Close</button><h3>${ICON[t.state]} ${esc(t.id)} — ${esc(t.title)}</h3>
-   <div class="mut">${esc((S.members[t.owner]||{}).label||t.owner)} · ${esc(t.state)} · ${t.pct||0}%${t.signal?" · unblocks with SIGNAL "+esc(t.signal):""}</div>
-   <div class="bar"><i style="width:${t.pct||0}%;background:${c}"></i></div></div>
-   <div class="db"><h4>Latest</h4><div>${esc(t.note)||'<span class="mut">no report yet</span>'}</div>
-   <h4>Timeline (what was achieved)</h4>${(t.history||[]).slice().reverse().map(e=>`<div class="ev"><span class="mut">${esc(e.time)}</span><span>${esc(e.who)}</span><span class="k">${esc(e.kind)}</span><span>${esc(e.text)}</span></div>`).join("")||'<div class="mut">nothing logged yet</div>'}
-   <h4>Commits</h4>${(t.commits||[]).map(c=>`<div class="ev"><code>${esc(c.hash)}</code><span>${esc(c.author)}</span><span class="mut">${esc(c.when)}</span><span>${esc(c.subject)}</span></div>`).join("")||'<div class="mut">no commits tagged '+esc(t.id)+': yet</div>'}</div>`;
-  if(!d.open)d.showModal();}
-document.addEventListener("click",e=>{const el=e.target.closest(".t[data-id]");if(el)openTask(el.dataset.id)});
-document.addEventListener("keydown",e=>{const el=e.target.closest&&e.target.closest(".t[data-id]");if(el&&(e.key==="Enter"||e.key===" ")){e.preventDefault();openTask(el.dataset.id)}});
-document.getElementById("dlg").addEventListener("close",()=>OPEN=null);
-const _render=render;render=s=>{S=s;_render(s);if(OPEN&&document.getElementById("dlg").open)openTask(OPEN)};
-fetch("/state").then(r=>r.json()).then(s=>{render(s);if(location.hash)openTask(location.hash.slice(1))});
-const es=new EventSource("/events");es.onmessage=e=>render(JSON.parse(e.data));
-</script></body></html>"""
-
-
-FLOW = """<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Spice Rush — flow</title>
-<style>
-:root{--bg:#f7f7f5;--fg:#1c1c1c;--mut:#6b6b6b;--line:#cfcfc8;--card:#fff;--band:#efefea}
-@media (prefers-color-scheme:dark){:root{--bg:#141414;--fg:#ececec;--mut:#9a9a9a;--line:#3a3a3a;--card:#1d1d1d;--band:#191919}}
-body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.4 system-ui,Segoe UI,sans-serif}
-header{padding:16px 24px 4px;display:flex;gap:14px;align-items:baseline;flex-wrap:wrap}h1{font-size:20px;margin:0}
-.mut{color:var(--mut)}a{color:inherit}svg{display:block;margin:0 auto 30px}
-svg text{fill:var(--fg)}.n{cursor:pointer}.n:hover rect{filter:brightness(1.06)}
-</style></head><body><header><h1>Spice Rush — from plan to competition-ready bot</h1>
-<span class="mut" id="meta"></span><a href="/">task board</a></header><div id="wrap"></div>
-<script>
-const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const ICON={done:"✓",doing:"…",claimed:"◇",blocked:"✕",todo:""};
+const FICON={done:"✓",doing:"…",claimed:"◇",blocked:"✕",todo:""};
 function wrapText(t,n){const w=String(t).split(" ");const out=[];let cur="";for(const x of w){if((cur+" "+x).trim().length>n){if(cur)out.push(cur);cur=x}else cur=(cur+" "+x).trim()}if(cur)out.push(cur);return out}
-function render(S){
-  document.getElementById("meta").textContent=`origin/main ${S.head||""} · checked ${S.updated||""}`;
-  const lanes=Object.keys(S.members||{}),M=S.milestones||[],LW=250,CW=215,NW=190,NH=50,GAP=12,PAD=18;
+function renderFlow(S){
+    const lanes=Object.keys(S.members||{}),M=S.milestones||[],LW=250,CW=215,NW=190,NH=50,GAP=12,PAD=18;
   const W=LW+lanes.length*CW+20;let y=90;const pos={},bands=[];
   const laneX=i=>LW+i*CW+(CW-NW)/2;
   for(const m of M){
@@ -262,9 +216,9 @@ function render(S){
   for(const p of Object.values(pos)){const c=S.members[p.owner].color,ts=p.ts,n=ts.length;
     const d=ts.filter(t=>t.state==="done").length,pct=Math.round(ts.reduce((a,t)=>a+(t.pct||0),0)/n);
     const doing=ts.some(t=>t.state==="doing"),blocked=ts.some(t=>t.state==="blocked"),all=d===n;
-    const ids=ts.map(t=>t.id+(ICON[t.state]?ICON[t.state]:"")).join(" ");
+    const ids=ts.map(t=>t.id+(FICON[t.state]?FICON[t.state]:"")).join(" ");
     const tip=ts.map(t=>t.id+" — "+t.title+" ["+t.state+(t.pct?" "+t.pct+"%":"")+"]"+(t.note?" · "+t.note:"")).join("\\n");
-    svg+=`<g class="n" data-id="${esc(ts.find(t=>t.state==="doing")?.id||ts[0].id)}"><title>${esc(tip)}</title>
+    svg+=`<g class="n" data-ids="${esc(ts.map(t=>t.id).join(","))}"><title>${esc(tip)}</title>
     <rect x="${p.x}" y="${p.y}" width="${NW}" height="${NH}" rx="10" fill="${all?c:"var(--card)"}" fill-opacity="${all?0.18:1}" stroke="${blocked?"#dc2626":c}" stroke-width="${doing?3:1.6}" ${p.owner==="SHARED"?'stroke-dasharray="4 3"':''}/>
     <rect x="${p.x}" y="${p.y+NH-4}" width="${NW*pct/100}" height="4" rx="2" fill="${c}"/>
     <text x="${p.x+10}" y="${p.y+19}" font-size="12" font-weight="700" style="fill:${c}">${d}/${n} done${doing?" · working":""}${all?" ✓":""}</text>
@@ -274,9 +228,39 @@ function render(S){
   <text x="${cx}" y="${finalY+24}" text-anchor="middle" font-weight="700">${esc(F.title||"Done")}</text><text x="${cx}" y="${finalY+44}" text-anchor="middle" font-size="11.5">${esc(F.goal||"")}</text></svg>`;
   document.getElementById("wrap").innerHTML=svg;
 }
-document.addEventListener("click",e=>{const g=e.target.closest(".n");if(g)location.href="/#"+g.dataset.id});
-fetch("/state").then(r=>r.json()).then(render);new EventSource("/events").onmessage=e=>render(JSON.parse(e.data));
+
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const ICON={done:"✅",doing:"⏳",claimed:"🔖",blocked:"⛔",todo:"☐"};
+function render(s){
+  const m=s.members||{};document.getElementById("meta").textContent=`origin/main ${s.head||""} · checked ${s.updated||""}`;
+  document.getElementById("ci").textContent="CI: "+(s.ci||"?");
+  document.getElementById("legend").innerHTML=Object.entries(m).map(([k,v])=>`<span><i class="sw" style="background:${v.color}"></i>${esc(v.label)}</span>`).join("")+
+    `<span class="mut">✅ done · ⏳ in progress · 🔖 claimed · ⛔ blocked · ☐ to do</span>`;
+  renderFlow(s);
+  document.getElementById("sig").innerHTML=(s.signals||[]).slice().reverse().map(x=>`<li><b>${esc(x.name)}</b> <span class="mut">from ${esc(x.by)}</span> ${esc(x.note)}</li>`).join("")||'<li class="mut">none yet</li>';
+  document.getElementById("log").innerHTML=(s.commits||[]).map(c=>`<li><code>${esc(c.hash)}</code> <b>${esc(c.author)}</b> <span class="mut">${esc(c.when)}</span> — ${esc(c.subject)}</li>`).join("");
+}
+let S={},OPEN=null;
+function openTask(ids){ids=String(ids).split(",");const tt=(S.tasks||[]).filter(x=>ids.includes(x.id));if(!tt.length)return;OPEN=ids.join(",");const t=tt[0];const c=(S.members[t.owner]||{}).color||"#888";
+  const d=document.getElementById("dlg");d.style.setProperty("--c",c);
+  const lab=(S.members[t.owner]||{}).label||t.owner,dn=tt.filter(x=>x.state==="done").length;
+  d.innerHTML=`<div class="dh"><button class="close" onclick="this.closest('dialog').close()">Close</button><h3>${esc(lab)} · ${esc((S.milestones||[]).find(m=>m.id===t.ms)?.title||"")}</h3>
+   <div class="mut">${dn}/${tt.length} done</div></div><div class="db">${tt.map(t=>`
+   <h4>${ICON[t.state]} ${esc(t.id)} — ${esc(t.title)} <span class="mut">· ${esc(t.state)} · ${t.pct||0}%${t.signal?" · SIGNAL "+esc(t.signal):""}</span></h4>
+   <div class="bar"><i style="width:${t.pct||0}%;background:${c}"></i></div>
+   <div style="margin:6px 0">${esc(t.note)||'<span class="mut">no report yet</span>'}</div>
+   ${(t.history||[]).slice().reverse().map(e=>`<div class="ev"><span class="mut">${esc(e.time)}</span><span>${esc(e.who)}</span><span class="k">${esc(e.kind)}</span><span>${esc(e.text)}</span></div>`).join("")}
+   ${(t.commits||[]).map(c=>`<div class="ev"><code>${esc(c.hash)}</code><span>${esc(c.author)}</span><span class="mut">${esc(c.when)}</span><span>${esc(c.subject)}</span></div>`).join("")}`).join("")}</div>`;
+  if(!d.open)d.showModal();}
+document.addEventListener("click",e=>{const el=e.target.closest(".n[data-ids]");if(el)openTask(el.dataset.ids)});
+document.getElementById("dlg").addEventListener("close",()=>OPEN=null);
+const _render=render;render=s=>{S=s;_render(s);if(OPEN&&document.getElementById("dlg").open)openTask(OPEN)};
+fetch("/state").then(r=>r.json()).then(s=>{render(s);if(location.hash)openTask(location.hash.slice(1))});
+const es=new EventSource("/events");es.onmessage=e=>render(JSON.parse(e.data));
 </script></body></html>"""
+
+
+
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -285,7 +269,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         if self.path in ("/", "/flow"):
-            body = (FLOW if self.path == "/flow" else PAGE).encode()
+            body = PAGE.encode()
             self.send_response(200)
             self.send_header("Content-Type", "text/html; charset=utf-8")
             self.end_headers()
