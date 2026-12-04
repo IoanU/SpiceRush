@@ -78,16 +78,24 @@ def zoo(workflow: Path = WORKFLOW) -> list[str]:
     return [pinned(f"cpp@{config['zoo_ref']}:{name}") for name in config.get("zoo", [])]
 
 
-def field(research, elite, extras, game, live_zoo=(), seats=8):
-    # A game with room for everyone (competition day: 20 seats) plays the whole field: every research
-    # bot, every C++ zoo bot, the two elite and the extras, leaving >= 4 seats for candidate + champion.
+def zoo_copies(workflow: Path = WORKFLOW) -> int:
+    config = json.loads((workflow / "opponents.json").read_text(encoding="utf-8"))
+    return int(config.get("zoo_copies", 1))
+
+
+def field(research, elite, extras, game, live_zoo=(), seats=8, copies=1):
+    # Big games (competition day: 20 seats): `copies` seats of every C++ zoo bot, the two elite and the
+    # extras play every game; research bots fill what is left after 4 seats (2 candidate + 2 champion),
+    # rotating game to game. With 20 seats, 6 zoo x 2 + 2 elite -> 2 research + 2 + 2.
     # With 8 seats: two rotating research bots, or one research bot + one C++ zoo bot when a zoo is
     # configured. Two elite seats defend their positions.
     elite_ids = {identity(spec) for spec in elite}
     rotation = [spec for spec in research if identity(spec) not in elite_ids]
-    everyone = rotation + list(live_zoo) + list(elite) + list(extras)
-    if seats - len(everyone) >= 4:
-        return everyone
+    fixed = list(live_zoo) * copies + list(elite) + list(extras)
+    room = seats - 4 - len(fixed)
+    if room >= 0 and seats > 8:
+        n = min(room, len(rotation))
+        return [rotation[(game * n + i) % len(rotation)] for i in range(n)] + fixed
     if live_zoo:
         panel = [rotation[game % len(rotation)], live_zoo[game % len(live_zoo)]] + list(elite)
     else:

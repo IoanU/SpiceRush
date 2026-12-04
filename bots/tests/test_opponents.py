@@ -73,6 +73,7 @@ def test_new_candidate_cli_promotes_only_after_full_suite(monkeypatch, tmp_path,
     monkeypatch.setattr(evaluate, "champion", lambda: dict(ref="main", strategy="baseline", params={}))
     monkeypatch.setattr(opponents, "pool", lambda: (["a","b","c","d"], ["e","f"]))
     monkeypatch.setattr(opponents, "zoo", lambda: ["z1", "z2"])
+    monkeypatch.setattr(opponents, "zoo_copies", lambda: 2)
     monkeypatch.setattr(opponents, "freeze", lambda s: s)
     monkeypatch.setattr(evaluate, "resolve_ref", lambda ref: "0" * 40)
     def match(seats, **kwargs):
@@ -118,7 +119,8 @@ def test_zoo_specs_are_pinned_cpp_policies(monkeypatch):
 
 
 def test_twenty_seats_play_the_whole_field(monkeypatch, tmp_path):
-    """Competition day: 20 teams. Every opponent plays every game; 4 candidate + 4 champion seats."""
+    """Competition day: 20 teams. 2 seats per zoo bot + 2 elite every game, 2 rotating research bots,
+    2 candidate + 2 champion seats."""
     monkeypatch.setattr(opponents, "identity", lambda spec: (spec,))
     research, elite, live_zoo = ["r1", "r2", "r3", "r4"], ["e1", "e2"], [f"z{i}" for i in range(6)]
     seen, maps = [], []
@@ -133,12 +135,14 @@ def test_twenty_seats_play_the_whole_field(monkeypatch, tmp_path):
     monkeypatch.setattr(evaluate, "count_errors", lambda *a: 0)
     res = evaluate.evaluate("cand", "champ", [], [{"name": "a", "ticks": 5, "teams": 20,
                                                    "maps": ["m1", "m2"]}], 4, "unused", "t",
-                            research=research, elite=elite, live_zoo=live_zoo)
+                            research=research, elite=elite, live_zoo=live_zoo, zoo_copies=2)
     for s in seen:
-        assert len(s) == 20 and s.count("cand") == 4 and s.count("champ") == 4
-        assert sorted(x for x in s if x not in ("cand", "champ")) == sorted(research + elite + live_zoo)
+        assert len(s) == 20 and s.count("cand") == 2 and s.count("champ") == 2
+        assert all(s.count(z) == 2 for z in live_zoo) and all(s.count(e) == 1 for e in elite)
+        assert sum(x in research for x in s) == 2
+    assert [sorted(x for x in s if x in research) for s in seen] == [["r1", "r2"], ["r3", "r4"]] * 2
     assert maps == ["m1.zip", "m2.zip", "m1.zip", "m2.zip"]
-    assert len(res["scenarios"]["a"]["cand"]) == 16
+    assert len(res["scenarios"]["a"]["cand"]) == 8
 
 
 def test_standard_scenarios_are_competition_shaped():
