@@ -7,6 +7,10 @@
   {
    "t": "Smoke match passed",
    "d": "Against three Python baseline bots on the official Java server: connected, won a store, saw 30/30 ticks, zero errors. It scored flat because it still runs the placeholder strategy that never buys stock \u2014 MATEI's real strategy (M1) plugs in next."
+  },
+  {
+   "t": "Real strategy plugged in",
+   "d": "MATEI's C++ port of our champion strategy (M1) now runs inside this bot. In two live games it played at least as well as the Python original, with zero errors."
   }
  ],
  "kpis": [
@@ -48,6 +52,32 @@
    ],
    "unit": "",
    "caption": "Starting cash 100,000. cpp:fixed = C++ runtime + placeholder strategy."
+  },
+  {
+   "type": "bars",
+   "title": "Same strategy, C++ vs Python, on the real server (net worth after 30 ticks)",
+   "labels": [
+    "game 1 \u00b7 cpp:baseline (Team Alpha)",
+    "game 1 \u00b7 cpp:baseline (Team Gamma)",
+    "game 1 \u00b7 py:baseline (Team Beta)",
+    "game 1 \u00b7 py:baseline (Team Delta)",
+    "game 2 \u00b7 py:baseline (Team Alpha)",
+    "game 2 \u00b7 cpp:baseline (Team Beta)",
+    "game 2 \u00b7 cpp:baseline (Team Delta)",
+    "game 2 \u00b7 py:baseline (Team Gamma)"
+   ],
+   "values": [
+    181411,
+    153860,
+    122915,
+    122673,
+    163784,
+    156588,
+    153199,
+    115919
+   ],
+   "highlight": "cpp:",
+   "caption": "2 games, seats swapped in game 2. C++ average 161,264, Python average 131,323. Too few games to call a winner; the referee (I1) decides."
   }
  ]
 }

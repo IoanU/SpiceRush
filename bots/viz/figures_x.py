@@ -253,6 +253,20 @@ def charts_x2(summary: Path) -> None:
         "charts": [{"type": "bars", "title": "Smoke match final score (net worth)", "labels": [f"{r['team']} · {r['bot']}" for r in st],
                     "values": [r["score"] for r in st], "unit": "", "caption": "Starting cash 100,000. cpp:fixed = C++ runtime + placeholder strategy."}],
     }
+    live = sorted(summary.parents[1].glob("*live-cpp-baseline*/summary.json"))
+    if live:
+        rows = []
+        for k, f in enumerate(live, 1):
+            for r in json.loads(f.read_text(encoding="utf-8"))["standings"]:
+                rows.append((f"game {k} · {r['bot']} ({r['team']})", r["score"]))
+        cpp = [v for l, v in rows if "cpp:" in l]
+        py = [v for l, v in rows if "py:" in l]
+        out["charts"].append({"type": "bars", "title": "Same strategy, C++ vs Python, on the real server (net worth after 30 ticks)",
+                              "labels": [l for l, _ in rows], "values": [v for _, v in rows], "highlight": "cpp:",
+                              "caption": f"{len(live)} games, seats swapped in game 2. C++ average {sum(cpp) / len(cpp):,.0f}, "
+                                         f"Python average {sum(py) / len(py):,.0f}. Too few games to call a winner; the referee (I1) decides."})
+        out["explain"].append({"t": "Real strategy plugged in", "d": "MATEI's C++ port of our champion strategy (M1) now runs inside this bot. "
+                               "In two live games it played at least as well as the Python original, with zero errors."})
     (OUT / "X2").mkdir(parents=True, exist_ok=True)
     (OUT / "X2" / "charts.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
 

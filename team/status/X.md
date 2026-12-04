@@ -36,3 +36,6 @@ Format: `HH:MM — done / next / SIGNAL ... / CLAIM B<n> / DONE B<n> <commit>`
 14:13 — NOTE P0 audit: MATEI's scripts/env.sh rewrite (87f5592) dropped SPICERUSH_TOOLS_ROOT + worktree lookup -> run-server.sh/agent-setup.sh failed under set -u in worktrees (workflow loop); fixed, zsh support kept
 14:13 — FIG X1 docs/results/X1/charts.json Engine speed vs the official server, parity, tests
 14:13 — FIG X4 docs/results/X4/charts.json Las Vegas vs naive generator, Monte Carlo priors (animated)
+14:19 — NOTE X2 fixed rounds_left in live obs (excluded open round, per MATEI's M1 note): must-win guard fired one round late live
+14:19 — NOTE X2 live cpp:baseline (M1 inside X2) vs py:baseline, 2 games on the real server, seats swapped: 0 errors; C++ avg 161k vs Python avg 131k — too few games to call, referee I1 decides
+14:19 — DONE X2 faa97d3

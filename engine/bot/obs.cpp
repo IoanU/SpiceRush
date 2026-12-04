@@ -127,7 +127,8 @@ spice::AuctionObs ObsMapper::auction_obs(const WorldState& ws, const AuctionRoun
   o.leader = find_team(r.leader);
   o.cash = ws.balance;
   o.owned = ws.owned_count();
-  o.rounds_left = std::max(0, static_cast<int>(ws.stores.size()) - static_cast<int>(ws.closed_auctions.size()));
+  // rounds still to close EXCLUDING the open one (as the engine does); policies add 1 like spicebot
+  o.rounds_left = std::max(0, static_cast<int>(ws.stores.size()) - static_cast<int>(ws.closed_auctions.size()) - 1);
   o.my_team = find_team(ws.team_name);
   o.n_teams = std::max(ws.n_teams, static_cast<int>(teams.size()));
   o.max_stores_per_team = ws.max_stores();

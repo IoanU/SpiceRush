@@ -71,7 +71,7 @@ TEST_CASE("AuctionObs") {
   CHECK(o.n_teams == 3);
   CHECK(o.cash == 100000);
   CHECK(o.owned == 0);
-  CHECK(o.rounds_left == 2);
+  CHECK(o.rounds_left == 1);  // 3 stores, 1 closed, 1 open -> 1 still to come (engine convention)
   CHECK(o.max_stores_per_team == 2);
   CHECK(o.ends_at_ms == 9000);
   CHECK(o.now_ms == 8500);
