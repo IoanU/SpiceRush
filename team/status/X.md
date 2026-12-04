@@ -47,3 +47,5 @@ Format: `HH:MM — done / next / SIGNAL ... / CLAIM B<n> / DONE B<n> <commit>`
 19:30 — DONE champion switch: humans chose combo A -> workflow/champion.json runtime cpp, strategy auction_a1, params = referee-accepted comboA (docs/results/referee/comboA-20261204-180900-a3885aa0.md, +12.36%); arena.evaluate builds cpp@ specs from champion.runtime; run-champion.sh runs spicebot_cpp
 19:30 — DONE run-champion.sh supervisor: restarts the bot after abnormal exits (2 s backoff, max 50; stops on 0 / 2 bad key / 64 usage), RESTART=0 disables; tested vs an unreachable server
 19:30 — NOTE soak (C++ only, 4 seats/game, 15 ticks, cpp:baseline + cpp@HEAD:baseline): 44+ seats, 0 crashes so far
+19:36 — NOTE X4 sample_settings: playing_ticks prior now includes 300/400/500/500/600 (organizers ~500); test bound 600
+19:36 — NOTE soak done: 64 C++ seats (cpp:baseline + cpp@HEAD), 0 crashes; crash forensics stays on for the referee/competition

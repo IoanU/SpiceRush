@@ -69,7 +69,7 @@ TEST_CASE("settings priors stay in range") {
   for (uint64_t seed = 1; seed <= 5000; ++seed) {
     GameSettings g = sample_settings(seed);
     CHECK(g.playing_ticks >= 30);
-    CHECK(g.playing_ticks <= 200);
+    CHECK(g.playing_ticks <= 600);
     CHECK(g.n_teams >= 6);
     CHECK(g.n_teams <= 20);
     CHECK(g.demand_per_customer >= 1.0);

@@ -161,7 +161,8 @@ GameSettings sample_settings(uint64_t seed) {
   std::uniform_real_distribution<double> U(0.0, 1.0);
   auto pick = [&](std::initializer_list<int> xs) { return *(xs.begin() + rng() % xs.size()); };
   GameSettings g;
-  g.playing_ticks = pick({30, 40, 50, 50, 60, 70, 80, 100, 120, 150, 200});
+  // organizers 2026-12-04: playing phase "around 500" ticks (team/ORGANIZER_FACTS.md) -> weight the long tail
+  g.playing_ticks = pick({30, 40, 50, 50, 60, 70, 80, 100, 120, 150, 200, 300, 400, 500, 500, 600});
   (void)(rng() % 15);  // was 6–20 teams; competition day: 20 teams on a 40-store map (draw kept)
   g.n_teams = 20;
   // docs/RULES_UPDATE.md: R2 max 2 stores per team, R1 SEQUENTIAL only. The old random draws are kept
