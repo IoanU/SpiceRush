@@ -20,3 +20,4 @@ Format: `HH:MM — done / next / SIGNAL ... / CLAIM B<n> / DONE B<n> <commit>`
 13:43 — FIG X4 docs/results/X4/maps.png Default map vs three generated maps (same generator rules as the organizers)
 13:43 — FIG X4 docs/results/X4/distributions.png 2 000 generated maps: population, zones, supply and stores-per-zone vs Default
 13:43 — FIG X1 docs/results/X1/engine.png Engine speed (up to 2,224 games/s on 1 thread via Python) and a sanity check of final scores
+13:47 — NOTE X7 dashboard /map: traced C++ game replayed on the real map (player-console assets + desert theme, deck fonts/colours), per-tick store numbers, team revenue, suppliers, settings; real policies plug in via /api/replay?policies=

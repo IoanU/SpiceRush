@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Spice Rush · Live map</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Cinzel:wght@500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/map-renderer/map.css">
+<link rel="stylesheet" href="/static/map-renderer/themes/desert-planet.css">
+<style>
+:root{--bg:#0b0c10;--ink:#f4ead8;--amber:#ffad62;--muted:#a99d8b;--line:#4d3b2a;--panel:#14120f;
+  --sans:'Space Grotesk',system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace;--display:'Cinzel',Georgia,serif}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:var(--sans)}
+header{display:flex;align-items:center;gap:18px;padding:12px 20px;border-bottom:1px solid var(--line)}
+h1{font-family:var(--display);font-weight:900;letter-spacing:.06em;margin:0;font-size:22px;color:var(--amber)}
+header a{color:var(--muted);text-decoration:none;font-size:13px}header a:hover{color:var(--amber)}
+.ctl{display:flex;gap:10px;align-items:center;margin-left:auto;font-size:13px;color:var(--muted)}
+.ctl input[type=number]{width:64px}
+input,button{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:5px 9px;font:inherit}
+button{cursor:pointer}button:hover{border-color:var(--amber);color:var(--amber)}
+main{display:grid;grid-template-columns:minmax(0,1fr) 390px;height:calc(100% - 58px)}
+#mapwrap{position:relative;border-right:1px solid var(--line)}
+#map{width:100%;height:100%;display:block}
+#tickbar{position:absolute;left:16px;right:16px;bottom:14px;display:flex;gap:12px;align-items:center;
+  background:rgba(11,12,16,.82);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+#tickbar input[type=range]{flex:1;accent-color:var(--amber)}
+.big{font-family:var(--display);font-size:20px;color:var(--amber);min-width:110px}
+aside{overflow:auto;padding:14px 16px}
+h2{font-family:var(--display);font-size:14px;letter-spacing:.08em;color:var(--amber);margin:18px 0 8px;font-weight:700}
+h2:first-child{margin-top:0}
+.note{font-size:12px;color:var(--muted);line-height:1.4}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+td,th{padding:4px 6px;border-bottom:1px solid #241c14;text-align:right;font-family:var(--mono)}
+th{color:var(--muted);font-weight:500;font-family:var(--sans)}td:first-child,th:first-child{text-align:left;font-family:var(--sans)}
+tr.sel td{background:#2a1d10}tbody tr{cursor:pointer}
+.sw{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.bar{height:6px;background:var(--amber);border-radius:3px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px}
+.kpi b{display:block;font-family:var(--mono);font-size:17px;color:var(--ink)}.kpi span{font-size:11px;color:var(--muted)}
+</style></head><body>
+<header><h1>SPICE RUSH · LIVE MAP</h1><a href="/">← team tree</a>
+  <div class="ctl">seed <input id="seed" type="number" value="1" min="1"> ticks <input id="ticks" type="number" value="50" min="10" max="200">
+  <button id="run">Simulate</button></div></header>
+<main><div id="mapwrap" class="theme-desert-planet"><canvas id="map"></canvas>
+  <div id="tickbar"><button id="play">▶</button><span class="big" id="tk">Tick 0</span><input id="slider" type="range" min="0" max="50" value="0"></div></div>
+<aside>
+  <div class="note" id="label"></div>
+  <h2>THIS TICK</h2><div class="kpis" id="kpis"></div>
+  <h2>TEAMS · REVENUE SO FAR</h2><table id="teams"></table>
+  <h2>STORES <span class="note">(click a row to highlight)</span></h2><table id="stores"></table>
+  <h2>SUPPLIERS</h2><table id="sups"></table>
+  <h2>SETTINGS USED</h2><div class="note" id="settings"></div>
+</aside></main>
+<script type="module">
+import { createMapRenderer } from '/static/map-renderer/renderer.mjs';
+import { loadMapData } from '/static/map-renderer/loadData.mjs';
+import { fitViewport } from '/static/map-renderer/projection.mjs';
+const A='/static/player-console/assets/';
+const data=await loadMapData({outline:A+'outline.json',zones:A+'zones-geo.json',stores:A+'stores-geo.json'});
+const canvas=document.getElementById('map');
+const COLORS=['#ffad62','#62b6ff','#7ee08a','#e86b9a','#c59bff','#f2e35b','#5ee6d6','#ff7a5c'];
+const R=createMapRenderer(canvas,{data,mode:'live',theme:{teamColors:Object.fromEntries(COLORS.map((c,i)=>['Team '+(i+1),c]))}});
+const geo=data.stores.map(s=>s.name);              // stores-geo.json order = engine store index
+const $=id=>document.getElementById(id), fmt=n=>Math.round(n).toLocaleString('en');
+let G=null, T=0, SEL=null, timer=null;
+
+async function load(){
+  $('label').textContent='simulating…';
+  G=await (await fetch(`/api/replay?seed=${$('seed').value}&ticks=${$('ticks').value}`)).json();
+  if(G.error){$('label').textContent=G.error;return;}
+  G.owner={}; G.auction.forEach(a=>{if(a.winner>=0)G.owner[a.store_index]=a.winner});
+  G.byTick={}; G.ticks.forEach(r=>(G.byTick[r.tick]??=[]).push(r));
+  $('slider').max=G.settings.playing_ticks; $('label').textContent=`Simulated in the C++ engine on the Default map · ${G.label} · seed ${G.seed}`;
+  $('sups').innerHTML='<tr><th>Supplier</th><th>Price</th><th>Capacity/tick</th></tr>'+G.map.suppliers.map(s=>`<tr><td>#${s.id}</td><td>${s.price}</td><td>${fmt(s.capacity)}</td></tr>`).join('');
+  $('settings').innerHTML=Object.entries(G.settings).map(([k,v])=>`${k} = <b>${v}</b>`).join(' · ')+' · other hidden settings = engine defaults';
+  show(0);
+}
+function show(t){
+  T=t; $('slider').value=t; $('tk').textContent='Tick '+t;
+  const rev=Array(8).fill(0), sold=Array(8).fill(0), last={};
+  G.ticks.forEach(r=>{if(r.tick<=t){rev[r.team]+=r.price*r.sold;sold[r.team]+=r.sold;last[r.store_index]=r}});
+  const storesByName={};
+  geo.forEach((name,i)=>{const o=G.owner[i];const auctioned=t>0||o===undefined;
+    if(o!==undefined&&auctioned)storesByName[name]={owner:'Team '+(o+1),rating:last[i]?.rating_after??3,markerLabel:String(o+1)}});
+  R.render({storesByName,team:'Team 1'});
+  const now=G.byTick[t]||[];
+  const cust=now.reduce((a,r)=>a+r.customers,0), s=now.reduce((a,r)=>a+r.sold,0), w=now.reduce((a,r)=>a+r.willing,0);
+  $('kpis').innerHTML=[[fmt(cust),'customers'],[fmt(s),'units sold'],[w?Math.round(100*s/w)+'%':'—','demand served']].map(([b,l])=>`<div class="kpi"><b>${b}</b><span>${l}</span></div>`).join('');
+  const mx=Math.max(1,...rev), final=t===G.settings.playing_ticks;
+  $('teams').innerHTML='<tr><th>Team</th><th>Revenue</th><th>Sold</th><th>'+(final?'Net worth':'')+'</th></tr>'+rev.map((v,i)=>[v,i]).sort((a,b)=>b[0]-a[0]).map(([v,i])=>
+    `<tr><td><i class="sw" style="background:${COLORS[i]}"></i>Team ${i+1}<div class="bar" style="width:${100*v/mx}%;background:${COLORS[i]}"></div></td><td>${fmt(v)}</td><td>${fmt(sold[i])}</td><td>${final?fmt(G.scores[i]):''}</td></tr>`).join('');
+  $('stores').innerHTML='<tr><th>Store</th><th>Owner</th><th>Price</th><th>Stock</th><th>Sold</th><th>Rating</th></tr>'+geo.map((n,i)=>{const r=(G.byTick[t]||[]).find(x=>x.store_index===i);const o=G.owner[i];
+    return `<tr data-n="${n}" class="${SEL===n?'sel':''}"><td>${o!==undefined?`<i class="sw" style="background:${COLORS[o]}"></i>`:''}${n}</td><td>${o!==undefined?'T'+(o+1):'—'}</td><td>${r?r.price:'—'}</td><td>${r?r.stock_before:'—'}</td><td>${r?r.sold:'—'}</td><td>${r?r.rating_after.toFixed(2):'—'}</td></tr>`}).join('');
+}
+$('stores').addEventListener('click',e=>{const tr=e.target.closest('tr[data-n]');if(!tr)return;SEL=SEL===tr.dataset.n?null:tr.dataset.n;R.setInteraction({selectedStoreName:SEL,selectedZoneName:null,hover:null});show(T)});
+$('slider').oninput=e=>show(+e.target.value);
+$('play').onclick=()=>{if(timer){clearInterval(timer);timer=null;$('play').textContent='▶';return}
+  if(T>=G.settings.playing_ticks)show(0);$('play').textContent='❚❚';timer=setInterval(()=>{if(T>=G.settings.playing_ticks){$('play').click();return}show(T+1)},350)};
+$('run').onclick=load;
+const zoom=()=>{const L=data.stores.map(s=>s.lng),B=data.stores.map(s=>s.lat),p=.025;
+  if(canvas.clientWidth>0)R.setViewport(fitViewport({minLng:Math.min(...L)-p,maxLng:Math.max(...L)+p,minLat:Math.min(...B)-p,maxLat:Math.max(...B)+p},canvas.clientWidth,canvas.clientHeight,40));};
+new ResizeObserver(()=>{zoom();R.render()}).observe(canvas);
+load();
+</script></body></html>

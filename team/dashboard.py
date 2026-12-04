@@ -16,6 +16,7 @@ from __future__ import annotations
 import argparse
 import html
 import json
+import sys
 import re
 import subprocess
 import threading
@@ -24,6 +25,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 REF = "origin/main"
 TIME = re.compile(r"(\d{1,2}:\d{2})")
 TOKEN = re.compile(r"^\s*(?:[-*]\s*)?(?:\d{1,2}:\d{2}\s*[—-]\s*)?(START|PROGRESS|NOTE|FIG|DONE|CLAIM|BLOCKED|SIGNAL)\s+(\S+)(.*)$")
@@ -167,7 +169,7 @@ dialog::backdrop{background:#0007}.dh{padding:14px 18px;border-bottom:4px solid 
 .ev{display:grid;grid-template-columns:52px 70px 80px 1fr;gap:6px;font-size:12.5px;padding:3px 0;border-bottom:1px dashed var(--line)}
 .k{font-weight:600}.close{float:right;border:1px solid var(--line);background:none;color:var(--fg);border-radius:6px;padding:2px 10px;cursor:pointer}
 </style></head><body>
-<header><h1>Spice Rush — who is doing what</h1><span class="mut" id="meta"></span><span class="pill" id="ci"></span></header>
+<header><h1>Spice Rush — who is doing what</h1><a href="/map" style="font-weight:600">Live map →</a><span class="mut" id="meta"></span><span class="pill" id="ci"></span></header>
 <div class="legend" id="legend"></div><div id="wrap" style="overflow-x:auto;padding:0 6px"></div>
 <dialog id="dlg"></dialog>
 <div class="row"><div class="box"><h3>Signals (who unblocked whom)</h3><ul id="sig"></ul></div>
@@ -285,6 +287,12 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, *a):
         pass
 
+    def _send(self, code, ctype, body):
+        self.send_response(code)
+        self.send_header("Content-Type", ctype)
+        self.end_headers()
+        self.wfile.write(body)
+
     def do_GET(self):
         if self.path in ("/", "/flow"):
             body = PAGE.encode()
@@ -314,6 +322,27 @@ class Handler(BaseHTTPRequestHandler):
                     self.wfile.flush()
             except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
                 return
+        elif self.path == "/map":
+            self._send(200, "text/html; charset=utf-8", (REPO / "team" / "map.html").read_bytes())
+        elif self.path.startswith("/api/replay"):
+            from urllib.parse import parse_qs, urlparse
+            q = parse_qs(urlparse(self.path).query)
+            try:
+                import replay
+                pol = [p for p in q.get("policies", [""])[0].split(",") if p]
+                out = replay.replay(int(q.get("seed", ["1"])[0]), max(10, min(200, int(q.get("ticks", ["50"])[0]))), pol or None)
+            except Exception as e:  # engine not built, bad policy name, ...
+                out = {"error": f"replay failed: {e}"}
+            self._send(200, "application/json", json.dumps(out).encode())
+        elif self.path.startswith("/static/"):
+            rel = self.path[len("/static/"):].split("?")[0]
+            ok = rel.startswith(("map-renderer/", "player-console/assets/")) and ".." not in rel
+            f = REPO / rel
+            if not ok or not f.is_file():
+                return self.send_error(404)
+            ext = rel.rsplit(".", 1)[-1].lower()
+            self._send(200, {"mjs": "text/javascript", "js": "text/javascript", "css": "text/css",
+                             "json": "application/json"}.get(ext, "application/octet-stream"), f.read_bytes())
         elif self.path.startswith("/files/"):
             rel = self.path[len("/files/"):].split("?")[0]
             if not rel.startswith("docs/results/") or ".." in rel:

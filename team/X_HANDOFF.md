@@ -14,8 +14,8 @@ main until IOAN_REGELE joins; real-server referee decides), `team/X_TASKS_1.md`,
 |---|---|
 | P0 plan, ADRs, decisions, CI (Ubuntu + Windows green), dashboard | ✅ |
 | X4 Las Vegas map generator + Monte Carlo priors (`engine/src/mapgen.cpp`, tests) | ✅ |
-| X1 C++ engine core | agent was told to push its green state and stop — see `PROGRESS/NOTE X1` in `team/status/X.md` for what is left |
-| X2 C++ live bot runtime (`engine/bot/**`) | same — see `PROGRESS/NOTE X2` |
+| X1 C++ engine core | ✅ `SIGNAL ENGINE_READY` (ABI v2; maps also via `{"generate": seed, "players": n}`, ops `generate_map`, `sample_settings`) |
+| X2 C++ live bot runtime (`engine/bot/**`, `spicebot_cpp`) | 85%: reviewed + merged, 8/8 ctest green; left: smoke match vs the real Java server → `SIGNAL LIVE_BOT_READY` |
 | X5 real-server parity | not started; toolchain setup was retried in the background (see below) |
 | X3 batch runner, X6–X10 | not started (X3 needs X1's `SIGNAL ENGINE_READY`) |
 
@@ -32,10 +32,11 @@ main until IOAN_REGELE joins; real-server referee decides), `team/X_TASKS_1.md`,
 
 ## Dashboard
 `uv run --project bots python team/dashboard.py` → http://127.0.0.1:8090 (live from origin/main every 20 s;
-tree by milestone, click a task for overview, findings, figures, log). Don't spend tokens on it.
+tree by milestone, domain colours, click a task for overview, findings, figures, log; `/map` = replay of a traced
+C++ game on the real map with the real numbers, in the pitch-deck style; `team/replay.py` uses scripted traders until
+real policies are registered, then `/api/replay?policies=a,b`). Don't spend tokens on it.
 
 ## Next steps, in order
-1. Pull; read the X1/X2 NOTE lines; finish X1 to `SIGNAL ENGINE_READY` (one agent), X2 to
-   `SIGNAL LIVE_BOT_READY` (second agent) — max 2 at a time, each in a worktree.
+1. Pull; X2: smoke match of `spicebot_cpp` vs the real server (needs the toolchain, see gotchas) → `SIGNAL LIVE_BOT_READY`.
 2. X3 batch runner → first 5k games → `SIGNAL SHARDS` (MATEI is waiting for data).
 3. X5 parity vs the real server, then X6/X9; when the human says the day ends: X10 (`IOAN_REGELE.md`).
