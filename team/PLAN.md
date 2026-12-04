@@ -202,6 +202,10 @@ C++ batches: `spicesim --threads <cores−2>`; Python jobs (LightGBM `n_jobs`, O
   short self-review (`/code-review` on the diff). Humans intervene only when asked.
 * Commit message: `<area>: <what>` + the repo's co-author trailer.
 
+**Visuals (everyone, incl. IOAN_REGELE):** every task saves charts + small data to `docs/results/<task id>/`
+and posts `FIG <id> <path> <caption>` in its status file; the dashboard shows them in the task's info box
+and the deck/pitch reuses them.
+
 ## 6. Scheduling: events, not clock times (nobody ever waits)
 
 There are **no time slots**. Each person works down their own priority queue

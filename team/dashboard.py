@@ -26,7 +26,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[1]
 REF = "origin/main"
 TIME = re.compile(r"(\d{1,2}:\d{2})")
-TOKEN = re.compile(r"^\s*(?:[-*]\s*)?(?:\d{1,2}:\d{2}\s*[—-]\s*)?(START|PROGRESS|NOTE|DONE|CLAIM|BLOCKED|SIGNAL)\s+(\S+)(.*)$")
+TOKEN = re.compile(r"^\s*(?:[-*]\s*)?(?:\d{1,2}:\d{2}\s*[—-]\s*)?(START|PROGRESS|NOTE|FIG|DONE|CLAIM|BLOCKED|SIGNAL)\s+(\S+)(.*)$")
 
 state: dict = {"version": 0}
 cond = threading.Condition()
@@ -50,7 +50,7 @@ def build(fetch: bool) -> dict:
         git("fetch", "-q", "origin")
     spec = json.loads(read_ref("team/tasks.json") or "{}")
     tasks = {t["id"]: {**t, "state": "done" if t.get("done") else "todo", "note": "", "by": "", "pct": 100 if t.get("done") else 0,
-                       "history": [], "commits": []} for t in spec.get("tasks", [])}
+                       "history": [], "commits": [], "figs": []} for t in spec.get("tasks", [])}
     signals: list[dict] = []
     names = [ln.split()[-1] for ln in git("ls-tree", "--name-only", REF, "team/status/").splitlines()] or \
             [p.name for p in (REPO / "team/status").glob("*.md")]
@@ -79,6 +79,10 @@ def build(fetch: bool) -> dict:
                 t["note"] = rest
                 continue
             if kind == "NOTE":
+                continue
+            if kind == "FIG":
+                fp, _, cap = rest.partition(" ")
+                t["figs"].append({"path": fp, "caption": cap.strip()})
                 continue
             if kind == "DONE":
                 t["pct"] = 100
@@ -255,11 +259,13 @@ function openTask(ids){ids=String(ids).split(",");const tt=(S.tasks||[]).filter(
    <div style="margin:6px 0"><b>What:</b> ${esc(t.desc||"")}</div>
    <div style="margin:6px 0;padding:8px 10px;border-left:3px solid ${c};background:var(--bg)"><b>Technical overview:</b> ${esc(t.tech||"")}</div>
    <div style="margin:6px 0"><b>Latest:</b> ${esc(t.note)||'<span class="mut">no report yet</span>'}</div>
+   ${(t.figs||[]).length?`<div style="display:flex;flex-wrap:wrap;gap:8px;margin:8px 0">${t.figs.map(f=>/[.](png|svg|jpg|gif)$/i.test(f.path)?`<figure style="margin:0;max-width:100%"><a href="/files/${esc(f.path)}" target="_blank"><img src="/files/${esc(f.path)}" style="max-width:100%;max-height:320px;border:1px solid var(--line);border-radius:6px"></a><figcaption class="mut" style="font-size:11.5px">${esc(f.caption)}</figcaption></figure>`:`<a href="/files/${esc(f.path)}" target="_blank">📄 ${esc(f.caption||f.path)}</a>`).join("")}</div>`:""}
    ${(t.history||[]).slice().reverse().map(e=>`<div class="ev"><span class="mut">${esc(e.time)}</span><span>${esc(e.who)}</span><span class="k">${esc(e.kind)}</span><span>${esc(e.text)}</span></div>`).join("")}
    ${(t.commits||[]).map(c=>`<div class="ev"><code>${esc(c.hash)}</code><span>${esc(c.author)}</span><span class="mut">${esc(c.when)}</span><span>${esc(c.subject)}</span></div>`).join("")}`).join("")}</div>`;
   if(!d.open)d.showModal();}
 document.addEventListener("click",e=>{const el=e.target.closest(".n[data-ids]");if(el)openTask(el.dataset.ids)});
 document.getElementById("dlg").addEventListener("close",()=>OPEN=null);
+document.getElementById("dlg").addEventListener("click",e=>{if(e.target.id==="dlg")e.target.close()});
 const _render=render;render=s=>{S=s;_render(s);if(OPEN&&document.getElementById("dlg").open)openTask(OPEN)};
 let RT;addEventListener("resize",()=>{clearTimeout(RT);RT=setTimeout(()=>S.tasks&&renderFlow(S),150)});
 fetch("/state").then(r=>r.json()).then(s=>{render(s);if(location.hash)openTask(location.hash.slice(1))});
@@ -303,6 +309,22 @@ class Handler(BaseHTTPRequestHandler):
                     self.wfile.flush()
             except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
                 return
+        elif self.path.startswith("/files/"):
+            rel = self.path[len("/files/"):].split("?")[0]
+            if not rel.startswith("docs/results/") or ".." in rel:
+                return self.send_error(403)
+            r = subprocess.run(["git", "show", f"{REF}:{rel}"], cwd=REPO, capture_output=True)
+            data = r.stdout if r.returncode == 0 else ((REPO / rel).read_bytes() if (REPO / rel).is_file() else None)
+            if data is None:
+                return self.send_error(404)
+            ext = rel.rsplit(".", 1)[-1].lower()
+            ctype = {"png": "image/png", "svg": "image/svg+xml", "jpg": "image/jpeg", "gif": "image/gif",
+                     "html": "text/html; charset=utf-8", "csv": "text/plain; charset=utf-8",
+                     "json": "application/json"}.get(ext, "application/octet-stream")
+            self.send_response(200)
+            self.send_header("Content-Type", ctype)
+            self.end_headers()
+            self.wfile.write(data)
         else:
             self.send_error(404)
 

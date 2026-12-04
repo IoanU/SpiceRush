@@ -107,6 +107,12 @@ they do not drive you.
   tool, changing a decision in `team/ADR.md`, anything touching `workflow/` or the champion. For
   those use clickable multiple-choice questions (allow multi-select where several answers can be
   true) and confirm the answer back with a follow-up question if anything is ambiguous.
+* **Save visuals + data for every task (for the dashboard and the pitch):** charts (PNG/SVG via
+  matplotlib, **dataviz** skill for colours), small data (CSV/JSON ≤ 1 MB; big data stays in `data/`)
+  and short HTML demos go to `docs/results/<task id>/`, committed. Announce each one with a status line
+  `HH:MM — FIG <id> docs/results/<id>/<file> <one-line caption>` — the dashboard shows it inside the
+  task's info box. Aim for at least one figure per finished task (e.g. benchmark bars, score
+  distributions, price paths, learning curves, map renders).
 * **Everything else you decide yourself**, write the reason in your status file, and move on.
 * **Check yourself before pushing:** `uv run pytest -q`, `ctest` in `engine/build`, and for bigger
   diffs `/code-review` (or `/simplify`). Report test output faithfully — failing is reported as failing.
@@ -118,12 +124,14 @@ they do not drive you.
 Append-only, newest at the bottom, one line per event:
 `HH:MM — done: … / next: …` and on their own lines the tokens (task ids from `team/tasks.json`):
 `START <id>`, `PROGRESS <id> <pct> <what was achieved>`, `NOTE <id> <technical detail: numbers, design, results>`,
+`FIG <id> <path> <caption>`,
 `DONE <id> <commit>`, `BLOCKED <id> <why>`, `CLAIM B<n>`, `SIGNAL <name> …`. Prefix commits with `<id>: …`.
 The live dashboard (`python team/dashboard.py`, http://127.0.0.1:8090) reads exactly these lines — keep them short.
 Read the other person's file after **every** pull. Write only your own file.
 
 ## Wrap-up (when the human says the session ends)
 Write `IOAN_REGELE.md` (state, numbers, what works/doesn't, running jobs + output paths, exact
-commands) and `team/IOAN_REGELE_TASKS_1.md` (same format as this file; first items: finish/validate the C++ live bot
+commands) and `team/IOAN_REGELE_TASKS_1.md` (same format as this file, incl. the Autonomy section and
+the `docs/results/<id>/` + `FIG` rule; first items: finish/validate the C++ live bot
 against the Python champion with `arena.evaluate`; switch to branches per ADR-3), summarize to the
 humans, push.
