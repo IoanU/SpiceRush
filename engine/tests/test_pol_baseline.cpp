@@ -205,3 +205,37 @@ TEST_CASE("baseline re-indexes a map mutated in place (live runtime fills zones 
   REQUIRE(stale.prices.size() == want.prices.size());
   CHECK(stale.prices[0].price == want.prices[0].price);
 }
+
+TEST_CASE("cash_shrink_qty: with little cash keep the long contract and order fewer units") {
+  const MapSpec m = tiny_map();
+  auto make_obs = [&](int64_t cash) {
+    TickObs o{};
+    o.tick = 5;
+    o.cash = cash;
+    o.my_team = 0;
+    o.max_contract_duration = 5;
+    o.map = &m;
+    o.store_owner = {0, 1, -1, -1};
+    o.store_rating = {3.0, 3.0, 3.0, 3.0};
+    o.supplier_used = {0, 0, 0};
+    o.team_score = {cash, 70000};
+    o.team_revenue = {0, 0};
+    o.team_balance = {cash, 70000};
+    o.my_stores = {{11, 3.0, 0, 200, 25}};
+    return o;
+  };
+  auto python_like = make_policy("baseline", R"({"explore_ticks": 0})");
+  auto rescue = make_policy("baseline", R"({"explore_ticks": 0, "cash_shrink_qty": true})");
+  python_like->reset(1, 0);
+  rescue->reset(1, 0);
+  TickAction a, b;
+  python_like->on_tick(make_obs(5000), a);
+  rescue->on_tick(make_obs(5000), b);
+  REQUIRE(!a.orders.empty());
+  REQUIRE(!b.orders.empty());
+  CHECK(a.orders[0].duration < 5);   // Python behaviour: shortens the contract to fit the cash
+  CHECK(b.orders[0].duration == 5);  // rescue: keeps it long ...
+  CHECK(b.orders[0].qty_per_tick < a.orders[0].qty_per_tick);  // ... with fewer units per tick
+  const auto delivered = [](const Order& o) { return o.qty_per_tick * (o.duration - 1); };
+  CHECK(delivered(b.orders[0]) >= delivered(a.orders[0]));    // same cash, at least as many units
+}

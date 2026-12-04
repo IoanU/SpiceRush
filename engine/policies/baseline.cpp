@@ -63,6 +63,7 @@ BaselineParams BaselineParams::from_json(const std::string& params_json) {
     set("max_contract_fraction", p.max_contract_fraction);
     set("max_stores_wanted", p.max_stores_wanted);
     set("fixed_price_frac", p.fixed_price_frac);
+    set("cash_shrink_qty", p.cash_shrink_qty);
     if (!found) throw std::invalid_argument("unknown baseline param: " + k);
   }
   return p;
@@ -426,6 +427,12 @@ void BaselinePolicy::plan_supply(const TickObs& o, int si, int t, int64_t target
     const int64_t offer = sp.price + premium(sp.id);
     const int64_t cash = cash_ - p_.cash_buffer;
     int dd = d;
+    if (p_.cash_shrink_qty && offer * qty * dd > cash && offer > 0) {
+      // fewest wasted ticks per unit: longest affordable duration first, then shrink the quantity
+      while (dd > 2 && floordiv(cash, offer * dd) < minq) --dd;
+      qty = std::min<int64_t>(qty, floordiv(cash, offer * dd));
+      if (qty < minq) return;
+    }
     while (dd >= 2 && offer * qty * dd > cash) --dd;
     if (dd < 2) {
       qty = offer > 0 ? floordiv(cash, offer * 2) : 0;

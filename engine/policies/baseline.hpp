@@ -53,6 +53,10 @@ struct BaselineParams {
   // C++-only variants for the rival zoo (M2); the defaults keep the exact Python behaviour
   int max_stores_wanted = 0;      // > 0: stop bidding once this many stores are owned
   double fixed_price_frac = 0.0;  // > 0: always post max(1, floor(frac * R)); supply for that price
+  // liquidity-trap rescue (C++ only, default off = Python parity): when cash binds, keep the long
+  // contract and order fewer units (unit cost d/(d-1) x list) instead of shortening it to 2 ticks
+  // (2 x list: break-even at best -> the team never rebuilds cash)
+  bool cash_shrink_qty = false;
 
   static BaselineParams from_json(const std::string& params_json);  // unknown keys -> throw
 };

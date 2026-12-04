@@ -46,3 +46,6 @@ Format: `HH:MM — done / next / SIGNAL ... / CLAIM B<n> / DONE B<n> <commit>`
 13:14 — DONE M3d 5d31fd6
 13:14 — SIGNAL POLICY_READY pricing_p3 5d31fd6 (neutral at best; documented)
 13:14 — START B-liquidity: liquidity-trap rescue (MATEI-proposed, from M3c)
+13:15 — NOTE B-liquidity mechanism: with ~5k cash plan_supply keeps qty and SHORTENS the contract to fit cash -> d=2 = one delivery for 2 paid ticks = 2x list price ~= selling price -> break-even forever (g354 seat: 150 ticks at ~5k cash, final 5k)
+13:15 — NOTE B-liquidity fix cash_shrink_qty (C++ param, default off = parity): keep the longest affordable duration, shrink qty (same cash -> more units, unit cost d/(d-1)). 1200 paired games: trapped baseline games 12 -> 7; held-out median 1.004/1.012, mean 1.12/2.65, p10 0.969/0.963. A1 already avoids the trap (3 -> 2)
+13:15 — SIGNAL CANDIDATE baseline {"cash_shrink_qty":true} small plan_supply change for the Python champion (5-line diff in spicebot/strategy/baseline.py plan_supply); evidence docs/results/B-liquidity/rescue.json — X: please turn into a workflow card
