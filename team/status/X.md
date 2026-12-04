@@ -14,3 +14,4 @@ Format: `HH:MM — done / next / SIGNAL ... / CLAIM B<n> / DONE B<n> <commit>`
 13:33 — NOTE X1 throughput 1 thread Default map 50 ticks: fixed x8 11-21k games/s (load-dependent), test trader x8 3.2-5.4k games/s
 13:36 — DONE X1 5038df8
 13:36 — SIGNAL ENGINE_READY 5038df8 ~12k-21k games/s (1 thread, Default map, 8x fixed, 50 ticks)
+13:38 — NOTE X1 left: Linux g++ build only CI-checked (no local Linux); real-server replay parity is X5; sim auction is a cap model (not the live 250ms poll); sequential order = seeded shuffle
