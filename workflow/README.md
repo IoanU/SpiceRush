@@ -107,3 +107,9 @@ single session run the same roles as subagents instead (sequential mode, e.g. fo
 
 Stop: tell each session to stop its loop, or leave no `ready`/`built` cards. Before the
 competition: freeze — evaluator stops merging; `scripts/run-champion.sh` runs the champion.
+
+## Live opponent pool
+
+From `bots/`, run `python -m arena.opponents` to see the current field. The standard evaluator plays two candidate seats, two champion seats, two rotating research profiles and the two defending elite. Definitions and research provenance are in `workflow/opponents.json`. Use `python -m arena.opponents --bot cash_guard` to get an individual bot spec. Standard four-game rotations give each candidate and champion one turn in each of the eight team slots per scenario.
+
+Full evaluations with the configured champion produce a ranked `opponent_update` in the JSON report. Subsequent evaluations replay matching updates in completion order; partial scenarios and diagnostics do not replace the field. Ranking uses the mean of per-scenario median scores relative to the champion, excluding versions with errors, missing finish logs or zero-store seats. Published reports and reachable Git commits let teammates reproduce the pool. Historical champion-vs-candidate results used a different field; compare within each report. See the [skill](../.agents/skills/spicerush-bot-development/SKILL.md) for commands.

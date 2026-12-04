@@ -26,3 +26,5 @@ you are the only role that merges code into `main`. Your server port is 8081
    Commit the report files + card (+ champion) as `<ID>: <decision> (<gain>)` with the co-author
    trailer, `git push origin HEAD:main`. Never force-push; never push to `upstream`.
 7. End with a 2-line status: decision, gain, champion params now.
+
+For each new candidate, use the standard arena.evaluate entry point so the shared live opponent pool is loaded. Include both generated reports in the result commit. Check the selected elite with `python -m arena.opponents`; keep selected revisions reachable through a shared branch, tag or merge. Short diagnostics do not update the pool.

@@ -46,7 +46,11 @@ def test_baseline_cpp_equals_python(tmp_path):
                 for k in ("prices", "orders", "cancel_ids"):
                     assert d["py"][k] == d["cpp"][k], (where, k)
                 ex, ln = d["explain"], d["py"]["learned"]
-                assert ex["dpc"] == ln["dpc"] and ex["k"] == ln["k"], where
+                # The learned dpc/k are floating-point fits: Python and C++ (and gcc vs MinGW) may sum in a
+                # different order, so they agree to ~1e-14, not bit-for-bit (CI on Linux: 1.131028704223351
+                # vs ...342). Decisions above (prices, orders, cancels, auction caps) stay exact.
+                assert ex["dpc"] == pytest.approx(ln["dpc"], rel=1e-9, abs=1e-12), where
+                assert ex["k"] == pytest.approx(ln["k"], rel=1e-9, abs=1e-12), where
                 assert ex["penalty_pct"] == ln["penalty_pct"] and ex["plan_T"] == ln["plan_T"], where
                 n_learned += ex["penalty_known"] > 0
     assert n_decisions > 500

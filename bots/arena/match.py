@@ -10,6 +10,7 @@ Bot specs (one per seat; seats map onto the seeded local teams in order):
                                   runs/.snapshots/<sha>), e.g. py@main:baseline, py@origin/exp/C001:baseline
   go[:<extra flags>]              the reference Go playbot (build it: scripts/build-playbot.sh)
   cpp[:<policy>[:<json>]]         our C++ live bot (engine/build/spicebot_cpp), e.g. cpp:fixed
+  cpp@<git ref>:<policy>[:<json>] C++ bot built once from the specified revision
   none                            seat on the roster but no bot connects (tests DNS handling)
 
 Requires the server running with the `local` profile (scripts/run-server.sh).
@@ -20,9 +21,13 @@ Writes everything to runs/<timestamp>-<label>/ : game.json, results.json, summar
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import shlex
+import shutil
+import tempfile
+from functools import lru_cache
 import io
 import subprocess
 import sys
@@ -60,12 +65,52 @@ def snapshot_bots(ref: str) -> Path:
     sha = resolve_ref(ref)
     root = REPO / "runs" / ".snapshots" / sha[:12]
     if not (root / "bots" / "spicebot").exists():
+        root.parent.mkdir(parents=True, exist_ok=True)
         tar = subprocess.run(["git", "archive", "--format=tar", sha, "bots"], cwd=str(REPO),
                              capture_output=True, check=True).stdout
-        root.mkdir(parents=True, exist_ok=True)
-        with tarfile.open(fileobj=io.BytesIO(tar)) as tf:
-            tf.extractall(root, filter="data")
+        with tempfile.TemporaryDirectory(dir=root.parent) as tmp:
+            ready = Path(tmp) / "ready"
+            ready.mkdir()
+            with tarfile.open(fileobj=io.BytesIO(tar)) as tf:
+                tf.extractall(ready, filter="data")
+            try:
+                ready.rename(root)
+            except OSError:
+                if not (root / "bots" / "spicebot").is_dir():
+                    raise
     return root / "bots"
+
+
+@lru_cache(maxsize=32)
+def snapshot_cpp(sha: str) -> Path:
+    cache = REPO / "runs" / ".cpp-snapshots"
+    cache.mkdir(parents=True, exist_ok=True)
+    inputs = subprocess.check_output(["git", "rev-parse", f"{sha}:engine",
+                                     f"{sha}:game-server/src/main/resources/config"], cwd=REPO)
+    target = cache / hashlib.sha256(inputs).hexdigest()[:20] / CPPBOT_BIN.name
+    if target.is_file():
+        return target
+    with tempfile.TemporaryDirectory(dir=cache) as tmp:
+        root = Path(tmp)
+        data = subprocess.check_output(["git", "archive", sha, "engine",
+                                        "game-server/src/main/resources/config"], cwd=REPO)
+        with tarfile.open(fileobj=io.BytesIO(data)) as archive:
+            archive.extractall(root, filter="data")
+        build = root / "build"
+        configure = ["cmake", "-S", str(root / "engine"), "-B", str(build)]
+        if os.name == "nt":
+            configure += ["-G", "MinGW Makefiles"]
+        subprocess.run(configure, check=True)
+        subprocess.run(["cmake", "--build", str(build), "--target", "spicebot_cpp", "-j", "4"], check=True)
+        ready = root / "ready"
+        ready.mkdir()
+        shutil.copy2(build / CPPBOT_BIN.name, ready / CPPBOT_BIN.name)
+        try:
+            ready.rename(target.parent)
+        except OSError:
+            if not target.is_file():
+                raise
+    return target
 
 
 def bot_command(seat: Seat, server: str, ticks: int, out: Path, extra_py: list[str],
@@ -86,11 +131,12 @@ def bot_command(seat: Seat, server: str, ticks: int, out: Path, extra_py: list[s
         if not PLAYBOT_BIN.exists():
             raise SystemExit(f"reference bot not built: run scripts/build-playbot.sh ({PLAYBOT_BIN})")
         return [str(PLAYBOT_BIN), "--server", server, "--api-key", seat.key] + shlex.split(rest), BOTS_DIR
-    if kind == "cpp":  # cpp[:<policy>[:<json params>]] -> engine/build/spicebot_cpp (X2)
-        if not CPPBOT_BIN.exists():
+    if kind == "cpp" or kind.startswith("cpp@"):
+        binary = snapshot_cpp(resolve_ref(kind[4:])) if kind.startswith("cpp@") else CPPBOT_BIN
+        if not binary.exists():
             raise SystemExit(f"C++ bot not built: cmake --build engine/build ({CPPBOT_BIN})")
         policy, _, params = rest.partition(":")
-        cmd = [str(CPPBOT_BIN), "--server", server, "--api-key", seat.key, "--policy", policy or "fixed",
+        cmd = [str(binary), "--server", server, "--api-key", seat.key, "--policy", policy or "fixed",
                "--log-dir", str(out / seat.team.replace(" ", "_"))]
         if tell_bots:
             cmd += ["--playing-ticks", str(ticks)]
@@ -118,6 +164,7 @@ def run_match(bots: list[str], server: str = "http://127.0.0.1:8080", ticks: int
     seats = [Seat(team, key, spec, f"{i}:{spec}") for i, ((team, key), spec)
              in enumerate(zip(LOCAL_TEAM_KEYS.items(), bots))]
 
+    commands = [bot_command(seat, server, ticks, out, extra_py or [], tell_bots) for seat in seats]
     admin.cancel_running_games()
     body = {
         "name": f"arena {label} {time.strftime('%H:%M:%S')}",
@@ -134,8 +181,7 @@ def run_match(bots: list[str], server: str = "http://127.0.0.1:8080", ticks: int
                                               indent=2))
     procs: list[tuple[Seat, subprocess.Popen, object]] = []
     try:
-        for s in seats:
-            bc = bot_command(s, server, ticks, out, extra_py or [], tell_bots)
+        for s, bc in zip(seats, commands):
             if bc is None:
                 continue
             cmd, cwd = bc
@@ -160,8 +206,12 @@ def run_match(bots: list[str], server: str = "http://127.0.0.1:8080", ticks: int
         n_stores = 24  # only for the timeout estimate
         timeout = n_stores * (round_s + 1) * 2 + ticks * tick_ms / 1000 * 2 + 60
         status = None
+        exited_at: dict[str, float] = {}  # team -> seconds after auction start when its bot process ended
         while time.time() - t0 < timeout:
             status = admin.game_status(game_id)
+            for st, p, _ in procs:  # a bot that dies mid-game: record when (crash forensics)
+                if st.team not in exited_at and p.poll() is not None:
+                    exited_at[st.team] = round(time.time() - t0, 1)
             if status["status"] in ("FINISHED", "CANCELLED"):
                 break
             time.sleep(1.0)
@@ -179,6 +229,13 @@ def run_match(bots: list[str], server: str = "http://127.0.0.1:8080", ticks: int
                 p.kill()
             fh.close()
 
+    # Exit forensics: a bot that died during the game has exited_during_game=True; on Windows its exit
+    # code tells why (3221225477 = 0xC0000005 access violation, 3221226505 = 0xC0000409 stack/heap
+    # corruption, 3 = abort(), 1 = handled error); -9/1 after kill means it was still running at the end.
+    game_end_s = round(time.time() - t0, 1)
+    exit_info = {st.team: {"exit_code": p.returncode,
+                           "exited_during_game": exited_at.get(st.team, game_end_s) < game_end_s - 25,
+                           "exit_after_s": exited_at.get(st.team)} for st, p, _ in procs}
     results = admin.results(game_id)
     (out / "results.json").write_text(json.dumps(results, indent=2))
     label_of = {s.team: s.spec for s in seats}
@@ -187,7 +244,7 @@ def run_match(bots: list[str], server: str = "http://127.0.0.1:8080", ticks: int
         standings.append({"rank": r["rank"], "team": r["teamName"], "bot": label_of.get(r["teamName"], "?"),
                           "score": r["finalScore"], "balance": r["balance"], "revenue": r["totalRevenue"],
                           "inventoryValue": r["inventoryValue"], "contractValue": r["contractRefundValue"],
-                          "stores": r["ownedStores"]})
+                          "stores": r["ownedStores"], **exit_info.get(r["teamName"], {})})
     summary = {"gameId": game_id, "status": status["status"] if status else None, "out": str(out),
                "elapsed_s": round(time.time() - t0, 1), "standings": standings}
     (out / "summary.json").write_text(json.dumps(summary, indent=2))
