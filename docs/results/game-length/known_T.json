@@ -1,0 +1,10 @@
+{"question": "Does knowing the game length T at auction time help? (e.g. carried over from round 1 to rounds 2-3)",
+ "method": "paired CRN, held-out 120 games per field, cand = combo A told the true playing_ticks (compare.py TRUE injection), base = combo A (prior 50, exact T from the contract-cap probe once PLAYING starts)",
+ "results": {
+  "told T, same haircut 0.19, max-bid": {"zoo": {"median": 0.983, "p10": 0.698}, "self": {"median": 1.000, "p10": 0.804}},
+  "told T, same haircut, snipers": {"zoo": {"median": 1.000, "p10": 1.000}, "self": {"median": 1.000, "p10": 1.000}},
+  "told T, haircut 0.06": {"zoo": {"median": 1.002, "p10": 0.792}, "self": {"median": 1.030, "p10": 0.927}},
+  "told T, haircut 0.10": {"zoo": {"median": 0.996, "p10": 0.773}, "self": {"median": 1.016, "p10": 0.929}},
+  "told T, haircut 0.14": {"zoo": {"median": 0.996, "p10": 0.809}, "self": {"median": 1.013, "p10": 0.910}}},
+ "finding": "No useful gain, worse tails. T multiplies every store's value in a game by the same factor: it explains variance BETWEEN games (M4: R2 0.03 -> 0.59) but does not change which stores are worth more, only the overall bid level, which the tuned haircut already sets. In PLAYING the bot learns T exactly from the contract-cap probe at the first tick.",
+ "recommendation": "Do NOT pass --playing-ticks / playing_ticks between rounds for the auction; keep the prior + probe."}
