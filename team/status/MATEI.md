@@ -107,3 +107,4 @@ Format: `HH:MM — done / next / SIGNAL ... / CLAIM B<n> / DONE B<n> <commit>`
 14:55 — NOTE M9 latency C++ Release (median/p99 us): bid 1.4/4.8 baseline, 1.5/5.1 A1, 4.3/19 A3, 32765/49879 A2; tick 4.8/58 (p99 = estimator re-fit), P2 69/166, learners off 3.8/5.2. Combo B (A with learn off) 1.147/1.299, p10 0.70/0.84 -> learners worth ~15%
 14:55 — NOTE M9 team/ALGO_DECISIONS.md filled: per-decision tables + 3 combos for the humans to tick: A best (A1 tuned + P1 + S1+rescue+S2, 1.355/1.459 max-bid, never worse elsewhere), B fastest (A, learners off; not advised), C lowest risk (champion auction + rescue + S2, 1.048/1.083, only combo with p10 >= 0.97)
 14:55 — FIG M9 docs/results/M9/behaviour.png A1 value vs realized store value; P1/P2/P3 price paths; S1 vs S2 shelf stock into the endgame
+14:55 — DONE M9 2359118 — humans: tick a combo in team/ALGO_DECISIONS.md §6
