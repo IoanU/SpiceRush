@@ -72,6 +72,7 @@ def test_new_candidate_cli_promotes_only_after_full_suite(monkeypatch, tmp_path,
     monkeypatch.setattr(opponents, "identity", lambda spec: spec)
     monkeypatch.setattr(evaluate, "champion", lambda: dict(ref="main", strategy="baseline", params={}))
     monkeypatch.setattr(opponents, "pool", lambda: (["a","b","c","d"], ["e","f"]))
+    monkeypatch.setattr(opponents, "zoo", lambda: ["z1", "z2"])
     monkeypatch.setattr(opponents, "freeze", lambda s: s)
     monkeypatch.setattr(evaluate, "resolve_ref", lambda ref: "0" * 40)
     def match(seats, **kwargs):
@@ -87,3 +88,25 @@ def test_new_candidate_cli_promotes_only_after_full_suite(monkeypatch, tmp_path,
     report = json.loads(next((tmp_path / "reports").glob("*.json")).read_text())
     assert report["opponent_pool"]["elite"] == ["e","f"]
     assert ("opponent_update" in report) == updates
+
+
+def test_live_zoo_takes_one_rotating_seat(monkeypatch, tmp_path):
+    monkeypatch.setattr(opponents, "identity", lambda spec: (spec,))
+    fields = [opponents.field(["a", "b", "c", "d"], ["e", "f"], [], g, ["z1", "z2", "z3"]) for g in range(6)]
+    assert [f[1] for f in fields] == ["z1", "z2", "z3", "z1", "z2", "z3"]
+    assert [f[0] for f in fields] == ["a", "b", "c", "d", "a", "b"]
+    assert all(f[2:] == ["e", "f"] for f in fields)
+    # and evaluate still fills 8 seats: 2 candidate + 2 champion + research + zoo + 2 elite
+    seen = []
+    monkeypatch.setattr(evaluate, "run_match", lambda seats, **kw: seen.append(seats) or dict(
+        status="FINISHED", out=str(tmp_path),
+        standings=[dict(team=t, bot=s, score=100, stores=1) for t, s in zip(LOCAL_TEAM_KEYS, seats)]))
+    evaluate.evaluate("cand", "champ", [], [{"name": "a", "ticks": 5}], 2, "unused", "t",
+                      research=["a", "b"], elite=["e", "f"], live_zoo=["z1", "z2"])
+    assert all(len(s) == 8 and s.count("cand") == 2 and s.count("champ") == 2 for s in seen)
+    assert [sum(x.startswith("z") for x in s) for s in seen] == [1, 1]
+
+
+def test_zoo_specs_are_pinned_cpp_policies():
+    specs = opponents.zoo()
+    assert specs and all(s.startswith("cpp@") and ":zoo_" in s for s in specs)

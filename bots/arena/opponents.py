@@ -72,11 +72,21 @@ def pool(workflow: Path = WORKFLOW) -> tuple[list[str], list[str]]:
     return research, elite
 
 
-def field(research, elite, extras, game):
-    # Two research seats rotate; two elite seats defend their positions.
+def zoo(workflow: Path = WORKFLOW) -> list[str]:
+    """The C++ rival zoo (engine/policies/zoo.cpp) as live opponents, built from a pinned commit."""
+    config = json.loads((workflow / "opponents.json").read_text(encoding="utf-8"))
+    return [pinned(f"cpp@{config['zoo_ref']}:{name}") for name in config.get("zoo", [])]
+
+
+def field(research, elite, extras, game, live_zoo=()):
+    # Rotating seats: two research bots, or one research bot + one C++ zoo bot when a zoo is
+    # configured. Two elite seats defend their positions.
     elite_ids = {identity(spec) for spec in elite}
     rotation = [spec for spec in research if identity(spec) not in elite_ids]
-    panel = [rotation[(game + i) % len(rotation)] for i in range(2)] + list(elite)
+    if live_zoo:
+        panel = [rotation[game % len(rotation)], live_zoo[game % len(live_zoo)]] + list(elite)
+    else:
+        panel = [rotation[(game + i) % len(rotation)] for i in range(2)] + list(elite)
     panel.extend(extras)
     if len(panel) > 6:
         raise ValueError("The live panel has room for at most two additional opponents")
@@ -124,4 +134,4 @@ if __name__ == "__main__":
             parser.error("choose from " + ", ".join(named))
         print(named[args.bot])
     else:
-        print(json.dumps({"research": named, "elite": elite}, indent=2))
+        print(json.dumps({"research": named, "elite": elite, "zoo": zoo()}, indent=2))

@@ -162,8 +162,12 @@ GameSettings sample_settings(uint64_t seed) {
   GameSettings g;
   g.playing_ticks = pick({30, 40, 50, 50, 60, 70, 80, 100, 120, 150, 200});
   g.n_teams = 6 + static_cast<int>(rng() % 15);  // 6–20
-  g.max_stores_per_team = pick({1, 2, 2, 2, 3});
-  g.auction = U(rng) < 0.6 ? AuctionStrategy::Sequential : AuctionStrategy::ZoneParallel;
+  // docs/RULES_UPDATE.md: R2 max 2 stores per team, R1 SEQUENTIAL only. The old random draws are kept
+  // so every other setting sampled for a given seed stays the same as before the rule change.
+  (void)pick({1, 2, 2, 2, 3});
+  g.max_stores_per_team = 2;
+  (void)U(rng);
+  g.auction = AuctionStrategy::Sequential;
   g.demand_per_customer = std::round((1.0 + U(rng) * 1.2) * 100) / 100;  // 1.0–2.2
   g.elasticity_k = std::round((2.0 + U(rng) * 2.0) * 100) / 100;         // 2–4
   g.cancel_penalty_pct = pick({10, 20, 20, 30, 35, 50});
