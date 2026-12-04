@@ -74,3 +74,4 @@ Format: `HH:MM — done / next / SIGNAL ... / CLAIM B<n> / DONE B<n> <commit>`
 13:51 — START M4 surrogates (own engine data while SIGNAL SHARDS is pending): bots/learn/datagen.py (6000 games, 143k store rows, 672k store-tick rows in ~11 s) + bots/learn/surrogate.py
 13:51 — NOTE M4 held-out (split by map seed): store profit from auction-time observables R2 0.03-0.045 (XGB agrees 0.78); +game length 0.59; +all hidden 0.75 -> game length is the big unknown. Profit PER TICK observable R2 0.25, calibrated (A3 = that x planned T). Price quantiles coverage 0.12/0.50/0.86 (P(win|bid) usable). Next-tick sales GBDT 0.94 vs exact formula 0.99999 -> keep formula
 13:51 — FIG M4 docs/results/M4/surrogates.png held-out R2 per target, profit-per-tick calibration, price-quantile coverage
+13:51 — DONE M4 39d5bdc
