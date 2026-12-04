@@ -23,241 +23,319 @@
    "owner": "X",
    "title": "Plan, ADRs, workflow decisions",
    "done": true,
-   "ms": 0
+   "ms": 0,
+   "desc": "Plan, ADRs, workflow decisions agreed",
+   "tech": "team/PLAN.md, ADR.md, WORKFLOW_DECISIONS.md; C++ contract engine/include/spice/api.hpp; CMake + C ABI skeleton; CI on Ubuntu + Windows."
   },
   {
    "id": "X1",
    "owner": "X",
    "title": "C++ engine core + parity vs econ.py",
    "signal": "ENGINE_READY",
-   "ms": 1
+   "ms": 1,
+   "desc": "Fast C++ copy of the game server",
+   "tech": "Port of SimulationEngine/ContractService/AuctionService: exact tick order, contract queue by offeredPrice, refunds with Java half-up rounding, SEQUENTIAL + ZONE_PARALLEL auction; doctests vs the manual's examples; parity vs spicebot/econ.py through ctypes."
   },
   {
    "id": "X2",
    "owner": "X",
    "title": "C++ live bot runtime (HTTP/SSE/sniper)",
    "signal": "LIVE_BOT_READY",
-   "ms": 2
+   "ms": 2,
+   "desc": "The live bot rewritten in C++",
+   "tech": "spicebot_cpp: cpp-httplib REST + SSE with reconnect/resync, world state, phase runtime, contract-cap probe, sniper thread (Date-header clock offset, margin = clamp(2·p90 RTT+25, 30, 400) ms), JSONL flight recorder compatible with arena.analyze."
   },
   {
    "id": "X3",
    "owner": "X",
    "title": "Batch runner + C ABI, 100k+ games",
    "signal": "SHARDS",
-   "ms": 2
+   "ms": 2,
+   "desc": "Run 100k+ games on all cores",
+   "tech": "spicesim CLI + spice_run_batch C ABI; one std::jthread per core, common random numbers (same map/settings/seat per compared policy), resumable shards + manifest, loaded by bots/sim/load.py."
   },
   {
    "id": "X4",
    "owner": "X",
    "title": "Las Vegas map generator + MC priors",
-   "ms": 2
+   "ms": 2,
+   "desc": "Endless realistic maps + hidden settings",
+   "tech": "Las Vegas rejection sampling from config/generation.json (pop ±%, stores/zone, multi-zone mix, no monopoly) → always-valid maps, 6–20 players; Monte Carlo priors over dpc, k, penalty, length, store cap, auction type."
   },
   {
    "id": "X5",
    "owner": "X",
    "title": "Real-server parity run",
-   "ms": 2
+   "ms": 2,
+   "desc": "Prove the C++ sim equals the real server",
+   "tech": "Run one arena.match on the Java server, replay its auction outcome and actions in the engine from the flight records, diff sold/rating/cash per tick (target: exact)."
   },
   {
    "id": "X6",
    "owner": "X",
    "title": "Feed policies/candidates into runs + cards",
-   "ms": 3
+   "ms": 3,
+   "desc": "Plug new algorithms into the big runs",
+   "tech": "On POLICY_READY add the policy to the batch; on CANDIDATE write a workflow card so the real-server referee (arena.evaluate) judges it."
   },
   {
    "id": "X7",
    "owner": "X",
    "title": "Viz: map + decisions HTML",
-   "ms": 6
+   "ms": 6,
+   "desc": "See the map and our decisions",
+   "tech": "Self-contained HTML (inline SVG): zones sized by population, stores by owner, tick slider with price/stock/rating and our bids/prices/orders from a trace or flight record."
   },
   {
    "id": "X8",
    "owner": "X",
    "title": "Animated deck skeleton",
-   "ms": 6
+   "ms": 6,
+   "desc": "Short animated pitch deck",
+   "tech": "FlowStage recipe: pptxgenjs builds slides, animate.js injects OOXML transitions/entrance effects; every number read from docs/research at build time."
   },
   {
    "id": "X9",
    "owner": "X",
    "title": "Engine numbers into ALGO_DECISIONS",
-   "ms": 5
+   "ms": 5,
+   "desc": "Speed numbers for the final choice",
+   "tech": "Games/s per core, µs per decision for each policy (C++ timers), parity result → ALGO_DECISIONS.md tables."
   },
   {
    "id": "X10",
    "owner": "X",
    "title": "Handoff for IOAN_REGELE",
-   "ms": 6
+   "ms": 6,
+   "desc": "Handoff to the third account",
+   "tech": "IOAN_REGELE.md: state, numbers, running jobs + outputs, commands; IOAN_REGELE_TASKS_1.md in the same format as the other task files."
   },
   {
    "id": "M1",
    "owner": "MATEI",
    "title": "C++ baseline port + online learners",
    "signal": "BASELINE_PORT_READY",
-   "ms": 1
+   "ms": 1,
+   "desc": "Baseline strategy in C++ (also the live strategy)",
+   "tech": "Port of BaselineStrategy: value-capped bids + must-win guard, exact myopic price with stock rationing, contract pipeline + cancel trick + stuck-queue rescue, endgame dump, online learners (dpc, k, penalty, game length); doctests vs Python decisions."
   },
   {
    "id": "M2",
    "owner": "MATEI",
    "title": "Rival zoo",
-   "ms": 2
+   "ms": 2,
+   "desc": "Sparring opponents",
+   "tech": "C++ policies: aggressive/passive bidder, undercutter (0.4·R), premium pricer, Go-reference-like, random — avoids overfitting to self-play."
   },
   {
    "id": "M3a",
    "owner": "MATEI",
    "title": "Auction A1 analytic/portfolio/scarcity",
-   "ms": 3
+   "ms": 3,
+   "desc": "Smarter store valuation",
+   "tech": "Expected customers from zone populations and rating shares, minus overlap with stores we already own (same-zone split), × scarcity ρ = teams·cap/stores, topology from the map."
   },
   {
    "id": "M3b",
    "owner": "MATEI",
    "title": "Auction A2 Monte Carlo",
-   "ms": 3
+   "ms": 3,
+   "desc": "Value a store by simulating the future",
+   "tech": "K Monte Carlo rollouts of the remaining game with and without the store (engine, sampled settings and rivals); bid at a risk-averse quantile of the difference."
   },
   {
    "id": "M3c",
    "owner": "MATEI",
    "title": "Pricing P2 MPC",
-   "ms": 3
+   "ms": 3,
+   "desc": "Price with lookahead",
+   "tech": "MPC: exact simulation of the next H ticks incl. rating dynamics (fulfilment + price term), choose the price path maximizing H-tick profit + terminal rating value."
   },
   {
    "id": "M3d",
    "owner": "MATEI",
    "title": "Pricing P3 RST/PI + Kalman/RLS",
-   "ms": 3
+   "ms": 3,
+   "desc": "Price with a control loop",
+   "tech": "Kalman/RLS track demand-per-customer and k; RST (and PI baseline) digital controller drives fill ratio into 0.8–1.0 and price vs zone average; Thompson-sampling exploration; sampling = 1 tick, anti-windup."
   },
   {
    "id": "M3e",
    "owner": "MATEI",
    "title": "Supply S2 LP",
-   "ms": 3
+   "ms": 3,
+   "desc": "Optimal contract plan",
+   "tech": "Horizon LP over (supplier, start tick) quantities: shelf caps, supplier capacity, cash, endgame leftover value; validated with scipy, then a small C++ simplex."
   },
   {
    "id": "M4",
    "owner": "MATEI",
    "title": "LightGBM/XGBoost surrogates",
-   "ms": 4
+   "ms": 4,
+   "desc": "Learn what a store is worth",
+   "tech": "LightGBM (default) + XGBoost cross-check on sim shards: store profit, P(win | bid), next-tick sales; split by map seed; MAE/R²/calibration on held-out maps."
   },
   {
    "id": "M5",
    "owner": "MATEI",
    "title": "GBDT -> C++ export (A3)",
    "signal": "GBDT_EXPORT_READY",
-   "ms": 4
+   "ms": 4,
+   "desc": "Trained models inside the C++ bot",
+   "tech": "Export GBDTs to plain C++ (m2cgen/treelite) or LightGBM C API; µs per call measured; becomes auction algorithm A3."
   },
   {
    "id": "M6",
    "owner": "MATEI",
    "title": "Stacking meta-model",
-   "ms": 4
+   "ms": 4,
+   "desc": "Combine all algorithms' answers",
+   "tech": "LightGBM meta-model on [A1, A2, A3, P1–P3, S1–S2 outputs + context] → realized value; compared against each single algorithm."
   },
   {
    "id": "M7",
    "owner": "MATEI",
    "title": "Optuna self-improvement loop",
    "signal": "CANDIDATE",
-   "ms": 4
+   "ms": 4,
+   "desc": "The bot improves itself",
+   "tech": "Optuna TPE then CMA-ES over policy params on search maps (CRN), best re-checked on held-out maps every 25 trials, keep-bar 0.05·√ln N, stop on overfitting; goal.json fixed; hypotheses.jsonl log."
   },
   {
    "id": "M8",
    "owner": "MATEI",
    "title": "NN arm: CfC/LTC, SNN, ESN, GRU",
-   "ms": 4
+   "ms": 4,
+   "desc": "Neural network experiments",
+   "tech": "CfC/LTC (liquid) forecaster with timespans, LIF SNN on bid event trains, ESN + ridge, GRU — each benchmarked against LightGBM on held-out maps, incl. latency per decision."
   },
   {
    "id": "M9",
    "owner": "MATEI",
    "title": "ALGO_DECISIONS report (3 combos)",
-   "ms": 5
+   "ms": 5,
+   "desc": "Pick the best algorithm combo",
+   "tech": "ALGO_DECISIONS.md: per decision score vs champion, worst decile, latency, behaviour charts; 3 combos (best score / fastest / balanced) for the humans to tick."
   },
   {
    "id": "I1",
    "owner": "IOAN_REGELE",
    "title": "C++ bot vs Python champion (referee)",
-   "ms": 5
+   "ms": 5,
+   "desc": "Is the C++ bot really better?",
+   "tech": "arena.evaluate: C++ bot vs Python champion in the same real-server games and hidden-setting scenarios; accept rule +2% median, no scenario −3%."
   },
   {
    "id": "I2",
    "owner": "IOAN_REGELE",
    "title": "Switch to branches per niche task",
-   "ms": 5
+   "ms": 5,
+   "desc": "Branches for niche work",
+   "tech": "After joining, split work into <name>/<topic> branches merged after green CI (ADR-3)."
   },
   {
    "id": "I3",
    "owner": "IOAN_REGELE",
    "title": "Finish deck + pitch numbers",
-   "ms": 6
+   "ms": 6,
+   "desc": "Pitch-ready deck",
+   "tech": "Finish the animated deck with final numbers, architecture diagram, results and demo."
   },
   {
    "id": "I4",
    "owner": "IOAN_REGELE",
    "title": "AWS phase for big batches",
-   "ms": 6
+   "ms": 6,
+   "desc": "Big batches on AWS",
+   "tech": "team/AWS_SETUP.md: instance, push/pull scripts, run_batch in tmux/systemd, cost control."
   },
   {
    "id": "I5",
    "owner": "IOAN_REGELE",
    "title": "Competition-day checklist",
-   "ms": 6
+   "ms": 6,
+   "desc": "Competition-day routine",
+   "tech": "Latency/clock-skew check vs production, freeze tested commit, run-champion, one full local match before each round, flight records."
   },
   {
    "id": "B1",
    "owner": "SHARED",
    "title": "C++ ports of econ worked examples",
-   "ms": 1
+   "ms": 1,
+   "desc": "Manual examples as C++ tests",
+   "tech": "Rating 3.013889/2.981778, refunds 1 200 and 800/400, allocation 3/4 as doctests."
   },
   {
    "id": "B2",
    "owner": "SHARED",
    "title": "Real-server parity replay",
-   "ms": 2
+   "ms": 2,
+   "desc": "Parity replay vs the real server",
+   "tech": "Same as X5 when claimed by someone else."
   },
   {
    "id": "B3",
    "owner": "SHARED",
    "title": "Map ZIP export + upload",
-   "ms": 2
+   "ms": 2,
+   "desc": "Generated maps on the real server",
+   "tech": "to_zip in the organizers' format, upload via /admin/map/upload, add to workflow/scenarios.json through a card."
   },
   {
    "id": "B4",
    "owner": "SHARED",
    "title": "Rival-zoo policies",
-   "ms": 2
+   "ms": 2,
+   "desc": "More sparring bots",
+   "tech": "Same as M2 when claimed."
   },
   {
    "id": "B5",
    "owner": "SHARED",
    "title": "Benchmark + profile hot loop",
-   "ms": 2
+   "ms": 2,
+   "desc": "Make the engine faster",
+   "tech": "Games/s per core, hot-loop profiling, allocation removal."
   },
   {
    "id": "B6",
    "owner": "SHARED",
    "title": "Viz HTML",
-   "ms": 6
+   "ms": 6,
+   "desc": "Map + decisions viz",
+   "tech": "Same as X7 when claimed."
   },
   {
    "id": "B7",
    "owner": "SHARED",
    "title": "Deck skeleton",
-   "ms": 6
+   "ms": 6,
+   "desc": "Deck skeleton",
+   "tech": "Same as X8 when claimed."
   },
   {
    "id": "B8",
    "owner": "SHARED",
    "title": "Literature notes (RST, TAC)",
-   "ms": 3
+   "ms": 3,
+   "desc": "Background reading",
+   "tech": "RST controller design notes, TAC SCM / auction valuation literature → docs/research."
   },
   {
    "id": "B9",
    "owner": "SHARED",
    "title": "GBDT -> C++ inference benchmark",
-   "ms": 4
+   "ms": 4,
+   "desc": "Fastest way to run GBDTs in C++",
+   "tech": "m2cgen/treelite codegen vs LightGBM C API: µs per call, accuracy equality."
   },
   {
    "id": "B10",
    "owner": "SHARED",
    "title": "Statistical gates in Python",
-   "ms": 4
+   "ms": 4,
+   "desc": "Statistics that stop us fooling ourselves",
+   "tech": "Port _gates.py: paired t on CRN pairs, deflated gain, PBO for the self-improvement loop."
   }
  ],
  "milestones": [

@@ -164,7 +164,7 @@ dialog::backdrop{background:#0007}.dh{padding:14px 18px;border-bottom:4px solid 
 .k{font-weight:600}.close{float:right;border:1px solid var(--line);background:none;color:var(--fg);border-radius:6px;padding:2px 10px;cursor:pointer}
 </style></head><body>
 <header><h1>Spice Rush — who is doing what</h1><span class="mut" id="meta"></span><span class="pill" id="ci"></span></header>
-<div class="legend" id="legend"></div><div id="wrap" style="overflow-x:auto;padding:0 12px"></div>
+<div class="legend" id="legend"></div><div id="wrap" style="overflow-x:auto;padding:0 6px"></div>
 <dialog id="dlg"></dialog>
 <div class="row"><div class="box"><h3>Signals (who unblocked whom)</h3><ul id="sig"></ul></div>
 <div class="box"><h3>Latest commits on origin/main</h3><ul id="log"></ul></div></div>
@@ -172,7 +172,7 @@ dialog::backdrop{background:#0007}.dh{padding:14px 18px;border-bottom:4px solid 
 const FICON={done:"✓",doing:"…",claimed:"◇",blocked:"✕",todo:""};
 function wrapText(t,n){const w=String(t).split(" ");const out=[];let cur="";for(const x of w){if((cur+" "+x).trim().length>n){if(cur)out.push(cur);cur=x}else cur=(cur+" "+x).trim()}if(cur)out.push(cur);return out}
 function renderFlow(S){
-    const lanes=Object.keys(S.members||{}),M=S.milestones||[],LW=250,CW=215,NW=190,NH=50,GAP=12,PAD=18;
+    const lanes=Object.keys(S.members||{}),M=S.milestones||[],LW=270,NH=50,GAP=12,PAD=18,RH=44,HD=30,AV=Math.max(1150,document.documentElement.clientWidth-30),CW=(AV-LW-20)/Math.max(1,lanes.length),NW=CW-18;
   const W=LW+lanes.length*CW+20;let y=90;const pos={},bands=[];
   const laneX=i=>LW+i*CW+(CW-NW)/2;
   for(const m of M){
@@ -182,9 +182,9 @@ function renderFlow(S){
     const all=(S.tasks||[]).filter(t=>t.ms===m.id);
     const notes=done.map(t=>(t.history||[]).filter(h=>h.kind==="DONE"||h.kind==="NOTE").slice(-1).map(h=>t.id+": "+h.text)[0]).filter(Boolean);
     const summary=(notes.length?notes.join(" · "):(all.some(t=>t.state==="doing")?"in progress: "+all.filter(t=>t.state==="doing").map(t=>t.id+(t.pct?" "+t.pct+"%":"")).join(", "):"not started"));
-    const h=150;
+    const hmax=Math.max(0,...per.map(a=>a.length?HD+a.length*RH+8:0));const h=Math.max(150,hmax+2*PAD);
     bands.push({m,y,h,done:done.length,total:all.length,summary});
-    per.forEach((arr,i)=>{if(arr.length)pos[m.id+"-"+i]={x:laneX(i),y:y+(h-NH)/2,ts:arr,lane:i,owner:lanes[i],ms:m.title}});
+    per.forEach((arr,i)=>{if(arr.length)pos[m.id+"-"+i]={x:laneX(i),y:y+PAD,h:HD+arr.length*RH+8,ts:arr,lane:i,owner:lanes[i],ms:m.title}});
     y+=h+10;
   }
   const finalY=y+30,H=finalY+90,cx=W/2;
@@ -199,30 +199,34 @@ function renderFlow(S){
     const pct=b.total?Math.round(100*b.done/b.total):0;
     svg+=`<rect x="6" y="${b.y}" width="${W-12}" height="${b.h}" rx="10" fill="var(--band)" stroke="var(--line)"/>`;
     svg+=`<text x="20" y="${b.y+24}" font-weight="700" font-size="15">${esc(b.m.title)}</text>`;
-    wrapText(b.m.goal,34).forEach((ln,i)=>svg+=`<text x="20" y="${b.y+44+i*16}" font-size="12" class="mut" style="fill:var(--mut)">${esc(ln)}</text>`);
-    const gy=b.y+44+wrapText(b.m.goal,34).length*16+8;
+    wrapText(b.m.goal,40).forEach((ln,i)=>svg+=`<text x="20" y="${b.y+44+i*16}" font-size="12" class="mut" style="fill:var(--mut)">${esc(ln)}</text>`);
+    const gy=b.y+44+wrapText(b.m.goal,40).length*16+8;
     svg+=`<rect x="20" y="${gy}" width="200" height="6" rx="3" fill="var(--line)"/><rect x="20" y="${gy}" width="${2*pct}" height="6" rx="3" fill="#16a34a"/>`;
     svg+=`<text x="20" y="${gy+22}" font-size="12" font-weight="600">${b.done}/${b.total} done</text>`;
-    wrapText("Achieved: "+b.summary,36).slice(0,4).forEach((ln,i)=>svg+=`<text x="20" y="${gy+40+i*15}" font-size="11.5">${esc(ln)}</text>`);
+    wrapText("Achieved: "+b.summary,40).slice(0,6).forEach((ln,i)=>svg+=`<text x="20" y="${gy+40+i*15}" font-size="11.5">${esc(ln)}</text>`);
   }
   // edges: start -> first of each lane; within lane sequential; last -> final
   const byLane=lanes.map((l,i)=>Object.values(pos).filter(p=>p.lane===i).sort((a,b)=>a.y-b.y));
   const edge=(x1,y1,x2,y2,c,dash)=>{const my=(y1+y2)/2;svg+=`<path d="M${x1},${y1} C${x1},${my} ${x2},${my} ${x2},${y2}" fill="none" stroke="${c}" stroke-width="2" ${dash?'stroke-dasharray="5 5"':''} marker-end="url(#ar)" opacity=".8"/>`};
   byLane.forEach((arr,i)=>{if(!arr.length)return;const c=S.members[lanes[i]].color;
     edge(cx,40,arr[0].x+NW/2,arr[0].y,c,lanes[i]==="SHARED");
-    for(let k=1;k<arr.length;k++)edge(arr[k-1].x+NW/2,arr[k-1].y+NH,arr[k].x+NW/2,arr[k].y,c,lanes[i]==="SHARED");
-    const last=arr[arr.length-1];edge(last.x+NW/2,last.y+NH,cx,finalY,c,lanes[i]==="SHARED")});
+    for(let k=1;k<arr.length;k++)edge(arr[k-1].x+NW/2,arr[k-1].y+arr[k-1].h,arr[k].x+NW/2,arr[k].y,c,lanes[i]==="SHARED");
+    const last=arr[arr.length-1];edge(last.x+NW/2,last.y+last.h,cx,finalY,c,lanes[i]==="SHARED")});
   // nodes
   for(const p of Object.values(pos)){const c=S.members[p.owner].color,ts=p.ts,n=ts.length;
     const d=ts.filter(t=>t.state==="done").length,pct=Math.round(ts.reduce((a,t)=>a+(t.pct||0),0)/n);
     const doing=ts.some(t=>t.state==="doing"),blocked=ts.some(t=>t.state==="blocked"),all=d===n;
-    const ids=ts.map(t=>t.id+(FICON[t.state]?FICON[t.state]:"")).join(" ");
-    const tip=ts.map(t=>t.id+" — "+t.title+" ["+t.state+(t.pct?" "+t.pct+"%":"")+"]"+(t.note?" · "+t.note:"")).join("\\n");
-    svg+=`<g class="n" data-ids="${esc(ts.map(t=>t.id).join(","))}"><title>${esc(tip)}</title>
-    <rect x="${p.x}" y="${p.y}" width="${NW}" height="${NH}" rx="10" fill="${all?c:"var(--card)"}" fill-opacity="${all?0.18:1}" stroke="${blocked?"#dc2626":c}" stroke-width="${doing?3:1.6}" ${p.owner==="SHARED"?'stroke-dasharray="4 3"':''}/>
-    <rect x="${p.x}" y="${p.y+NH-4}" width="${NW*pct/100}" height="4" rx="2" fill="${c}"/>
-    <text x="${p.x+10}" y="${p.y+19}" font-size="12" font-weight="700" style="fill:${c}">${d}/${n} done${doing?" · working":""}${all?" ✓":""}</text>
-    <text x="${p.x+10}" y="${p.y+37}" font-size="11.5">${esc(ids.length>32?ids.slice(0,31)+"…":ids)}</text></g>`}
+    const H=p.h,cut=(x,n)=>x.length>n?x.slice(0,n-1)+"…":x;
+    svg+=`<g><rect x="${p.x}" y="${p.y}" width="${NW}" height="${H}" rx="10" fill="${all?c:"var(--card)"}" fill-opacity="${all?0.14:1}" stroke="${blocked?"#dc2626":c}" stroke-width="${doing?2.6:1.5}" ${p.owner==="SHARED"?'stroke-dasharray="4 3"':''}/>
+    <rect x="${p.x}" y="${p.y+H-4}" width="${NW*pct/100}" height="4" rx="2" fill="${c}"/>
+    <text x="${p.x+10}" y="${p.y+18}" font-size="11.5" font-weight="700" style="fill:${c}">${esc(S.members[p.owner].label)} · ${d}/${n} done${doing?" · working":""}${all?" ✓":""}</text>`;
+    ts.forEach((t,k)=>{const ry=p.y+HD+k*RH;
+      svg+=`<g class="n" data-ids="${esc(t.id)}"><title>${esc(t.id+" — "+t.title+" · "+(t.desc||"")+(t.note?" · latest: "+t.note:""))}</title>
+      <rect x="${p.x+4}" y="${ry-2}" width="${NW-8}" height="${RH-4}" rx="6" fill="${t.state==="done"?c:"transparent"}" fill-opacity=".12"/>
+      <text x="${p.x+10}" y="${ry+13}" font-size="12" font-weight="600"><tspan style="fill:${c}">${esc(t.id)}${FICON[t.state]?" "+FICON[t.state]:""}</tspan> ${esc(cut(t.title,Math.floor((NW-40)/6.6)))}</text>
+      <text x="${p.x+10}" y="${ry+29}" font-size="11" style="fill:var(--mut)">${esc(cut(t.desc||"",Math.floor((NW-40)/5.6)))}${t.pct&&t.state!=="done"?" · "+t.pct+"%":""}</text>
+      <circle cx="${p.x+NW-16}" cy="${ry+15}" r="8" fill="none" stroke="${c}"/><text x="${p.x+NW-16}" y="${ry+19}" text-anchor="middle" font-size="11" font-weight="700" style="fill:${c}">i</text></g>`});
+    svg+=`</g>`}
   // final merge node
   const F=S.final||{};svg+=`<rect x="${cx-170}" y="${finalY}" width="340" height="58" rx="14" fill="#16a34a" fill-opacity=".15" stroke="#16a34a" stroke-width="2"/>
   <text x="${cx}" y="${finalY+24}" text-anchor="middle" font-weight="700">${esc(F.title||"Done")}</text><text x="${cx}" y="${finalY+44}" text-anchor="middle" font-size="11.5">${esc(F.goal||"")}</text></svg>`;
@@ -248,13 +252,16 @@ function openTask(ids){ids=String(ids).split(",");const tt=(S.tasks||[]).filter(
    <div class="mut">${dn}/${tt.length} done</div></div><div class="db">${tt.map(t=>`
    <h4>${ICON[t.state]} ${esc(t.id)} — ${esc(t.title)} <span class="mut">· ${esc(t.state)} · ${t.pct||0}%${t.signal?" · SIGNAL "+esc(t.signal):""}</span></h4>
    <div class="bar"><i style="width:${t.pct||0}%;background:${c}"></i></div>
-   <div style="margin:6px 0">${esc(t.note)||'<span class="mut">no report yet</span>'}</div>
+   <div style="margin:6px 0"><b>What:</b> ${esc(t.desc||"")}</div>
+   <div style="margin:6px 0;padding:8px 10px;border-left:3px solid ${c};background:var(--bg)"><b>Technical overview:</b> ${esc(t.tech||"")}</div>
+   <div style="margin:6px 0"><b>Latest:</b> ${esc(t.note)||'<span class="mut">no report yet</span>'}</div>
    ${(t.history||[]).slice().reverse().map(e=>`<div class="ev"><span class="mut">${esc(e.time)}</span><span>${esc(e.who)}</span><span class="k">${esc(e.kind)}</span><span>${esc(e.text)}</span></div>`).join("")}
    ${(t.commits||[]).map(c=>`<div class="ev"><code>${esc(c.hash)}</code><span>${esc(c.author)}</span><span class="mut">${esc(c.when)}</span><span>${esc(c.subject)}</span></div>`).join("")}`).join("")}</div>`;
   if(!d.open)d.showModal();}
 document.addEventListener("click",e=>{const el=e.target.closest(".n[data-ids]");if(el)openTask(el.dataset.ids)});
 document.getElementById("dlg").addEventListener("close",()=>OPEN=null);
 const _render=render;render=s=>{S=s;_render(s);if(OPEN&&document.getElementById("dlg").open)openTask(OPEN)};
+let RT;addEventListener("resize",()=>{clearTimeout(RT);RT=setTimeout(()=>S.tasks&&renderFlow(S),150)});
 fetch("/state").then(r=>r.json()).then(s=>{render(s);if(location.hash)openTask(location.hash.slice(1))});
 const es=new EventSource("/events");es.onmessage=e=>render(JSON.parse(e.data));
 </script></body></html>"""
