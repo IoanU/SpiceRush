@@ -49,3 +49,8 @@ Format: `HH:MM — done / next / SIGNAL ... / CLAIM B<n> / DONE B<n> <commit>`
 19:30 — NOTE soak (C++ only, 4 seats/game, 15 ticks, cpp:baseline + cpp@HEAD:baseline): 44+ seats, 0 crashes so far
 19:36 — NOTE X4 sample_settings: playing_ticks prior now includes 300/400/500/500/600 (organizers ~500); test bound 600
 19:36 — NOTE soak done: 64 C++ seats (cpp:baseline + cpp@HEAD), 0 crashes; crash forensics stays on for the referee/competition
+19:39 — DONE X3 batch runner 68f4854: spice_run_batch (ABI 3) + `spicesim batch config.json out_dir`; game g = seed0+g / map_seed0+g / settings sampled from seed0+g (common random numbers, identical bytes for 1 vs 4 threads); resumable 1k-game CSV shards + manifest.json (different config refused); sim.engine.run_batch, sim.load (load_rows / load_shards / relative_to); doctest + pytest green (ctest 14/14, pytest 82/82)
+19:39 — NOTE X3 throughput (20-thread laptop): final-like 500 ticks / 20 teams / 39-42 stores: 2.9 games/s on 1 thread -> 33.8 on 20 (11.8x); short Default 50 ticks / 8 teams: 92 -> 832 games/s. Under load from other runs a re-measure gave 1.5 -> 17 and 45 -> 413, so absolute speed varies ~2x; 100k final-like games = ~1-2 h
+19:39 — FIG docs/results/X3/throughput.png
+19:39 — NOTE X3 data/x3/final-5k (git-ignored, local): 5,000 final-like games, 100k rows, 28 games/s; per-game median score / champion(baseline) median: A 1.083, C 1.001; zoo_aggressive 0.93, passive 0.54, premium 0.35, go 0.07, random 0.03, undercut 0.00
+19:39 — SIGNAL SHARDS data/x3/final-5k (regenerate anywhere: cd bots && uv run --group ml python -m viz.figures_x3 dataset); config spec in engine/src/batch.hpp; load with sim.load.load_shards
