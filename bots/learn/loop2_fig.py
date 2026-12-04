@@ -21,7 +21,8 @@ def main() -> None:
     rows = [json.loads(x) for x in (D / "hypotheses.jsonl").read_text(encoding="utf-8").splitlines() if x.strip()]
     tune = [r for r in rows if r["stage"] == "tune" and r["field"] == "a500"]
     tune.sort(key=lambda r: r["gate_median_ratio"])
-    acc = {r["variant"] for r in rows if r["stage"] == "final" and r["gate_accept"]}
+    # parts of the accepted stack A+2 (final stage "hold_d5_thr250" = hold + d5_thr250; docs/results/LOOP2/a_plus2.json)
+    acc = {"hold", "d5_thr250"}
     fig, ax = plt.subplots(figsize=(9, max(4, 0.28 * len(tune))))
     y = range(len(tune))
     med = [r["gate_median_ratio"] for r in tune]
@@ -33,8 +34,8 @@ def main() -> None:
     ax.axvline(1.015, color="#c0392b", lw=1, ls="--", label="+1.5 % acceptance bar")
     ax.set_yticks(list(y), [r["variant"] for r in tune], fontsize=8)
     ax.set_xlabel("score vs A+ in the same game (median of per-game ratios, 95 % bootstrap CI)")
-    ax.set_title(f"Round 2: {len(tune)} tweaks of A+ tried on 1,000 final-like games each — "
-                 f"{len(acc)} survived all checks", fontsize=10)
+    ax.set_title(f"Round 2: {len(tune)} tweaks of A+ tried on 1,000 final-like games each — kept (orange): "
+                 "hold price until stock + 5-credit discount from 250 ticks", fontsize=10)
     ax.legend(loc="lower right", fontsize=8)
     fig.tight_layout()
     fig.savefig(D / "loop2.png", dpi=130)

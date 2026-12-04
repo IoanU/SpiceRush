@@ -19,11 +19,15 @@ import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
-EXE = REPO / "engine" / "build" / ("spicesim.exe" if sys.platform == "win32" else "spicesim")
+import os  # noqa: E402
+
+EXE = Path(os.environ.get("SPICESIM") or REPO / "engine" / "build" / ("spicesim.exe" if sys.platform == "win32" else "spicesim"))
+# Round 3+: LOOP_BASE=docs/results/LOOP2/a_plus2.json LOOP_REF=Aplus2 -> variants are diffs on that base
+REF = os.environ.get("LOOP_REF", "Aplus")
 OUT = REPO / "data" / "loop2"
-LOG = REPO / "docs" / "results" / "LOOP2" / "hypotheses.jsonl"
+LOG = REPO / "docs" / "results" / os.environ.get("LOOP_DIR", "LOOP2") / "hypotheses.jsonl"
 A = json.loads((REPO / "docs/results/M7/m7a_confirm.json").read_text(encoding="utf-8"))["params"]
-APLUS = json.loads((REPO / "docs/results/LOOP/a_plus.json").read_text(encoding="utf-8"))["params"]
+APLUS = json.loads((REPO / os.environ.get("LOOP_BASE", "docs/results/LOOP/a_plus.json")).read_text(encoding="utf-8"))["params"]
 ZOO = ["zoo_aggressive", "zoo_passive", "zoo_undercut", "zoo_premium", "zoo_go", "zoo_random"]
 BLOCKS = {"S0": 1_000_001, "S1": 2_000_001, "S2": 3_000_001}
 
@@ -43,7 +47,7 @@ def config(field: str, block: str, games: int, variants: dict, base: dict | None
            extra: dict | None = None) -> dict:
     base = APLUS if base is None else base
     f = FIELDS[field]
-    pols = [{"label": "baseline", "name": "baseline"}, {"label": "Aplus", "name": "auction_a1", "params": base}]
+    pols = [{"label": "baseline", "name": "baseline"}, {"label": REF, "name": "auction_a1", "params": base}]
     pols += [{"label": k, "name": "auction_a1", "params": {**base, **v}} for k, v in variants.items()]
     for k, v in (extra or {}).items():
         pols.append({"label": k, "name": "auction_a1", "params": v})
@@ -70,7 +74,7 @@ def summarize(out: Path) -> dict:
     ours = df[~df["label"].str.startswith("zoo_")]
     g = ours.groupby("label")
     per_game = ours.groupby(["game", "label"])["score"].median().unstack()
-    paired = per_game.div(per_game["Aplus"], axis=0)
+    paired = per_game.div(per_game[REF], axis=0)
     res = {}
     for lab, grp in g:
         res[lab] = {"median": round(float(grp["rel"].median()), 4), "p10": round(float(grp["rel"].quantile(0.1)), 4),
@@ -88,12 +92,13 @@ def log(entry: dict) -> None:
         fh.write(json.dumps(entry) + "\n")
 
 
-def gates(out: Path, ref: str = "Aplus") -> dict:
+def gates(out: Path, ref: str | None = None) -> dict:
     """B10 statistical gate (learn.gates) for every label vs ref: paired per-game ratio, bootstrap CI, sign test."""
     sys.path.insert(0, str(REPO / "bots"))
     from learn.gates import gate
     from sim.load import load_rows
 
+    ref = ref or REF
     rows = [r for r in load_rows(out) if not r["label"].startswith("zoo_")]
     labels = sorted({r["label"] for r in rows} - {ref, "baseline"})
     res = {}
@@ -110,7 +115,8 @@ def gates(out: Path, ref: str = "Aplus") -> dict:
     return res
 
 
-def record(hyp: str, name: str, field: str, block: str, variants: dict, stage: str, ref: str = "Aplus") -> dict:
+def record(hyp: str, name: str, field: str, block: str, variants: dict, stage: str, ref: str | None = None) -> dict:
+    ref = ref or REF
     out = OUT / name
     summ = summarize(out)
     table(name, field, block, summ)
@@ -139,7 +145,7 @@ def main() -> None:
 
 def table(name: str, field: str, block: str, res: dict) -> None:
     print(f"{name} field={field} block={block} games={res['_games']} ticks={res.get('_ticks')}")
-    ref = res["Aplus"]
+    ref = res[REF]
     for lab, r in sorted(((k, v) for k, v in res.items() if not k.startswith("_")), key=lambda kv: -kv[1]["median"]):
         print(f"  {lab:22s} med {r['median']:.4f} ({r['median'] / ref['median'] - 1:+.1%})  p10 {r['p10']:.4f} "
               f"({r['p10'] - ref['p10']:+.3f})  paired {r['paired']:.4f}  zero {r['zero_store']}  n {r['seats']}")

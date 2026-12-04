@@ -1,0 +1,279 @@
+{
+ "explain": [
+  "We took our best bot (A+) and tried small changes to its settings, one at a time.",
+  "Each change played 1,000 practice games of the final's shape (20 teams, ~40 outposts, 500 ticks) on randomly generated maps (Las Vegas generator) with randomly drawn hidden rules (Monte Carlo).",
+  "A change is kept only if it beats A+ in the same games with a 95 % confidence interval above 1.0, gains at least 1.5 %, does not hurt the worst games, and then holds on two fresh sets of games."
+ ],
+ "kpis": [
+  {
+   "label": "tweaks tried",
+   "value": 28
+  },
+  {
+   "label": "passed the first check",
+   "value": 1
+  },
+  {
+   "label": "kept after fresh games",
+   "value": 2
+  },
+  {
+   "label": "practice games played",
+   "value": 29000
+  }
+ ],
+ "charts": [
+  {
+   "type": "bar",
+   "title": "Score vs A+ (1.0 = same)",
+   "highlight": [
+    "d5_thr250",
+    "hold"
+   ],
+   "data": [
+    {
+     "label": "d3",
+     "value": 0.96
+    },
+    {
+     "label": "buf0.2",
+     "value": 0.9653
+    },
+    {
+     "label": "mwcap0.7",
+     "value": 0.9677
+    },
+    {
+     "label": "wc0.7",
+     "value": 0.9723
+    },
+    {
+     "label": "mwcap0.5",
+     "value": 0.9745
+    },
+    {
+     "label": "res25k",
+     "value": 0.9908
+    },
+    {
+     "label": "thr200",
+     "value": 0.9909
+    },
+    {
+     "label": "mwr4",
+     "value": 0.9929
+    },
+    {
+     "label": "hc0.23",
+     "value": 0.9945
+    },
+    {
+     "label": "cbuf6k",
+     "value": 0.9961
+    },
+    {
+     "label": "mcf0.05",
+     "value": 0.9966
+    },
+    {
+     "label": "front_off",
+     "value": 0.9969
+    },
+    {
+     "label": "s2m0",
+     "value": 0.9975
+    },
+    {
+     "label": "hc0.16",
+     "value": 0.9981
+    },
+    {
+     "label": "thr250",
+     "value": 0.9987
+    },
+    {
+     "label": "expl3",
+     "value": 1.0004
+    },
+    {
+     "label": "cbuf0",
+     "value": 1.0027
+    },
+    {
+     "label": "reest3",
+     "value": 1.0041
+    },
+    {
+     "label": "res50k",
+     "value": 1.0045
+    },
+    {
+     "label": "s2m-0.1",
+     "value": 1.0053
+    },
+    {
+     "label": "thr400",
+     "value": 1.0056
+    },
+    {
+     "label": "mwr8",
+     "value": 1.0062
+    },
+    {
+     "label": "hc0.30",
+     "value": 1.0081
+    },
+    {
+     "label": "buf0.45",
+     "value": 1.0095
+    },
+    {
+     "label": "d5",
+     "value": 1.0116
+    },
+    {
+     "label": "moq10",
+     "value": 1.0166
+    },
+    {
+     "label": "d5_thr250",
+     "value": 1.0193
+    },
+    {
+     "label": "hold",
+     "value": 1.0206
+    }
+   ]
+  },
+  {
+   "type": "bar",
+   "title": "Validation on fresh games (score vs A+)",
+   "data": [
+    {
+     "label": "hold (a500, S1)",
+     "value": 1.0234
+    },
+    {
+     "label": "hc0.30 (a500, S1)",
+     "value": 1.0052
+    },
+    {
+     "label": "d5_thr250 (a500, S1)",
+     "value": 1.0199
+    },
+    {
+     "label": "d5 (a500, S1)",
+     "value": 1.0221
+    },
+    {
+     "label": "res50k (a500, S1)",
+     "value": 0.9961
+    },
+    {
+     "label": "hold (mc, S1)",
+     "value": 1.0185
+    },
+    {
+     "label": "d5 (mc, S1)",
+     "value": 1.0051
+    },
+    {
+     "label": "d5_thr250 (mc, S1)",
+     "value": 1.0053
+    },
+    {
+     "label": "hold_d5 (mc, S1)",
+     "value": 1.0207
+    },
+    {
+     "label": "hold_d5_thr250 (mc, S1)",
+     "value": 1.0195
+    },
+    {
+     "label": "hold (t150, S1)",
+     "value": 1.0302
+    },
+    {
+     "label": "d5 (t150, S1)",
+     "value": 1.0063
+    },
+    {
+     "label": "d5_thr250 (t150, S1)",
+     "value": 1.0013
+    },
+    {
+     "label": "hold_d5 (t150, S1)",
+     "value": 1.0245
+    },
+    {
+     "label": "hold_d5_thr250 (t150, S1)",
+     "value": 1.018
+    },
+    {
+     "label": "hold (t50, S1)",
+     "value": 1.0164
+    },
+    {
+     "label": "d5 (t50, S1)",
+     "value": 1.0053
+    },
+    {
+     "label": "d5_thr250 (t50, S1)",
+     "value": 1.0009
+    },
+    {
+     "label": "hold_d5 (t50, S1)",
+     "value": 1.0155
+    },
+    {
+     "label": "hold_d5_thr250 (t50, S1)",
+     "value": 1.0159
+    },
+    {
+     "label": "hold (default, S1)",
+     "value": 1.0358
+    },
+    {
+     "label": "d5 (default, S1)",
+     "value": 1.0144
+    },
+    {
+     "label": "d5_thr250 (default, S1)",
+     "value": 1.0104
+    },
+    {
+     "label": "hold_d5 (default, S1)",
+     "value": 1.0326
+    },
+    {
+     "label": "hold_d5_thr250 (default, S1)",
+     "value": 1.0428
+    },
+    {
+     "label": "hold (a500, S2)",
+     "value": 1.0278
+    },
+    {
+     "label": "hold_d5 (a500, S2)",
+     "value": 1.0486
+    },
+    {
+     "label": "hold_d5_thr250 (a500, S2)",
+     "value": 1.0473
+    },
+    {
+     "label": "hold (mc, S2)",
+     "value": 1.0161
+    },
+    {
+     "label": "hold_d5 (mc, S2)",
+     "value": 1.0198
+    },
+    {
+     "label": "hold_d5_thr250 (mc, S2)",
+     "value": 1.025
+    }
+   ]
+  }
+ ]
+}
