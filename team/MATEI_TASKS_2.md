@@ -8,7 +8,13 @@
 
 ## 0. Where MATEI_TASKS_1 ended (2026-12-04)
 
-Done: M1–M9, B4, B9, liquidity rescue, auction-regime emulation. Key facts the next session must know:
+Done: M1–M9, B4, B9, liquidity rescue, auction-regime emulation, real-server referee of combos A and C,
+game-length study. Key facts the next session must know:
+* **Real-server referee (Ioan's league, local Java server, 4 scenarios × 4 games incl. scarce-50): combo A
+  ACCEPT +12.4 %, combo C ACCEPT +10.6 %**, 0 errors / 0 zero-store / 0 C++ deaths in 32 C++ seat-games
+  (`docs/results/referee/`). A ≈ C within noise (±11 %/scenario at 4 games): live, the gain is the shared
+  non-auction part (rescue, S2, stock buffer 0.30, guard). Waiting: a human ticks A or C in
+  `team/ALGO_DECISIONS.md` §6, then X/Ioan switch the champion (C++ bot + params) through the workflow.
 * The C++ policies (`engine/policies/**`) are bit-identical to the Python champion when run as `baseline`
   (36 k sim decisions + live, 0 mismatches; `bots/tests/test_pol_baseline_parity.py`).
 * **Money is in cash + the auction, not pricing.** P2 (MPC) and P3 (RST/RLS) are neutral; the exact
@@ -28,14 +34,29 @@ Done: M1–M9, B4, B9, liquidity rescue, auction-regime emulation. Key facts the
   local code-only graph (`graphify query …`), kept out of git. torch/ncps/snntorch/cmaes installed locally
   with `uv pip` (SIGNAL NEED posted).
 
+## Start of day (this machine: Arch Linux, zsh)
+```
+cd ~/Repositories/contests/SpiceRush && git pull --rebase
+source scripts/env.sh                      # JDK 25 / Maven / Go / uv / gh from .tools/ (zsh + bash)
+cmake -S engine -B engine/build -G Ninja && cmake --build engine/build -j && (cd engine/build && ctest)
+cd bots && uv sync --group ml && uv pip install -q cmaes torch ncps snntorch --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple
+uv run pytest -q                           # 68+ green
+```
+(`uv sync` removes the locally installed extras until X adds them to pyproject — re-install as above.)
+Local only: branch `integrate/ioan-league` (test merge of Ioan's opponent league, unpushed); graphify graph
+in `graphify-out/` (`graphify query "…"`), rebuilt by local git hooks.
+
 ## Priority queue
 
-1. **Referee verdicts (check first).** Combos A and C were run through Ioan's league referee locally
-   (scenarios default-50, hidden-70, parallel-60 + `scarce-50` = 8 teams × 3 stores on 24 stores) — results in
-   the newest `NOTE` lines of `team/status/MATEI.md`. If a human ticked a combo in `team/ALGO_DECISIONS.md`
-   §6, write the workflow card request (`SIGNAL CANDIDATE …`) for X/Ioan; never switch the champion yourself.
+1. **Champion switch support (check first).** If a human ticked A or C in `team/ALGO_DECISIONS.md` §6:
+   post `SIGNAL CANDIDATE` with the exact params (from `docs/results/referee/combo{A,C}-*.json`) for X/Ioan,
+   then verify the new champion live (one local match `arena.match --bots cpp:<policy>:<params> py:baseline …`,
+   0 errors) and run `arena.preflight` (Ioan's `team/COMPETITION_DAY.md`). Never switch the champion yourself.
+   If nothing is ticked yet: ask the humans with a clickable question (A / C / wait for more referee games).
+   More evidence if wanted: re-run the referee with `--games 8` (noise ±11 % at 4 games) — server
+   `PORT=8081 bash scripts/run-server.sh`, scenarios incl. scarce in `docs/results/referee/scenarios_with_scarce.json`.
 2. **C++ "silent death at tick 1"** (Ioan's league-baseline report, Windows evaluator, `cpp@<ref>`
-   snapshot build). Not reproduced on Linux. With Ioan's `runs/*` logs: find whether it is the snapshot build,
+   snapshot build). Not reproduced on Linux (3 direct games + 32 C++ seat-games in the referee). With Ioan's `runs/*` logs: find whether it is the snapshot build,
    the runtime (X's `engine/bot/**` → `SIGNAL NEED fix …`) or a policy exception (then fix in
    `engine/policies/**` + a regression doctest). Blocks any C++ combo from becoming champion.
 3. ~~**Game length during the auction**~~ — DONE 2026-12-04: not readable by players; knowing it does not help
