@@ -38,6 +38,13 @@
     <button id="btn-new" class="primary">New simulation</button>
   </header>
   <div id="banner" class="banner" hidden></div>
+  <div id="timeline" class="timeline" hidden>
+    <button id="tl-back" class="ghost" aria-label="Previous tick">◀</button>
+    <input id="tl-range" type="range" min="0" max="0" value="0" aria-label="Timeline">
+    <button id="tl-fwd" class="ghost" aria-label="Next tick">▶</button>
+    <span id="tl-label" class="tl-label"></span>
+    <button id="tl-live">Back to live</button>
+  </div>
 
   <main class="layout">
     <section class="card map-card">

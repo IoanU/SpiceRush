@@ -19,7 +19,26 @@ export function emptyMatch() {
     clock: null,            // {paused, speed, pendingSteps}
     progress: null,         // setup progress text
     auctionTarget: null,    // bots the auction auto-start waits for
+    frames: [],             // one recorded frame per observed playing tick (timeline)
+    view: null,             // index into frames while rewound; null = live
   };
+}
+
+/** What the views show: a recorded frame while the timeline is rewound, otherwise the live state. */
+export function current() {
+  const m = state.match, f = m.view === null ? null : m.frames[m.view];
+  if (f) return { replay: true, tick: f.tick, stores: f.stores, leaderboard: f.leaderboard, prevLeaderboard: f.prevLeaderboard,
+    contracts: f.contracts, logId: f.logId };
+  return { replay: false, tick: m.tick, stores: m.stores, leaderboard: m.leaderboard, prevLeaderboard: m.prevLeaderboard,
+    contracts: m.contracts, logId: Infinity };
+}
+
+/** Frame of the current tick: copies of what changes per tick (stores, leaderboard, active contracts, log position). */
+export function snapshotFrame(m) {
+  return { tick: m.tick, at: Date.now(), logId: m.log.length ? m.log[m.log.length - 1].id : 0,
+    stores: new Map([...m.stores].map(([k, v]) => [k, { ...v }])),
+    leaderboard: m.leaderboard.map(r => ({ ...r })), prevLeaderboard: m.prevLeaderboard.map(r => ({ ...r })),
+    contracts: m.contracts.filter(c => c.status === 'ACTIVE') };
 }
 
 export const state = { match: emptyMatch(), selection: {} };
@@ -46,7 +65,7 @@ export function notify(...topics) {
 export function resetMatch() {
   state.match = emptyMatch();
   state.selection = {};
-  notify('match', 'map', 'standings', 'charts', 'auction', 'log', 'select');
+  notify('match', 'map', 'standings', 'charts', 'auction', 'log', 'select', 'view');
 }
 
 let logSeq = 0;

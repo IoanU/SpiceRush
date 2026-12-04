@@ -1,17 +1,17 @@
 // Top bar (game, progress, pause / step / speed), the phase card and the standings table.
 import { admin } from './api.mjs';
-import { state, subscribe, notify, placeName } from './state.mjs';
+import { state, subscribe, notify, placeName, current } from './state.mjs';
 import { setClock, startAuction, cancelGame } from './controller.mjs';
 import { el, fmt, toast, teamChip } from './dom.mjs';
 
 const $ = id => document.getElementById(id);
-const SPEEDS = [0.25, 0.5, 1, 2, 4];
+const SPEEDS = [0.25, 0.5, 1, 2, 4, 10, 40];
 const guard = fn => async (...a) => { try { await fn(...a); } catch (error) { toast(error.message); } };
 const PHASE_LABEL = { LOBBY: 'Lobby', AUCTION: 'Auction', PLAYING: 'Playing', FINISHED: 'Finished', CANCELLED: 'Cancelled' };
 
 export function mountBoard() {
-  for (const t of ['match', 'auction', 'select', 'standings']) subscribe(t, phaseCard);
-  for (const t of ['match', 'standings', 'select']) subscribe(t, standings);
+  for (const t of ['match', 'auction', 'select', 'standings', 'view']) subscribe(t, phaseCard);
+  for (const t of ['match', 'standings', 'select', 'view']) subscribe(t, standings);
   subscribe('match', topBar);
   setInterval(() => document.querySelectorAll('[data-ends]').forEach(n => {
     n.textContent = Math.max(0, (Number(n.dataset.ends) - Date.now()) / 1000).toFixed(1) + ' s'; }), 100);
@@ -21,7 +21,7 @@ export function mountBoard() {
 
 const phaseOf = m => !m.gameId ? null : m.game?.status === 'CANCELLED' ? 'CANCELLED' : m.phase;
 const botOf = team => state.match.bots.find(b => b.teamName === team) ?? null;
-const ownedBy = team => [...state.match.stores.values()].filter(s => s.owner === team);
+const ownedBy = team => [...current().stores.values()].filter(s => s.owner === team);
 const select = sel => { state.selection = sel; notify('select'); };
 
 /** running / done (clean exit) / crashed (any non-zero exit). */
@@ -46,7 +46,7 @@ function topBar() {
   const pill = $('phase');
   pill.hidden = !phase; pill.textContent = PHASE_LABEL[phase] ?? ''; pill.className = 'pill ' + (phase ?? '').toLowerCase();
 
-  const total = g?.playingTicks ?? 0, tick = ['PLAYING', 'FINISHED'].includes(phase) ? m.tick : 0;
+  const total = g?.playingTicks ?? 0, tick = ['PLAYING', 'FINISHED'].includes(phase) ? current().tick : 0;
   $('tick').textContent = total ? `Tick ${fmt.n(Math.min(tick, total))} / ${fmt.n(total)}` : '';
   $('tick-bar').style.width = total ? `${Math.min(100, 100 * tick / total)}%` : '0%';
 
@@ -64,7 +64,7 @@ function topBar() {
   $('clock-note').textContent = !live ? ''
     : c.paused ? (phase === 'AUCTION' ? 'Paused · round timer frozen, bots can still bid' : 'Paused')
     : c.pauseAtPlay ? 'Will pause at the first tick'
-    : phase === 'PLAYING' && tickMs ? `1 tick every ${fmt.d(tickMs / 1000 / c.speed, 1)} s`
+    : phase === 'PLAYING' && tickMs ? tickNote(tickMs / c.speed, c.speed)
     : phase === 'AUCTION' && g ? `${fmt.d(g.auctionRoundDurationSeconds / c.speed, 1)} s per round` : '';
   $('banner').textContent = m.progress ?? '';
   $('banner').hidden = !m.progress;
@@ -80,6 +80,7 @@ function phaseCard() {
     el('button', { class: 'primary', onclick: () => $('btn-new').click() }, 'New simulation'));
   if (state.selection.store) return put(storeDetail(state.selection.store));
   if (state.selection.team) return put(teamDetail(state.selection.team));
+  if (current().replay) return put(overview());
   if (phase === 'LOBBY') return put(lobby());
   if (phase === 'AUCTION') return put(auction());
   if (phase === 'FINISHED' || phase === 'CANCELLED') return put(finished(phase));
@@ -124,15 +125,15 @@ function auction() {
 }
 
 function overview() {
-  const m = state.match, owned = [...m.stores.values()].filter(s => s.owner);
+  const cur = current(), owned = [...cur.stores.values()].filter(s => s.owner);
   const empty = owned.filter(s => s.inventory === 0).length;
-  const active = m.contracts.filter(c => c.status === 'ACTIVE').length;
-  const lead = [...m.leaderboard].sort((a, b) => b.score - a.score)[0];
+  const active = cur.contracts.filter(c => c.status === 'ACTIVE').length;
+  const lead = [...cur.leaderboard].sort((a, b) => b.score - a.score)[0];
   const kpi = (label, value, cls = '') => el('div', { class: 'kpi ' + cls }, [el('div', { class: 'k-label' }, label), el('div', { class: 'k-value' }, value)]);
-  return [el('h2', {}, 'Game'),
+  return [el('h2', {}, cur.replay ? `Tick ${cur.tick} (replay)` : 'Game'),
     el('div', { class: 'kpis' }, [
       kpi('Leader', lead ? teamChip(lead.teamName) : '—'),
-      kpi('Stores owned', `${owned.length} / ${m.stores.size}`),
+      kpi('Stores owned', `${owned.length} / ${cur.stores.size}`),
       kpi('Empty shelves', String(empty), empty ? 'warn' : ''),
       kpi('Active contracts', String(active))]),
     el('p', { class: 'muted small' }, 'Click a store on the map or a team in the standings for details.')];
@@ -149,10 +150,10 @@ function finished(phase) {
 }
 
 function storeDetail(name) {
-  const m = state.match, st = m.stores.get(name) ?? { name };
+  const m = state.match, cur = current(), st = cur.stores.get(name) ?? { name };
   const cap = st.shelfCapacity ?? 0, inv = st.inventory, frac = cap && Number.isFinite(inv) ? inv / cap : null;
   const zones = (st.zones ?? []).map(z => m.zones.find(x => x.name === z)).filter(Boolean);
-  const contracts = m.contracts.filter(c => c.storeName === name && c.status === 'ACTIVE').length;
+  const contracts = cur.contracts.filter(c => c.storeName === name && c.status === 'ACTIVE').length;
   return [back(), el('h2', {}, placeName(st.name)),
     el('div', { class: 'detail' }, [
       row('Owner', st.owner ? el('a', { href: '#', onclick: e => { e.preventDefault(); select({ team: st.owner }); } }, teamChip(st.owner)) : 'nobody'),
@@ -166,8 +167,8 @@ function storeDetail(name) {
 }
 
 function teamDetail(team) {
-  const m = state.match, lb = m.leaderboard.find(r => r.teamName === team), bot = botOf(team), st = botState(bot);
-  const stores = ownedBy(team), contracts = m.contracts.filter(c => c.team === team && c.status === 'ACTIVE').length;
+  const cur = current(), lb = cur.leaderboard.find(r => r.teamName === team), bot = botOf(team), st = botState(bot);
+  const stores = ownedBy(team), contracts = cur.contracts.filter(c => c.team === team && c.status === 'ACTIVE').length;
   const logBox = el('pre', { class: 'bot-log', hidden: true });
   return [back(), el('h2', {}, teamChip(team, { big: true })),
     el('div', { class: 'detail' }, [
@@ -185,12 +186,13 @@ function teamDetail(team) {
 /** Rows for the current phase: official results, live leaderboard, or the auction / lobby roster. */
 export function standingsRows(m) {
   const phase = phaseOf(m);
-  if (m.results?.standings?.length && (phase === 'FINISHED' || phase === 'CANCELLED'))
+  const cur = current();
+  if (!cur.replay && m.results?.standings?.length && (phase === 'FINISHED' || phase === 'CANCELLED'))
     return m.results.standings.map(r => ({ team: r.teamName, rank: r.rank, worth: r.finalScore, cash: r.balance,
       revenue: r.totalRevenue, stores: r.ownedStores }));
-  if (m.leaderboard.length && phase === 'PLAYING') {
-    const prev = new Map(m.prevLeaderboard.map(r => [r.teamName, r.score]));
-    return [...m.leaderboard].sort((a, b) => b.score - a.score).map((r, i) => ({ team: r.teamName, rank: i + 1, worth: r.score,
+  if (cur.leaderboard.length && (phase === 'PLAYING' || cur.replay)) {
+    const prev = new Map(cur.prevLeaderboard.map(r => [r.teamName, r.score]));
+    return [...cur.leaderboard].sort((a, b) => b.score - a.score).map((r, i) => ({ team: r.teamName, rank: i + 1, worth: r.score,
       delta: prev.has(r.teamName) ? r.score - prev.get(r.teamName) : null, cash: r.balance, revenue: r.totalRevenue,
       stores: ownedBy(r.teamName).length, stock: ownedBy(r.teamName).reduce((a, s) => a + (s.inventory ?? 0), 0) }));
   }
@@ -242,4 +244,13 @@ function exportJson() {
   const url = URL.createObjectURL(new Blob([JSON.stringify(buildExport(), null, 2)], { type: 'application/json' }));
   el('a', { href: url, download: `spice-sim-game-${state.match.gameId}.json` }).click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/** Target tick length at this speed, plus the measured one when the server cannot keep up (it is the limit at high speed). */
+function tickNote(ms, speed) {
+  const show = v => v < 1000 ? `${Math.round(v)} ms` : `${fmt.d(v / 1000, 1)} s`;
+  const f = state.match.frames.slice(-11);
+  const real = f.length > 5 ? (f[f.length - 1].at - f[0].at) / (f[f.length - 1].tick - f[0].tick) : null;
+  const slow = real && real > ms * 1.5;
+  return `1 tick every ${show(slow ? real : ms)}` + (slow ? ` (server limit; target ${show(ms)})` : '') + (speed > 4 ? ' · slow bots may miss ticks' : '');
 }
