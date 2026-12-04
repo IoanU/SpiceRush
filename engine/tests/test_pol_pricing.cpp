@@ -71,3 +71,19 @@ TEST_CASE("P2 strong rating effect -> undercuts P1; liquidity guard -> back to P
   CHECK(price_of(*rich, obs(m, 3, true, 500000)) < base);
   CHECK(price_of(*poor, obs(m, 3, true, 3000)) == price_of(*p1, obs(m, 3, true, 3000)));
 }
+
+TEST_CASE("P3: registered, deterministic per seed, prices inside (unit cost, R)") {
+  const MapSpec m = m2();
+  auto a = make_policy("pricing_p3", R"({"explore_ticks": 0, "p3_thompson": true})");
+  auto b = make_policy("pricing_p3", R"({"explore_ticks": 0, "p3_thompson": true})");
+  a->reset(5, 0);
+  b->reset(5, 0);
+  for (int t = 0; t < 12; ++t) {
+    TickObs o = obs(m, t, true, 500000);
+    o.my_stores[0].inventory = 100 + 10 * (t % 3);  // leftovers -> uncensored observations
+    const int pa = price_of(*a, o), pb = price_of(*b, o);
+    CHECK(pa == pb);
+    CHECK(pa > 10);
+    CHECK(pa < 36);
+  }
+}

@@ -1,0 +1,7 @@
+{"note": "paired CRN vs baseline (P1), 300 games per field, held-out 90 per field",
+ "variants": {
+  "RST + Thompson, supply at own price": {"zoo": {"median": 0.914, "p10": 0.722}, "self": {"median": 0.918, "p10": 0.762}},
+  "PI + Thompson, supply at own price": {"zoo": {"median": 0.905, "p10": 0.746}, "self": {"median": 0.895, "p10": 0.734}},
+  "RST, no Thompson, supply at own price": {"zoo": {"median": 0.941, "p10": 0.810}, "self": {"median": 0.929, "p10": 0.821}},
+  "RST, no Thompson, baseline supply (default)": {"zoo": {"median": 1.000, "p10": 0.931}, "self": {"median": 0.989, "p10": 0.916}},
+  "same, f_ref 1.0, pole 0.8": {"zoo": {"median": 0.938, "p10": 0.801}, "self": {"median": 0.940, "p10": 0.817}}}}
