@@ -63,7 +63,7 @@ def count_errors(run_dir: str, teams: list[str], require_finish: bool = False) -
 
 
 def evaluate(cand: str, champ: str, zoo: list[str], scenarios: list[dict], games: int,
-             server: str, label: str, *, research=None, elite=None, live_zoo=()) -> dict:
+             server: str, label: str, *, research=None, elite=None, live_zoo=(), zoo_copies=1) -> dict:
     per = {}  # scenario -> {"cand": [...], "champ": [...], ...}
     for sc in scenarios:
         rec = {"cand": [], "champ": [], "cand_zero": 0, "champ_zero": 0, "cand_err": 0, "champ_err": 0,
@@ -74,7 +74,7 @@ def evaluate(cand: str, champ: str, zoo: list[str], scenarios: list[dict], games
             n_seats = int(sc.get("teams", 8))  # competition day: 20 teams on a 40-store map
             maps = sc.get("maps") or []
             map_zip = map_path(maps[g % len(maps)]) if maps else None
-            panel = (opponents.field(research, elite, zoo, g, live_zoo, seats=n_seats) if research
+            panel = (opponents.field(research, elite, zoo, g, live_zoo, seats=n_seats, copies=zoo_copies) if research
                      else list(zoo))
             # Track roles through rotation: the same spec can legitimately occupy
             # champion, candidate and historical seats in the same game.
@@ -208,7 +208,7 @@ def report_md(res: dict, label: str) -> str:
         lines += ["Research rotation: " + ", ".join(f"`{bot}`" for bot in panel["research"]),
                   "", "Defending elite: " + ", ".join(f"`{bot}`" for bot in panel["elite"]), ""]
         if panel.get("zoo"):
-            lines += ["C++ zoo bots (20 seats: all play every game; 8 seats: one rotating seat): " + ", ".join(f"`{bot}`" for bot in panel["zoo"]), ""]
+            lines += ["C++ zoo bots (20 seats: zoo_copies seats each, every game; 8 seats: one rotating seat): " + ", ".join(f"`{bot}`" for bot in panel["zoo"]), ""]
     if update := res.get("opponent_update"):
         lines += ["| Eligible opponent | Mean scenario score ratio |", "|---|---:|"]
         for spec, score in sorted(update["scores"].items(), key=lambda item: -item[1]):
@@ -276,7 +276,7 @@ def main(argv=None) -> None:
     extras = [opponents.freeze(spec) for spec in ch.get("zoo", [])]
     print(f"candidate {cand_spec}\nchampion  {champ_spec}\nscenarios {[s['name'] for s in scenarios]}", flush=True)
     res = evaluate(cand_spec, champ_spec, extras, scenarios, a.games, a.server, label,
-                   research=research, elite=elite, live_zoo=live_zoo)
+                   research=research, elite=elite, live_zoo=live_zoo, zoo_copies=opponents.zoo_copies())
     res["opponent_pool"] = {"research": research, "elite": elite, "extra": extras, "zoo": live_zoo}
     standard = json.loads((WORKFLOW / "scenarios.json").read_text(encoding="utf-8"))
     if scenarios == standard and a.games >= 4 and not a.champion and not extras:
