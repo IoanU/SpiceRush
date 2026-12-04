@@ -1,0 +1,143 @@
+// Low-latency auction sniper — port of bots/spicebot/sniper.py.
+// A dedicated thread with its own warm keep-alive connection. The runtime decides *how much*
+// (caps, priorities from Policy::bid_cap); this thread decides *when* and sends.
+//
+// Rules (GAME_MANUAL "AUCTION"): hard close (deadline never extends), acceptance must land before
+// endsAtEpochMs (server clock), cooldown between admitted attempts (rejected ones too) -> 429 with
+// retryAfterMs, a bid must exceed the high bid, the leader cannot raise.
+//
+// Timing per deadline group (rounds sharing a deadline, e.g. a ZONE_PARALLEL batch):
+//   local_deadline = endsAt - offset          (offset = server clock - local clock, conservative)
+//   slot j         = local_deadline - margin - j*(cooldown + gap)
+// The best round gets the last two slots (pre-final bid + final word), the others one each.
+// margin = clamp(2 * p90 RTT + safety, min, max); cooldown counted from response receipt.
+#pragma once
+#include <atomic>
+#include <cmath>
+#include <condition_variable>
+#include <cstdint>
+#include <deque>
+#include <functional>
+#include <limits>
+#include <map>
+#include <memory>
+#include <mutex>
+#include <set>
+#include <thread>
+#include <utility>
+#include <vector>
+
+#include "http.hpp"
+#include "util.hpp"
+
+namespace spicebot {
+
+constexpr double kInf = std::numeric_limits<double>::infinity();
+
+// Bounds on offset = server_time - local_time (ms); see sniper.py ClockSync for the evidence model.
+struct ClockSync {
+  double lo = -kInf, hi = kInf;
+  std::set<int64_t> openings;  // distinct opening instants (a parallel batch = 1)
+
+  int n_open() const { return static_cast<int>(openings.size()); }
+  void fix() {
+    if (lo > hi) hi = kInf;  // inconsistent (clock jump): keep the newest lower bound
+  }
+  void observe_open(double ends_at_ms, double duration_ms, double recv_local_ms) {
+    lo = std::max(lo, ends_at_ms - duration_ms - recv_local_ms);
+    openings.insert(static_cast<int64_t>(ends_at_ms));
+    fix();
+  }
+  // HTTP Date (server time truncated to the second) of a response generated in [sent, recv]
+  void observe_date(double date_ms, double sent_local_ms, double recv_local_ms) {
+    lo = std::max(lo, date_ms - recv_local_ms);
+    hi = std::min(hi, date_ms + 1000.0 - sent_local_ms);
+    fix();
+  }
+  void observe_accepted(double ends_at_ms, double sent_local_ms) {
+    hi = std::min(hi, ends_at_ms - sent_local_ms);
+    fix();
+  }
+  void observe_expired(double ends_at_ms, double recv_local_ms) {
+    lo = std::max(lo, ends_at_ms - recv_local_ms);
+    fix();
+  }
+  double estimate(double poll_ms, double rtt_ms) const;
+};
+
+struct Target {
+  int64_t round_id = 0;
+  int64_t ends_at_ms = 0;  // server clock
+  int64_t high = 0;
+  bool leading = false;
+  int64_t cap = 0;
+  int64_t min_bid = 1;
+  double priority = 0;
+  int attempts = 0;  // attempts sent inside the final window
+  bool dead = false;
+};
+
+int64_t next_amount(int64_t high, int64_t min_bid, double inc_frac);
+// (local fire time, target) for every remaining attempt, earliest first; pure.
+std::vector<std::pair<double, Target*>> plan_slots(const std::vector<Target*>& targets, double offset_ms,
+                                                   double margin_ms, double cooldown_ms, double gap_ms = 25.0,
+                                                   int attempts_best = 2);
+double next_probe_time(double now, double last_ping, double lo, double hi, double half_rtt, double warm_ms,
+                       double min_gap_ms = 120.0);
+// clamp(2 * p90 + safety, min, max); empty -> max/2
+double margin_from_rtts(const std::deque<double>& rtts, double safety_ms, double min_ms, double max_ms);
+// "Bid must exceed current high bid of 1234" -> 1234
+std::optional<int64_t> parse_high_bid(const std::string& msg);
+// "Contract duration must not exceed the limit of 5 ticks" -> 5
+std::optional<int> parse_duration_cap(const std::string& msg);
+
+struct SniperConfig {
+  double inc_frac = 0.02;
+  double min_margin_ms = 30, max_margin_ms = 400, safety_ms = 25;
+  double min_send_before_ms = 5;  // do not send if the local deadline is closer than this
+  double warm_every_s = 2.0;
+  double broadcast_delay_ms = 250;  // auctionSettings.pollIntervalMs
+  double cooldown_ms = 500;         // auctionSettings.bidCooldownMs
+};
+
+class Sniper {
+ public:
+  using OnRecord = std::function<void(const json&)>;
+  Sniper(std::unique_ptr<Transport> t, SniperConfig cfg, OnRecord on_record = nullptr);
+  ~Sniper();
+  void start();
+  void stop();
+
+  // runtime side (thread-safe)
+  void update(int64_t round_id, int64_t ends_at_ms, int64_t high, bool leading, int64_t cap, int64_t min_bid,
+              double priority);
+  void remove(int64_t round_id);
+  void observe_open(double ends_at_ms, double duration_ms, double recv_local_ms);
+  double offset_ms();  // current conservative server-clock offset estimate
+  double margin_ms();
+  ClockSync clock();   // snapshot
+
+ private:
+  void run();
+  void ping();
+  void fire(int64_t round_id, double offset);
+  void observe_date(const HttpResponse& r);
+  double next_ping_at();
+  double offset_locked() const;
+  double margin_locked() const;
+
+  std::unique_ptr<Transport> http_;
+  SniperConfig cfg_;
+  OnRecord on_record_;
+  std::mutex mu_;
+  std::condition_variable wake_;
+  bool woken_ = false;
+  std::map<int64_t, std::unique_ptr<Target>> targets_;
+  ClockSync clock_;
+  std::deque<double> rtts_;  // maxlen 30
+  double last_attempt_ms_ = 0, blocked_until_ms_ = 0, last_ping_ms_ = 0, ping_plan_ms_ = 0;
+  std::atomic<bool> stop_{false};
+  std::thread th_;
+};
+
+}  // namespace spicebot

@@ -1,0 +1,396 @@
+#include "runtime.hpp"
+
+#include <algorithm>
+#include <cmath>
+#include <cstdio>
+#include <ctime>
+
+namespace spicebot {
+
+namespace {
+void logf(const char* level, const std::string& msg) {
+  std::time_t t = std::time(nullptr);
+  char buf[16];
+  std::strftime(buf, sizeof buf, "%H:%M:%S", std::localtime(&t));
+  std::fprintf(stderr, "%s %s spicebot_cpp: %s\n", buf, level, msg.c_str());
+  std::fflush(stderr);
+}
+void info(const std::string& m) { logf("INFO", m); }
+void warn(const std::string& m) { logf("WARNING", m); }
+}  // namespace
+
+int duration_cap_for(int playing_ticks, double fraction) {
+  int T = std::max(1, playing_ticks);
+  return std::max(1, std::min(T, static_cast<int>(std::floor(T * fraction))));
+}
+
+Runtime::Runtime(RuntimeConfig cfg, Recorder& rec, std::unique_ptr<spice::Policy> policy)
+    : cfg_(std::move(cfg)),
+      rec_(rec),
+      policy_(std::move(policy)),
+      client_(make_http_transport(cfg_.server, cfg_.api_key), &rec) {}
+
+Runtime::~Runtime() {
+  if (sniper_) sniper_->stop();
+  if (stream_) stream_->stop();
+}
+
+int Runtime::max_contract_duration() const {
+  if (cap_ > 0) return cap_;
+  int T = cfg_.playing_ticks > 0 ? cfg_.playing_ticks : cfg_.prior_playing_ticks;
+  return duration_cap_for(T, cfg_.max_contract_fraction);
+}
+
+void Runtime::refresh_balance() {
+  try {
+    s_.balance = get_i64(client_.me(), "balance", s_.balance);
+  } catch (const std::exception& e) {
+    warn(std::string("balance refresh failed: ") + e.what());
+  }
+}
+
+void Runtime::ensure_policy_reset() {
+  if (policy_reset_ || s_.team_name.empty()) return;
+  mapper_.sync(s_);
+  policy_->reset(cfg_.seed, mapper_.find_team(s_.team_name));
+  policy_reset_ = true;
+}
+
+// ------------------------------------------------------------------ sync
+void Runtime::full_sync() {
+  json me = client_.me();  // also identifies the team
+  s_.team_name = get_str(me, "teamName", s_.team_name);
+  s_.balance = get_i64(me, "balance", s_.balance);
+  s_.apply_game_state(client_.state());
+  s_.apply_suppliers(client_.suppliers());
+  try {
+    s_.apply_map(client_.game_map());
+  } catch (const std::exception&) {
+  }
+  for (int64_t sid : std::vector<int64_t>(s_.store_order)) {
+    if (s_.stores[sid].shelf_capacity >= 0) continue;
+    try {
+      s_.apply_store_detail(client_.store(sid));
+    } catch (const std::exception&) {
+    }
+  }
+  rec_.note("sync", {{"phase", s_.phase}, {"tick", s_.tick}, {"balance", s_.balance},
+                     {"stores", s_.stores.size()}, {"zones", s_.zones.size()},
+                     {"suppliers", s_.suppliers.size()}, {"topology", s_.topology_complete}});
+  ensure_policy_reset();
+}
+
+// ------------------------------------------------------------------ events
+void Runtime::handle(const SseEvent& ev) {
+  const std::string& name = ev.name;
+  if (name == "_connected") {
+    try {
+      full_sync();
+    } catch (const std::exception& e) {
+      warn(std::string("resync failed: ") + e.what());
+    }
+    if (s_.phase == "PLAYING") start_playing();
+    if (s_.phase == "FINISHED" && playing_started_) finish();
+    return;
+  }
+  if (name == "_fatal") {
+    warn("fatal stream error: " + get_str(ev.data, "error"));
+    fatal_ = true;
+    return;
+  }
+  if (name == "_disconnected" || name == "heartbeat") return;
+  s_.apply_event(name, ev.data);
+  if (name == "auction") {
+    on_auction_event(ev.data);
+  } else if (name == "tick") {
+    int tick = static_cast<int>(get_i64(ev.data, "tick"));
+    std::string phase = get_str(ev.data, "phase");
+    if (phase == "FINISHED") {
+      finish();
+      return;
+    }
+    if (phase == "PLAYING") {
+      start_playing();
+      pending_tick_ = tick;
+      pending_since_ = mono_ms();
+    }
+  } else if (name == "contracts") {
+    run_tick_if_pending();
+  }
+}
+
+void Runtime::on_auction_event(const json& data) {
+  if (s_.phase == "LOBBY" || s_.phase == "UNKNOWN") {
+    s_.phase = "AUCTION";
+    refresh_balance();  // starting balance is assigned at auction start
+  }
+  int64_t rid = get_i64(data, "roundId");
+  std::string status = get_str(data, "status");
+  if (sniper_ && status == "OPEN" && seen_rounds_.insert(rid).second) {
+    double dur_ms = static_cast<double>(get_i64(s_.auction_settings, "roundDurationSeconds", 10)) * 1000.0;
+    sniper_->observe_open(static_cast<double>(get_i64(data, "endsAtEpochMs")), dur_ms,
+                          s_.last_event_recv_ms > 0 ? s_.last_event_recv_ms : now_ms());
+  }
+  if (status == "CLOSED") {
+    if (sniper_) sniper_->remove(rid);
+    try {  // ownership is only authoritative in /game/state (fallback awards!)
+      s_.apply_game_state(client_.state());
+    } catch (const std::exception& e) {
+      warn(std::string("state refresh failed: ") + e.what());
+    }
+    refresh_balance();
+  }
+  feed_sniper();
+}
+
+void Runtime::feed_sniper() {
+  if (!sniper_ || s_.auctions.empty()) return;
+  const std::string& me = s_.team_name;
+  int64_t min_bid = get_i64(s_.auction_settings, "minBid", 1);
+  int64_t committed = 0;
+  int n_leading = 0;
+  for (const auto& [id, r] : s_.auctions)
+    if (r.leader == me) {
+      committed += r.high_bid;
+      ++n_leading;
+    }
+  int free_slots = s_.max_stores() - s_.owned_count() - n_leading;
+  int64_t spendable = s_.balance - committed;
+  int64_t server_now = static_cast<int64_t>(now_ms() + sniper_->offset_ms());
+  struct Ranked { int64_t surplus; const AuctionRound* r; int64_t cap; };
+  std::vector<Ranked> ranked;
+  for (const auto& [id, r] : s_.auctions) {
+    int64_t cap = 0;
+    if (s_.owned_count() < s_.max_stores()) {
+      try {
+        cap = policy_->bid_cap(mapper_.auction_obs(s_, r, server_now));
+      } catch (const std::exception& e) {
+        warn(std::string("bid_cap failed: ") + e.what());
+      }
+    }
+    cap = std::min(cap, spendable + (r.leader == me ? r.high_bid : 0));
+    ranked.push_back({cap - r.high_bid, &r, std::max<int64_t>(0, cap)});
+  }
+  std::stable_sort(ranked.begin(), ranked.end(), [](const Ranked& a, const Ranked& b) { return a.surplus > b.surplus; });
+  int pursued = 0;
+  for (auto& x : ranked) {
+    bool mine = x.r->leader == me;
+    int64_t cap = x.cap;
+    if (!mine) {
+      if (pursued >= std::max(0, free_slots)) cap = 0;
+      else ++pursued;
+    }
+    sniper_->update(x.r->round_id, x.r->ends_at_ms, x.r->high_bid, mine, cap, min_bid,
+                    static_cast<double>(x.surplus));
+  }
+}
+
+void Runtime::auction_poll() {
+  if (s_.phase != "AUCTION" || playing_started_) return;
+  if (!s_.auctions.empty()) {
+    no_open_since_ = -1;
+    feed_sniper();  // balance/ownership/caps change; the sniper thread does the timing
+    return;
+  }
+  // no open round: the auction may have just ended -> detect PLAYING before tick 1
+  double now = mono_ms();
+  if (no_open_since_ < 0) no_open_since_ = now;
+  if (now - no_open_since_ > 500 && now >= next_state_poll_) {
+    next_state_poll_ = now + 200;
+    try {
+      json gs = client_.state();
+      if (get_str(gs, "phase") == "PLAYING") start_playing();
+    } catch (const std::exception&) {
+    }
+  }
+}
+
+// ------------------------------------------------------------------ PLAYING
+void Runtime::start_playing() {
+  if (playing_started_) return;
+  playing_started_ = true;
+  s_.phase = "PLAYING";
+  if (sniper_) {
+    sniper_->stop();
+    sniper_.reset();
+  }
+  try {
+    s_.apply_game_state(client_.state());
+    s_.apply_suppliers(client_.suppliers());
+    s_.balance = get_i64(client_.me(), "balance", s_.balance);
+  } catch (const std::exception& e) {
+    warn(std::string("sync at PLAYING start failed: ") + e.what());
+  }
+  probe_contract_cap();
+  rec_.note("playing_start", {{"tick", s_.tick}, {"balance", s_.balance},
+                              {"settings", {{"policy", cfg_.policy}, {"max_contract_duration", max_contract_duration()},
+                                            {"playing_ticks", cfg_.playing_ticks > 0 ? json(cfg_.playing_ticks) : json(nullptr)}}}});
+  // prices before the first delivery (stock with no price sells for free)
+  run_tick(s_.tick);
+  last_tick_handled_ = std::max(last_tick_handled_, s_.tick);
+}
+
+void Runtime::probe_contract_cap() {
+  if (cap_ > 0) return;
+  auto mine = s_.my_stores();
+  if (mine.empty() || s_.suppliers.empty()) return;
+  const Supplier* sp = nullptr;
+  for (int64_t id : s_.supplier_order) {
+    const Supplier& x = s_.suppliers.at(id);
+    if (!sp || x.price < sp->price) sp = &x;
+  }
+  try {
+    client_.submit_contract(sp->id, mine[0]->id, 1, sp->price, 100001);
+    warn("contract-cap probe was ACCEPTED (unexpected)");
+  } catch (const ApiError& e) {
+    if (auto cap = parse_duration_cap(e.message)) cap_ = *cap;
+    rec_.note("cap_probe", {{"status", e.status}, {"message", e.message},
+                            {"cap", cap_ > 0 ? json(cap_) : json(nullptr)}});
+  } catch (const UncertainWrite&) {
+  }
+}
+
+void Runtime::run_tick_if_pending() {
+  if (!pending_tick_ || *pending_tick_ <= last_tick_handled_ || !playing_started_) return;
+  int t = *pending_tick_;
+  last_tick_handled_ = t;
+  pending_tick_.reset();
+  run_tick(t);
+}
+
+void Runtime::run_tick(int tick) {
+  if (finished_) return;
+  try {  // usedCapacity changes every tick (ACTIVE contracts only)
+    s_.apply_suppliers(client_.suppliers());
+  } catch (const std::exception& e) {
+    warn(std::string("suppliers refresh failed: ") + e.what());
+  }
+  for (const Store* st : s_.my_stores()) {
+    if (st->shelf_capacity >= 0) continue;
+    try {
+      s_.apply_store_detail(client_.store(st->id));
+    } catch (const std::exception&) {
+    }
+  }
+  std::vector<int64_t> expired, cancelled;
+  expired.swap(s_.new_expired);
+  cancelled.swap(s_.new_cancelled);
+  spice::TickObs obs = mapper_.tick_obs(s_, tick, max_contract_duration(), std::move(expired), std::move(cancelled));
+  spice::TickAction act;
+  double t0 = mono_ms();
+  try {
+    policy_->on_tick(obs, act);
+  } catch (const std::exception& e) {
+    warn(std::string("policy on_tick failed: ") + e.what());
+    return;
+  }
+  double us = (mono_ms() - t0) * 1000.0;
+  rec_.note("decide", {{"tick", tick}, {"us", std::round(us)}, {"prices", act.prices.size()},
+                       {"orders", act.orders.size()}, {"cancels", act.cancel_ids.size()}});
+  apply_action(act, tick);
+}
+
+void Runtime::apply_action(const spice::TickAction& a, int tick) {
+  // 1) prices (persistent settings; must land before the next shopping)
+  for (const auto& p : a.prices) {
+    auto it = s_.stores.find(p.store_id);
+    if (it == s_.stores.end() || it->second.owner != s_.team_name) continue;
+    int price = std::max(1, std::min(1000000, p.price));
+    if (it->second.price == price) continue;
+    try {
+      client_.set_price(p.store_id, price);
+      it->second.price = price;
+    } catch (const ApiError& e) {
+      warn("set_price " + std::to_string(price) + " on " + std::to_string(p.store_id) + " failed: " + e.what());
+    } catch (const UncertainWrite& e) {
+      it->second.price = -1;  // unknown: re-send next time instead of retrying blindly
+      warn(std::string("set_price uncertain: ") + e.what());
+    }
+  }
+  // 2) cancels (release ACTIVE capacity immediately)
+  for (int64_t cid : a.cancel_ids) {
+    if (!s_.contracts.count(cid)) continue;
+    try {
+      client_.cancel_contract(cid);
+      rec_.note("cancel", {{"id", cid}, {"tick", tick}});
+    } catch (const std::exception& e) {
+      warn("cancel " + std::to_string(cid) + " failed: " + e.what());
+    }
+  }
+  // 3) new contracts (full cost charged now; an uncertain POST is reconciled from `contracts`)
+  for (const auto& o : a.orders) {
+    try {
+      client_.submit_contract(o.supplier_id, o.store_id, o.qty_per_tick, o.offered_price, o.duration);
+    } catch (const ApiError& e) {
+      warn(std::string("contract failed: ") + e.what());
+      if (e.status == 429) break;  // CONTRACT_LIMIT / write budget: stop this tick
+    } catch (const UncertainWrite& e) {
+      warn(std::string("contract uncertain (not retried): ") + e.what());
+    }
+  }
+}
+
+void Runtime::finish() {
+  if (finished_) return;
+  finished_ = true;
+  s_.phase = "FINISHED";
+  json me_entry = nullptr;
+  json rank = nullptr;
+  for (size_t i = 0; i < s_.leaderboard.size(); ++i)
+    if (get_str(s_.leaderboard[i], "teamName") == s_.team_name) {
+      me_entry = s_.leaderboard[i];
+      rank = static_cast<int>(i) + 1;
+    }
+  rec_.note("finished", {{"rank", rank}, {"me", me_entry}, {"leaderboard", s_.leaderboard}});
+  info("FINISHED rank=" + rank.dump() + " entry=" + me_entry.dump());
+}
+
+// ------------------------------------------------------------------ main loop
+int Runtime::run() {
+  full_sync();
+  if (!cfg_.display_name.empty() && s_.phase == "LOBBY") {
+    try {
+      client_.set_display_name(cfg_.display_name);
+    } catch (const std::exception& e) {
+      warn(std::string("display name rejected: ") + e.what());
+    }
+  }
+  if (s_.phase == "LOBBY" || s_.phase == "AUCTION" || s_.phase == "UNKNOWN") {
+    SniperConfig sc;
+    sc.broadcast_delay_ms = static_cast<double>(get_i64(s_.auction_settings, "pollIntervalMs", 250));
+    sc.cooldown_ms = static_cast<double>(get_i64(s_.auction_settings, "bidCooldownMs", 500));
+    sniper_ = std::make_unique<Sniper>(make_http_transport(cfg_.server, cfg_.api_key, 2.0, 2.0), sc,
+                                       [this](const json& r) { rec_.note("snipe", r); });
+    sniper_->start();
+  }
+  info("team=" + s_.team_name + " phase=" + s_.phase + " policy=" + cfg_.policy);
+  stream_ = std::make_unique<SseStream>(cfg_.server, cfg_.api_key, queue_);
+  stream_->start();
+  while (!finished_ && !fatal_) {
+    auto ev = queue_.pop(50);
+    if (ev) {
+      if (ev->name != "heartbeat") rec_.event(ev->name, ev->data);
+      try {
+        s_.last_event_recv_ms = ev->recv_ms;
+        handle(*ev);
+      } catch (const std::exception& e) {  // never let one bad event kill the bot
+        warn("error handling " + ev->name + ": " + e.what());
+      }
+    }
+    double now = mono_ms();
+    if (now - last_auction_poll_ >= 50) {
+      last_auction_poll_ = now;
+      try {
+        auction_poll();
+      } catch (const std::exception& e) {
+        warn(std::string("auction poll failed: ") + e.what());
+      }
+    }
+    if (pending_tick_ && mono_ms() - pending_since_ > 400) run_tick_if_pending();
+  }
+  if (sniper_) sniper_->stop();
+  stream_->stop();
+  return fatal_ ? 2 : 0;
+}
+
+}  // namespace spicebot
