@@ -17,8 +17,19 @@ file(GLOB ENGINE_SRC CONFIGURE_DEPENDS src/*.cpp)
 file(GLOB POLICY_SRC CONFIGURE_DEPENDS policies/*.cpp)
 list(FILTER ENGINE_SRC EXCLUDE REGEX ".*/(main|capi)\.cpp$")
 
+# Default map: embed the server's YAMLs at configure time (re-run when they change)
+set(SPICE_MAP_DIR ${CMAKE_CURRENT_SOURCE_DIR}/../game-server/src/main/resources/config)
+foreach(f zones stores suppliers)
+  set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${SPICE_MAP_DIR}/${f}.yaml)
+  file(READ ${SPICE_MAP_DIR}/${f}.yaml _yaml)
+  string(TOUPPER ${f} _F)
+  set(SPICE_${_F}_YAML "${_yaml}")
+endforeach()
+configure_file(src/default_map_yaml.hpp.in ${CMAKE_CURRENT_BINARY_DIR}/generated/default_map_yaml.hpp @ONLY)
+
 add_library(spice_core STATIC ${ENGINE_SRC} ${POLICY_SRC})
-target_include_directories(spice_core PUBLIC include third_party policies)
+target_include_directories(spice_core PUBLIC include third_party policies src
+                           ${CMAKE_CURRENT_BINARY_DIR}/generated)
 
 # batch runner CLI (Monte Carlo / Las Vegas sweeps) and the ctypes DLL — once X adds them
 if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/src/main.cpp)

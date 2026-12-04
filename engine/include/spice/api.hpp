@@ -38,6 +38,12 @@ struct GameSettings {  // hidden to players; Monte Carlo samples these (priors)
   double max_contract_fraction = 0.1;
   double fulfillment_target = 0.8, reward_scale = 0.02, penalty_scale = 0.05;
   double rating_delta_scale = 0.05, rating_floor = 0.5, rating_ceiling = 5.0;
+  // Auction model (sim only, added by X1): each policy states a cap; the winner pays
+  // min(cap, second_cap + bid_increment), or its full cap with probability snipe_prob
+  // (last-second sniping collisions). Bids are clamped to [min_bid, max_bid] and to cash.
+  int64_t bid_increment = 1;
+  double snipe_prob = 0.0;
+  int64_t min_bid = 1, max_bid = 1000000;
 };
 
 // ------------------------------------------------------------------ observations / actions
