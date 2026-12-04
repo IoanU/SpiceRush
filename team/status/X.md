@@ -39,3 +39,7 @@ Format: `HH:MM — done / next / SIGNAL ... / CLAIM B<n> / DONE B<n> <commit>`
 14:19 — NOTE X2 fixed rounds_left in live obs (excluded open round, per MATEI's M1 note): must-win guard fired one round late live
 14:19 — NOTE X2 live cpp:baseline (M1 inside X2) vs py:baseline, 2 games on the real server, seats swapped: 0 errors; C++ avg 161k vs Python avg 131k — too few games to call, referee I1 decides
 14:19 — DONE X2 faa97d3
+19:17 — NOTE organizer answers (Discord) -> team/ORGANIZER_FACTS.md: ~500 ticks, 2 s ticks, SEQUENTIAL, exactly 40 outposts, max 2/team, 3 different maps, rival prices hidden
+19:17 — NOTE game-length prior 50 vs 500 (final-like sim, 24 games): prior 500 loses (mean 0.94M vs 1.70M, 1.1 vs 2.0 stores) -> cash binds, keep prior 50 + probe (confirms MATEI 16:32)
+19:17 — NOTE final-like field (bots/learn/final_field.py: 20 teams, 39 stores, 2/team, SEQ, 500 ticks, 5 zoo seats): A x1.046 median vs champion, C x0.975 (200 games); price_discount sweep at 500 ticks: 2 -> 1.145, 4 -> 1.232, 6 -> 1.207, 9 -> 1.215; premium (-2/-5) 0.933/0.699; at 50 ticks every discount < plain A
+19:17 — NOTE NEW param price_discount_long (+ long_game_ticks=300, C++ only, default off): fresh seeds (OFF=50000, 300 games) A+price_discount_long=4: 500 ticks median 1.107 vs A 1.021 (p10 0.752 vs 0.697); 50 ticks unchanged (1.325 vs 1.335). Sim only -> needs the real-server referee

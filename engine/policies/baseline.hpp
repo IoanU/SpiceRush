@@ -36,6 +36,11 @@ struct BaselineParams {
   double snipe_min_margin_ms = 30.0, snipe_max_margin_ms = 400.0, snipe_safety_ms = 25.0;
   // pricing
   int price_discount = 0;
+  // C++-only (default off = Python parity): in long games price below the myopic optimum. The
+  // rating's relative-price term compounds over the horizon (sim, final-like field: 500 ticks,
+  // discount 4 -> median x1.23 vs champion; 50 ticks: slightly worse) -> switch on by known horizon.
+  int price_discount_long = -1;       // < 0 = same as price_discount
+  int long_game_ticks = 300;          // plan_T() >= this -> price_discount_long
   // supply
   bool use_cancel_trick = true;
   int min_order_qty = 5;
