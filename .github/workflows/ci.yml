@@ -1,0 +1,29 @@
+# ADR-2: the C++ engine + its Python binding must build and pass tests on Linux AND Windows.
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Build engine (Linux, gcc)
+        if: runner.os == 'Linux'
+        run: cmake -S engine -B engine/build -DCMAKE_BUILD_TYPE=Release && cmake --build engine/build -j
+      - name: Build engine (Windows, MinGW)
+        if: runner.os == 'Windows'
+        run: cmake -S engine -B engine/build -G "MinGW Makefiles" -DCMAKE_BUILD_TYPE=Release && cmake --build engine/build -j
+      - name: C++ tests
+        run: cd engine/build && ctest --output-on-failure
+      - name: Python tests (incl. the ctypes binding, must not be skipped)
+        run: cd bots && uv sync --group ml && uv run pytest -q -rs && uv run python -c "from sim import engine; print('abi', engine.abi_version(), engine.policy_names())"

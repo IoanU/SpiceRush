@@ -26,3 +26,9 @@ __pycache__/
 /bots/.venv/
 /bots/.pytest_cache/
 /.agent-role
+
+# simulation datasets / C++ build
+data/
+engine/build/
+deploy/aws/server.env
+*.pem
