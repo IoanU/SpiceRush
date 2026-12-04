@@ -73,6 +73,8 @@ The local profile enables the demo seed context and pre-seeds teams on startup. 
 
 A fresh database without the demo seed context has no seeded teams. Open **Team Management** from the [admin dashboard](http://localhost:8080/admin/dashboard.html) to register teams individually, create up to 30 named houses, or generate 1–1,000 random teams per batch. Generated API keys are displayed once; save them immediately. The database stores only SHA-256 hashes. Keys can be reset from Team Management if lost.
 
+The Simulation Dashboard (section 8b) and `bots/arena` create Team Iota … Team Upsilon on demand for 20-seat games and re-key a team whenever they start a bot for it.
+
 Register a team named `Spectator` for read-only access. Select player teams in Game Management when creating a game; exclude Spectator from the participating roster. Unused teams can be deleted, but teams referenced by saved games or activity, or with live connections, are retained.
 
 The examples below use local demo credentials. For a hosted server, use its HTTPS URL and the credentials issued for that environment.
@@ -538,3 +540,5 @@ The catalog loads at startup; bundled map fixtures load only in local/test profi
 - Game manual: [`docs/GAME_MANUAL.md`](docs/GAME_MANUAL.md)
 - Bot README: [`playbot/README.md`](playbot/README.md)
 - Player console: [`player-console/README.md`](player-console/README.md)
+- Rules decided for competition day: [`docs/RULES_UPDATE.md`](docs/RULES_UPDATE.md)
+- Our bots and arena: [`bots/README.md`](bots/README.md); improvement loop and evaluation field: [`workflow/README.md`](workflow/README.md)

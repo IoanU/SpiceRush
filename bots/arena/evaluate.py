@@ -5,9 +5,10 @@
         --champion py@main:baseline --label manual --server http://127.0.0.1:8081
 
 With --card: candidate = `py@origin/<card.branch>:<champion strategy>:<champion params + card params>`,
-champion = workflow/champion.json. Scenarios = workflow/scenarios.json (several hidden-setting
-games, both auction strategies). Each game fills the 8 seeded seats with cand/champ alternating
-(plus the research opponents and defending elite), seats rotated game to game. Bots are told nothing about settings.
+champion = workflow/champion.json. Scenarios = workflow/scenarios.json (hidden-setting games, SEQUENTIAL
+auction, 20 teams on the 40-store maps in workflow/maps; docs/RULES_UPDATE.md). Each game seats candidate and
+champion 2 + 2 next to the opponent field (C++ zoo, defending elite, rotating research profiles); seats shift
+game to game. Bots are told nothing about settings.
 
 Decision (constants below; change them only through a planner card):
   REJECT        candidate errors/tracebacks, more zero-store games than the champion, its worst
