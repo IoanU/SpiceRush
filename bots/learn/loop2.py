@@ -88,12 +88,53 @@ def log(entry: dict) -> None:
         fh.write(json.dumps(entry) + "\n")
 
 
+def gates(out: Path, ref: str = "Aplus") -> dict:
+    """B10 statistical gate (learn.gates) for every label vs ref: paired per-game ratio, bootstrap CI, sign test."""
+    sys.path.insert(0, str(REPO / "bots"))
+    from learn.gates import gate
+    from sim.load import load_rows
+
+    rows = [r for r in load_rows(out) if not r["label"].startswith("zoo_")]
+    labels = sorted({r["label"] for r in rows} - {ref, "baseline"})
+    res = {}
+    for lab in labels:
+        g = gate(rows, lab, ref, "baseline")
+        res[lab] = {"median_ratio": round(g.median_ratio, 4), "ci": [round(g.ci_low, 4), round(g.ci_high, 4)],
+                    "sign_p": round(g.sign_p, 4), "win_share": round(g.win_share, 3),
+                    "p10_cand": round(g.p10_cand, 4) if g.p10_cand is not None else None,
+                    "p10_ref": round(g.p10_ref, 4) if g.p10_ref is not None else None,
+                    "zero": [g.zero_cand, g.zero_ref], "accept": g.accept, "reasons": g.reasons, "games": g.games}
+        print(f"  GATE {lab:20s} x{g.median_ratio:.4f} CI [{g.ci_low:.4f},{g.ci_high:.4f}] sign p {g.sign_p:.3g} "
+              f"p10 {g.p10_cand:.3f}/{g.p10_ref:.3f} zero {g.zero_cand}/{g.zero_ref} -> "
+              f"{'ACCEPT' if g.accept else 'reject'}")
+    return res
+
+
+def record(hyp: str, name: str, field: str, block: str, variants: dict, stage: str, ref: str = "Aplus") -> dict:
+    out = OUT / name
+    summ = summarize(out)
+    table(name, field, block, summ)
+    gs = gates(out, ref)
+    for lab, v in variants.items():
+        if lab in gs:
+            log({"hypothesis": hyp, "variant": lab, "params_diff": v, "stage": stage, "field": field,
+                 "block": block, "seed0": BLOCKS[block], "games": summ["_games"],
+                 "maps": "default" if FIELDS[field]["map"] == "default" else "las_vegas_generated",
+                 "settings": "monte_carlo_sampled", "ref": ref,
+                 "seat_median_vs_baseline": summ[lab]["median"], "seat_p10_vs_baseline": summ[lab]["p10"],
+                 "ref_seat_median_vs_baseline": summ[ref]["median"], "zero_store": summ[lab]["zero_store"],
+                 **{"gate_" + k: x for k, x in gs[lab].items()}})
+    return gs
+
+
 def main() -> None:
     _, cmd, name, field, block, games, variants = sys.argv[:7]
+    hyp = sys.argv[7] if len(sys.argv) > 7 else name
+    stage = sys.argv[8] if len(sys.argv) > 8 else ("tune" if block == "S0" else "validate")
     variants = json.loads(variants)
-    out = run(name, config(field, block, int(games), variants))
-    res = summarize(out)
-    table(name, field, block, res)
+    if cmd == "run":
+        run(name, config(field, block, int(games), variants))
+    record(hyp, name, field, block, variants, stage)
 
 
 def table(name: str, field: str, block: str, res: dict) -> None:

@@ -271,3 +271,36 @@ TEST_CASE("S2 margin filter: no contract whose delivered unit costs more than it
   CHECK(a.orders[0].duration == 2);
   CHECK(b.orders.empty());
 }
+
+TEST_CASE("discount_off_last: no price discount in the last N planned ticks (default off = unchanged)") {
+  const MapSpec m = tiny_map();
+  auto price_at = [&](const char* params, int tick) {
+    auto pol = make_policy("baseline", params);
+    pol->reset(1, 0);
+    TickObs o{};
+    o.tick = tick;
+    o.cash = 60000;
+    o.my_team = 0;
+    o.max_contract_duration = 5;
+    o.map = &m;
+    o.store_owner = {0, 1, -1, -1};
+    o.store_rating = {3.0, 3.0, 3.0, 3.0};
+    o.supplier_used = {0, 0, 0};
+    o.team_score = {60000, 70000};
+    o.team_revenue = {0, 0};
+    o.team_balance = {60000, 70000};
+    o.my_stores = {{11, 3.0, 0, 200, -1}};
+    TickAction a;
+    pol->on_tick(o, a);
+    REQUIRE(a.prices.size() == 1);
+    return a.prices[0].price;
+  };
+  const char* none = R"({"explore_ticks": 0, "playing_ticks": 50})";
+  const char* disc = R"({"explore_ticks": 0, "playing_ticks": 50, "price_discount": 5})";
+  const char* off = R"({"explore_ticks": 0, "playing_ticks": 50, "price_discount": 5, "discount_off_last": 5})";
+  CHECK(price_at(disc, 10) == price_at(none, 10) - 5);
+  CHECK(price_at(off, 10) == price_at(disc, 10));  // early: the discount still applies
+  CHECK(price_at(off, 47) == price_at(none, 47));  // last 5 planned ticks: no discount
+  CHECK(price_at(disc, 47) == price_at(none, 47) - 5);
+  CHECK(BaselineParams::from_json(R"({"discount_off_last": 7})").discount_off_last == 7);
+}

@@ -41,6 +41,7 @@ struct BaselineParams {
   // discount 4 -> median x1.23 vs champion; 50 ticks: slightly worse) -> switch on by known horizon.
   int price_discount_long = -1;       // < 0 = same as price_discount
   int long_game_ticks = 300;          // plan_T() >= this -> price_discount_long
+  int discount_off_last = 0;          // > 0: no price discount in the last N planned ticks (rating can't pay back)
   // supply
   bool use_cancel_trick = true;
   int min_order_qty = 5;
@@ -143,6 +144,7 @@ class BaselinePolicy : public Policy {
   double dpc_, k_;
   int pen_;
   bool penalty_known_ = false;
+  int cur_tick_ = 0;
   int cap_ = 0;  // contract cap from the obs (0 = unknown -> from the horizon belief)
   pol::HorizonBelief horizon_;
   // learning state

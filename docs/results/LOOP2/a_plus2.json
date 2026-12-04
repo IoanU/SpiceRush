@@ -1,0 +1,29 @@
+{
+  "policy": "auction_a1",
+  "params": {
+    "a1_haircut": 0.1931735499366078,
+    "a1_wc_cycles": 0.47666851302986446,
+    "s2_min_margin": -0.046585569155815076,
+    "stock_buffer_frac": 0.29971277193888446,
+    "must_win_cap_frac": 0.5907087906861901,
+    "must_win_rounds_left": 6,
+    "reserve_cash": 36474,
+    "cash_shrink_qty": true,
+    "s2_frontload": true,
+    "must_win_spread": true,
+    "price_discount_long": 5,
+    "max_supplier_premium": 6,
+    "hold_price_until_stock": true,
+    "long_game_ticks": 250
+  },
+  "note": "A+2 = A+ (LOOP1) + hold_price_until_stock + price_discount_long 5 + long_game_ticks 250. B10 gate (paired per-game ratio, bootstrap 95% CI, sign test). Las Vegas generated maps (13-14 players, 39-42 stores) + Monte Carlo hidden settings; 20 teams (15 rotating seats + 5 zoo), 2 stores/team, SEQUENTIAL.",
+  "validation_S2_seed0_3000001_5000_games": {
+    "a500_vs_Aplus": {"median_ratio": 1.0473, "ci": [1.0390, 1.0577], "sign_p": 2.75e-24},
+    "a500_vs_hold_only": {"median_ratio": 1.0183, "ci": [1.0094, 1.0267], "sign_p": 8.95e-05},
+    "mc_length_vs_Aplus": {"median_ratio": 1.0250, "ci": [1.0194, 1.0302], "sign_p": 5.82e-19},
+    "mc_length_vs_hold_only": {"median_ratio": 1.0043, "ci": [0.9994, 1.0097], "sign_p": 0.087}
+  },
+  "guards_S1_3000_games_vs_Aplus": {"t150": 1.0180, "t50": 1.0159, "default_map_500": 1.0428},
+  "guards_S1_vs_hold_only": {"t150": 0.9924, "t50": 0.9992, "default_map_500": 1.0038},
+  "note_hold": "workflow/champion.json (combo A) already has hold_price_until_stock=true; LOOP1 a_plus.json omitted it. Versus the live champion the new parts are the long-game discount (5 credits from planned T >= 250) and supplier premium cap 6."
+}
