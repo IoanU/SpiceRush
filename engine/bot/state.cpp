@@ -59,6 +59,7 @@ std::optional<int64_t> WorldState::my_score() const {
 }
 
 void WorldState::add_store(int64_t id, const std::string& name) {
+  if (id <= 0) return;  // server ids start at 1; never create phantom stores
   auto [it, inserted] = stores.try_emplace(id);
   if (inserted) {
     it->second.id = id;
@@ -82,7 +83,8 @@ void WorldState::apply_game_state(const json& gs) {
   if (sts.is_array()) {
     std::vector<int64_t> order;
     for (const auto& s : sts) {
-      int64_t sid = get_i64(s, "id");
+      int64_t sid = get_i64(s, "id", -1);
+      if (sid <= 0) continue;  // {} entries (see zone-stats)
       order.push_back(sid);
       add_store(sid, get_str(s, "name"));
       Store& st = stores[sid];
@@ -117,7 +119,8 @@ void WorldState::apply_game_state(const json& gs) {
 }
 
 void WorldState::apply_store_detail(const json& d) {
-  int64_t sid = get_i64(d, "id");
+  int64_t sid = get_i64(d, "id", -1);
+  if (sid <= 0) return;
   add_store(sid, get_str(d, "name"));
   Store& st = stores[sid];
   if (has(d, "shelfCapacity")) st.shelf_capacity = static_cast<int>(get_i64(d, "shelfCapacity"));
@@ -196,7 +199,8 @@ void WorldState::apply_event(const std::string& name, const json& d) {
       if (get_str(e, "teamName") == team_name) balance = get_i64(e, "balance", balance);
   } else if (name == "market") {
     for (const auto& s : field(d, "stores")) {
-      int64_t sid = get_i64(s, "storeId");
+      int64_t sid = get_i64(s, "storeId", -1);
+      if (sid <= 0) continue;  // {} entries (see zone-stats)
       add_store(sid, get_str(s, "storeName"));
       Store& st = stores[sid];
       st.rating = get_f64(s, "rating", st.rating);
@@ -248,7 +252,11 @@ void WorldState::apply_event(const std::string& name, const json& d) {
       zone.population = static_cast<int>(get_i64(z, "population", zone.population));
       zone.store_ids.clear();
       for (const auto& s : field(z, "stores")) {
-        int64_t sid = get_i64(s, "storeId");
+        // Defensive: an entry without a storeId ({}) must never become a phantom store id 0. ({} entries
+        // were seen in the flight records of bots whose heap was being corrupted by the httplib
+        // thread_local bug, see third_party/httplib.h; membership then comes from auction zoneNames.)
+        int64_t sid = get_i64(s, "storeId", -1);
+        if (sid <= 0) continue;
         add_store(sid, get_str(s, "storeName"));
         Store& st = stores[sid];
         st.rating = get_f64(s, "rating", st.rating);
@@ -257,6 +265,7 @@ void WorldState::apply_event(const std::string& name, const json& d) {
         zone.store_ids.insert(sid);
       }
     }
+    rebuild_zone_membership();  // keeps stores whose entry was {} in every zone they belong to
     topology_complete = true;
   }
 }

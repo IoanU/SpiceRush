@@ -1,3 +1,10 @@
+// SpiceRush patch (2026-12-04): the read-only `thread_local` regexes/sets below were turned into
+// function-local `static` objects (C++11 thread-safe init; read-only use is thread-safe). Reason: with
+// MinGW-w64 GCC + static linking, a thread_local object with a non-trivial destructor can be destroyed
+// after its emutls storage is freed when a thread exits -> heap corruption (0xC0000374 / 0xC0000005).
+// It killed spicebot_cpp when its sniper thread stopped at the start of PLAYING (20-team referee games:
+// up to 12/20 bots dead at tick 1; gdb: run_dtor_list -> ~unordered_set<case_ignore> on 0xfeeefeee).
+// The only thread_local left (the multipart RNG engine, std::mt19937) is trivially destructible.
 //
 //  httplib.h
 //
@@ -2915,7 +2922,7 @@ inline std::string encode_path(const std::string &s) {
 
 inline std::string file_extension(const std::string &path) {
   std::smatch m;
-  thread_local auto re = std::regex("\\.([a-zA-Z0-9]+)$");
+  static /* SpiceRush: was thread_local, see top */ auto re = std::regex("\\.([a-zA-Z0-9]+)$");
   if (std::regex_search(path, m, re)) { return m[1].str(); }
   return std::string();
 }
@@ -4817,7 +4824,7 @@ inline ReadContentResult read_content_chunked(Stream &strm, T &x,
   if (!line_reader.getline()) { return ReadContentResult::Success; }
 
   // RFC 7230 Section 4.1.2 - Headers prohibited in trailers
-  thread_local case_ignore::unordered_set<std::string> prohibited_trailers = {
+  static /* SpiceRush: was thread_local, see top */ case_ignore::unordered_set<std::string> prohibited_trailers = {
       // Message framing
       "transfer-encoding", "content-length",
 
@@ -5605,7 +5612,7 @@ public:
             file_.content_type =
                 trim_copy(header.substr(str_len(header_content_type)));
           } else {
-            thread_local const std::regex re_content_disposition(
+            static /* SpiceRush: was thread_local, see top */ const std::regex re_content_disposition(
                 R"~(^Content-Disposition:\s*form-data;\s*(.*)$)~",
                 std::regex_constants::icase);
 
@@ -5628,7 +5635,7 @@ public:
               it = params.find("filename*");
               if (it != params.end()) {
                 // Only allow UTF-8 encoding...
-                thread_local const std::regex re_rfc5987_encoding(
+                static /* SpiceRush: was thread_local, see top */ const std::regex re_rfc5987_encoding(
                     R"~(^UTF-8''(.+?)$)~", std::regex_constants::icase);
 
                 std::smatch m2;
@@ -6372,7 +6379,7 @@ inline bool parse_www_authenticate(const Response &res,
                                    bool is_proxy) {
   auto auth_key = is_proxy ? "Proxy-Authenticate" : "WWW-Authenticate";
   if (res.has_header(auth_key)) {
-    thread_local auto re =
+    static /* SpiceRush: was thread_local, see top */ auto re =
         std::regex(R"~((?:(?:,\s*)?(.+?)=(?:"(.*?)"|([^,]*))))~");
     auto s = res.get_header_value(auth_key);
     auto pos = s.find(' ');
@@ -6691,7 +6698,7 @@ inline std::string decode_query_component(const std::string &component,
 inline std::string append_query_params(const std::string &path,
                                        const Params &params) {
   std::string path_with_query = path;
-  thread_local const std::regex re("[^?]+\\?.*");
+  static /* SpiceRush: was thread_local, see top */ const std::regex re("[^?]+\\?.*");
   auto delm = std::regex_match(path, re) ? '&' : '?';
   path_with_query += delm + detail::params_to_query_str(params);
   return path_with_query;
@@ -7555,7 +7562,7 @@ inline bool Server::parse_request_line(const char *s, Request &req) const {
     if (count != 3) { return false; }
   }
 
-  thread_local const std::set<std::string> methods{
+  static /* SpiceRush: was thread_local, see top */ const std::set<std::string> methods{
       "GET",     "HEAD",    "POST",  "PUT",   "DELETE",
       "CONNECT", "OPTIONS", "TRACE", "PATCH", "PRI"};
 
@@ -8651,9 +8658,9 @@ inline bool ClientImpl::read_response_line(Stream &strm, const Request &req,
   if (!line_reader.getline()) { return false; }
 
 #ifdef CPPHTTPLIB_ALLOW_LF_AS_LINE_TERMINATOR
-  thread_local const std::regex re("(HTTP/1\\.[01]) (\\d{3})(?: (.*?))?\r?\n");
+  static /* SpiceRush: was thread_local, see top */ const std::regex re("(HTTP/1\\.[01]) (\\d{3})(?: (.*?))?\r?\n");
 #else
-  thread_local const std::regex re("(HTTP/1\\.[01]) (\\d{3})(?: (.*?))?\r\n");
+  static /* SpiceRush: was thread_local, see top */ const std::regex re("(HTTP/1\\.[01]) (\\d{3})(?: (.*?))?\r\n");
 #endif
 
   std::cmatch m;

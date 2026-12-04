@@ -137,6 +137,8 @@ class WorldState:
             self.n_teams = len(gs["lobbyTeams"])
         seen = set()
         for s in gs.get("stores") or []:
+            if not s.get("id"):  # defensive: never invent a store from an entry without id
+                continue
             sid = int(s["id"])
             seen.add(sid)
             st = self.stores.get(sid) or Store(id=sid, name=s["name"])
@@ -212,6 +214,8 @@ class WorldState:
                     self.balance = int(e["balance"])
         elif name == "market":
             for s in d.get("stores") or []:
+                if not s.get("storeId"):  # {} entries (see zone-stats)
+                    continue
                 sid = int(s["storeId"])
                 st = self.stores.get(sid) or Store(id=sid, name=s["storeName"])
                 st.rating = float(s["rating"])
@@ -254,6 +258,8 @@ class WorldState:
                 zone.population = int(z["population"])
                 zone.store_ids = set()
                 for s in z.get("stores") or []:
+                    if not s.get("storeId"):  # defensive: skip entries without a storeId
+                        continue
                     sid = int(s["storeId"])
                     st = self.stores.get(sid) or Store(id=sid, name=s["storeName"])
                     st.rating = float(s["rating"])
@@ -262,4 +268,8 @@ class WorldState:
                     self.stores[sid] = st
                     zone.store_ids.add(sid)
                 self.zones[zone.name] = zone
+            for st in self.stores.values():  # stores sent as {}: membership from their auction zoneNames
+                for zn in st.zones:
+                    if zn in self.zones:
+                        self.zones[zn].store_ids.add(st.id)
             self.topology_complete = True

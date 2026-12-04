@@ -135,6 +135,26 @@ TEST_CASE("auction close, playing events, terminal-id dedupe") {
   CHECK(s.stores[2].owner == "Team Beta");
 }
 
+TEST_CASE("zone-stats with {} store entries never creates a phantom store") {
+  // defensive: shape seen in flight records of bots hit by the httplib thread_local heap corruption
+  WorldState s;
+  s.apply_game_state(json::parse(R"({"phase":"AUCTION","stores":[{"id":1,"name":"A"},{"id":3,"name":"C"}]})"));
+  s.apply_event("auction", json::parse(R"({"roundId":7,"status":"CLOSED","storeName":"C","zoneNames":["Z1","Z2"],
+      "currentHighBid":0,"currentLeader":null,"endsAtEpochMs":1,"shelfCapacity":390})"));
+  s.apply_event("zone-stats", json::parse(R"({"zones":[
+      {"zoneId":10,"zoneName":"Z1","population":100,"stores":[{},{"storeId":1,"storeName":"A","rating":3.1,"ownerTeam":"Team Alpha"}]},
+      {"zoneId":11,"zoneName":"Z2","population":200,"stores":[{"storeId":1,"storeName":"A","rating":3.1,"ownerTeam":"Team Alpha"},{}]}]})"));
+  CHECK(s.stores.count(0) == 0);
+  CHECK(s.zones["Z1"].store_ids == std::set<int64_t>{1, 3});  // C kept via its auction zoneNames
+  CHECK(s.zones["Z2"].store_ids == std::set<int64_t>{1, 3});
+  s.apply_event("market", json::parse(R"({"stores":[{},{"storeId":1,"storeName":"A","rating":3.0}]})"));
+  CHECK(s.stores.count(0) == 0);
+  s.apply_game_state(json::parse(R"({"phase":"PLAYING","stores":[{},{"id":1,"name":"A"}]})"));
+  CHECK(s.stores.count(0) == 0);
+  s.apply_store_detail(json::parse("{}"));
+  CHECK(s.stores.count(0) == 0);
+}
+
 TEST_CASE("event queue and backoff") {
   EventQueue q;
   CHECK_FALSE(q.pop(1));

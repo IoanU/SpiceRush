@@ -41,7 +41,8 @@ from arena.admin import LOCAL_TEAM_NAMES, Admin
 REPO = Path(__file__).resolve().parents[2]
 BOTS_DIR = REPO / "bots"
 PLAYBOT_BIN = REPO / "playbot" / ("bot.exe" if os.name == "nt" else "bot")
-CPPBOT_BIN = REPO / "engine" / "build" / ("spicebot_cpp.exe" if os.name == "nt" else "spicebot_cpp")
+CPPBOT_BIN = (Path(os.environ["SPICE_CPPBOT_BIN"]) if os.environ.get("SPICE_CPPBOT_BIN")  # e.g. a debug build
+              else REPO / "engine" / "build" / ("spicebot_cpp.exe" if os.name == "nt" else "spicebot_cpp"))
 
 
 @dataclass
@@ -241,7 +242,10 @@ def run_match(bots: list[str], server: str = "http://127.0.0.1:8080", ticks: int
     # corruption, 3 = abort(), 1 = handled error); -9/1 after kill means it was still running at the end.
     game_end_s = round(time.time() - t0, 1)
     exit_info = {st.team: {"exit_code": p.returncode,
-                           "exited_during_game": exited_at.get(st.team, game_end_s) < game_end_s - 25,
+                           # exited on its own with a non-zero code (crash at any time, e.g. tick 1 of a
+                           # short game), or exited early with 0: both mean the seat stopped playing
+                           "exited_during_game": st.team in exited_at and (
+                               p.returncode != 0 or exited_at[st.team] < game_end_s - 25),
                            "exit_after_s": exited_at.get(st.team)} for st, p, _ in procs}
     results = admin.results(game_id)
     (out / "results.json").write_text(json.dumps(results, indent=2))

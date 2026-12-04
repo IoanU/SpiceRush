@@ -61,3 +61,19 @@ def test_playing_events():
             {"storeId": 1, "storeName": "A", "rating": 3.1, "ownerTeam": "Team Alpha"},
             {"storeId": 2, "storeName": "B", "rating": 2.9, "ownerTeam": "Team Beta"}]}]})
     assert s.topology_complete and s.zones["Z1"].store_ids == {1, 2} and s.stores[2].owner == "Team Beta"
+
+
+def test_zone_stats_with_empty_store_entries_never_creates_a_phantom_store():
+    # defensive: {} entries were seen in records of C++ bots hit by heap corruption (httplib thread_local)
+    s = WorldState()
+    s.apply_event("auction", {"roundId": 7, "status": "CLOSED", "storeName": "C", "zoneNames": ["Z1", "Z2"],
+                              "currentHighBid": 0, "currentLeader": None, "endsAtEpochMs": 1, "shelfCapacity": 390})
+    s.apply_event("zone-stats", {"zones": [
+        {"zoneId": 10, "zoneName": "Z1", "population": 100,
+         "stores": [{}, {"storeId": 1, "storeName": "A", "rating": 3.1, "ownerTeam": "Team Alpha"}]},
+        {"zoneId": 11, "zoneName": "Z2", "population": 200,
+         "stores": [{"storeId": 1, "storeName": "A", "rating": 3.1, "ownerTeam": "Team Alpha"}, {}]}]})
+    s.apply_event("market", {"stores": [{}, {"storeId": 1, "storeName": "A", "rating": 3.0, "shelfCapacity": 400,
+                                             "usedShelfSpace": 0, "inventory": []}]})
+    assert 0 not in s.stores and all(sid > 0 for sid in s.stores)
+    assert 1 in s.zones["Z1"].store_ids and 1 in s.zones["Z2"].store_ids
