@@ -96,3 +96,16 @@ Format: `HH:MM — done / next / SIGNAL ... / CLAIM B<n> / DONE B<n> <commit>`
 14:19 — NOTE M6 held-out R2 / Spearman: A1 0.37/0.57 (best, in every scarcity band), A2 mean 0.27/0.50, A2 q30 0.10/0.35, A3 0.29/0.52, meta all signals 0.32/0.56, meta + context 0.31/0.55 -> stacking adds nothing; no stacked policy built. Valuation is not the bottleneck, bid level is
 14:19 — FIG M6 docs/results/M6/stack.png R2 and rank correlation of each valuation vs the meta-models; by scarcity
 14:19 — DONE M6 6b7eaf1
+14:49 — NOTE integration: ioan/opponent-league (20137a9) merges cleanly onto main @c74f617 (local test merge only, not pushed — Ioan's branch): 73 pytest + 13 ctest green on Linux
+14:49 — NOTE league-baseline report "2 silent C++ deaths at tick 1" (hidden-70, parallel-60): NOT reproduced here — 3 local games of those exact scenarios (cpp:baseline hold_price vs py champion), 6 C++ seats, all traded 60-70 ticks, 0 errors in logs; C++ placed 1st/2nd/4th. Suspect the evaluator machine or the cpp@<ref> snapshot build (snapshot_cpp: fresh cmake in a worktree, Windows/MinGW?). Ioan/X: please attach Team_*.log + bot-*.jsonl of runs/*parallel-60-g? / *hidden-70-g? where the cpp seat ended at ~100k
+14:52 — START M8 NN arm (bots/nn/bench.py)
+14:52 — NOTE M8 next-tick sales from 8 ticks of history, 166k train / 74k held-out windows (map-seed split): MAE CfC 2.26 < LightGBM 2.42 ~ GRU 2.45 < MLP 2.52 < LIF SNN 3.39 < ESN 6.24; exact formula with true dpc/k 0.039 (bot uses it with online-learned dpc/k). Latency: GBDT ~1 us (C++), MLP 36 us, GRU 213, CfC 945, SNN 1133 (Python, batch 1). Adoption: none (60x worse than the exact model). SNN on bid trains needs live auction logs
+14:52 — SIGNAL NEED torch (CPU), ncps, snntorch in a new "nn" dependency group (installed locally with uv pip meanwhile)
+14:52 — FIG M8 docs/results/M8/nn_bench.png MAE and latency per model vs the exact-formula ceiling
+14:53 — DONE M8 9c1cc79
+14:53 — START M9 ALGO_DECISIONS
+14:55 — NOTE M9 latency C++ Release (median/p99 us): bid 1.4/4.8 baseline, 1.5/5.1 A1, 4.3/19 A3, 32765/49879 A2; tick 4.8/58 (p99 = estimator re-fit), P2 69/166, learners off 3.8/5.2. Combo B (A with learn off) 1.147/1.299, p10 0.70/0.84 -> learners worth ~15%
+14:55 — NOTE M9 team/ALGO_DECISIONS.md filled: per-decision tables + 3 combos for the humans to tick: A best (A1 tuned + P1 + S1+rescue+S2, 1.355/1.459 max-bid, never worse elsewhere), B fastest (A, learners off; not advised), C lowest risk (champion auction + rescue + S2, 1.048/1.083, only combo with p10 >= 0.97)
+14:55 — FIG M9 docs/results/M9/behaviour.png A1 value vs realized store value; P1/P2/P3 price paths; S1 vs S2 shelf stock into the endgame
+14:55 — DONE M9 2359118 — humans: tick a combo in team/ALGO_DECISIONS.md §6
+15:55 — NOTE queue 1 empty -> wrote team/MATEI_TASKS_2.md (referee verdicts, C++ tick-1 death, game length at auction time, rating-scale learner, SNN on live bid trains, re-tune on sniper sim, B5/B8/B10). Referee for combos A/C (+scarce-50) running locally on :8081

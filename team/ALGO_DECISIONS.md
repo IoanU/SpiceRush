@@ -1,58 +1,102 @@
 # Algorithm decisions — filled after testing, ticked by the humans
 
 Owner: MATEI (algorithms) + X (engine throughput/latency); both may add rows. WORKFLOW_DECISIONS §15.
-Rules: every number comes from held-out maps (never seen in search/training), common random numbers,
-≥ 1 000 sim games per row, then the real-server referee for the chosen combo. Latency = median µs per
-decision in the C++ build (Release) on the 20-core laptop. Fill sections as results arrive.
+Filled by MATEI on 2026-12-04 from the sim results in `docs/results/` (details and designs:
+`docs/research/ALGOS_REPORT.md`, `docs/research/NN_RESULTS.md`).
+
+**How the numbers were made.** Paired common-random-numbers games in the C++ engine
+(`bots/learn/compare.py`): the same map, hidden settings, seed and seats are played with the champion and
+with the candidate in two subject seats; fields = rival zoo (6 zoo bots) and a baseline field (6 baselines);
+maps from the Las Vegas generator (every 4th the Default map), hidden settings from the Monte Carlo prior.
+Score = per-game ratio candidate ÷ champion, **held-out games only** (game seed % 10 ≥ 7, never used in
+tuning), reported as *zoo / baseline field*. Rows have 300–600 games per field (90–180 held-out per field;
+the template asked ≥ 1 000 — the combo rows use 300 fresh seeds plus the held-out runs). The champion here is
+the C++ port of the Python champion (bit-identical decisions, M1). **Auction regime:** the sim auction lets
+every team bid up to its cap ("max-bid"); live bots snipe at the deadline (~2 credits per store when
+uncontested), emulated by the `sniper` wrapper (validated: +2.7 % sim vs +3.0 % live). Both are shown where
+they differ. Latency = median / p99 µs per decision, C++ Release (-O3), this machine (12 cores), measured
+by a timer wrapper over 30 eight-team Default-map games.
 
 Status legend: ⏳ not tested · 🧪 sim only · ✅ referee-accepted · ❌ rejected
 
 ## 1. Auction valuation (bid cap per store)
-| Algo | What it does | Median score vs champion | Worst decile | Zero-store rate | µs / decision | Status |
+| Algo | What it does | Median score vs champion | Worst decile | Zero-store games (cand − champ) | µs / decision | Status |
 |---|---|---|---|---|---|---|
-| A0 | Champion (baseline heuristic) | 1.000 | | | | ✅ |
-| A1 | Analytic + portfolio overlap + scarcity | | | | | ⏳ |
-| A2 | Monte Carlo rollouts with/without the store | | | | | ⏳ |
-| A3 | Learned (LightGBM value + P(win)) | | | | | ⏳ |
-| A* | Stacked meta-model over A1–A3 | | | | | ⏳ |
+| A0 | Champion (baseline heuristic) | 1.000 | — | — | 1.4 / 4.8 | ✅ |
+| A1 | Analytic + portfolio overlap + scarcity + working-capital cap | 1.12 / 1.18 (max-bid) | 0.83 / 0.87 | 0 / 0 | 1.5 / 5.1 | 🧪 |
+| A1 tuned (M7) | A1, haircut 0.19, reserve 36 k (+ the supply/guard rows below) | **1.355 / 1.459** max-bid · 1.005 / 1.009 snipers · 1.012 mixed | 0.972 / 0.956 | 0 / −3 | 1.5 / 5.1 | 🧪 candidate |
+| A2 | Monte Carlo: 8 paired engine rollouts with/without the store | 1.16 / 1.41; **0.97 / 1.01 vs tuned A1** | 0.83 / 0.96 | 0 / −2 | **32 765** / 49 879 | 🧪 tie, 20 000× slower |
+| A3 | Learned: exported LightGBM profit/tick × planned T | 1.09 / 1.21; **0.99 / 1.00 vs tuned A1** | 0.77 / 0.86 | 0 / −1 | 4.3 / 18.7 | 🧪 tie |
+| A* | Stacked LightGBM over A1–A3 | predicts realized value worse than A1 alone (R² 0.32 vs 0.37) | — | — | — | ❌ not built |
 
-Behaviour charts: bid cap vs realized store value; win rate vs price paid; by scarcity ρ.
+Behaviour (`docs/results/M9/behaviour.png`, `M6/stack.png`): realized profit rises steadily with A1's value
+but the spread is wide (store value is mostly hidden settings + luck: M4). A1 is the best predictor in every
+scarcity band. What moves the score is the **bid level**, not valuation accuracy.
 
 ## 2. Pricing (per store, per tick)
 | Algo | What it does | Median score vs champion | Worst decile | Avg rating at end | µs / tick | Status |
 |---|---|---|---|---|---|---|
-| P1 | Myopic exact (champion, + C001 hold price) | 1.000 | | | | ✅ |
-| P2 | Lookahead / MPC with rating dynamics | | | | | ⏳ |
-| P3 | RST / PI controller + Kalman/RLS estimators | | | | | ⏳ |
-| P* | Stacked meta-model | | | | | ⏳ |
+| P1 | Myopic exact (champion) | 1.000 | — | not measured | 4.8 / 58 | ✅ |
+| P2 | MPC 40-tick lookahead with rating dynamics | 1.000 / 1.001; 1.004 / 1.035 if ratings 5× more price-sensitive *and* known | 0.976 / 0.968 | not measured | 69 / 166 | 🧪 neutral |
+| P3 | RLS/Kalman + Thompson + RST fill-ratio controller | 1.000 / 0.989 (best variant) | 0.931 / 0.916 | not measured | 4.8 / 59 | 🧪 neutral/worse |
+| P* | Stacked meta-model | not built (P2/P3 neutral) | — | — | — | ❌ |
 
-Behaviour charts: price path vs zone average; fill ratio vs target band; rating over time.
+Behaviour: P2 periodically undercuts the zone to build rating; P1 and P3 track each other. P1 optimises on
+the server's exact demand formula with online-learned dpc/k; nothing beats it under the default constants.
 
 ## 3. Supply (contracts)
 | Algo | What it does | Median score vs champion | Leftover units at end | Stockout ticks | µs / tick | Status |
 |---|---|---|---|---|---|---|
-| S1 | Pipeline + cancel trick (champion) | 1.000 | | | | ✅ |
-| S2 | Horizon LP incl. endgame | | | | | ⏳ |
+| S1 | Pipeline + cancel trick (champion) | 1.000 | not measured | not measured | 4.8 / 58 | ✅ |
+| Rescue | `cash_shrink_qty`: when cash binds, long contracts with fewer units | 1.004 / 1.012 (mean 1.12 / 2.65) | — | trapped games 12 → 7 / 1 200 | same | 🧪 |
+| S2 | Delivered-unit margin filter + endgame front-loading (no LP: alignment is cost-neutral) | 1.003 / 1.013 (mean 1.06 / 2.84) | ~0 by design | — | same | 🧪 |
+
+S1 pays 1.30 × the cheapest list price per unit sold (13 % of revenue). Behaviour: S2 builds ~290 units on the
+shelf before the end instead of buying 2-tick contracts at 2 × list.
 
 ## 4. Learned models and NNs (prediction quality, held-out maps)
-| Model | Target | MAE / R² | µs / call (C++) | vs LightGBM | Verdict |
+| Model | Target | MAE / R² | µs / call | vs LightGBM | Verdict |
 |---|---|---|---|---|---|
-| LightGBM | store profit / next-tick sales | | | — | ⏳ |
-| XGBoost | same | | | | ⏳ |
-| CfC / LTC (liquid) | next-tick sales / rating | | | | ⏳ |
-| LIF SNN (spiking) | final auction price | | | | ⏳ |
-| ESN / GRU | same | | | | ⏳ |
+| LightGBM | store profit/tick (auction time) · price q50/q90 · next-tick sales | R² 0.30 · coverage 0.50 / 0.90 · R² 0.94 (no history) | **0.79** (C++ export) | — | used in A3 |
+| XGBoost | store profit · next-tick sales | R² agrees with LightGBM (0.78 between models) · 0.93 | — | ≈ | cross-check only |
+| CfC (liquid, ncps) | next-tick sales from 8 ticks | MAE **2.26** / R² 0.996 | 945 (Python) | −6 % MAE | ❌ (exact formula: MAE 0.039) |
+| LIF SNN (snntorch) | next-tick sales from 8 ticks | MAE 3.39 / R² 0.992 | 1 133 (Python) | +40 % | ❌ (bid-train task needs live logs) |
+| ESN / GRU / MLP | next-tick sales from 8 ticks | 6.24 / 2.45 / 2.52 | 215 / 213 / 36 | +158 % / +1 % / +4 % | ❌ |
+
+Exact demand formula with the true settings: MAE 0.039 — the bot already uses it with online-learned dpc/k.
 
 ## 5. Simulator (X)
 | Metric | Value |
 |---|---|
-| Games / s (20 cores) | |
-| Parity vs real server (max per-tick diff) | |
-| Games simulated (total) | |
+| Games / s | X: 8.5–9 k/s native, fixed policies (1 thread); MATEI: baseline ×8 ≈ 165/s per core incl. learners |
+| Parity vs real server | MATEI: C++ policy = Python champion on 36 k sim decisions + 531 auction calls / 98 ticks live (0 mismatches); engine vs Java server: X5 |
+| Games simulated (MATEI, total) | ≈ 60 k (tuning, comparisons, 6 000 + 1 200 dataset games) |
 
 ## 6. Recommended combos — tick one
-- [ ] **A — Best score:** auction __ · pricing __ · supply __ · models __ → median __ , worst decile __ , __ µs/tick
-- [ ] **B — Fastest:** auction __ · pricing __ · supply __ · models __ → median __ , __ µs/tick
-- [ ] **C — Balanced (recommended default):** auction __ · pricing __ · supply __ · models __ → median __ , __ µs/tick
 
-Why each combo, in two lines each: _(filled with the results)_
+All three keep **P1 pricing**, the online learners and the never-DNQ guard (batch-aware + spread).
+
+- [ ] **A — Best score (recommended):** auction **A1 tuned** · pricing **P1** · supply **S1 + rescue + S2** ·
+      models: none at runtime → median **1.355 / 1.459** (max-bid) · 1.005 / 1.009 (snipers) · 1.012 (mixed);
+      worst decile 0.972 / 0.956; zero-store 0 / −3; **1.5 µs / bid, 4.9 µs / tick** (p99 59).
+      Params: `auction_a1` + `docs/results/M7/m7a_confirm.json`.
+- [ ] **B — Fastest:** combo A with the online learners off (`learn: false`) → median 1.147 / 1.299,
+      worst decile 0.70 / 0.84; **1.4 µs / bid, 3.8 µs / tick (p99 5)**.
+- [ ] **C — Balanced / lowest risk:** auction **A0 (champion)** · pricing **P1** · supply **S1 + rescue + S2**
+      (+ stock buffer 0.30, guard 6 rounds / 0.59, batch-aware, spread) → median 1.048 / 1.083 (max-bid) ·
+      1.003 / 1.009 (snipers) · 1.007 (mixed); worst decile **0.978 / 0.977** (passes the 0.97 bar);
+      zero-store 0 / −2; 1.4 µs / bid, 4.8 µs / tick. Params: "safe" in `docs/results/M7/robust_regimes.json`.
+
+Why each combo:
+* **A** gains the most wherever rivals bid up to their value and is never worse than C or the champion
+  under sniping or a mix (`M7/robust_regimes.png`); confirmed on 300 fresh seeds. Risk: the "bid much less"
+  lesson comes from the sim's max-bid auction — the referee should run one scarce field (3 stores/team).
+* **B** only matters if the decision time were binding — it is not (tick ≥ 500 000 µs): it saves ~55 µs at
+  p99 and costs ~15 % median and a much worse worst decile. Listed because §15.2 asks for it; not advised.
+* **C** is the smallest change to the champion (no new auction logic), the only combo whose worst decile
+  passes the referee bar in the sim, and it does not depend on how rivals bid. Choose it if the team wants
+  the safest step first, then A after the referee has seen a scarce field.
+
+Referee status (real server, Ioan's league): `cpp:baseline` (= champion logic) rejected −2.44 % with two
+"silent C++ deaths at tick 1" on the evaluator machine — **not reproduced** on Linux (3 games of the same
+scenarios, 6 C++ seats, 0 errors). Fix or explain that before any C++ combo goes to the referee.

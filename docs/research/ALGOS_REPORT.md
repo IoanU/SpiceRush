@@ -157,6 +157,11 @@ A1 is the best predictor in every scarcity band; the meta-model only adds varian
 carry no information A1 lacks). With M3b/M5 (A2, A3 tie the tuned A1 in games): the valuation is not
 the bottleneck — the bid level is, and the remaining variance is hidden settings + luck (M4).
 
+## M8 — neural arm
+
+See `docs/research/NN_RESULTS.md`: next-tick sales from 8 ticks of history — CfC best learned model (MAE 2.26 vs
+LightGBM 2.42), GRU/MLP tie, LIF SNN and ESN worse; the exact formula the bot uses is 60× better. No adoption.
+
 ## Open follow-ups
 
 * Learn the rating price-sensitivity online (makes P2 useful if the organizers raise it).
