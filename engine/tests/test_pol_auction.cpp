@@ -95,3 +95,22 @@ TEST_CASE("must_win_batch_aware: the guard fires in the final ZONE_PARALLEL batc
   CHECK(best_plain < 1000);                               // Python behaviour: 4 rounds "left" > 3
   CHECK(best_aware >= static_cast<int64_t>(0.6 * 40000));  // fixed: escalates
 }
+
+TEST_CASE("must_win_spread: in the final ZONE_PARALLEL batch with no store, bid on every open round") {
+  const MapSpec m = zmap();
+  AuctionObs o = aobs(m, 0, 0, 3, 60000);  // final batch of 4 open rounds, 1 slot per team
+  o.max_stores_per_team = 1;
+  o.open_rounds = {0, 1, 2, 3};
+  auto one = make_policy("baseline", R"({"must_win_batch_aware": true})");
+  auto all = make_policy("baseline", R"({"must_win_batch_aware": true, "must_win_spread": true})");
+  one->reset(1, 0);
+  all->reset(1, 0);
+  int n_one = 0, n_all = 0;
+  for (int si = 0; si < 4; ++si) {
+    o.store_index = si;
+    n_one += one->bid_cap(o) > 0;
+    n_all += all->bid_cap(o) > 0;
+  }
+  CHECK(n_one == 1);
+  CHECK(n_all == 4);
+}

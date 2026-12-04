@@ -27,6 +27,10 @@ struct BaselineParams {
   // C++-only fix (default off = Python parity): in ZONE_PARALLEL count rounds left AFTER the open
   // batch, so the never-DNQ escalation also fires in the final batch
   bool must_win_batch_aware = false;
+  // C++-only (default off): when the never-DNQ escalation is active in a ZONE_PARALLEL batch, bid on
+  // EVERY open round instead of only the best `free slots` ones (all teams rank rounds alike and
+  // collide on the same store; rounds close one by one and a team at its store limit is skipped)
+  bool must_win_spread = false;
   // live sniper timing (used by the live runtime, not by the policy itself)
   double bid_increment_frac = 0.02;
   double snipe_min_margin_ms = 30.0, snipe_max_margin_ms = 400.0, snipe_safety_ms = 25.0;

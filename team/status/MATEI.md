@@ -58,3 +58,7 @@ Format: `HH:MM — done / next / SIGNAL ... / CLAIM B<n> / DONE B<n> <commit>`
 13:19 — SIGNAL CANDIDATE auction_a1 {"cash_shrink_qty":true,"s2_min_margin":0.0,"s2_frontload":true} sim held-out median x1.125/x1.213 vs baseline
 13:21 — START M7 self-improvement loop (bots/learn/improve.py, team/goal.json): Optuna TPE 60% -> CMA-ES, paired CRN search games, held-out check every 25, keep-bar 0.1 x 0.05 sqrt(ln N) in ratio units, overfit stop on 3 widening gaps; study m7a running (150 trials, ~1.5 s/trial on 10 cores)
 13:21 — SIGNAL NEED cmaes (Optuna CMA-ES sampler; installed locally with uv pip meanwhile) -> please add to bots/pyproject.toml ml group
+13:25 — NOTE M7 m7a: 150 trials, no overfit stop; incumbent (trial 60) haircut 0.19, wc_cycles 0.48, s2_min_margin -0.05, stock_buffer 0.30, must_win_cap 0.59, must_win_rounds 6, reserve 36.5k: search median 1.426, held-out 1.367 BUT +2 zero-store (ZP, 1 store/team, baseline field: all teams collide on the same top round)
+13:25 — NOTE M7 fix must_win_spread (bid escalated cap on every open round of the final ZP batch): zero-store -6, held-out median 1.366. Fresh 300 seeds (>=5000): vs baseline 1.355/1.459 (p10 0.972/0.956, zero 0/-3, mean net worth 488k vs 368k / 358k vs 264k); vs A1 default 1.212/1.146
+13:25 — NOTE M7 lesson: bid much less, keep reserve, stock more. Caveat: sim auction = cap model; live sniping + real rivals must confirm (referee I1)
+13:25 — FIG M7 docs/results/M7/m7a.png Optuna search trace (incumbent, held-out checks) and the tuned candidate on 300 fresh games

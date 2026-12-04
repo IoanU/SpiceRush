@@ -18,7 +18,8 @@ game seed % 10 ≥ 7. Ratios are candidate ÷ base per game.
 | Pricing | P3 with supply sized for its own price | 0.914 / 0.918 | worse (loop through supply) |
 | Cash | liquidity-trap rescue `cash_shrink_qty` (B-liquidity) | 1.004 / 1.012 (mean 1.12 / 2.65) | candidate for the Python bot; trapped games 12 → 7 / 1200 |
 | Supply | S2 margin filter 10 % + endgame front-loading (M3e) | 1.003 / 1.013 (mean 1.06 / 2.84) | small, low-risk |
-| **Stack** | **A1 + rescue + S2** | **1.125 / 1.213** vs baseline (mean 1.21 / 3.42) | best so far; p10 0.88 (fails 0.97) |
+| **Stack** | **A1 + rescue + S2** | **1.125 / 1.213** vs baseline (mean 1.21 / 3.42) | p10 0.88 (fails 0.97) |
+| **Tuned (M7)** | **stack tuned by the loop + must-win spread** | **1.355 / 1.459** vs baseline on 300 fresh games; p10 0.972 / 0.956; zero-store 0 / −3 | **candidate for the real-server referee** |
 
 Main lesson so far: the money is in **cash and the auction** (overpaying, the liquidity trap), not in
 pricing. The baseline's myopic price on the exact demand model is already near-optimal.
@@ -92,6 +93,21 @@ decision at this granularity. What is recoverable is (a) deliveries that cost mo
 (margin filter: skip if offer × d/(d − 1), cancel-trick adjusted, > price × (1 − margin)) and (b) the
 end-of-game tail (front-loading: when the longest contract placed now cannot reach the end, buy the
 uncovered ticks' sales now — leftovers keep the min list price, short contracts cost 1.5–2 × list).
+
+## M7 — self-improvement loop
+
+`bots/learn/improve.py` with the fixed contract `team/goal.json`: Optuna TPE (90 trials) → CMA-ES (60),
+200 paired search games per field per trial, held-out check every 25 trials, keep-bar
+0.1 × 0.05·√ln N in ratio units, overfitting stop after 3 widening search–check gaps (not triggered:
+gap 0.10 → 0.14 → flat). Incumbent (trial 60): `{"a1_haircut": 0.193, "a1_wc_cycles": 0.477, "s2_min_margin": -0.047, "stock_buffer_frac": 0.3, "must_win_cap_frac": 0.591, "must_win_rounds_left": 6, "reserve_cash": 36474, "cash_shrink_qty": true, "s2_frontload": true, "must_win_spread": true}`.
+Search median 1.426, held-out 1.367. The held-out check exposed +2 zero-store games: all in
+ZONE_PARALLEL with one store per team against a baseline field, where every team ranks the open
+rounds alike and collides on the same store → `must_win_spread` (bid the escalated cap on every
+open round of the final batch; rounds close one by one and a team at its limit is skipped) → −6.
+Confirmed on 300 fresh seeds (≥ 5000). What the loop learned: **bid much less** (haircut 0.19),
+**keep more reserve** (36 k), **stock more** (buffer 0.30), escalate earlier (6 rounds).
+Caveat: the sim auction is a cap model (winner pays second cap + 1); the live sniping dynamics and
+real opponents must confirm it (real-server referee).
 
 ## Open follow-ups
 

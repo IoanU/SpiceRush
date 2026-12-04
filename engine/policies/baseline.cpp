@@ -40,6 +40,7 @@ BaselineParams BaselineParams::from_json(const std::string& params_json) {
     set("must_win_rounds_left", p.must_win_rounds_left);
     set("must_win_cap_frac", p.must_win_cap_frac);
     set("must_win_batch_aware", p.must_win_batch_aware);
+    set("must_win_spread", p.must_win_spread);
     set("bid_increment_frac", p.bid_increment_frac);
     set("snipe_min_margin_ms", p.snipe_min_margin_ms);
     set("snipe_max_margin_ms", p.snipe_max_margin_ms);
@@ -248,8 +249,13 @@ int64_t BaselinePolicy::bid_cap(const AuctionObs& o) {
   std::stable_sort(ranked.begin(), ranked.end(), [](const auto& a, const auto& b) { return a.first > b.first; });
   int pursued = 0;
   int64_t mine = 0;
+  int limit = std::max(0, free_slots);
+  if (p_.must_win_spread && o.owned == 0) {
+    const int rounds_after = o.rounds_left + 2 - static_cast<int>(o.open_rounds.size());  // incl. this batch
+    if (rounds_after <= p_.must_win_rounds_left) limit = static_cast<int>(ranked.size());
+  }
   for (auto [cap, si] : ranked) {
-    if (pursued >= std::max(0, free_slots)) cap = 0;
+    if (pursued >= limit) cap = 0;
     else ++pursued;
     if (si == o.store_index) mine = std::max<int64_t>(0, cap);
   }

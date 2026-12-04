@@ -1,0 +1,58 @@
+{
+ "params": {
+  "a1_haircut": 0.1931735499366078,
+  "a1_wc_cycles": 0.47666851302986446,
+  "s2_min_margin": -0.046585569155815076,
+  "stock_buffer_frac": 0.29971277193888446,
+  "must_win_cap_frac": 0.5907087906861901,
+  "must_win_rounds_left": 6,
+  "reserve_cash": 36474,
+  "cash_shrink_qty": true,
+  "s2_frontload": true,
+  "must_win_spread": true
+ },
+ "vs baseline": {
+  "zoo": {
+   "n": 300,
+   "median_ratio": 1.355497657874042,
+   "mean_ratio": 2.158058464053311,
+   "p10_ratio": 0.9722049791500829,
+   "worst_ratio": 0.5904997030813557,
+   "cand_mean": 487654.46,
+   "base_mean": 368231.06333333335,
+   "extra_zero_store": 0
+  },
+  "self": {
+   "n": 300,
+   "median_ratio": 1.4588300164599808,
+   "mean_ratio": 2.325141454211925,
+   "p10_ratio": 0.955983563712394,
+   "worst_ratio": 0.3809210400736038,
+   "cand_mean": 357521.83166666667,
+   "base_mean": 263775.69,
+   "extra_zero_store": -3
+  }
+ },
+ "vs A1 default": {
+  "zoo": {
+   "n": 300,
+   "median_ratio": 1.2122154461373327,
+   "mean_ratio": 1.2564200638568794,
+   "p10_ratio": 0.9353733880212174,
+   "worst_ratio": 0.5313853625954985,
+   "cand_mean": 487654.46,
+   "base_mean": 406576.5266666667,
+   "extra_zero_store": 0
+  },
+  "self": {
+   "n": 300,
+   "median_ratio": 1.1456127551338775,
+   "mean_ratio": 1.2397167263433375,
+   "p10_ratio": 0.8322005395527885,
+   "worst_ratio": 0.42658567970771505,
+   "cand_mean": 357521.83166666667,
+   "base_mean": 314432.71166666667,
+   "extra_zero_store": -5
+  }
+ }
+}

@@ -1,0 +1,33 @@
+{
+ "tag": "m7a",
+ "stop": "max trials",
+ "trials": 150,
+ "incumbent": {
+  "params": {
+   "a1_haircut": 0.1931735499366078,
+   "a1_wc_cycles": 0.47666851302986446,
+   "s2_min_margin": -0.046585569155815076,
+   "stock_buffer_frac": 0.29971277193888446,
+   "must_win_cap_frac": 0.5907087906861901,
+   "must_win_rounds_left": 6,
+   "reserve_cash": 36474
+  },
+  "search": 1.425643307290524,
+  "search_m": {
+   "median": 1.425643307290524,
+   "mean": 1.801091202053666,
+   "p10": 0.9927535966009782,
+   "extra_zero": -5,
+   "n": 400
+  },
+  "check": 1.288205602918397,
+  "trial": 60,
+  "check_m": {
+   "median": 1.3669705827100316,
+   "mean": 2.2877825466914525,
+   "p10": 0.9506175101041827,
+   "extra_zero": 2,
+   "n": 600
+  }
+ }
+}
