@@ -3,8 +3,9 @@
 // generate_map: samples a world from the organizers' generator config
 // (game-server/src/main/resources/config/generation.json, "algorithm c") and REJECTS until every
 // structural constraint holds, so the result is always valid; only the number of attempts is random
-// (Las Vegas). Calibrated on the Default map: 8 players → 24 stores, 8 zones of 350–450 people,
-// shelves 310–400, 7 suppliers priced 18–24 with ~5 000 units/tick in total.
+// (Las Vegas). In practice the zone assignment (least-filled zone first) satisfies the constraints by
+// construction: 0 rejections in 12,000 maps for 2–40 players (generate_map_stats); the loop is a safety net. Calibrated on the Default map: 8 players → 24 stores, 8 zones of 220–450 people,
+// shelves 220–440, 7 suppliers priced 18–24 with ~5 000 units/tick in total.
 //
 // sample_settings: hidden game settings drawn from wide priors (Monte Carlo), so policies are tuned
 // for robustness instead of for the defaults.
@@ -16,6 +17,7 @@
 #include <vector>
 
 #include "spice/api.hpp"
+#include "mapgen_stats.hpp"
 
 namespace spice {
 
@@ -33,12 +35,13 @@ struct GenConfig {  // generation.json "config" (organizers' values)
   bool allow_zone_monopoly = false;
 };
 
+
 namespace {
 
 int round_to(double x, int step) { return static_cast<int>(std::lround(x / step)) * step; }
 
 // One attempt; returns false if a constraint fails (caller resamples).
-bool try_generate(std::mt19937_64& rng, int players, const GenConfig& c, MapSpec& out) {
+bool try_generate(std::mt19937_64& rng, int players, const GenConfig& c, MapSpec& out, int& why) {
   std::uniform_real_distribution<double> U(0.0, 1.0);
   const int n_stores = std::max(2, players * c.stores_per_player);
 
@@ -65,7 +68,7 @@ bool try_generate(std::mt19937_64& rng, int players, const GenConfig& c, MapSpec
         if (best < 0 || zone_stores[z].size() < zone_stores[best].size()) best = z;
         if (tries >= 2 && best >= 0) break;
       }
-      if (best < 0) return false;
+      if (best < 0) return why = 0, false;
       zone_stores[best].push_back(s);
       store_zones[s].push_back(best);
       cursor = (cursor + 1) % n_zones;
@@ -76,8 +79,8 @@ bool try_generate(std::mt19937_64& rng, int players, const GenConfig& c, MapSpec
   // constraints: no monopoly zone (>= 2 stores), sizes within target ± 2
   const size_t min_zone = c.allow_zone_monopoly ? 1 : 2;
   for (const auto& zs : zone_stores) {
-    if (zs.size() < min_zone) return false;
-    if (static_cast<int>(zs.size()) > c.target_stores_per_zone + 2) return false;
+    if (zs.size() < min_zone) return why = 1, false;
+    if (static_cast<int>(zs.size()) > c.target_stores_per_zone + 2) return why = 2, false;
   }
 
   // populations: mean so that the total ≈ players × populationPerPlayer, each within ±variation
@@ -88,11 +91,12 @@ bool try_generate(std::mt19937_64& rng, int players, const GenConfig& c, MapSpec
     p = std::max(50, round_to(mean_pop * f, 10));
   }
 
-  // shelves: ~2× a store's share of its zones' max demand per tick, rounded like the Default map
+  // shelves: ~2× a store's share of its zones' demand per tick (averaged over its zones), rounded like the Default map
   std::vector<int> shelf(n_stores);
   for (int s = 0; s < n_stores; ++s) {
     double demand = 0;
     for (int z : store_zones[s]) demand += pop[z] * c.demand_per_customer / zone_stores[z].size();
+    demand /= store_zones[s].size();  // Default map: two-zone shelves (310–440) are sized like one-zone ones
     double f = 1.7 + U(rng) * 0.8;
     shelf[s] = std::clamp(round_to(demand * f, 10), 100, 2000);
   }
@@ -115,7 +119,7 @@ bool try_generate(std::mt19937_64& rng, int players, const GenConfig& c, MapSpec
     hi = std::max(hi, price);
     sup.push_back({i + 1, price, cap});
   }
-  if (hi == lo) return false;  // need price dispersion (cheapest supplier matters for scoring)
+  if (hi == lo) return why = 3, false;  // need price dispersion (cheapest supplier matters for scoring)
 
   out.zones.clear();
   out.stores.clear();
@@ -132,16 +136,23 @@ bool try_generate(std::mt19937_64& rng, int players, const GenConfig& c, MapSpec
 
 }  // namespace
 
-MapSpec generate_map(uint64_t seed, int players) {
+MapSpec detail::generate_map_stats(uint64_t seed, int players, GenStats& st) {
   players = std::clamp(players, 2, 40);
   std::mt19937_64 rng(seed ^ 0x9E3779B97F4A7C15ull);
   GenConfig c;
   MapSpec m;
-  for (int attempt = 1;; ++attempt) {  // Las Vegas: loop until valid (expected < 3 attempts)
-    if (try_generate(rng, players, c, m)) break;
+  for (st.attempts = 1;; ++st.attempts) {  // Las Vegas: loop until valid (expected < 3 attempts)
+    int why = -1;
+    if (try_generate(rng, players, c, m, why)) break;
+    ++st.rejected[why];
   }
   m.seed = seed == 0 ? 1 : seed;
   return m;
+}
+
+MapSpec generate_map(uint64_t seed, int players) {
+  detail::GenStats st;
+  return detail::generate_map_stats(seed, players, st);
 }
 
 GameSettings sample_settings(uint64_t seed) {

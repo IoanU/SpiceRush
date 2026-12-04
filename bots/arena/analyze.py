@@ -58,6 +58,9 @@ def summarize(path: Path) -> None:
                 auction_writes.append(w)
             else:
                 rows[tick]["writes"].append(w)
+        elif r.get("k") == "note" and r.get("what") == "snipe":  # sniper thread bids (py + cpp bots)
+            auction_writes.append(f"bid round {r.get('round')} amount {r.get('amount')} -> {r.get('status')}"
+                                  f" {r.get('code') or ''} ({r.get('to_deadline_ms')} ms before close)")
         elif r.get("k") == "note" and r.get("what") in ("cancel", "cap_probe", "playing_start"):
             rows[tick]["writes"].append(f"note {r['what']} " + json.dumps(
                 {k: v for k, v in r.items() if k not in ("k", "what", "t", "settings")}))

@@ -64,7 +64,7 @@
    "title": "Las Vegas map generator + MC priors",
    "ms": 2,
    "desc": "Invents new, realistic maps and hidden game settings so we never train on just one world.",
-   "tech": "Las Vegas rejection sampling from config/generation.json (pop ±%, stores/zone, multi-zone mix, no monopoly) → always-valid maps, 6–20 players; Monte Carlo priors over dpc, k, penalty, length, store cap, auction type.",
+   "tech": "Samples worlds from config/generation.json (3 stores/player, 79/21 one-/two-zone stores, ~4 stores/zone, population 335/player ±37%, 7 suppliers base price 22 ±20%, capacity 1.13× demand), 2–40 players. Las Vegas loop rejects monopoly/overcrowded zones and flat supplier prices; the least-filled-zone assignment already satisfies them (0 rejections in 12,000 maps; a naive random assignment needs 3.5 draws at 8 players, ~2,400 at 40). Monte Carlo priors over game length, teams, store cap, auction type, demand/customer, elasticity k, cancel penalty, initial rating.",
    "domain": "sim"
   },
   {

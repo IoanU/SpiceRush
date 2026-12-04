@@ -9,6 +9,7 @@ Bot specs (one per seat; seats map onto the seeded local teams in order):
   py@<git ref>:<strategy>[:<json>] the bot code as of a commit/branch/tag (git archive snapshot under
                                   runs/.snapshots/<sha>), e.g. py@main:baseline, py@origin/exp/C001:baseline
   go[:<extra flags>]              the reference Go playbot (build it: scripts/build-playbot.sh)
+  cpp[:<policy>[:<json>]]         our C++ live bot (engine/build/spicebot_cpp), e.g. cpp:fixed
   none                            seat on the roster but no bot connects (tests DNS handling)
 
 Requires the server running with the `local` profile (scripts/run-server.sh).
@@ -35,6 +36,7 @@ from arena.admin import LOCAL_TEAM_KEYS, Admin
 REPO = Path(__file__).resolve().parents[2]
 BOTS_DIR = REPO / "bots"
 PLAYBOT_BIN = REPO / "playbot" / ("bot.exe" if os.name == "nt" else "bot")
+CPPBOT_BIN = REPO / "engine" / "build" / ("spicebot_cpp.exe" if os.name == "nt" else "spicebot_cpp")
 
 
 @dataclass
@@ -84,6 +86,17 @@ def bot_command(seat: Seat, server: str, ticks: int, out: Path, extra_py: list[s
         if not PLAYBOT_BIN.exists():
             raise SystemExit(f"reference bot not built: run scripts/build-playbot.sh ({PLAYBOT_BIN})")
         return [str(PLAYBOT_BIN), "--server", server, "--api-key", seat.key] + shlex.split(rest), BOTS_DIR
+    if kind == "cpp":  # cpp[:<policy>[:<json params>]] -> engine/build/spicebot_cpp (X2)
+        if not CPPBOT_BIN.exists():
+            raise SystemExit(f"C++ bot not built: cmake --build engine/build ({CPPBOT_BIN})")
+        policy, _, params = rest.partition(":")
+        cmd = [str(CPPBOT_BIN), "--server", server, "--api-key", seat.key, "--policy", policy or "fixed",
+               "--log-dir", str(out / seat.team.replace(" ", "_"))]
+        if tell_bots:
+            cmd += ["--playing-ticks", str(ticks)]
+        if params:
+            cmd += ["--params", params]
+        return cmd, BOTS_DIR
     if kind == "none":
         return None
     raise SystemExit(f"unknown bot spec {seat.spec!r}")

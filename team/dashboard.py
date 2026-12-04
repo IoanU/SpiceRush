@@ -84,6 +84,7 @@ def build(fetch: bool) -> dict:
                 continue
             if kind == "FIG":
                 fp, _, cap = rest.partition(" ")
+                t["figs"] = [f for f in t["figs"] if f["path"] != fp]  # newest FIG for a file wins
                 t["figs"].append({"path": fp, "caption": cap.strip()})
                 continue
             if kind == "DONE":
@@ -167,9 +168,27 @@ dialog{border:1px solid var(--line);border-radius:12px;background:var(--card);co
 dialog::backdrop{background:#0007}.dh{padding:14px 18px;border-bottom:4px solid var(--c)}.dh h3{margin:0 0 4px}
 .db{padding:12px 18px 18px;max-height:65vh;overflow:auto}.db h4{margin:12px 0 6px;font-size:13px}
 .ev{display:grid;grid-template-columns:52px 70px 80px 1fr;gap:6px;font-size:12.5px;padding:3px 0;border-bottom:1px dashed var(--line)}
+.anim{margin:10px 0}.anim .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+.anim .step,.anim .kp,.anim .ch,.db figure{opacity:0;animation:rise .7s cubic-bezier(.2,.8,.2,1) forwards}
+.anim .step{border:1px solid var(--line);border-top:3px solid var(--c);border-radius:8px;padding:8px 10px;font-size:12.5px;background:var(--bg)}
+.anim .step b{display:block;margin-bottom:3px}
+.anim .kps{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:10px 0}
+.anim .kp{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--bg)}
+.anim .kp b{display:block;font-size:22px;color:var(--c);font-variant-numeric:tabular-nums}.anim .kp span{font-size:11px;color:var(--mut)}
+.anim .ch{margin:12px 0;border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--bg)}
+.anim .ch h5{margin:0 0 8px;font-size:12.5px}.anim .cap{font-size:11px;color:var(--mut);margin-top:6px}
+.anim .br{display:grid;grid-template-columns:150px 1fr 70px;gap:8px;align-items:center;font-size:11.5px;margin:3px 0}
+.anim .br .tr{height:12px;background:var(--line);border-radius:6px;overflow:hidden}
+.anim .br .tr i{display:block;height:100%;border-radius:6px;transform-origin:left;transform:scaleX(0);animation:growx 1s cubic-bezier(.2,.8,.2,1) forwards}
+.anim .br .v{text-align:right;font-variant-numeric:tabular-nums}
+.anim svg{margin:0;overflow:visible}.anim svg rect.hb{transform-box:fill-box;transform-origin:bottom;transform:scaleY(0);animation:growy .8s cubic-bezier(.2,.8,.2,1) forwards}
+.anim svg path.ref{stroke-dasharray:400;stroke-dashoffset:400;animation:draw 1.2s ease-out forwards;filter:drop-shadow(0 0 4px var(--c))}
+@keyframes rise{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes growx{to{transform:scaleX(1)}}@keyframes growy{to{transform:scaleY(1)}}@keyframes draw{to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){.anim *,.db figure{animation:none!important;opacity:1!important;transform:none!important;stroke-dashoffset:0!important}}
 .k{font-weight:600}.close{float:right;border:1px solid var(--line);background:none;color:var(--fg);border-radius:6px;padding:2px 10px;cursor:pointer}
 </style></head><body>
-<header><h1>Spice Rush — who is doing what</h1><a href="/map" style="font-weight:600">Live map →</a><span class="mut" id="meta"></span><span class="pill" id="ci"></span></header>
+<header><h1>Spice Rush — who is doing what</h1><a href="/map" style="font-weight:600;color:#fff;background:#d97706;padding:4px 12px;border-radius:99px;text-decoration:none;font-size:13px">Live map →</a><span class="mut" id="meta"></span><span class="pill" id="ci"></span></header>
 <div class="legend" id="legend"></div><div id="wrap" style="overflow-x:auto;padding:0 6px"></div>
 <dialog id="dlg"></dialog>
 <div class="row"><div class="box"><h3>Signals (who unblocked whom)</h3><ul id="sig"></ul></div>
@@ -186,7 +205,7 @@ function renderFlow(S){
 
     const done=(S.tasks||[]).filter(t=>t.ms===m.id&&t.state==="done");
     const all=(S.tasks||[]).filter(t=>t.ms===m.id);
-    const notes=done.map(t=>(t.history||[]).filter(h=>h.kind==="DONE"||h.kind==="NOTE").slice(-1).map(h=>t.id+": "+h.text)[0]).filter(Boolean);
+    const notes=done.map(t=>"✓ "+t.id+" "+t.title);
     const summary=(notes.length?notes.join(" · "):(all.some(t=>t.state==="doing")?"in progress: "+all.filter(t=>t.state==="doing").map(t=>t.id+(t.pct?" "+t.pct+"%":"")).join(", "):"not started"));
     const hmax=Math.max(0,...per.map(a=>a.length?HD+a.length*RH+8:0));const h=Math.max(150,hmax+2*PAD);
     bands.push({m,y,h,done:done.length,total:all.length,summary});
@@ -209,15 +228,15 @@ function renderFlow(S){
     const gy=b.y+44+wrapText(b.m.goal,40).length*16+8;
     svg+=`<rect x="20" y="${gy}" width="200" height="6" rx="3" fill="var(--line)"/><rect x="20" y="${gy}" width="${2*pct}" height="6" rx="3" fill="#16a34a"/>`;
     svg+=`<text x="20" y="${gy+22}" font-size="12" font-weight="600">${b.done}/${b.total} done</text>`;
-    wrapText("Achieved: "+b.summary,40).slice(0,6).forEach((ln,i)=>svg+=`<text x="20" y="${gy+40+i*15}" font-size="11.5">${esc(ln)}</text>`);
+    wrapText("Achieved: "+b.summary,40).slice(0,4).forEach((ln,i)=>svg+=`<text x="20" y="${gy+40+i*15}" font-size="11.5">${esc(ln)}</text>`);
   }
   // edges: start -> first of each lane; within lane sequential; last -> final
   const byLane=lanes.map((l,i)=>Object.values(pos).filter(p=>p.lane===i).sort((a,b)=>a.y-b.y));
   const edge=(x1,y1,x2,y2,c,dash)=>{const my=(y1+y2)/2;svg+=`<path d="M${x1},${y1} C${x1},${my} ${x2},${my} ${x2},${y2}" fill="none" stroke="${c}" stroke-width="2" ${dash?'stroke-dasharray="5 5"':''} marker-end="url(#ar)" opacity=".8"/>`};
   byLane.forEach((arr,i)=>{if(!arr.length)return;const c=S.members[lanes[i]].color;
-    edge(cx,40,arr[0].x+NW/2,arr[0].y,c,lanes[i]==="SHARED");
+    const lx=arr[0].x+NW/2;edge(cx,40,lx,62,c,lanes[i]==="SHARED");if(arr[0].y>90)svg+=`<path d="M${lx},70 L${lx},${arr[0].y}" stroke="${c}" stroke-width="2" stroke-dasharray="${lanes[i]==="SHARED"?"5 5":"2 6"}" opacity=".55" marker-end="url(#ar)"/>`;
     for(let k=1;k<arr.length;k++)edge(arr[k-1].x+NW/2,arr[k-1].y+arr[k-1].h,arr[k].x+NW/2,arr[k].y,c,lanes[i]==="SHARED");
-    const last=arr[arr.length-1];edge(last.x+NW/2,last.y+last.h,cx,finalY,c,lanes[i]==="SHARED")});
+    const last=arr[arr.length-1];svg+=`<path d="M${lx},${last.y+last.h} L${lx},${finalY-26} Q${lx},${finalY-6} ${lx+(cx-lx)*0.15},${finalY-6} L${cx+(lx-cx)*0.5},${finalY-6} Q${cx+(lx-cx)*0.2},${finalY-6} ${cx+(lx-cx)*0.3},${finalY}" fill="none" stroke="${c}" stroke-width="2" ${lanes[i]==="SHARED"?'stroke-dasharray="5 5"':''} opacity=".8"/>`});
   // nodes
   for(const p of Object.values(pos)){const c=S.members[p.owner].color,ts=p.ts,n=ts.length;
     const d=ts.filter(t=>t.state==="done").length,pct=Math.round(ts.reduce((a,t)=>a+(t.pct||0),0)/n);
@@ -263,17 +282,38 @@ function openTask(ids){ids=String(ids).split(",");const tt=(S.tasks||[]).filter(
    <div style="margin:6px 0"><b>What:</b> ${esc(t.desc||"")}</div>
    <div style="margin:6px 0;padding:8px 10px;border-left:3px solid ${c};background:var(--bg)"><b>Technical overview:</b> ${esc(t.tech||"")}</div>
    <div style="margin:6px 0"><b>Latest:</b> ${esc(t.note)||'<span class="mut">no report yet</span>'}</div>
+   <div class="anim" data-tid="${esc(t.id)}"></div>
    ${(t.figs||[]).length?`<div style="display:flex;flex-wrap:wrap;gap:8px;margin:8px 0">${t.figs.map(f=>/[.](png|svg|jpg|gif)$/i.test(f.path)?`<figure style="margin:0;max-width:100%"><a href="/files/${esc(f.path)}" target="_blank"><img src="/files/${esc(f.path)}" style="max-width:100%;max-height:320px;border:1px solid var(--line);border-radius:6px"></a><figcaption class="mut" style="font-size:11.5px">${esc(f.caption)}</figcaption></figure>`:`<a href="/files/${esc(f.path)}" target="_blank">📄 ${esc(f.caption||f.path)}</a>`).join("")}</div>`:""}
    ${(t.history||[]).filter(e=>e.kind==="NOTE").length?`<div style="margin:8px 0"><b>Findings</b><ul style="margin:4px 0 0 18px;padding:0">${t.history.filter(e=>e.kind==="NOTE").slice().reverse().map(e=>`<li style="list-style:disc;margin:3px 0">${esc(e.text)} <span class="mut">(${esc(e.who)} ${esc(e.time)})</span></li>`).join("")}</ul></div>`:""}
    <details style="margin-top:8px"><summary class="mut" style="cursor:pointer">Log (${(t.history||[]).filter(e=>e.kind!=="NOTE").length} events, ${(t.commits||[]).length} commits)</summary>
    ${(t.history||[]).filter(e=>e.kind!=="NOTE").slice().reverse().map(e=>`<div class="ev"><span class="mut">${esc(e.time)}</span><span>${esc(e.who)}</span><span class="k">${esc(e.kind)}</span><span>${esc(e.text)}</span></div>`).join("")}
    ${(t.commits||[]).map(c=>`<div class="ev"><code>${esc(c.hash)}</code><span>${esc(c.author)}</span><span class="mut">${esc(c.when)}</span><span>${esc(c.subject)}</span></div>`).join("")}</details>`).join("")}</div>`;
-  if(!d.open)d.showModal();}
+  if(!d.open)d.showModal();
+  d.querySelectorAll("figure").forEach((f,i)=>f.style.animationDelay=(0.9+i*0.15)+"s");
+  d.querySelectorAll(".anim[data-tid]").forEach(el=>fetch("/files/docs/results/"+el.dataset.tid+"/charts.json").then(r=>r.ok?r.json():null).then(j=>j&&animCharts(el,j)).catch(()=>{}));}
+const nf=n=>Number(n).toLocaleString("en",{maximumFractionDigits:2});
+function countUp(el,to,unit){const t0=performance.now(),D=1100;const f=now=>{const k=Math.min(1,(now-t0)/D),e=1-Math.pow(1-k,3);el.textContent=nf(Number.isInteger(to)?Math.round(to*e):(to*e).toFixed(2))+(unit||"");if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
+function animCharts(el,j){let d=0;const nx=()=>(d+=0.12).toFixed(2)+"s";
+  let h="";
+  if(j.explain)h+=`<div class="steps">${j.explain.map(x=>`<div class="step" style="animation-delay:${nx()}"><b>${esc(x.t)}</b>${esc(x.d)}</div>`).join("")}</div>`;
+  if(j.kpis)h+=`<div class="kps">${j.kpis.map((x,i)=>`<div class="kp" style="animation-delay:${nx()}"><b data-to="${x.value}" data-u="${esc(x.unit||"")}">0</b><span>${esc(x.label)}</span></div>`).join("")}</div>`;
+  for(const c of j.charts||[]){const cd=nx();h+=`<div class="ch" style="animation-delay:${cd}"><h5>${esc(c.title)}</h5>`;
+    if(c.type==="bars"){const f=c.log?(v=>Math.log10(1+v)):(v=>v),mx=Math.max(...c.values.map(f))||1;
+      h+=c.values.map((v,i)=>{const hi=c.highlight&&String(c.labels[i]).includes(c.highlight);return `<div class="br"><span>${esc(c.labels[i])}</span><span class="tr"><i style="width:${Math.max(1.5,100*f(v)/mx)}%;background:${hi?"var(--c)":"var(--mut)"};animation-delay:${(parseFloat(cd)+0.2+i*0.07).toFixed(2)}s"></i></span><span class="v">${nf(v)}${esc(c.unit||"")}</span></div>`}).join("")+(c.log?'<div class="cap">log scale</div>':"");}
+    if(c.type==="hist"){const W=640,H=130,n=c.values.length,bw=W/n,mx=Math.max(...c.values)||1;
+      let s=`<svg viewBox="0 0 ${W} ${H+30}" width="100%">`;
+      c.values.forEach((v,i)=>{const bh=H*v/mx;s+=`<rect class="hb" x="${i*bw+1}" y="${H-bh}" width="${bw-2}" height="${bh}" rx="2" fill="var(--c)" fill-opacity=".75" style="animation-delay:${(parseFloat(cd)+0.15+i*0.03).toFixed(2)}s"><title>${esc(c.labels[i])}: ${v}</title></rect>`;
+        if(n<=24||i%Math.ceil(n/12)===0)s+=`<text x="${i*bw+bw/2}" y="${H+14}" text-anchor="middle" font-size="10" style="fill:var(--mut)">${esc(c.labels[i])}</text>`});
+      if(c.ref){const k=c.labels.indexOf(String(c.ref.at));if(k>=0){const x=k*bw+bw/2;s+=`<path class="ref" d="M${x},${H} L${x},0" stroke="var(--fg)" stroke-width="2" style="animation-delay:${(parseFloat(cd)+0.8).toFixed(2)}s"/><text x="${x+5}" y="11" font-size="10.5" font-weight="600">${esc(c.ref.label)}</text>`}}
+      h+=s+"</svg>";}
+    if(c.caption)h+=`<div class="cap">${esc(c.caption)}</div>`;h+="</div>";}
+  el.innerHTML=h;
+  el.querySelectorAll("b[data-to]").forEach((b,i)=>setTimeout(()=>countUp(b,+b.dataset.to,b.dataset.u),300+i*120));}
 document.addEventListener("click",e=>{const el=e.target.closest(".n[data-ids]");if(el)openTask(el.dataset.ids)});
 document.getElementById("dlg").addEventListener("close",()=>OPEN=null);
 document.addEventListener("click",e=>{const el=e.target.closest("[data-dom]");if(!el)return;window.DF=window.DF===el.dataset.dom?null:el.dataset.dom;render(S)});
 document.getElementById("dlg").addEventListener("click",e=>{if(e.target.id==="dlg")e.target.close()});
-const _render=render;render=s=>{S=s;_render(s);if(OPEN&&document.getElementById("dlg").open)openTask(OPEN)};
+const _render=render;render=s=>{S=s;_render(s)};
 let RT;addEventListener("resize",()=>{clearTimeout(RT);RT=setTimeout(()=>S.tasks&&renderFlow(S),150)});
 fetch("/state").then(r=>r.json()).then(s=>{render(s);if(location.hash)openTask(location.hash.slice(1))});
 const es=new EventSource("/events");es.onmessage=e=>render(JSON.parse(e.data));

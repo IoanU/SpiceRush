@@ -15,6 +15,7 @@
 #include "engine_internal.hpp"
 #include "json.hpp"
 #include "json_io.hpp"
+#include "mapgen_stats.hpp"
 #include "registry.hpp"
 #include "spice/api.hpp"
 
@@ -58,6 +59,17 @@ json eval(const json& req) {
     return {{"max_duration", max_contract_duration(req.at("playing_ticks"), req.value("fraction", 0.1))}};
   }
   if (op == "default_map") return map_to_json(spice::default_map());
+  if (op == "generate_map_stats") {  // {"seeds": n, "players": p} -> attempts histogram + rejection reasons
+    std::vector<int> attempts; int rej[4] = {0, 0, 0, 0};
+    for (int i = 1; i <= req.value("seeds", 1000); ++i) {
+      spice::detail::GenStats st;
+      spice::detail::generate_map_stats(static_cast<uint64_t>(i), req.value("players", 8), st);
+      attempts.push_back(st.attempts);
+      for (int k = 0; k < 4; ++k) rej[k] += st.rejected[k];
+    }
+    return {{"attempts", attempts}, {"rejected", {rej[0], rej[1], rej[2], rej[3]}},
+            {"reasons", {"zone assignment stuck", "monopoly zone", "zone too crowded", "no price spread"}}};
+  }
   if (op == "generate_map") return map_to_json(spice::generate_map(req.at("seed").get<uint64_t>(), req.value("players", 8)));
   if (op == "sample_settings") { auto g = spice::sample_settings(req.at("seed").get<uint64_t>()); return {{"playing_ticks", g.playing_ticks}, {"n_teams", g.n_teams}, {"max_stores_per_team", g.max_stores_per_team}, {"demand_per_customer", g.demand_per_customer}, {"elasticity_k", g.elasticity_k}, {"cancel_penalty_pct", g.cancel_penalty_pct}, {"initial_rating", g.initial_rating}, {"zone_parallel", g.auction == spice::AuctionStrategy::ZoneParallel}}; }
   if (op == "batches") return {{"batches", zone_parallel_batches(map_from_json(req.at("map")))}};

@@ -21,3 +21,18 @@ Format: `HH:MM — done / next / SIGNAL ... / CLAIM B<n> / DONE B<n> <commit>`
 13:43 — FIG X4 docs/results/X4/distributions.png 2 000 generated maps: population, zones, supply and stores-per-zone vs Default
 13:43 — FIG X1 docs/results/X1/engine.png Engine speed (up to 2,224 games/s on 1 thread via Python) and a sanity check of final scores
 13:47 — NOTE X7 dashboard /map: traced C++ game replayed on the real map (player-console assets + desert theme, deck fonts/colours), per-tick store numbers, team revenue, suppliers, settings; real policies plug in via /api/replay?policies=
+14:13 — FIG X4 docs/results/X4/maps.png Default map vs three generated maps (same generator rules as the organizers)
+14:13 — FIG X4 docs/results/X4/distributions.png 2 000 generated maps: population, zones, supply and stores-per-zone vs Default
+14:13 — FIG X1 docs/results/X1/engine.png Why a C++ copy of the game: one game 0.17 ms vs 25 s on the server; 100k games in 17 s instead of 29 days
+14:13 — NOTE X2 smoke match on the real Java server (runs/20261204-135613-smoke-cpp): cpp:fixed vs 3x py:baseline, 30/30 ticks, 0 errors, contract-cap probe OK (3 ticks), won 1 store for 4 (bids 2 then 4, last one 33 ms before close), decide < 1 us (placeholder policy); flight record readable by arena.analyze; flat score = placeholder never orders (real strategy = M1)
+14:13 — NOTE X2 sniper clock offset on localhost (true ~0): C++ estimates 7 ms, Python champion 47–480 ms across rounds -> check Python sniper offset estimate (may bid early/late in live rounds)
+14:13 — FIG X2 docs/results/X2/charts.json Smoke match on the real server: scores, ticks seen, errors
+14:13 — PROGRESS X2 95 bots/arena: seat spec cpp[:policy[:json]]; arena.analyze now lists sniper bids (py + cpp)
+14:13 — SIGNAL LIVE_BOT_READY 7af9026 runtime validated live with the placeholder policy; MATEI: plug M1 baseline via make_policy and run arena.match --bots cpp:baseline py:baseline
+14:13 — NOTE X4 audit: generator never rejects (0/12,000 maps, 2–40 players; generate_map_stats op); naive random assignment needs 3.5 draws at 8p, ~2,400 at 40p
+14:13 — NOTE X4 bug fixed: two-zone shelves were summed over both zones (93% above the Default max 440, median 620); now averaged (median 310, p95 430, like Default) + regression doctest
+14:13 — NOTE X1 audit: default map == organizers' YAML (24 stores, 8 zones, 7 suppliers, memberships, populations, prices); engine defaults == GameProperties; native throughput 8.5–9k games/s with 8 trading teams (29k placeholder), via Python ~2.2k
+14:13 — DONE B1 5038df8 manual worked examples (rating 3.013889/2.981778, refunds 1200/800/400, allocation 3/4) already doctested in test_engine_core
+14:13 — NOTE P0 audit: MATEI's scripts/env.sh rewrite (87f5592) dropped SPICERUSH_TOOLS_ROOT + worktree lookup -> run-server.sh/agent-setup.sh failed under set -u in worktrees (workflow loop); fixed, zsh support kept
+14:13 — FIG X1 docs/results/X1/charts.json Engine speed vs the official server, parity, tests
+14:13 — FIG X4 docs/results/X4/charts.json Las Vegas vs naive generator, Monte Carlo priors (animated)

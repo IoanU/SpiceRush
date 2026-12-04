@@ -1,0 +1,53 @@
+{
+ "explain": [
+  {
+   "t": "Our bot, in C++, on the real server",
+   "d": "It joins the lobby, bids in the auction, watches every tick through a live event stream, sets prices and places orders \u2014 the same loop as the Python bot, rewritten in C++ so heavy strategies still decide well inside the tick."
+  },
+  {
+   "t": "Smoke match passed",
+   "d": "Against three Python baseline bots on the official Java server: connected, won a store, saw 30/30 ticks, zero errors. It scored flat because it still runs the placeholder strategy that never buys stock \u2014 MATEI's real strategy (M1) plugs in next."
+  }
+ ],
+ "kpis": [
+  {
+   "label": "ticks seen",
+   "value": 30,
+   "unit": "/30"
+  },
+  {
+   "label": "errors",
+   "value": 0
+  },
+  {
+   "label": "decision time (placeholder)",
+   "value": 1,
+   "unit": " \u00b5s or less"
+  },
+  {
+   "label": "match length",
+   "value": 73,
+   "unit": " s"
+  }
+ ],
+ "charts": [
+  {
+   "type": "bars",
+   "title": "Smoke match final score (net worth)",
+   "labels": [
+    "Team Beta \u00b7 py:baseline",
+    "Team Delta \u00b7 py:baseline",
+    "Team Gamma \u00b7 py:baseline",
+    "Team Alpha \u00b7 cpp:fixed"
+   ],
+   "values": [
+    167771,
+    160815,
+    160064,
+    99996
+   ],
+   "unit": "",
+   "caption": "Starting cash 100,000. cpp:fixed = C++ runtime + placeholder strategy."
+  }
+ ]
+}

@@ -1,4 +1,6 @@
 #define DOCTEST_CONFIG_IMPLEMENT_WITH_MAIN
+#include <algorithm>
+#include <vector>
 #include <set>
 
 #include "doctest.h"
@@ -76,4 +78,16 @@ TEST_CASE("settings priors stay in range") {
     CHECK(g.elasticity_k <= 4.0);
     CHECK(g.max_stores_per_team >= 1);
   }
+}
+
+TEST_CASE("two-zone stores get Default-sized shelves") {
+  // Default map: two-zone shelves 310-440, like one-zone ones (regression: they were summed over zones)
+  std::vector<int> two;
+  for (uint64_t seed = 1; seed <= 300; ++seed)
+    for (const auto& s : spice::generate_map(seed, 8).stores)
+      if (s.zones.size() == 2) two.push_back(s.shelf_capacity);
+  REQUIRE(two.size() > 100);
+  std::sort(two.begin(), two.end());
+  CHECK(two[two.size() / 2] <= 450);
+  CHECK(two[two.size() * 95 / 100] <= 600);
 }

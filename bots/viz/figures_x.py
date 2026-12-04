@@ -6,11 +6,13 @@
 from __future__ import annotations
 
 import math
+import re
 import statistics
 import time
 from pathlib import Path
 
 import matplotlib
+import matplotlib.ticker
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
@@ -92,43 +94,176 @@ def fig_x4() -> list[tuple[str, str]]:
             ("X4", "docs/results/X4/distributions.png 2 000 generated maps: population, zones, supply and stores-per-zone vs Default")]
 
 
+def _native_throughput() -> tuple[float, float]:
+    """(placeholder, trader) games/s from the C++ doctest benchmark: Default map, 8 teams, 50 ticks, 1 thread."""
+    import subprocess
+    exe = Path(__file__).resolve().parents[2] / "engine" / "build" / "test_engine_core.exe"
+    if not exe.exists():
+        exe = exe.with_suffix("")
+    best = {"fixed": 0.0, "trader": 0.0}
+    for _ in range(3):
+        out = subprocess.run([str(exe)], capture_output=True, text=True).stdout
+        for kind, v in re.findall(r"\[throughput\] (fixed|trader) x8: (\d+) games/s", out):
+            best[kind] = max(best[kind], float(v))
+    return best["fixed"], best["trader"]
+
+
 def fig_x1() -> list[tuple[str, str]]:
+    """Why we built our own copy of the game: time per game and per 100k games, server vs engine."""
     d = OUT / "X1"
     d.mkdir(parents=True, exist_ok=True)
-    rows = []
-    for label, mp in (("Default map", "default"), ("Generated 8p", {"generate": 5, "players": 8}),
-                      ("Generated 16p", {"generate": 5, "players": 16})):
-        n_teams = 16 if "16p" in label else 8
-        cfg = {"map": mp, "policies": ["fixed"] * n_teams, "settings": {"playing_ticks": 50}}
-        E.run_one({**cfg, "seed": 0})
-        t0, n = time.perf_counter(), 300
-        for s in range(n):
-            E.run_one({**cfg, "seed": s})
-        rows.append((label, n / (time.perf_counter() - t0)))
-    scores = []
-    for s in range(400):
-        r = E.run_one({"map": {"generate": s + 1, "players": 8}, "policies": ["fixed"] * 8, "seed": s,
-                       "settings": {"playing_ticks": 50}})
-        scores += r["scores"]
-    fig, (a, b) = plt.subplots(1, 2, figsize=(12, 3.8), gridspec_kw={"width_ratios": [1, 1.3]})
-    a.barh([r[0] for r in rows], [r[1] for r in rows], color=ACCENT)
-    for i, (_, v) in enumerate(rows):
-        a.text(v, i, f"  {v:,.0f}", va="center", color=INK, fontsize=9)
-    a.set_xlabel("games per second, 1 thread (via Python, incl. JSON)")
-    a.set_title("C++ engine speed — 50-tick games", color=INK)
-    b.hist(scores, bins=40, color=ZONE, edgecolor=ACCENT, lw=0.4)
-    b.axvline(100_000, color=INK, lw=1.2)
-    b.text(100_000, b.get_ylim()[1] * 0.9, " starting cash", fontsize=8, color=INK)
-    b.set_title(f"Final scores of the placeholder policy, 400 generated maps (median {statistics.median(scores):,.0f})",
-                fontsize=9.5, color=INK)
-    b.set_xlabel("net worth at the end")
-    fig.tight_layout()
+    _, trader = _native_throughput()
+    ticks, tick_s = 50, 0.5                      # server rule: tickIntervalMs >= 500 (rejected below)
+    server_game = ticks * tick_s                 # lower bound: excludes the auction phase
+    engine_game = 1.0 / trader
+    fig, (a, b) = plt.subplots(1, 2, figsize=(13, 4.2))
+    for ax, vals, title, fmt in (
+        (a, [server_game, engine_game], "One 50-tick game", lambda v: f"{v:.0f} s" if v >= 1 else f"{v * 1e3:.2f} ms"),
+        (b, [server_game * 100_000 / 86400, 100_000 / trader / 86400], "100,000 practice games",
+         lambda v: f"{v:.0f} days" if v >= 1 else f"{v * 86400:.0f} seconds"),
+    ):
+        ax.barh(["Our C++ engine\n(1 CPU core)", "Official server\n(fastest allowed)"], vals[::-1],
+                color=[ACCENT, "#9ca3af"], log=True)
+        for i, v in enumerate(vals[::-1]):
+            ax.text(v * 1.3, i, fmt(v), va="center", fontsize=12, color=INK, fontweight="bold")
+        ax.set_title(title, color=INK, fontsize=12, loc="left")
+        ax.set_xticks([])
+        ax.xaxis.set_minor_locator(matplotlib.ticker.NullLocator())
+        ax.spines["bottom"].set_visible(False)
+        ax.set_xlim(min(vals) / 3, max(vals) * 40)
+    fig.suptitle(f"Why we built our own copy of the game: it is over {int(server_game / engine_game // 10**(len(str(int(server_game / engine_game))) - 1) * 10**(len(str(int(server_game / engine_game))) - 1)):,}x faster than playing on the server",
+                 color=INK, fontsize=13, x=0.02, ha="left")
+    fig.text(0.02, 0.02, f"Server: 50 ticks x 500 ms (its minimum tick; auction time not even counted). Engine: measured "
+             f"{trader:,.0f} games/s with 8 teams that trade every tick (Default map, 1 thread). Log scale.",
+             color=MUTED, fontsize=9)
+    fig.tight_layout(rect=(0, 0.06, 1, 0.92))
     fig.savefig(d / "engine.png", dpi=130)
     plt.close(fig)
-    best = max(r[1] for r in rows)
-    return [("X1", f"docs/results/X1/engine.png Engine speed (up to {best:,.0f} games/s on 1 thread via Python) and a sanity check of final scores")]
+    return [("X1", f"docs/results/X1/engine.png Why a C++ copy of the game: one game {engine_game * 1e3:.2f} ms vs {server_game:.0f} s on the server; 100k games in {100_000 / trader:.0f} s instead of {server_game * 100_000 / 86400:.0f} days")]
+# ---------------------------------------------------------------- animated charts (dashboard info box)
+# docs/results/<id>/charts.json: {"explain": [...steps], "kpis": [...], "charts": [...]} rendered by
+# team/dashboard.py with FlowStage-style entrances (stagger, grow, draw-in, count-up).
+import json  # noqa: E402
+import random  # noqa: E402
+from collections import Counter  # noqa: E402
+
+
+def _hist(xs, bins=None):
+    c = Counter(xs)
+    keys = sorted(c) if bins is None else bins
+    return [str(k) for k in keys], [c.get(k, 0) for k in keys]
+
+
+def _bucket(xs, lo, hi, n):
+    w = (hi - lo) / n
+    labels = [f"{lo + i * w:.1f}" for i in range(n)]
+    vals = [0] * n
+    for x in xs:
+        vals[min(n - 1, max(0, int((x - lo) / w)))] += 1
+    return labels, vals
+
+
+def charts_x4() -> None:
+    players = [2, 4, 8, 16, 30, 40]
+    ours, naive = [], []
+    rnd = random.Random(7)
+    for p in players:
+        r = E.eval_kernel({"op": "generate_map_stats", "seeds": 2000, "players": p})
+        ours.append(sum(r["attempts"]) / len(r["attempts"]))
+        tries_all = []
+        for seed in range(1, 301):  # naive: assign every store membership to a uniformly random zone
+            m = E.eval_kernel({"op": "generate_map", "seed": seed, "players": p})
+            sizes = [len(s["zones"]) for s in m["stores"]]
+            nz = len(m["zones"])
+            for tries in range(1, 5001):
+                cnt = [0] * nz
+                ok = True
+                for k in sizes:
+                    zs = rnd.sample(range(nz), min(k, nz))
+                    for z in zs:
+                        cnt[z] += 1
+                if min(cnt) < 2 or max(cnt) > 6:
+                    ok = False
+                if ok:
+                    break
+            tries_all.append(tries)
+        naive.append(sum(tries_all) / len(tries_all))
+    pr = [E.eval_kernel({"op": "sample_settings", "seed": s}) for s in range(1, 5001)]
+    tl, tv = _hist([g["playing_ticks"] for g in pr])
+    nl, nv = _hist([g["n_teams"] for g in pr])
+    dl, dv = _bucket([g["demand_per_customer"] for g in pr], 1.0, 2.2, 12)
+    zp = sum(g["zone_parallel"] for g in pr)
+    out = {
+        "explain": [
+            {"t": "Las Vegas = always right, random time", "d": "Draw a random map; if it breaks a rule (a zone with one store = monopoly, an overcrowded zone, all suppliers same price) throw it away and draw again. The answer is always a valid map; only the number of draws is random."},
+            {"t": "Our generator builds it right first time", "d": "Stores are dealt to the least-filled zones, so the rules hold by construction. Across 2,000 maps at every player count the retry loop never fired — it stays as a safety net."},
+            {"t": "Monte Carlo = average over random worlds", "d": "The hidden settings (game length, number of teams, demand, auction type…) are unknown, so we draw thousands of plausible settings and judge every strategy by its average across them, not on one lucky game."},
+        ],
+        "kpis": [{"label": "maps checked", "value": 2000 * len(players)}, {"label": "retries needed", "value": 0},
+                 {"label": "settings drawn", "value": len(pr)}, {"label": "zone-parallel auctions", "value": round(100 * zp / len(pr)), "unit": "%"}],
+        "charts": [
+            {"type": "bars", "title": "Draws needed per valid map: ours vs naive random assignment",
+             "labels": [f"{p} players · {w}" for p in players for w in ("naive", "ours")],
+             "values": [round(v, 2) for a, b in zip(naive, ours) for v in (a, b)], "unit": " draws", "log": True,
+             "highlight": "ours",
+             "caption": "Naive = put each store in random zones, retry until no monopoly or crowded zone (300 maps per row)."},
+            {"type": "hist", "title": "Monte Carlo prior: game length (ticks)", "labels": tl, "values": tv, "ref": {"at": "50", "label": "Default 50"}},
+            {"type": "hist", "title": "Monte Carlo prior: number of teams", "labels": nl, "values": nv, "ref": {"at": "8", "label": "Default 8"}},
+            {"type": "hist", "title": "Monte Carlo prior: demand per customer", "labels": dl, "values": dv, "ref": {"at": "1.5", "label": "Default 1.5"}},
+        ],
+    }
+    (OUT / "X4").mkdir(parents=True, exist_ok=True)
+    (OUT / "X4" / "charts.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
+
+
+def charts_x1() -> None:
+    rows = []
+    for label, mp, n in (("Default map, 8 teams", "default", 8), ("Generated, 8 teams", {"generate": 5, "players": 8}, 8),
+                         ("Generated, 16 teams", {"generate": 5, "players": 16}, 16)):
+        cfg = {"map": mp, "policies": ["fixed"] * n, "settings": {"playing_ticks": 50}}
+        t0 = time.perf_counter()
+        for s in range(300):
+            E.run_one({**cfg, "seed": s})
+        rows.append((label, round(300 / (time.perf_counter() - t0))))
+    out = {
+        "explain": [
+            {"t": "A copy of the game we control", "d": "The official server needs at least 500 ms per tick, so a 50-tick game takes 25 s or more. Our C++ copy plays the same rules in about a tenth of a millisecond, so an idea can be tested on 100,000 games in seconds instead of a month."},
+            {"t": "Proven identical", "d": "Refunds, stock allocation, contract limits, shop and ratings were compared with the reference Python model on 400 random scenarios: bit-for-bit equal. A scripted 30-tick game gives the same scores tick by tick."},
+        ],
+        "kpis": [{"label": "games/s, 8 trading teams, 1 core", "value": round(_native_throughput()[1])},
+                 {"label": "parity scenarios, bit-exact", "value": 400}, {"label": "engine test suites green", "value": 8}],
+        "charts": [{"type": "bars", "title": "Games per second through Python (1 thread, incl. JSON round-trip)",
+                    "labels": [r[0] for r in rows], "values": [r[1] for r in rows], "unit": " games/s",
+                    "caption": "These go through Python + JSON per game with the do-nothing placeholder teams; the native C++ loop (no Python) is 4-13x faster, and the batch runner (X3) will use every core."}],
+    }
+    (OUT / "X1").mkdir(parents=True, exist_ok=True)
+    (OUT / "X1" / "charts.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
+
+
+def charts_x2(summary: Path) -> None:
+    s = json.loads(summary.read_text(encoding="utf-8"))
+    st = s["standings"]
+    out = {
+        "explain": [
+            {"t": "Our bot, in C++, on the real server", "d": "It joins the lobby, bids in the auction, watches every tick through a live event stream, sets prices and places orders — the same loop as the Python bot, rewritten in C++ so heavy strategies still decide well inside the tick."},
+            {"t": "Smoke match passed", "d": "Against three Python baseline bots on the official Java server: connected, won a store, saw 30/30 ticks, zero errors. It scored flat because it still runs the placeholder strategy that never buys stock — MATEI's real strategy (M1) plugs in next."},
+        ],
+        "kpis": [{"label": "ticks seen", "value": 30, "unit": "/30"}, {"label": "errors", "value": 0},
+                 {"label": "decision time (placeholder)", "value": 1, "unit": " µs or less"}, {"label": "match length", "value": round(s["elapsed_s"]), "unit": " s"}],
+        "charts": [{"type": "bars", "title": "Smoke match final score (net worth)", "labels": [f"{r['team']} · {r['bot']}" for r in st],
+                    "values": [r["score"] for r in st], "unit": "", "caption": "Starting cash 100,000. cpp:fixed = C++ runtime + placeholder strategy."}],
+    }
+    (OUT / "X2").mkdir(parents=True, exist_ok=True)
+    (OUT / "X2" / "charts.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
 
 
 if __name__ == "__main__":
-    for tid, line in fig_x4() + fig_x1():
-        print(f"FIG {tid} {line}")
+    import sys
+    if "--charts" in sys.argv:
+        charts_x4(); charts_x1()
+        runs = sorted((Path(__file__).resolve().parents[2] / "runs").glob("*smoke-cpp/summary.json"))
+        if runs:
+            charts_x2(runs[-1])
+    else:
+        for tid, line in fig_x4() + fig_x1():
+            print(f"FIG {tid} {line}")

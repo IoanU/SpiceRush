@@ -84,11 +84,11 @@ function show(t){
   R.render({storesByName,team:'Team 1'});
   const now=G.byTick[t]||[];
   const cust=now.reduce((a,r)=>a+r.customers,0), s=now.reduce((a,r)=>a+r.sold,0), w=now.reduce((a,r)=>a+r.willing,0);
-  $('kpis').innerHTML=[[fmt(cust),'customers'],[fmt(s),'units sold'],[w?Math.round(100*s/w)+'%':'—','demand served']].map(([b,l])=>`<div class="kpi"><b>${b}</b><span>${l}</span></div>`).join('');
+  $('kpis').innerHTML=[[fmt(cust),'customers'],[fmt(s),'units sold'],[w?Math.round(100*s/w)+'%':'—','of willing buyers served']].map(([b,l])=>`<div class="kpi"><b>${b}</b><span>${l}</span></div>`).join('');
   const mx=Math.max(1,...rev), final=t===G.settings.playing_ticks;
   $('teams').innerHTML='<tr><th>Team</th><th>Revenue</th><th>Sold</th><th>'+(final?'Net worth':'')+'</th></tr>'+rev.map((v,i)=>[v,i]).sort((a,b)=>b[0]-a[0]).map(([v,i])=>
     `<tr><td><i class="sw" style="background:${COLORS[i]}"></i>Team ${i+1}<div class="bar" style="width:${100*v/mx}%;background:${COLORS[i]}"></div></td><td>${fmt(v)}</td><td>${fmt(sold[i])}</td><td>${final?fmt(G.scores[i]):''}</td></tr>`).join('');
-  $('stores').innerHTML='<tr><th>Store</th><th>Owner</th><th>Price</th><th>Stock</th><th>Sold</th><th>Rating</th></tr>'+geo.map((n,i)=>{const r=(G.byTick[t]||[]).find(x=>x.store_index===i);const o=G.owner[i];
+  $('stores').innerHTML='<tr><th>Store</th><th>Owner</th><th>Price</th><th>Stock at start</th><th>Sold</th><th>Rating</th></tr>'+geo.map((n,i)=>{const r=(G.byTick[t]||[]).find(x=>x.store_index===i);const o=G.owner[i];
     return `<tr data-n="${n}" class="${SEL===n?'sel':''}"><td>${o!==undefined?`<i class="sw" style="background:${COLORS[o]}"></i>`:''}${n}</td><td>${o!==undefined?'T'+(o+1):'—'}</td><td>${r?r.price:'—'}</td><td>${r?r.stock_before:'—'}</td><td>${r?r.sold:'—'}</td><td>${r?r.rating_after.toFixed(2):'—'}</td></tr>`}).join('');
 }
 $('stores').addEventListener('click',e=>{const tr=e.target.closest('tr[data-n]');if(!tr)return;SEL=SEL===tr.dataset.n?null:tr.dataset.n;R.setInteraction({selectedStoreName:SEL,selectedZoneName:null,hover:null});show(T)});

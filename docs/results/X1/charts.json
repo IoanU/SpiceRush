@@ -1,0 +1,44 @@
+{
+ "explain": [
+  {
+   "t": "A copy of the game we control",
+   "d": "The official server needs at least 500 ms per tick, so a 50-tick game takes 25 s or more. Our C++ copy plays the same rules in about a tenth of a millisecond, so an idea can be tested on 100,000 games in seconds instead of a month."
+  },
+  {
+   "t": "Proven identical",
+   "d": "Refunds, stock allocation, contract limits, shop and ratings were compared with the reference Python model on 400 random scenarios: bit-for-bit equal. A scripted 30-tick game gives the same scores tick by tick."
+  }
+ ],
+ "kpis": [
+  {
+   "label": "games/s, 8 trading teams, 1 core",
+   "value": 8081
+  },
+  {
+   "label": "parity scenarios, bit-exact",
+   "value": 400
+  },
+  {
+   "label": "engine test suites green",
+   "value": 8
+  }
+ ],
+ "charts": [
+  {
+   "type": "bars",
+   "title": "Games per second through Python (1 thread, incl. JSON round-trip)",
+   "labels": [
+    "Default map, 8 teams",
+    "Generated, 8 teams",
+    "Generated, 16 teams"
+   ],
+   "values": [
+    2631,
+    2549,
+    1817
+   ],
+   "unit": " games/s",
+   "caption": "These go through Python + JSON per game with the do-nothing placeholder teams; the native C++ loop (no Python) is 4-13x faster, and the batch runner (X3) will use every core."
+  }
+ ]
+}
