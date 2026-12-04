@@ -31,6 +31,21 @@ FIELDS = {
 N_SUBJECT = 2
 
 
+REGIME = {"name": "cap"}  # "cap" = sim default; "sniper" = every seat wrapped (live last-second bidding)
+
+
+EARLY_BIDDERS = {"zoo_go", "zoo_aggressive"}  # "mixed": these keep bidding visibly / up to their caps
+
+
+def regime_spec(spec, regime: str):
+    if regime not in ("sniper", "mixed"):
+        return spec
+    name, params = (spec, {}) if isinstance(spec, str) else (spec["name"], spec.get("params", {}))
+    if regime == "mixed" and name in EARLY_BIDDERS:
+        return spec
+    return {"name": "sniper", "params": {"inner": name, "inner_params": params}}
+
+
 OVERRIDE: dict = {}  # --override: fixed hidden settings on top of the sampled ones (sensitivity runs)
 
 
@@ -47,7 +62,8 @@ def _map(g: int, players: int):
     return "default" if g % 4 == 0 else engine.eval_kernel({"op": "generate_map", "seed": g, "players": players})
 
 
-def play_pair(g: int, field: str, cand: dict, base: dict, override: dict | None = None) -> dict:
+def play_pair(g: int, field: str, cand: dict, base: dict, override: dict | None = None,
+              regime: str = "cap") -> dict:
     OVERRIDE.clear()
     OVERRIDE.update(override or {})
     others = FIELDS[field]
@@ -61,7 +77,7 @@ def play_pair(g: int, field: str, cand: dict, base: dict, override: dict | None 
     for tag, spec in (("base", base), ("cand", cand)):
         pols, it = [], iter(others)
         for i in range(n):
-            pols.append(spec if i in subject_seats else next(it))
+            pols.append(regime_spec(spec if i in subject_seats else next(it), regime))
         r = engine.run_one({"map": m, "settings": st, "policies": pols, "seed": g})
         out[tag] = sum(r["scores"][i] for i in subject_seats) / N_SUBJECT
         out[tag + "_zero"] = sum(r["stores_won"][i] == 0 for i in subject_seats)
@@ -69,11 +85,11 @@ def play_pair(g: int, field: str, cand: dict, base: dict, override: dict | None 
 
 
 def run(cand: dict, base: dict, games: int, fields: list[str], workers: int, start: int = 0,
-        override: dict | None = None) -> list[dict]:
+        override: dict | None = None, regime: str = "cap") -> list[dict]:
     jobs = [(g, f) for f in fields for g in range(start, start + games)]
     with ProcessPoolExecutor(max_workers=workers) as ex:
         return list(ex.map(play_pair, [j[0] for j in jobs], [j[1] for j in jobs], [cand] * len(jobs),
-                           [base] * len(jobs), [override] * len(jobs), chunksize=8))
+                           [base] * len(jobs), [override] * len(jobs), [regime] * len(jobs), chunksize=8))
 
 
 def metrics(rows: list[dict]) -> dict:
@@ -117,11 +133,12 @@ def main() -> None:
     ap.add_argument("--fields", default="zoo,self")
     ap.add_argument("--workers", type=int, default=max(1, (os.cpu_count() or 2) - 2))
     ap.add_argument("--override", default=None, help='hidden settings JSON, e.g. {"rating_delta_scale": 0.25}')
+    ap.add_argument("--regime", default="cap", choices=["cap", "sniper", "mixed"])
     ap.add_argument("--out", type=Path, default=None)
     a = ap.parse_args()
     cand, base = spec(a.cand, a.params), spec(a.base, a.base_params)
     rows = run(cand, base, a.games, a.fields.split(","), a.workers,
-               override=json.loads(a.override) if a.override else None)
+               override=json.loads(a.override) if a.override else None, regime=a.regime)
     rep = report(rows)
     for k, m in rep.items():
         print(f"{k:14s} n={m['n']:4d} median {m['median_ratio']:.3f} mean {m['mean_ratio']:.3f} "

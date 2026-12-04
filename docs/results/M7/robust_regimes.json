@@ -1,0 +1,516 @@
+{
+ "safe_params": {
+  "cash_shrink_qty": true,
+  "s2_min_margin": -0.046585569155815076,
+  "s2_frontload": true,
+  "stock_buffer_frac": 0.29971277193888446,
+  "must_win_batch_aware": true,
+  "must_win_spread": true,
+  "must_win_rounds_left": 6,
+  "must_win_cap_frac": 0.5907087906861901
+ },
+ "tuned_params": {
+  "a1_haircut": 0.1931735499366078,
+  "a1_wc_cycles": 0.47666851302986446,
+  "s2_min_margin": -0.046585569155815076,
+  "stock_buffer_frac": 0.29971277193888446,
+  "must_win_cap_frac": 0.5907087906861901,
+  "must_win_rounds_left": 6,
+  "reserve_cash": 36474,
+  "cash_shrink_qty": true,
+  "s2_frontload": true,
+  "must_win_spread": true
+ },
+ "results": {
+  "safe (baseline auction)": {
+   "spec": {
+    "name": "baseline",
+    "params": {
+     "cash_shrink_qty": true,
+     "s2_min_margin": -0.046585569155815076,
+     "s2_frontload": true,
+     "stock_buffer_frac": 0.29971277193888446,
+     "must_win_batch_aware": true,
+     "must_win_spread": true,
+     "must_win_rounds_left": 6,
+     "must_win_cap_frac": 0.5907087906861901
+    }
+   },
+   "cap": {
+    "zoo/search": {
+     "n": 210,
+     "median_ratio": 1.0352913135644295,
+     "mean_ratio": 1.1730897215547298,
+     "p10_ratio": 0.9624251904709117,
+     "worst_ratio": 0.6825949343849368,
+     "cand_mean": 389880.63333333336,
+     "base_mean": 357176.8976190476,
+     "extra_zero_store": 0
+    },
+    "zoo/heldout": {
+     "n": 90,
+     "median_ratio": 1.048341216325997,
+     "mean_ratio": 1.1244197066838575,
+     "p10_ratio": 0.9778876465652144,
+     "worst_ratio": 0.9288383999377067,
+     "cand_mean": 407106.55,
+     "base_mean": 374570.6277777778,
+     "extra_zero_store": 0
+    },
+    "self/search": {
+     "n": 210,
+     "median_ratio": 1.0919365097698097,
+     "mean_ratio": 1.5477357562943894,
+     "p10_ratio": 0.9547674853498719,
+     "worst_ratio": 0.3915602675038738,
+     "cand_mean": 280064.0523809524,
+     "base_mean": 233593.10714285713,
+     "extra_zero_store": -7
+    },
+    "self/heldout": {
+     "n": 90,
+     "median_ratio": 1.0834753629941174,
+     "mean_ratio": 2.828726768873108,
+     "p10_ratio": 0.977468815697267,
+     "worst_ratio": 0.6143293655350148,
+     "cand_mean": 295711.5388888889,
+     "base_mean": 247107.55555555556,
+     "extra_zero_store": -2
+    }
+   },
+   "sniper": {
+    "zoo/search": {
+     "n": 210,
+     "median_ratio": 0.9958809597741273,
+     "mean_ratio": 1.031859926621783,
+     "p10_ratio": 0.9481118199619206,
+     "worst_ratio": 0.8238334240390236,
+     "cand_mean": 400869.96428571426,
+     "base_mean": 387943.8333333333,
+     "extra_zero_store": 0
+    },
+    "zoo/heldout": {
+     "n": 90,
+     "median_ratio": 1.0031359540262694,
+     "mean_ratio": 1.039773110188176,
+     "p10_ratio": 0.9578303743871639,
+     "worst_ratio": 0.7949351361227845,
+     "cand_mean": 442957.7111111111,
+     "base_mean": 418481.6222222222,
+     "extra_zero_store": 0
+    },
+    "self/search": {
+     "n": 210,
+     "median_ratio": 1.0012485273497822,
+     "mean_ratio": 1.0372518216943303,
+     "p10_ratio": 0.9513901921553783,
+     "worst_ratio": 0.6820762186620313,
+     "cand_mean": 344129.5238095238,
+     "base_mean": 330806.10476190475,
+     "extra_zero_store": -5
+    },
+    "self/heldout": {
+     "n": 90,
+     "median_ratio": 1.0086754191111822,
+     "mean_ratio": 1.0503895897320377,
+     "p10_ratio": 0.9629789541002659,
+     "worst_ratio": 0.89415526057205,
+     "cand_mean": 364101.4944444444,
+     "base_mean": 344692.85555555555,
+     "extra_zero_store": -3
+    }
+   },
+   "mixed": {
+    "zoo/search": {
+     "n": 210,
+     "median_ratio": 0.9982557544116748,
+     "mean_ratio": 1.0314259355394888,
+     "p10_ratio": 0.9432023642013581,
+     "worst_ratio": 0.6558193453753978,
+     "cand_mean": 411945.1214285714,
+     "base_mean": 397768.70714285714,
+     "extra_zero_store": 0
+    },
+    "zoo/heldout": {
+     "n": 90,
+     "median_ratio": 1.0070787479162495,
+     "mean_ratio": 1.040373171608932,
+     "p10_ratio": 0.9543787253553416,
+     "worst_ratio": 0.9215627250692907,
+     "cand_mean": 438007.7,
+     "base_mean": 416491.5,
+     "extra_zero_store": 0
+    }
+   }
+  },
+  "safe + A1 haircut 0.5": {
+   "spec": {
+    "name": "auction_a1",
+    "params": {
+     "cash_shrink_qty": true,
+     "s2_min_margin": -0.046585569155815076,
+     "s2_frontload": true,
+     "stock_buffer_frac": 0.29971277193888446,
+     "must_win_batch_aware": true,
+     "must_win_spread": true,
+     "must_win_rounds_left": 6,
+     "must_win_cap_frac": 0.5907087906861901,
+     "a1_haircut": 0.5,
+     "a1_wc_cycles": 0.47666851302986446
+    }
+   },
+   "cap": {
+    "zoo/search": {
+     "n": 210,
+     "median_ratio": 1.1538653280985647,
+     "mean_ratio": 1.3194259235199528,
+     "p10_ratio": 0.8820280391678659,
+     "worst_ratio": 0.6050088434682805,
+     "cand_mean": 415150.3619047619,
+     "base_mean": 357176.8976190476,
+     "extra_zero_store": 0
+    },
+    "zoo/heldout": {
+     "n": 90,
+     "median_ratio": 1.1474678295128715,
+     "mean_ratio": 1.2284561843865265,
+     "p10_ratio": 0.8720404114499108,
+     "worst_ratio": 0.5108190319763235,
+     "cand_mean": 425551.9666666667,
+     "base_mean": 374570.6277777778,
+     "extra_zero_store": 0
+    },
+    "self/search": {
+     "n": 210,
+     "median_ratio": 1.311878380004043,
+     "mean_ratio": 1.8492223437700248,
+     "p10_ratio": 0.935349394600214,
+     "worst_ratio": 0.3231393817794219,
+     "cand_mean": 317592.25,
+     "base_mean": 233593.10714285713,
+     "extra_zero_store": -7
+    },
+    "self/heldout": {
+     "n": 90,
+     "median_ratio": 1.2469054137502669,
+     "mean_ratio": 2.6519260590794276,
+     "p10_ratio": 0.954742152110862,
+     "worst_ratio": 0.3173449743770505,
+     "cand_mean": 331573.15,
+     "base_mean": 247107.55555555556,
+     "extra_zero_store": -2
+    }
+   },
+   "sniper": {
+    "zoo/search": {
+     "n": 210,
+     "median_ratio": 0.9955979288984013,
+     "mean_ratio": 1.0311507848598989,
+     "p10_ratio": 0.9326821958931014,
+     "worst_ratio": 0.8238334240390236,
+     "cand_mean": 400703.8404761905,
+     "base_mean": 387943.8333333333,
+     "extra_zero_store": 0
+    },
+    "zoo/heldout": {
+     "n": 90,
+     "median_ratio": 1.007482180502601,
+     "mean_ratio": 1.0431304247779107,
+     "p10_ratio": 0.949485386427067,
+     "worst_ratio": 0.681431690623819,
+     "cand_mean": 441685.23333333334,
+     "base_mean": 418481.6222222222,
+     "extra_zero_store": 0
+    },
+    "self/search": {
+     "n": 210,
+     "median_ratio": 1.0081266872822443,
+     "mean_ratio": 1.0493558956667977,
+     "p10_ratio": 0.9517248918905787,
+     "worst_ratio": 0.6820762186620313,
+     "cand_mean": 346756.6285714286,
+     "base_mean": 330806.10476190475,
+     "extra_zero_store": -5
+    },
+    "self/heldout": {
+     "n": 90,
+     "median_ratio": 1.010446867808374,
+     "mean_ratio": 1.0734665641644656,
+     "p10_ratio": 0.9522560769911336,
+     "worst_ratio": 0.687330480676021,
+     "cand_mean": 371523.44444444444,
+     "base_mean": 344692.85555555555,
+     "extra_zero_store": -3
+    }
+   },
+   "mixed": {
+    "zoo/search": {
+     "n": 210,
+     "median_ratio": 0.9981524346414994,
+     "mean_ratio": 1.032807672215679,
+     "p10_ratio": 0.939893710293106,
+     "worst_ratio": 0.6558193453753978,
+     "cand_mean": 412727.2238095238,
+     "base_mean": 397768.70714285714,
+     "extra_zero_store": 0
+    },
+    "zoo/heldout": {
+     "n": 90,
+     "median_ratio": 1.008262134210971,
+     "mean_ratio": 1.04339738800876,
+     "p10_ratio": 0.9493033281592382,
+     "worst_ratio": 0.8104496850207868,
+     "cand_mean": 435407.01666666666,
+     "base_mean": 416491.5,
+     "extra_zero_store": 0
+    }
+   }
+  },
+  "safe + A1 haircut 0.35": {
+   "spec": {
+    "name": "auction_a1",
+    "params": {
+     "cash_shrink_qty": true,
+     "s2_min_margin": -0.046585569155815076,
+     "s2_frontload": true,
+     "stock_buffer_frac": 0.29971277193888446,
+     "must_win_batch_aware": true,
+     "must_win_spread": true,
+     "must_win_rounds_left": 6,
+     "must_win_cap_frac": 0.5907087906861901,
+     "a1_haircut": 0.35,
+     "a1_wc_cycles": 0.47666851302986446
+    }
+   },
+   "cap": {
+    "zoo/search": {
+     "n": 210,
+     "median_ratio": 1.2816361276442976,
+     "mean_ratio": 1.418919136049034,
+     "p10_ratio": 0.918864467107346,
+     "worst_ratio": 0.6492937812283517,
+     "cand_mean": 443490.42142857146,
+     "base_mean": 357176.8976190476,
+     "extra_zero_store": 0
+    },
+    "zoo/heldout": {
+     "n": 90,
+     "median_ratio": 1.2025649211851808,
+     "mean_ratio": 1.316915245393859,
+     "p10_ratio": 0.9652268728707233,
+     "worst_ratio": 0.5264527664063126,
+     "cand_mean": 447637.9,
+     "base_mean": 374570.6277777778,
+     "extra_zero_store": 0
+    },
+    "self/search": {
+     "n": 210,
+     "median_ratio": 1.4712008700327752,
+     "mean_ratio": 1.9711512657369792,
+     "p10_ratio": 0.8947728132589673,
+     "worst_ratio": 0.39380403537764497,
+     "cand_mean": 330733.0238095238,
+     "base_mean": 233593.10714285713,
+     "extra_zero_store": -7
+    },
+    "self/heldout": {
+     "n": 90,
+     "median_ratio": 1.4299462579220894,
+     "mean_ratio": 3.817152348115832,
+     "p10_ratio": 0.9661556624868075,
+     "worst_ratio": 0.6143293655350148,
+     "cand_mean": 356124.2444444444,
+     "base_mean": 247107.55555555556,
+     "extra_zero_store": -2
+    }
+   },
+   "sniper": {
+    "zoo/search": {
+     "n": 210,
+     "median_ratio": 0.9972901123378202,
+     "mean_ratio": 1.0394954982808335,
+     "p10_ratio": 0.9452027530906728,
+     "worst_ratio": 0.8238334240390236,
+     "cand_mean": 405753.00476190477,
+     "base_mean": 387943.8333333333,
+     "extra_zero_store": 0
+    },
+    "zoo/heldout": {
+     "n": 90,
+     "median_ratio": 1.0050584291800915,
+     "mean_ratio": 1.045641117263316,
+     "p10_ratio": 0.949485386427067,
+     "worst_ratio": 0.7820695467703587,
+     "cand_mean": 442163.7055555555,
+     "base_mean": 418481.6222222222,
+     "extra_zero_store": 0
+    },
+    "self/search": {
+     "n": 210,
+     "median_ratio": 1.0104016860200309,
+     "mean_ratio": 1.0496832223042034,
+     "p10_ratio": 0.9513901921553783,
+     "worst_ratio": 0.6820762186620313,
+     "cand_mean": 347560.3523809524,
+     "base_mean": 330806.10476190475,
+     "extra_zero_store": -5
+    },
+    "self/heldout": {
+     "n": 90,
+     "median_ratio": 1.0086754191111822,
+     "mean_ratio": 1.073474729108853,
+     "p10_ratio": 0.9592158854560126,
+     "worst_ratio": 0.687330480676021,
+     "cand_mean": 371437.5388888889,
+     "base_mean": 344692.85555555555,
+     "extra_zero_store": -3
+    }
+   },
+   "mixed": {
+    "zoo/search": {
+     "n": 210,
+     "median_ratio": 0.9991064981330471,
+     "mean_ratio": 1.0471397302537726,
+     "p10_ratio": 0.9407411312836276,
+     "worst_ratio": 0.6558193453753978,
+     "cand_mean": 420316.00476190477,
+     "base_mean": 397768.70714285714,
+     "extra_zero_store": 0
+    },
+    "zoo/heldout": {
+     "n": 90,
+     "median_ratio": 1.0098629241415127,
+     "mean_ratio": 1.0514853410494227,
+     "p10_ratio": 0.948563666549278,
+     "worst_ratio": 0.8368930161819389,
+     "cand_mean": 437001.15,
+     "base_mean": 416491.5,
+     "extra_zero_store": 0
+    }
+   }
+  },
+  "fully tuned (haircut 0.19, reserve 36k)": {
+   "spec": {
+    "name": "auction_a1",
+    "params": {
+     "a1_haircut": 0.1931735499366078,
+     "a1_wc_cycles": 0.47666851302986446,
+     "s2_min_margin": -0.046585569155815076,
+     "stock_buffer_frac": 0.29971277193888446,
+     "must_win_cap_frac": 0.5907087906861901,
+     "must_win_rounds_left": 6,
+     "reserve_cash": 36474,
+     "cash_shrink_qty": true,
+     "s2_frontload": true,
+     "must_win_spread": true
+    }
+   },
+   "cap": {
+    "zoo/search": {
+     "n": 210,
+     "median_ratio": 1.3737531287594353,
+     "mean_ratio": 1.5216719001295234,
+     "p10_ratio": 0.984900129289186,
+     "worst_ratio": 0.6322428445556092,
+     "cand_mean": 467177.95,
+     "base_mean": 357176.8976190476,
+     "extra_zero_store": 0
+    },
+    "zoo/heldout": {
+     "n": 90,
+     "median_ratio": 1.3217653296716567,
+     "mean_ratio": 1.4382847085763553,
+     "p10_ratio": 0.9545849800529195,
+     "worst_ratio": 0.5189763697973557,
+     "cand_mean": 470635.7055555555,
+     "base_mean": 374570.6277777778,
+     "extra_zero_store": 0
+    },
+    "self/search": {
+     "n": 210,
+     "median_ratio": 1.5024138144164279,
+     "mean_ratio": 2.054018637550851,
+     "p10_ratio": 0.9693988314544522,
+     "worst_ratio": 0.45605122618210725,
+     "cand_mean": 333130.9928571429,
+     "base_mean": 233593.10714285713,
+     "extra_zero_store": -7
+    },
+    "self/heldout": {
+     "n": 90,
+     "median_ratio": 1.4339267172980814,
+     "mean_ratio": 3.8720550454085707,
+     "p10_ratio": 0.9862098298676748,
+     "worst_ratio": 0.6000816524412804,
+     "cand_mean": 348068.56666666665,
+     "base_mean": 247107.55555555556,
+     "extra_zero_store": -2
+    }
+   },
+   "sniper": {
+    "zoo/search": {
+     "n": 210,
+     "median_ratio": 0.9989124167738765,
+     "mean_ratio": 1.0396890145434068,
+     "p10_ratio": 0.9481118199619206,
+     "worst_ratio": 0.8238334240390236,
+     "cand_mean": 403195.7238095238,
+     "base_mean": 387943.8333333333,
+     "extra_zero_store": 0
+    },
+    "zoo/heldout": {
+     "n": 90,
+     "median_ratio": 1.0050584291800915,
+     "mean_ratio": 1.046776360273137,
+     "p10_ratio": 0.949485386427067,
+     "worst_ratio": 0.7949351361227845,
+     "cand_mean": 445470.5333333333,
+     "base_mean": 418481.6222222222,
+     "extra_zero_store": 0
+    },
+    "self/search": {
+     "n": 210,
+     "median_ratio": 1.0104016860200309,
+     "mean_ratio": 1.0501279568574133,
+     "p10_ratio": 0.9513901921553783,
+     "worst_ratio": 0.6820762186620313,
+     "cand_mean": 347727.60476190475,
+     "base_mean": 330806.10476190475,
+     "extra_zero_store": -5
+    },
+    "self/heldout": {
+     "n": 90,
+     "median_ratio": 1.0086754191111822,
+     "mean_ratio": 1.0621259866050317,
+     "p10_ratio": 0.9592158854560126,
+     "worst_ratio": 0.687330480676021,
+     "cand_mean": 367178.97777777776,
+     "base_mean": 344692.85555555555,
+     "extra_zero_store": -3
+    }
+   },
+   "mixed": {
+    "zoo/search": {
+     "n": 210,
+     "median_ratio": 0.9990014339662427,
+     "mean_ratio": 1.044717114108306,
+     "p10_ratio": 0.9431990753089713,
+     "worst_ratio": 0.6558193453753978,
+     "cand_mean": 417015.49047619046,
+     "base_mean": 397768.70714285714,
+     "extra_zero_store": 0
+    },
+    "zoo/heldout": {
+     "n": 90,
+     "median_ratio": 1.0119950510235776,
+     "mean_ratio": 1.0520767777280302,
+     "p10_ratio": 0.9493033281592382,
+     "worst_ratio": 0.8368930161819389,
+     "cand_mean": 439047.06111111114,
+     "base_mean": 416491.5,
+     "extra_zero_store": 0
+    }
+   }
+  }
+ }
+}

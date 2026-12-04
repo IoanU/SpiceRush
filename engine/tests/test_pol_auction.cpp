@@ -114,3 +114,15 @@ TEST_CASE("must_win_spread: in the final ZONE_PARALLEL batch with no store, bid 
   CHECK(n_one == 1);
   CHECK(n_all == 4);
 }
+
+TEST_CASE("sniper wrapper: interested -> small random bid, uninterested -> 0, play unchanged") {
+  const MapSpec m = zmap();
+  auto w = make_policy("sniper", R"({"inner": "baseline", "max_bid": 8})");
+  w->reset(3, 0);
+  for (int k = 0; k < 20; ++k) {
+    const int64_t b = w->bid_cap(aobs(m, 0, 0, 10));
+    CHECK(b >= 1);
+    CHECK(b <= 8);
+  }
+  CHECK(w->bid_cap(aobs(m, 0, 2, 10)) == 0);  // store limit: inner says 0
+}

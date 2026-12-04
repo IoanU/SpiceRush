@@ -7,6 +7,7 @@
 #include "control_rst.hpp"
 #include "pricing_mpc.hpp"
 #include "record.hpp"
+#include "sniper_wrap.hpp"
 #include "zoo.hpp"
 
 namespace spice {
@@ -31,11 +32,12 @@ std::unique_ptr<Policy> make_policy(const std::string& name, const std::string& 
   if (name == "pricing_p2") return make_pricing_p2(params_json);
   if (name == "pricing_p3") return make_pricing_p3(params_json);
   if (name == "record") return make_record_policy(params_json);
+  if (name == "sniper") return make_sniper_wrap(params_json);
   if (auto z = make_zoo_policy(name, params_json)) return z;
   throw std::invalid_argument("unknown policy: " + name);
 }
 std::vector<std::string> policy_names() {
-  std::vector<std::string> v{"fixed", "baseline", "record", "auction_a1", "pricing_p2", "pricing_p3"};
+  std::vector<std::string> v{"fixed", "baseline", "record", "auction_a1", "pricing_p2", "pricing_p3", "sniper"};
   for (auto& z : zoo_policy_names()) v.push_back(z);
   return v;
 }

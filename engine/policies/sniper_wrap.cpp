@@ -1,0 +1,49 @@
+// "sniper" wrapper — emulates the live last-second sniping regime inside the sim's cap auction
+// (sim/live gap, docs/results/M7/live_check.json). Live, every bot bids only `visible high +
+// increment` just before the deadline, so sniper-vs-sniper rounds clear at ~2 and the winner is
+// whoever's bid lands first. Here: a team that wants the store (inner cap > 0) bids a small random
+// amount in [1, max_bid]; the engine's "winner pays second + 1" then yields ~2..max_bid, and the
+// winner is random among the interested teams. Approximation: no early/visible bidders.
+// Params: {"inner": name, "inner_params": {...}, "max_bid": 8}
+#include <memory>
+#include <random>
+#include <string>
+
+#include "json.hpp"
+#include "registry.hpp"
+#include "sniper_wrap.hpp"
+
+namespace spice {
+namespace {
+class SniperWrap final : public Policy {
+ public:
+  explicit SniperWrap(const std::string& params_json) {
+    const auto p = nlohmann::json::parse(params_json.empty() ? "{}" : params_json);
+    inner_ = make_policy(p.at("inner").get<std::string>(), p.value("inner_params", nlohmann::json::object()).dump());
+    max_bid_ = p.value("max_bid", 8);
+  }
+  const char* name() const override { return "sniper"; }
+  void reset(uint64_t seed, int team) override {
+    inner_->reset(seed, team);
+    rng_.seed(seed * 0xD1B54A32D192ED03ULL + static_cast<uint64_t>(team) + 11);
+  }
+  int64_t bid_cap(const AuctionObs& o) override {
+    const int64_t cap = inner_->bid_cap(o);
+    if (cap <= 0) return 0;
+    std::uniform_int_distribution<int64_t> d(1, std::max<int64_t>(1, std::min<int64_t>(cap, max_bid_)));
+    return d(rng_);
+  }
+  void on_tick(const TickObs& o, TickAction& out) override { inner_->on_tick(o, out); }
+  void explain(std::vector<std::pair<std::string, double>>& out) const override { inner_->explain(out); }
+
+ private:
+  std::unique_ptr<Policy> inner_;
+  int64_t max_bid_ = 8;
+  std::mt19937_64 rng_;
+};
+}  // namespace
+
+std::unique_ptr<Policy> make_sniper_wrap(const std::string& params_json) {
+  return std::make_unique<SniperWrap>(params_json);
+}
+}  // namespace spice
