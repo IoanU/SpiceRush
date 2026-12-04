@@ -1,0 +1,6 @@
+{"setup": "local Java server, Default map, 4 teams (2 tuned cpp:auction_a1 + 2 py:baseline), 50 ticks, seats swapped across 2 games",
+ "scores": {"game1": {"cpp": [297954, 267415], "py": [301565, 278025]}, "game2": {"cpp": [335832, 283966], "py": [343512, 227534]}},
+ "means": {"cpp_tuned": 296292, "py_baseline": 287659, "ratio": 1.030},
+ "auction_paid_per_team_for_2_stores": "3-6 credits (balance at tick 1 = 99994..99997) for every team",
+ "sim_same_setup_300_seeds": {"ratio": 1.533, "avg_price_per_store": {"tuned": 14337, "baseline": 40235}},
+ "finding": "sim/live auction gap: the sim's cap model (winner pays 2nd cap + 1) assumes rivals bid up to their caps; live last-second snipers bid only high+increment, so uncontested or sniper-vs-sniper rounds clear at ~2. The tuned 'bid much less' gain is real only against rivals that bid early/high (proxy-like) and under scarcity; the non-auction parts (rescue, S2, stock buffer) did not regress live (+3%)."}
