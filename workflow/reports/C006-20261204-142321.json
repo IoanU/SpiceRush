@@ -1,0 +1,171 @@
+{
+  "candidate": "cpp:fixed",
+  "champion": "py@origin/main:baseline:{\"hold_price_until_stock\":true}",
+  "zoo": [],
+  "games_per_scenario": 4,
+  "gain": -0.7048895950361712,
+  "decision": "REJECT",
+  "reasons": [
+    "worst score 99993 < 90% of champion worst 220333",
+    "scenario default-50: median ratio 0.343",
+    "scenario hidden-70: median ratio 0.296",
+    "scenario parallel-60: median ratio 0.246",
+    "mean median gain -70.49%"
+  ],
+  "scenarios": {
+    "default-50": {
+      "cand": [
+        99998,
+        99998,
+        99998,
+        99998,
+        99998,
+        99998,
+        99998,
+        99998,
+        99998,
+        99998,
+        99998,
+        99998,
+        99998,
+        99998,
+        99998,
+        99998
+      ],
+      "champ": [
+        326722,
+        280776,
+        232970,
+        227018,
+        374794,
+        296279,
+        261050,
+        226000,
+        326703,
+        325865,
+        301862,
+        285421,
+        309684,
+        300627,
+        286984,
+        220333
+      ],
+      "cand_zero": 0,
+      "champ_zero": 0,
+      "cand_err": 0,
+      "champ_err": 0,
+      "runs": [
+        "C:\\Users\\ioan\\Documents\\Codex\\SpiceRush\\runs\\20261204-140639-C006-default-50-g0",
+        "C:\\Users\\ioan\\Documents\\Codex\\SpiceRush\\runs\\20261204-140808-C006-default-50-g1",
+        "C:\\Users\\ioan\\Documents\\Codex\\SpiceRush\\runs\\20261204-140937-C006-default-50-g2",
+        "C:\\Users\\ioan\\Documents\\Codex\\SpiceRush\\runs\\20261204-141104-C006-default-50-g3"
+      ],
+      "ratio": 0.342891628647797
+    },
+    "hidden-70": {
+      "cand": [
+        99998,
+        99998,
+        99998,
+        99995,
+        99998,
+        99998,
+        99998,
+        99998,
+        99998,
+        99998,
+        99998,
+        99998,
+        99998,
+        99998,
+        99998,
+        99998
+      ],
+      "champ": [
+        400008,
+        356891,
+        325468,
+        274730,
+        441105,
+        345112,
+        300509,
+        255586,
+        402953,
+        388877,
+        283512,
+        271070,
+        461702,
+        371671,
+        330430,
+        237360
+      ],
+      "cand_zero": 0,
+      "champ_zero": 0,
+      "cand_err": 0,
+      "champ_err": 0,
+      "runs": [
+        "C:\\Users\\ioan\\Documents\\Codex\\SpiceRush\\runs\\20261204-141231-C006-hidden-70-g0",
+        "C:\\Users\\ioan\\Documents\\Codex\\SpiceRush\\runs\\20261204-141408-C006-hidden-70-g1",
+        "C:\\Users\\ioan\\Documents\\Codex\\SpiceRush\\runs\\20261204-141545-C006-hidden-70-g2",
+        "C:\\Users\\ioan\\Documents\\Codex\\SpiceRush\\runs\\20261204-141723-C006-hidden-70-g3"
+      ],
+      "ratio": 0.29605265105648504
+    },
+    "parallel-60": {
+      "cand": [
+        99999,
+        99997,
+        99995,
+        99993,
+        99999,
+        99997,
+        99997,
+        99996,
+        99999,
+        99999,
+        99998,
+        99995,
+        99998,
+        99997,
+        99997,
+        99994
+      ],
+      "champ": [
+        499047,
+        476785,
+        395231,
+        391553,
+        556834,
+        418826,
+        328415,
+        327072,
+        492588,
+        446699,
+        403452,
+        332415,
+        564634,
+        408255,
+        389787,
+        301311
+      ],
+      "cand_zero": 0,
+      "champ_zero": 0,
+      "cand_err": 0,
+      "champ_err": 0,
+      "runs": [
+        "C:\\Users\\ioan\\Documents\\Codex\\SpiceRush\\runs\\20261204-141900-C006-parallel-60-g0",
+        "C:\\Users\\ioan\\Documents\\Codex\\SpiceRush\\runs\\20261204-142006-C006-parallel-60-g1",
+        "C:\\Users\\ioan\\Documents\\Codex\\SpiceRush\\runs\\20261204-142111-C006-parallel-60-g2",
+        "C:\\Users\\ioan\\Documents\\Codex\\SpiceRush\\runs\\20261204-142216-C006-parallel-60-g3"
+      ],
+      "ratio": 0.24638693518720425
+    }
+  },
+  "rule": {
+    "MIN_GAIN": 0.02,
+    "MAX_SCENARIO_REGRESSION": 0.03,
+    "MAX_WORST_DROP": 0.1
+  },
+  "candidate_sha": "working-tree",
+  "champion_sha": "7af90267ea317f7f9208db635b689becf3bd9eb6"
+}

@@ -1,0 +1,4 @@
+scenario,cpp_fixed_median,python_champion_median
+default-50,99998.0,291631.5
+hidden-70,99998.0,337771.0
+parallel-60,99997.0,405853.5
