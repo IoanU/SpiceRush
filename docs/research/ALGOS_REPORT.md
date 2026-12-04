@@ -109,6 +109,23 @@ Confirmed on 300 fresh seeds (≥ 5000). What the loop learned: **bid much less*
 Caveat: the sim auction is a cap model (winner pays second cap + 1); the live sniping dynamics and
 real opponents must confirm it (real-server referee).
 
+## M4 — GBDT surrogates (LightGBM default, XGBoost cross-check)
+
+6 000 engine games (generated maps 4–12 players + Default map, sampled hidden settings, random lineups of
+our policies and the zoo); split by map seed (30 % held out). Features = what a bot sees at decision time.
+
+| Target | Held-out R² | Note |
+|---|---|---|
+| store profit, observable features | 0.03 (strong owners) / 0.045 (all) | XGBoost agrees (R² between models 0.78) |
+| + game length | 0.59 | game length is the dominant unknown at auction time |
+| + all hidden settings (oracle) | 0.75 | the rest is competition + luck |
+| **profit per tick**, observable | **0.25**, well calibrated | → A3 = this × the bot's planned T |
+| clearing-price quantiles q10/q50/q90 | coverage 0.12 / 0.50 / 0.86 | → P(win \| bid) |
+| next-tick sales, LightGBM | 0.94 | the exact formula with learned dpc/k: 0.99999 → keep the formula |
+
+Top profit features: total population, supply per population, population per store, average supplier
+price, auction order, zone population.
+
 ## Open follow-ups
 
 * Learn the rating price-sensitivity online (makes P2 useful if the organizers raise it).
