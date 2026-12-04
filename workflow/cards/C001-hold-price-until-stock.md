@@ -1,12 +1,12 @@
 ---
 id: C001
 title: Post an unsellable price until stock exists
-status: evaluating
+status: accepted
 owner: evaluator@DESKTOP-CVQ4G9C
 branch: exp/C001
 params: {"hold_price_until_stock": true}
 priority: 1
-updated: 2026-12-04T10:23Z
+updated: 2026-12-04T10:40Z
 ---
 ## Hypothesis
 The fulfilment penalty is measured against *willing* demand (GAME_MANUAL "How Ratings Work").
@@ -36,3 +36,4 @@ Built on exp/C001: `BaselineParams.hold_price_until_stock` + `BaselineStrategy.e
 - 2026-12-04T10:20Z engineer@DESKTOP-CVQ4G9C: building — claimed
 - 2026-12-04T10:22Z engineer@DESKTOP-CVQ4G9C: built — branch exp/C001 pushed, tests + smoke green
 - 2026-12-04T10:23Z evaluator@DESKTOP-CVQ4G9C: evaluating — claimed
+- 2026-12-04T10:40Z evaluator@DESKTOP-CVQ4G9C: accepted — ACCEPT +4.90% (3/3 scenarios up, 0 errors, 0 zero-store); merged

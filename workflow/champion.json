@@ -1,9 +1,21 @@
 {
   "ref": "origin/main",
   "strategy": "baseline",
-  "params": {},
+  "params": {
+    "hold_price_until_stock": true
+  },
   "zoo": [],
   "history": [
-    {"date": "2026-12-04", "card": null, "note": "initial champion: BaselineStrategy defaults (ref origin/main: always the latest merged code; accepted behaviour is switched on through params)"}
+    {
+      "date": "2026-12-04",
+      "card": null,
+      "note": "initial champion: BaselineStrategy defaults (ref origin/main: always the latest merged code; accepted behaviour is switched on through params)"
+    },
+    {
+      "date": "2026-12-04",
+      "card": "C001",
+      "gain": "+4.90%",
+      "report": "workflow/reports/C001-20261204-124024.md"
+    }
   ]
 }
