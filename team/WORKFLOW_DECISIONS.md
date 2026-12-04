@@ -42,7 +42,7 @@ here when they shape the workflow.
 ## 6. Simulations
 - [x] 6.1 Volume: first 5k games (quick signal to MATEI), then **100k+**, more if throughput allows. **(R)**
 - [x] 6.2 Maps: Las Vegas generator from the organizers' `generation.json` (always valid, rejection sampling), 6–20 players. **(R)**
-- [x] 6.3 Hidden settings sampled (Monte Carlo) from wide priors: demand/customer 1.0–2.2, k 2–4, cancel penalty 10–50%, 30–200 ticks, cap 1–3 stores, both auction types. **(R)**
+- [x] 6.3 Hidden settings sampled (Monte Carlo) from wide priors: demand/customer 1.0–2.2, k 2–4, cancel penalty 10–50%, 30–600 ticks (300–600 added 2026-12-04, organizers ≈500), cap 1–3 stores, both auction types. **(R)**
 - [x] 6.4 Rivals: a zoo (aggressive/passive bidder, undercutter, premium pricer, Go-like, random), not only self-play. **(R)**
 - [x] 6.5 Common random numbers: compared versions always play the same map, settings and seats. **(R)**
 - [x] 6.6 Split: 70% search maps / 30% held-out maps, by map seed. **(R)**

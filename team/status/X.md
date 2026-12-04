@@ -63,3 +63,10 @@ Format: `HH:MM — done / next / SIGNAL ... / CLAIM B<n> / DONE B<n> <commit>`
 20:08 — DONE X6 277c826 (candidates reach the referee as cpp@ specs from champion.runtime; batch runner takes any registered policy + params, labelled seats; combos A/C/A+ went through it)
 20:08 — START X5 fork running: replay a real-server match in the engine from flight records, per-tick diff
 20:08 — PROGRESS X9 60 ALGO_DECISIONS §5: X3 throughput + generator/MC rows; parity row waits for X5
+20:11 — DONE B10 bots/learn/gates.py (+tests/test_gates.py): paired per-game ratio, bootstrap 95% CI of the median, sign test, p10 vs base, zero-store check; gate = CI low > 1 AND median >= +1.5% AND p10 drop <= 0.01 AND no more zero-store
+20:11 — NOTE B10 on data/x3/aplus-5k (5,000 paired games): A+ vs A median x1.136, 95% CI [1.127, 1.145], wins 71.7% of games, sign p ~1e-207, p10 vs baseline 0.864 vs 0.785, 0 zero-store -> ACCEPT (sim). A vs baseline x1.057 [1.049, 1.069]
+20:11 — DONE B3 98bc181 (Ioan: arena/maps.py, final20-s1..s4.zip in the organizers' upload format, used by every referee game)
+20:11 — DONE B8 docs/research/SOURCES.md + IDEAS_DOSSIER.md + FINDINGS_RESEARCH.md (competition situations -> predictions -> tests)
+20:11 — DONE B5 68f4854 benchmark only (X3: 2.9 -> 33.8 final-like games/s, 1 -> 20 threads); hot-loop profiling skipped: 100k final-like games ~1 h is not a bottleneck
+20:11 — NOTE B2 = X5 (fork running)
+20:11 — NOTE audit: no hardcoded team/store/supplier/zone names in the live paths (C++ bot, policies, Python bot): roster from lobby/leaderboard, entities by server id, maxStoresPerTeam from auction settings (fallback 2); generator re-check after R3: 0 rejected in 12,000 maps (2-40 players); FINDINGS_RESEARCH corrected vs hypotheses.jsonl (discount gain per seed block +23 / +8.4 / +13.3 %, premium pricing -11 / -33 % vs A; unsupported '30-45 ms sniper' claim removed)

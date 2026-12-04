@@ -10,7 +10,7 @@ in PLAN.md / priors, but the organizers said "don't rely on it" for tick count a
 | 3 | **3 final rounds, 3 different maps** | firm | no map memorization; generalization across generated maps (X4) is the right test bed | held-out generated maps in every evaluation |
 | 4 | Players **cannot see rivals' prices** (`publicStoreVisibility=false` for players); only ratings | firm | strategies must not read rival prices. Checked: pricing MPC infers the zone average from our own rating change; no policy peeks | none (verified) |
 | 5 | **Exactly 40 outposts**, **max 2 per team** | firm | ≤ 20 teams can own 2 each; with fewer teams stores stay unsold → cheap stores late in the sequence | sim: 39–42-store maps (`generate_map(seed, 13–14)`), `max_stores_per_team = 2` |
-| 6 | Playing phase ≈ **500 ticks** | "around, don't rely on it" | max contract duration = 10 % of T ≈ 50; our tick-1 cap probe gives T ± 10 at tick 1. Our prior range (30–200) never sampled 500 | add 300/500 to the length prior (MATEI owns tuning) |
+| 6 | Playing phase ≈ **500 ticks** | "around, don't rely on it" | max contract duration = 10 % of T ≈ 50; our tick-1 cap probe gives T ± 10 at tick 1. Our prior range (30–200) never sampled 500 | ✅ done: prior now 30–600 incl. 300/400/500/500/600 (X4, 252a04a) |
 | 7 | Auction round ≈ **10 s**, one outpost at a time, 500 ms between bid attempts | "maybe" | 40 rounds ≈ 7 min of auction; sniper timing matters (≤ 19 attempts per round) | none |
 
 ## Experiment: should we raise the game-length guess used for bidding to 500? — No
