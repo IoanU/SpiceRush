@@ -56,7 +56,16 @@ in `graphify-out/` (`graphify query "…"`), rebuilt by local git hooks.
    More evidence if wanted: re-run the referee with `--games 8` (noise ±11 % at 4 games) — server
    `PORT=8081 bash scripts/run-server.sh`, scenarios incl. scarce in `docs/results/referee/scenarios_with_scarce.json`.
 2. **C++ "silent death at tick 1"** (Ioan's league-baseline report, Windows evaluator, `cpp@<ref>`
-   snapshot build). Not reproduced on Linux (3 direct games + 32 C++ seat-games in the referee). With Ioan's `runs/*` logs: find whether it is the snapshot build,
+   snapshot build). Not reproduced on Linux (3 direct games + 32 C++ seat-games in the referee). Ioan (18:40,
+   `team/status/IOAN_REGELE.md`): it is a CRASH (socket closed ~1 s after tick 1, no exception text), 4/72
+   seats in `cpp@<sha>` snapshot binaries on Windows, 0/48 in engine/build incl. a -D_GLIBCXX_ASSERTIONS build;
+   `arena.match` now records exit codes (0xC0000005 = access violation). Hypotheses to test, in order:
+   (a) data race in X's runtime — the sniper thread still reading the MapSpec/obs while the main thread
+   rebuilds it in place at the AUCTION→PLAYING switch (timing-dependent, fits Windows-only + snapshot-only);
+   run spicebot_cpp under ThreadSanitizer on Linux (`-fsanitize=thread`) through a 70-tick hidden-70 match;
+   (b) a policy reading obs vectors out of bounds when the runtime's store_owner/store_rating/supplier_used
+   are shorter than the map (add size guards in `engine/policies/**` + doctest); (c) snapshot build flags.
+   The runtime is X's (`engine/bot/**`): post `SIGNAL NEED fix …` with the TSan trace; fix (b) yourself. With Ioan's `runs/*` logs: find whether it is the snapshot build,
    the runtime (X's `engine/bot/**` → `SIGNAL NEED fix …`) or a policy exception (then fix in
    `engine/policies/**` + a regression doctest). Blocks any C++ combo from becoming champion.
 3. ~~**Game length during the auction**~~ — DONE 2026-12-04: not readable by players; knowing it does not help
