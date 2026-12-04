@@ -28,7 +28,8 @@ import time
 from pathlib import Path
 
 from arena import opponents
-from arena.admin import LOCAL_TEAM_KEYS
+from arena.admin import LOCAL_TEAM_NAMES
+from arena.maps import map_path
 from arena.board import find
 from arena.match import REPO, resolve_ref, run_match
 from spicebot.paths import longpath
@@ -70,21 +71,28 @@ def evaluate(cand: str, champ: str, zoo: list[str], scenarios: list[dict], games
         rec["panel_stats"] = {}
         rec["starting_balance"] = int(sc.get("game", {}).get("startingBalance", START_BALANCE))
         for g in range(games):
-            panel = opponents.field(research, elite, zoo, g, live_zoo) if research else list(zoo)
+            n_seats = int(sc.get("teams", 8))  # competition day: 20 teams on a 40-store map
+            maps = sc.get("maps") or []
+            map_zip = map_path(maps[g % len(maps)]) if maps else None
+            panel = (opponents.field(research, elite, zoo, g, live_zoo, seats=n_seats) if research
+                     else list(zoo))
             # Track roles through rotation: the same spec can legitimately occupy
             # champion, candidate and historical seats in the same game.
-            slots = [("cand", cand), ("champ", champ)] * ((8 - len(panel)) // 2)
+            pairs = max(1, (n_seats - len(panel)) // 2)
+            slots = [("cand", cand), ("champ", champ)] * pairs
             slots.extend((f"opponent:{spec}", spec) for spec in panel)
-            if len(slots) < 8 and panel:
-                slots.append((f"opponent:{panel[g % len(panel)]}", panel[g % len(panel)]))
-            # In four standard games both candidate seats together visit all eight teams.
-            k = (0, 1, 4, 5, 2, 3, 6, 7)[g % 8]
+            while len(slots) < n_seats and panel:
+                spec = panel[(g + len(slots)) % len(panel)]
+                slots.append((f"opponent:{spec}", spec))
+            # 8 seats: in four games both candidate seats together visit all eight teams.
+            k = (0, 1, 4, 5, 2, 3, 6, 7)[g % 8] if n_seats == 8 else (g * 2 * pairs) % n_seats
             slots = slots[k:] + slots[:k]
-            teams = dict(zip(LOCAL_TEAM_KEYS, slots))
+            teams = dict(zip(LOCAL_TEAM_NAMES, slots))
             s = run_match([spec for _, spec in slots], server=server, ticks=sc["ticks"],
                           tick_ms=sc.get("tick_ms", 500), round_s=sc.get("round_s", 2),
                           auction_strategy=sc.get("auction_strategy", "SEQUENTIAL"),
-                          game_overrides=sc.get("game", {}), label=f"{label}-{sc['name']}-g{g}", quiet=True)
+                          game_overrides=sc.get("game", {}), label=f"{label}-{sc['name']}-g{g}", quiet=True,
+                          map_zip=map_zip)
             if s["status"] != "FINISHED" or sorted(r["team"] for r in s["standings"]) != sorted(teams):
                 raise RuntimeError(f"Incomplete standings: {s['out']}")
             rec["runs"].append(s["out"])
@@ -200,7 +208,7 @@ def report_md(res: dict, label: str) -> str:
         lines += ["Research rotation: " + ", ".join(f"`{bot}`" for bot in panel["research"]),
                   "", "Defending elite: " + ", ".join(f"`{bot}`" for bot in panel["elite"]), ""]
         if panel.get("zoo"):
-            lines += ["C++ zoo rotation (one seat per game): " + ", ".join(f"`{bot}`" for bot in panel["zoo"]), ""]
+            lines += ["C++ zoo bots (20 seats: all play every game; 8 seats: one rotating seat): " + ", ".join(f"`{bot}`" for bot in panel["zoo"]), ""]
     if update := res.get("opponent_update"):
         lines += ["| Eligible opponent | Mean scenario score ratio |", "|---|---:|"]
         for spec, score in sorted(update["scores"].items(), key=lambda item: -item[1]):

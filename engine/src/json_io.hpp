@@ -31,7 +31,7 @@ inline MapSpec map_from_json(const json& j) {
     throw std::invalid_argument("unknown map name: " + j.get<std::string>());
   }
   if (j.contains("generate"))  // {"generate": seed, "players": n} -> Las Vegas generator (X4)
-    return generate_map(j.at("generate").get<uint64_t>(), j.value("players", 8));
+    return generate_map(j.at("generate").get<uint64_t>(), j.value("players", 8), j.value("stores_per_player", 3));
   MapSpec m;
   m.seed = j.value("seed", uint64_t{0});
   for (const auto& z : j.at("zones")) m.zones.push_back({z.at("id").get<int>(), z.at("population").get<int>()});

@@ -40,7 +40,7 @@ def one_game(g: int, tmp: str) -> list[dict]:
                                    "cancel_penalty_pct", "initial_rating")}
     settings["auction"] = "ZONE_PARALLEL" if st["zone_parallel"] else "SEQUENTIAL"
     m = engine.eval_kernel({"op": "default_map"}) if g % 5 == 0 else engine.eval_kernel(
-        {"op": "generate_map", "seed": 50000 + g, "players": n})
+        {"op": "generate_map", "seed": 50000 + g, "players": n, "stores_per_player": 2})
     lineup = [rng.choice(POOL) for _ in range(n)]
     probes = rng.sample(range(n), 2)
     paths = {}

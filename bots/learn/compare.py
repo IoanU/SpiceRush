@@ -59,7 +59,7 @@ def _settings(g: int) -> dict:
 
 
 def _map(g: int, players: int):
-    return "default" if g % 4 == 0 else engine.eval_kernel({"op": "generate_map", "seed": g, "players": players})
+    return "default" if g % 4 == 0 else engine.eval_kernel({"op": "generate_map", "seed": g, "players": players, "stores_per_player": 2})
 
 
 TRUE_VALUE = "TRUE"  # param value replaced per game by the true hidden setting (e.g. playing_ticks: "TRUE")

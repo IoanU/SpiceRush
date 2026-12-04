@@ -75,7 +75,7 @@ def one_game(g: int, trace: bool) -> tuple[list[dict], list[dict]]:
                                    "cancel_penalty_pct", "initial_rating")}
     settings["auction"] = "ZONE_PARALLEL" if st["zone_parallel"] else "SEQUENTIAL"
     m = engine.eval_kernel({"op": "default_map"}) if g % 5 == 0 else engine.eval_kernel(
-        {"op": "generate_map", "seed": g, "players": n})
+        {"op": "generate_map", "seed": g, "players": n, "stores_per_player": 2})
     lineup = [rng.choice(POOL) for _ in range(n)]
     r = engine.run_one({"map": m, "settings": settings, "policies": lineup, "seed": g, "trace": trace})
     feats = store_features(m, settings, n)

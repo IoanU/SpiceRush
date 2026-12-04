@@ -78,11 +78,16 @@ def zoo(workflow: Path = WORKFLOW) -> list[str]:
     return [pinned(f"cpp@{config['zoo_ref']}:{name}") for name in config.get("zoo", [])]
 
 
-def field(research, elite, extras, game, live_zoo=()):
-    # Rotating seats: two research bots, or one research bot + one C++ zoo bot when a zoo is
+def field(research, elite, extras, game, live_zoo=(), seats=8):
+    # A game with room for everyone (competition day: 20 seats) plays the whole field: every research
+    # bot, every C++ zoo bot, the two elite and the extras, leaving >= 4 seats for candidate + champion.
+    # With 8 seats: two rotating research bots, or one research bot + one C++ zoo bot when a zoo is
     # configured. Two elite seats defend their positions.
     elite_ids = {identity(spec) for spec in elite}
     rotation = [spec for spec in research if identity(spec) not in elite_ids]
+    everyone = rotation + list(live_zoo) + list(elite) + list(extras)
+    if seats - len(everyone) >= 4:
+        return everyone
     if live_zoo:
         panel = [rotation[game % len(rotation)], live_zoo[game % len(live_zoo)]] + list(elite)
     else:

@@ -31,7 +31,7 @@ def game_config(g: int, lineup: list[str], default_map_every: int = 4) -> tuple[
                                    "cancel_penalty_pct", "initial_rating")}
     settings["auction"] = "ZONE_PARALLEL" if st["zone_parallel"] else "SEQUENTIAL"
     m = "default" if g % default_map_every == 0 else engine.eval_kernel(
-        {"op": "generate_map", "seed": g, "players": len(seats)})
+        {"op": "generate_map", "seed": g, "players": len(seats), "stores_per_player": 2})
     return {"map": m, "settings": settings, "policies": seats, "seed": g}, seats
 
 
