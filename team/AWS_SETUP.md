@@ -152,3 +152,16 @@ the budget alarm on. In Learner Lab, press **End Lab** when done.
   `0.0.0.0/0`.
 - Learner Lab credentials are temporary: export them only in the shell, and never commit them.
 - The competition API key never goes to AWS (the live bot runs locally).
+
+## 6. Ready-made scripts (X, 2026-12-04) — `deploy/aws/`
+
+Needs only `deploy/aws/server.env` (git-ignored): `HOST=ubuntu@<ip>` and `KEY=<path to .pem>`.
+
+```bash
+bash deploy/aws/setup.sh                      # once: g++, cmake, tmux
+bash deploy/aws/push.sh                       # git-tracked engine/ -> instance, Release build of spicesim
+bash deploy/aws/run.sh cfg.json final-1m      # spicesim batch in tmux (resumable shards, all cores)
+bash deploy/aws/pull.sh final-1m              # shards + manifest -> data/aws/final-1m (bots/sim/load.py)
+```
+Batch config format: `engine/src/batch.hpp` (example: `bots/viz/figures_x3.py final_like`). Shards are
+deterministic per game number, so a run killed mid-way resumes with the same command.
