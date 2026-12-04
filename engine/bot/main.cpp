@@ -1,6 +1,7 @@
 // spicebot_cpp — the C++ live bot (ADR-1). Decisions come only from spice::make_policy().
 //   spicebot_cpp --api-key KEY [--server http://127.0.0.1:8080] [--policy fixed] [--params '{}']
 //                [--log-dir DIR] [--playing-ticks N] [--display-name NAME] [--seed S]
+#include <cstdint>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -29,7 +30,36 @@ void usage() {
 }
 }  // namespace
 
+// Crash forensics (C++ tick-1 death, team/status/IOAN_REGELE.md): print the exception code and the
+// faulting address relative to the exe base, so `addr2line -f -e spicebot_cpp.exe 0x<rva+base>` names it.
+#ifdef _WIN32
+static LONG WINAPI spice_crash_filter(EXCEPTION_POINTERS* ep) {
+  HMODULE base = GetModuleHandleA(nullptr);
+  auto addr = reinterpret_cast<uintptr_t>(ep->ExceptionRecord->ExceptionAddress);
+  std::fprintf(stderr, "[crash] code=0x%08lx addr=0x%llx rva=0x%llx thread=%lu\n",
+               static_cast<unsigned long>(ep->ExceptionRecord->ExceptionCode), static_cast<unsigned long long>(addr),
+               static_cast<unsigned long long>(addr - reinterpret_cast<uintptr_t>(base)),
+               static_cast<unsigned long>(GetCurrentThreadId()));
+  std::fflush(stderr);
+  return EXCEPTION_CONTINUE_SEARCH;
+}
+#else
+#include <csignal>
+static void spice_crash_signal(int sig) {
+  std::fprintf(stderr, "[crash] signal=%d\n", sig);
+  std::fflush(stderr);
+  std::signal(sig, SIG_DFL);
+  std::raise(sig);
+}
+#endif
+
 int main(int argc, char** argv) {
+#ifdef _WIN32
+  SetUnhandledExceptionFilter(spice_crash_filter);
+#else
+  std::signal(SIGSEGV, spice_crash_signal);
+  std::signal(SIGABRT, spice_crash_signal);
+#endif
   spicebot::RuntimeConfig cfg;
   std::string log_dir;
   for (int i = 1; i < argc; ++i) {

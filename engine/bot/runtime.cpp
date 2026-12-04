@@ -210,14 +210,20 @@ void Runtime::start_playing() {
   if (playing_started_) return;
   playing_started_ = true;
   s_.phase = "PLAYING";
+  // breadcrumbs: the tick-1 crash happens somewhere in here (records are flushed per line)
+  rec_.note("stage", {{"s", "playing:stop_sniper"}});
   if (sniper_) {
     sniper_->stop();
     sniper_.reset();
   }
   try {
+    rec_.note("stage", {{"s", "playing:state"}});
     s_.apply_game_state(client_.state());
+    rec_.note("stage", {{"s", "playing:suppliers"}});
     s_.apply_suppliers(client_.suppliers());
+    rec_.note("stage", {{"s", "playing:me"}});
     s_.balance = get_i64(client_.me(), "balance", s_.balance);
+    rec_.note("stage", {{"s", "playing:probe"}});
   } catch (const std::exception& e) {
     warn(std::string("sync at PLAYING start failed: ") + e.what());
   }
