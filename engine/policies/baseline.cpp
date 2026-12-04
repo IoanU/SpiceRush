@@ -48,6 +48,7 @@ BaselineParams BaselineParams::from_json(const std::string& params_json) {
     set("price_discount", p.price_discount);
     set("price_discount_long", p.price_discount_long);
     set("discount_off_last", p.discount_off_last);
+    set("price_discount_long_frac", p.price_discount_long_frac);
     set("long_game_ticks", p.long_game_ticks);
     set("use_cancel_trick", p.use_cancel_trick);
     set("min_order_qty", p.min_order_qty);
@@ -310,8 +311,10 @@ int BaselinePolicy::choose_price(const std::vector<int64_t>& pools, int64_t stoc
       best_val = val;
     }
   }
-  int disc = (p_.price_discount_long >= 0 && horizon_.plan_T() >= p_.long_game_ticks)
-                 ? p_.price_discount_long : p_.price_discount;
+  const bool long_game = horizon_.plan_T() >= p_.long_game_ticks;
+  int disc = (p_.price_discount_long >= 0 && long_game) ? p_.price_discount_long : p_.price_discount;
+  if (p_.price_discount_long_frac > 0 && long_game)
+    disc = static_cast<int>(std::lround(p_.price_discount_long_frac * best));
   if (p_.discount_off_last > 0 && cur_tick_ > horizon_.plan_T() - p_.discount_off_last) disc = 0;
   return std::max(1, best - disc);
 }

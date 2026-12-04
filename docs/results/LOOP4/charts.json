@@ -1,0 +1,84 @@
+{
+ "explain": [
+  {
+   "t": "Does our best setting survive the sim's blind spots?",
+   "d": "Our simulator's auction lets rivals bid up to their limit, while real teams snipe at the last second. We replayed A+2 vs the champion with every bot sniping, with a mix, against more and stronger rivals (even 12 copies of our own champion). 2,000 paired games per field."
+  },
+  {
+   "t": "Strict gate",
+   "d": "A change counts only if the 95% confidence interval of its per-game score ratio stays above 1, the gain is at least 1.5%, the worst 10% of games do not get worse and no extra zero-store games appear."
+  }
+ ],
+ "kpis": [
+  {
+   "label": "A+2 vs champion, all bots sniping, 500 ticks",
+   "value": 1.142,
+   "unit": "x"
+  },
+  {
+   "label": "A+2 vs champion, 12 copies of the champion as rivals",
+   "value": 1.115,
+   "unit": "x"
+  },
+  {
+   "label": "fields tested, A+2 ahead in",
+   "value": "10/10"
+  },
+  {
+   "label": "new ideas accepted",
+   "value": "0/5"
+  }
+ ],
+ "charts": [
+  {
+   "type": "bars",
+   "title": "A+2 score ÷ champion score (median of paired games)",
+   "labels": [
+    "cap · 500 ticks",
+    "cap · random length",
+    "sniper · 500 ticks",
+    "sniper · random length",
+    "mixed · 500 ticks",
+    "mixed · random length",
+    "zoo seats=10 · 500 ticks",
+    "zoo seats=15 · 500 ticks",
+    "12 combo-A rivals, cap · 500 ticks",
+    "12 combo-A rivals, sniper · 500 ticks"
+   ],
+   "values": [
+    1.164,
+    1.023,
+    1.142,
+    1.025,
+    1.15,
+    1.029,
+    1.161,
+    1.077,
+    1.123,
+    1.115
+   ],
+   "unit": "x",
+   "caption": "Las Vegas maps (39-42 outposts), Monte Carlo hidden settings, 20 teams, 2 outposts each, sequential auctions."
+  },
+  {
+   "type": "bars",
+   "title": "New ideas on top of A+2 (median ratio, 1,000 games, mixed auction style)",
+   "labels": [
+    "frac10",
+    "frac125",
+    "frac15",
+    "explore12",
+    "reserve20k"
+   ],
+   "values": [
+    0.978,
+    0.995,
+    0.979,
+    0.98,
+    0.984
+   ],
+   "unit": "x",
+   "caption": "frac = discount as a share of the best price; explore12 = longer price exploration; reserve20k = smaller cash reserve. All below the +1.5% bar."
+  }
+ ]
+}

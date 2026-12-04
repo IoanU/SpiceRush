@@ -42,6 +42,7 @@ struct BaselineParams {
   int price_discount_long = -1;       // < 0 = same as price_discount
   int long_game_ticks = 300;          // plan_T() >= this -> price_discount_long
   int discount_off_last = 0;          // > 0: no price discount in the last N planned ticks (rating can't pay back)
+  double price_discount_long_frac = 0; // > 0: long-game discount = round(frac x best price) instead of credits (LOOP4)
   // supply
   bool use_cancel_trick = true;
   int min_order_qty = 5;
