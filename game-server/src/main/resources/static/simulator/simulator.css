@@ -199,3 +199,4 @@ dialog.setup::backdrop { background: rgba(3, 6, 10, .72); }
 .board .bot { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; }
 .board th, .board td { padding-left: 7px; padding-right: 7px; }
 .board-wrap { overflow-x: hidden; }
+.stale { color: var(--mid); font-size: 13px; cursor: help; }

@@ -37,7 +37,8 @@ public class BotLauncher {
     private static final boolean WINDOWS = System.getProperty("os.name", "").toLowerCase().contains("win");
     private static final ObjectMapper JSON = new ObjectMapper();
 
-    public record BotType(String id, String label, String group, String description, boolean available, String missing) {}
+    public record BotType(String id, String label, String group, String description, boolean available, String missing,
+                          String warning) {}
 
     private record Spec(String id, String label, String group, String description, Function<String, Command> command) {}
     private record Command(List<String> args, Path cwd, Path requires) {}
@@ -102,12 +103,36 @@ public class BotLauncher {
     }
 
     public List<BotType> catalog() {
+        final String stale = cppBuildIsStale() ? "built before the latest C++ source changes: run cmake --build engine/build" : null;
         return specs().stream().map(s -> {
             Command c = s.command().apply("");
             boolean ok = c.requires() != null && Files.isRegularFile(c.requires()) && !c.args().isEmpty();
             return new BotType(s.id(), s.label(), s.group(), s.description(), ok,
-                    ok ? null : "missing " + repo.relativize(c.requires()).toString().replace('\\', '/'));
+                    ok ? null : "missing " + repo.relativize(c.requires()).toString().replace('\\', '/'),
+                    ok && cppBot().equals(c.requires()) ? stale : null);
         }).toList();
+    }
+
+    /** True when a C++ source under engine/ is newer than the built live bot (a stale build already hid a fixed crash). */
+    boolean cppBuildIsStale() {
+        Path bin = cppBot();
+        if (!Files.isRegularFile(bin)) return false;
+        try {
+            long built = Files.getLastModifiedTime(bin).toMillis();
+            for (String dir : List.of("engine/bot", "engine/policies", "engine/src", "engine/include", "engine/third_party")) {
+                Path root = repo.resolve(dir);
+                if (!Files.isDirectory(root)) continue;
+                try (var files = Files.walk(root)) {
+                    if (files.filter(Files::isRegularFile)
+                            .filter(f -> f.toString().matches(".*\\.(cpp|hpp|h|cc|in)$"))
+                            .anyMatch(f -> { try { return Files.getLastModifiedTime(f).toMillis() > built; } catch (IOException e) { return false; } }))
+                        return true;
+                }
+            }
+        } catch (IOException e) {
+            return false;
+        }
+        return false;
     }
 
     /** Start {@code bot} for a team. {@code apiKey} is the team's freshly reset key. */

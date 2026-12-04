@@ -86,7 +86,7 @@ function render() {
         el('h4', {}, g),
         ...catalog.filter(b => b.group === g).map(b => el('div', { class: 'bot-row' + (b.available ? '' : ' off'),
           title: b.available ? b.description : `${b.description} — ${b.missing}` }, [
-          el('span', { class: 'bot-name' }, b.label),
+          el('span', { class: 'bot-name' }, [b.label, b.warning ? el('span', { class: 'stale', title: b.warning }, ' ⚠ old build') : null]),
           b.available ? stepper(b.id) : el('small', { class: 'muted' }, 'not built'),
         ])),
       ]))),
