@@ -239,3 +239,35 @@ TEST_CASE("cash_shrink_qty: with little cash keep the long contract and order fe
   const auto delivered = [](const Order& o) { return o.qty_per_tick * (o.duration - 1); };
   CHECK(delivered(b.orders[0]) >= delivered(a.orders[0]));    // same cash, at least as many units
 }
+
+TEST_CASE("S2 margin filter: no contract whose delivered unit costs more than it sells for") {
+  MapSpec m = tiny_map();
+  auto make_obs = [&](int tick) {
+    TickObs o{};
+    o.tick = tick;
+    o.cash = 500000;
+    o.my_team = 0;
+    o.max_contract_duration = 5;
+    o.map = &m;
+    o.store_owner = {0, 1, -1, -1};
+    o.store_rating = {3.0, 3.0, 3.0, 3.0};
+    o.supplier_used = {0, 0, 0};
+    o.team_score = {500000, 70000};
+    o.team_revenue = {0, 0};
+    o.team_balance = {500000, 70000};
+    o.my_stores = {{11, 3.0, 0, 200, 20}};
+    return o;
+  };
+  // plan_T = 50 (cap 5): at tick 47 only 2-3 tick contracts fit; with k = 1.5 the price is ~
+  // (R + c)/2 ~ 1.4 x list < 2 x list -> a 2-tick contract loses money and must be skipped
+  auto plain = make_policy("baseline", R"({"explore_ticks": 0, "prior_k": 1.5})");
+  auto s2 = make_policy("baseline", R"({"explore_ticks": 0, "prior_k": 1.5, "s2_min_margin": 0.0})");
+  plain->reset(1, 0);
+  s2->reset(1, 0);
+  TickAction a, b;
+  plain->on_tick(make_obs(48), a);
+  s2->on_tick(make_obs(48), b);
+  REQUIRE(!a.orders.empty());
+  CHECK(a.orders[0].duration == 2);
+  CHECK(b.orders.empty());
+}

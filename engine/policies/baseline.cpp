@@ -64,6 +64,8 @@ BaselineParams BaselineParams::from_json(const std::string& params_json) {
     set("max_stores_wanted", p.max_stores_wanted);
     set("fixed_price_frac", p.fixed_price_frac);
     set("cash_shrink_qty", p.cash_shrink_qty);
+    set("s2_min_margin", p.s2_min_margin);
+    set("s2_frontload", p.s2_frontload);
     if (!found) throw std::invalid_argument("unknown baseline param: " + k);
   }
   return p;
@@ -439,6 +441,11 @@ void BaselinePolicy::plan_supply(const TickObs& o, int si, int t, int64_t target
       dd = 2;
       if (qty < minq) return;
     }
+    if (p_.s2_min_margin >= 0 && dd >= 2) {  // S2: never buy a delivery that costs more than it sells for
+      const bool trick = trick_enabled(dd) && t + dd <= T - 3;
+      const double mult = trick ? unit_cost_multiplier(dd, dd - 2, pen_) : unit_cost_multiplier(dd, -1, pen_);
+      if (offer * mult > sale_price_ * (1 - p_.s2_min_margin)) continue;
+    }
     out.orders.push_back({sp.id, store_id, static_cast<int>(qty), static_cast<int>(offer), dd});
     cash_ -= offer * qty * dd;
     const int last = (trick_enabled(dd) && t + dd <= T - 3) ? t + dd - 1 : t + dd;
@@ -530,7 +537,18 @@ void BaselinePolicy::on_tick(const TickObs& o, TickAction& out) {
     const double carry = std::max(0.0, static_cast<double>(stock_next - willing(pools, price, aw)));
     const double want = std::max(0.0, static_cast<double>(sales) + buffer - carry);
     const double shelf = static_cast<double>(so.shelf_capacity);
-    const int64_t target = py_round(std::min(shelf, want));
+    int64_t target = py_round(std::min(shelf, want));
+    sale_price_ = supply_price(pc, price);
+    if (p_.s2_frontload) {
+      const int d_full = std::min(contract_cap(), T - t);
+      const int gap = T - (t + d_full);  // final ticks the longest contract placed now cannot reach
+      if (d_full >= 3 && gap > 0 && gap < contract_cap()) {
+        const double extra_units = static_cast<double>(sales) * gap;
+        const double room = std::max(0.0, shelf - static_cast<double>(sales));  // shelf headroom per tick
+        const double per_tick = std::min(extra_units / (d_full - 1), room / (d_full - 1));
+        target = std::min<int64_t>(static_cast<int64_t>(shelf), target + static_cast<int64_t>(per_tick));
+      }
+    }
     plan_supply(o, si, t, target, out);
   }
   pending_obs_tick_ = t;

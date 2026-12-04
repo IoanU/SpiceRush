@@ -16,6 +16,9 @@ game seed % 10 ≥ 7. Ratios are candidate ÷ base per game.
 | Pricing | P2 with 5× rating sensitivity, scale known | 1.004 / 1.035 | pays only if strong + known |
 | Pricing | P3 RLS + RST fill controller (M3d), best variant | 1.000 / 0.989 vs P1 | neutral / slightly worse |
 | Pricing | P3 with supply sized for its own price | 0.914 / 0.918 | worse (loop through supply) |
+| Cash | liquidity-trap rescue `cash_shrink_qty` (B-liquidity) | 1.004 / 1.012 (mean 1.12 / 2.65) | candidate for the Python bot; trapped games 12 → 7 / 1200 |
+| Supply | S2 margin filter 10 % + endgame front-loading (M3e) | 1.003 / 1.013 (mean 1.06 / 2.84) | small, low-risk |
+| **Stack** | **A1 + rescue + S2** | **1.125 / 1.213** vs baseline (mean 1.21 / 3.42) | best so far; p10 0.88 (fails 0.97) |
 
 Main lesson so far: the money is in **cash and the auction** (overpaying, the liquidity trap), not in
 pricing. The baseline's myopic price on the exact demand model is already near-optimal.
@@ -71,7 +74,26 @@ second loop (price → supply → fill → price) and loses 8–9 %. P1 optimise
 demand model (rounding, per-zone split), so an approximate linear estimator plus feedback cannot beat
 it — the controller only adds lag.
 
+## Liquidity trap (B-liquidity)
+
+A team that enters PLAYING cash-poor keeps the order quantity and shortens the contract until it fits
+its cash: d = 2 is one delivery for two paid ticks = 2 × list ≈ the sale price, so profit is ~0 and the
+cash never recovers (game 354: 150 ticks at ~5 k). `cash_shrink_qty` keeps the longest affordable
+duration and shrinks the quantity: with cash X, units delivered = X(d − 1)/(p·d) grows with d.
+
+## S2 — supply plan (M3e)
+
+S1 (the baseline pipeline) pays 1.30 × the cheapest list price per unit sold (median; p90 2.0 ×), an
+overhead of 13 % of revenue (21 % in short games): supplier premium +8.3 % (capacity competition),
+7.6 % of spend on 2-tick and 10.8 % on 3–4-tick contracts, 528 stuck-queue cancels / 60 games.
+**Why no LP:** every contract wastes exactly one paid tick (deliveries t+2 … t+d), so for a fixed
+number of contracts their alignment does not change the cost — an interval-covering LP adds no
+decision at this granularity. What is recoverable is (a) deliveries that cost more than they sell for
+(margin filter: skip if offer × d/(d − 1), cancel-trick adjusted, > price × (1 − margin)) and (b) the
+end-of-game tail (front-loading: when the longest contract placed now cannot reach the end, buy the
+uncovered ticks' sales now — leftovers keep the min list price, short contracts cost 1.5–2 × list).
+
 ## Open follow-ups
 
 * Learn the rating price-sensitivity online (makes P2 useful if the organizers raise it).
-* Liquidity-trap rescue rule (next), S2 horizon LP (M3e), M7 tuning of A1's haircut.
+* M7: tune the stack (a1_haircut, s2_min_margin, stock buffer, must-win) on search maps, check held-out.

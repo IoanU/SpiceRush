@@ -1,0 +1,11 @@
+{"note": "paired CRN, held-out 120 games per field (400-game runs)",
+ "s1_overhead": {"games": 200, "effective_unit_cost_over_min_list": {"median": 1.30, "p10": 1.095, "p90": 2.02},
+   "overhead_share_of_revenue": {"median": 0.133, "short_games_T<=50": 0.21, "long_games_T>=100": 0.089},
+   "decomposition_60_games": {"supplier_premium": 0.083, "spend_share_2tick": 0.076, "spend_share_3_4tick": 0.108, "stuck_queue_cancels": 528, "trick_cancels": 5034}},
+ "scenarios": {
+  "S2 margin filter (0%) vs baseline": {"zoo": {"median": 1.000, "p10": 1.000, "mean": 1.033}, "self": {"median": 1.000, "p10": 1.000, "mean": 1.117}},
+  "S2 front-loading vs baseline": {"zoo": {"median": 1.000, "p10": 0.991, "mean": 1.003}, "self": {"median": 1.001, "p10": 0.994, "mean": 1.008}},
+  "S2 margin 10% + front-loading vs baseline": {"zoo": {"median": 1.003, "p10": 0.977, "mean": 1.063}, "self": {"median": 1.013, "p10": 0.985, "mean": 2.840}},
+  "A1 + rescue + S2 vs A1": {"zoo": {"median": 1.003, "p10": 0.969, "mean": 1.022}, "self": {"median": 1.006, "p10": 0.973, "mean": 1.036}},
+  "A1 + rescue + S2 vs baseline": {"zoo": {"median": 1.125, "p10": 0.878, "mean": 1.211}, "self": {"median": 1.213, "p10": 0.877, "mean": 3.421}}},
+ "why_no_LP": "each contract wastes exactly one paid tick (deliveries t+2..t+d), so for a fixed number of contracts their alignment does not change cost; the recoverable overhead is (a) deliveries costing more than they sell for and (b) end-of-game short contracts, both handled by two rules. A horizon LP adds no decision these rules miss at this granularity; supplier premium comes from capacity competition (not plannable)."}

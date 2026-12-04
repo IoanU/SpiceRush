@@ -57,6 +57,13 @@ struct BaselineParams {
   // contract and order fewer units (unit cost d/(d-1) x list) instead of shortening it to 2 ticks
   // (2 x list: break-even at best -> the team never rebuilds cash)
   bool cash_shrink_qty = false;
+  // S2 (M3e, C++ only, default off): skip contracts whose cost per DELIVERED unit (offer x d/(d-1),
+  // cancel-trick adjusted) exceeds the expected sale price x (1 - margin); < 0 = off
+  double s2_min_margin = -1.0;
+  // S2 endgame front-loading: when the longest contract placed now cannot reach the end, buy the
+  // uncovered final ticks' sales now (stored on the shelf; leftovers keep the min list price)
+  // instead of 2-3 tick contracts later (2x / 1.5x list per unit)
+  bool s2_frontload = false;
 
   static BaselineParams from_json(const std::string& params_json);  // unknown keys -> throw
 };
@@ -145,6 +152,7 @@ class BaselinePolicy : public Policy {
   std::vector<LiveC> live_;
   std::vector<Pending> pending_;
   int64_t cash_ = 0;  // balance as tracked during this tick (orders debit it)
+  double sale_price_ = 0;  // expected sale price of the store being supplied (S2 margin filter)
   // map lookups (rebuilt when the map changes)
   void index_map(const MapSpec* m);
   const MapSpec* map_ = nullptr;
