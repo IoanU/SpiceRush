@@ -93,3 +93,4 @@ Format: `HH:MM — done / next / SIGNAL ... / CLAIM B<n> / DONE B<n> <commit>`
 21:01 — NOTE arena.match exit forensics fix: exited_during_game now true for any self-exit with a non-zero code (tick-1 crashes in short games were inside the old 25 s window and counted as clean); SPICE_CPPBOT_BIN env selects another bot binary (debug builds)
 21:01 — NOTE B10-verified on fresh seeds (9,000,001+, 4,000 paired games each, gates): vs champion A at 500 ticks A+ x1.146 [1.134,1.158], A+2 x1.169 [1.159,1.182]; Monte Carlo game length A+ x1.029, A+2 x1.028; A+2 vs A+ x1.019 [1.008,1.029] at 500, x0.996 (tie) MC
 21:02 — NOTE zoo_ref -> 7afbe49 (httplib crash fix; zoo policy code identical to a212a7d): referee zoo bots no longer die at tick 1
+21:03 — START X13 rerun referee A+2 vs A with the fixed bot (final-500 + default-50, 20 seats, port 8081)

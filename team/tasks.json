@@ -410,20 +410,20 @@
   {
    "id": "X13",
    "owner": "X",
-   "title": "Referee: A+ vs A on the real server",
+   "title": "Referee: A+2 vs A on the real server (fixed bot)",
    "ms": 5,
    "domain": "algo",
    "desc": "The final exam for A+: real game server, 20 bots, 500-tick and 50-tick games. If it wins, A+ becomes the champion.",
-   "tech": "arena.evaluate, docs/results/referee/scenarios_final500.json (final-500, default-50), 4 games each, seats rotated."
+   "tech": "First run (A+ vs A): x1.486 at 500 ticks, x1.079 at 50, void because C++ seats crashed. Rerun with the crash fix: A+2 vs A, final-500 + default-50, 20 seats on final20 maps."
   },
   {
    "id": "X14",
    "owner": "X",
-   "title": "Loop 2 on the batch runner",
+   "title": "Loops 2-4 on the batch runner",
    "ms": 4,
    "domain": "ml",
    "desc": "A second, bigger round of self-improvement: thousands of games per idea, on random maps and random hidden settings.",
-   "tech": "spicesim batch, Las Vegas maps (13–14 players, 39–42 stores) + Monte Carlo settings incl. game length 30–600; tune 1k / validate 3k / stack 5k games; docs/results/LOOP2/."
+   "tech": "spicesim batch, Las Vegas maps (13–14 players, 39–42 stores) + Monte Carlo settings incl. game length 30–600; tune 1k / validate 3k / stack 5k games; docs/results/LOOP2/. Round 2: A+2 accepted; round 3: nothing; round 4: robustness under sniper/mixed auctions + stronger rivals."
   },
   {
    "id": "X15",
@@ -442,6 +442,16 @@
    "domain": "ml",
    "desc": "Optional: re-learn the prediction models on games that look like the real final (500 ticks, 20 teams).",
    "tech": "data/x3 shards (bots/sim/load.py) or AWS shards; LightGBM store value at T=500; only if it changes a decision."
+  },
+  {
+   "id": "X16",
+   "owner": "X",
+   "title": "C++ bot crash fixed (thread-exit heap corruption)",
+   "done": true,
+   "ms": 5,
+   "domain": "live",
+   "desc": "Found and fixed why our C++ bot sometimes died at the start of a game: a bug in how a library cleaned up when a helper thread stopped.",
+   "tech": "gdb on 20 debug bots: cpp-httplib thread_local objects destroyed after their MinGW TLS storage is freed (sniper thread stop at PLAYING) -> heap corruption. httplib thread_local -> static. Before 6/20 + 12/20 bots dead per game, after 0/80."
   }
  ],
  "milestones": [
