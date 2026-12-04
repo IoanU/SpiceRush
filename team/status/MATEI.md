@@ -17,3 +17,6 @@ Format: `HH:MM — done / next / SIGNAL ... / CLAIM B<n> / DONE B<n> <commit>`
 12:16 — NOTE M2 800 mixed games (generated+Default, sampled settings): baseline mean 360k / median 269k / p10 81k, rank 2.78; zoo_passive mean 310k but p10 116k (rank 2.74) and 6.4% no-store; aggressive p10 2k (overpays); undercut ~bankrupt; go 97% no store
 12:16 — NOTE M2 lead for M7: baseline's worst decile is worse than a 1-store 15% bidder -> it overpays for the 2nd store; tune value_haircut / per-slot marginal value (never-DNQ guard kept)
 12:16 — FIG M2 docs/results/M2/zoo_scores.png net worth by policy in a mixed 8-team field, 800 games (p10-p90)
+12:17 — DONE M2 47fe71d
+12:17 — SIGNAL POLICY_READY zoo_aggressive,zoo_passive,zoo_undercut,zoo_premium,zoo_go,zoo_random 47fe71d
+12:17 — START M3a auction A1 analytic + portfolio + scarcity
