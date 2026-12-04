@@ -28,3 +28,6 @@ Format: `HH:MM — done / next / SIGNAL ... / CLAIM B<n> / DONE B<n> <commit>`
 12:48 — NOTE M3a root cause of baseline tails: value >> cash -> bids all spendable (80k), winner pays it, can't fund supply (game 197: final 2k). Also: never-DNQ guard silent in the final ZONE_PARALLEL batch (rounds_left counts the open batch) -> param must_win_batch_aware (A1 default on; Python bot has the same gap -> card)
 12:48 — NOTE M3a tool: bots/learn/compare.py = paired CRN evaluator (zoo + self fields, search/held-out split, referee-rule metrics) for M7
 12:48 — FIG M3a docs/results/M3a/a1_vs_baseline.png A1 and variants vs baseline: held-out median and worst-decile ratios (600 paired games per field)
+12:49 — DONE M3a 791118c
+12:49 — SIGNAL POLICY_READY auction_a1 791118c (params: baseline keys + a1_haircut, a1_wait, a1_wc_cycles)
+12:49 — SIGNAL CANDIDATE auction_a1 {} median x1.12-1.18 held-out sim, p10 0.83-0.87 (fails 0.97) -> referee I1 should judge; haircut 0.35 stronger, goes to M7
