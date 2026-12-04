@@ -38,10 +38,15 @@ public class SimulatorController {
     private final ShelfInventoryRepository inventoryRepo;
     private final StorePricingRepository pricingRepo;
     private final String adminSecret;
+    private final com.hackathon.retail.service.SimulationClock clock;
+    private final com.hackathon.retail.service.BotLauncher bots;
 
     public SimulatorController(GameScopeService scope, GameStateService gameState,
                                ShelfInventoryRepository inventoryRepo, StorePricingRepository pricingRepo,
-                               @Value("${admin.secret}") String adminSecret) {
+                               @Value("${admin.secret}") String adminSecret,
+                               com.hackathon.retail.service.SimulationClock clock, com.hackathon.retail.service.BotLauncher bots) {
+        this.clock = clock;
+        this.bots = bots;
         this.scope = scope;
         this.gameState = gameState;
         this.inventoryRepo = inventoryRepo;
@@ -119,6 +124,8 @@ public class SimulatorController {
         result.put("stores", storeRows);
         result.put("contracts", contracts);
         result.put("suppliers", suppliers);
+        result.put("clock", clock.describe());
+        result.put("bots", bots.list());
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(result);
     }
 }

@@ -1,0 +1,58 @@
+package com.hackathon.retail.service;
+
+import org.springframework.stereotype.Component;
+
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.concurrent.atomic.AtomicInteger;
+
+/**
+ * Playing-phase tick pacing. Inert by default (running, 1x): the engine then ticks exactly every
+ * {@code tickIntervalMs}, as in production. Only the local Simulation Dashboard changes it
+ * (pause, single steps, speed), through the local-profile {@code SimulatorController}.
+ * The auction phase is wall-clock driven and is not affected.
+ */
+@Component
+public class SimulationClock {
+    public static final double MIN_SPEED = 0.1, MAX_SPEED = 10;
+    static final long MIN_INTERVAL_MS = 100, PAUSED_POLL_MS = 100;
+
+    private volatile boolean paused;
+    private volatile double speed = 1.0;
+    private final AtomicInteger pendingSteps = new AtomicInteger();
+
+    /** Called by the tick task: true if this scheduled tick may advance the game. */
+    public boolean admitTick() {
+        if (!paused) return true;
+        return pendingSteps.getAndUpdate(n -> n > 0 ? n - 1 : 0) > 0;
+    }
+
+    /** Delay before the next tick task run, for a game configured with {@code baseMs}. */
+    public long intervalMs(long baseMs) {
+        if (paused) return PAUSED_POLL_MS;
+        return Math.max(MIN_INTERVAL_MS, Math.round(baseMs / speed));
+    }
+
+    public void setPaused(boolean value) { paused = value; if (!value) pendingSteps.set(0); }
+    public void setSpeed(double value) {
+        if (!Double.isFinite(value)) throw new IllegalArgumentException("speed must be a number");
+        speed = Math.max(MIN_SPEED, Math.min(MAX_SPEED, value));
+    }
+    /** Queue single ticks; only meaningful while paused. */
+    public void step(int ticks) {
+        if (!paused) throw new IllegalStateException("pause the simulation before stepping");
+        pendingSteps.addAndGet(Math.max(1, Math.min(100, ticks)));
+    }
+    public void reset() { paused = false; speed = 1.0; pendingSteps.set(0); }
+
+    public boolean isPaused() { return paused; }
+    public double getSpeed() { return speed; }
+
+    public Map<String, Object> describe() {
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("paused", paused);
+        out.put("speed", speed);
+        out.put("pendingSteps", pendingSteps.get());
+        return out;
+    }
+}

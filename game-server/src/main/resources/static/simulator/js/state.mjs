@@ -20,6 +20,10 @@ export function emptyMatch() {
     results: null,              // /admin/game/{id}/results (official)
     snapshotAvailable: null,    // false when the local-only snapshot endpoint is missing
     mapData: null, mapSource: null,
+    bots: [],                   // bots started by this server (/admin/simulator/bots): teamName, label, alive, exitCode
+    clock: null,                // playing-phase pacing: {paused, speed, pendingSteps}
+    progress: null,             // launch progress text while a simulation is being set up
+    auctionTarget: null,        // seats the auto-start waits for
   };
 }
 
@@ -53,7 +57,7 @@ export function notify(...topics) {
 export function resetMatch() {
   state.match = emptyMatch();
   state.selection = { team: null, store: null, zone: null };
-  notify('match', 'map', 'leaderboard', 'charts', 'auction', 'market', 'results', 'roster');
+  notify('match', 'map', 'leaderboard', 'charts', 'auction', 'results', 'roster');
 }
 
 export function logEvent(entry) {
@@ -68,3 +72,8 @@ export function teamNames() {
   return [...names].filter(n => n && n !== 'Spectator').sort();
 }
 export function displayName(team) { return state.match.displayNames[team] || team; }
+/** Generated maps prefix every zone/store with the map name ("final20-s1 Store 18"); show just "Store 18". */
+export function placeName(name) {
+  const prefix = state.match.game?.mapName ? state.match.game.mapName + ' ' : null;
+  return prefix && name?.startsWith(prefix) ? name.slice(prefix.length) : name;
+}

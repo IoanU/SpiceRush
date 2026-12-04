@@ -68,6 +68,14 @@ export const admin = {
   suppliers: () => request('GET', '/suppliers', { quiet: true }),
   supplierLinks: () => request('GET', '/admin/supplier-links', { quiet: true }),
   snapshot: () => request('GET', '/admin/simulator/snapshot', { quiet: true }),
+  seats: count => request('POST', '/admin/simulator/seats', { body: { count } }),
+  catalog: () => request('GET', '/admin/simulator/bots/catalog'),
+  bots: () => request('GET', '/admin/simulator/bots', { quiet: true }),
+  launch: seats => request('POST', '/admin/simulator/bots/launch', { body: { seats } }),
+  stopBots: () => request('POST', '/admin/simulator/bots/stop'),
+  botLog: teamId => request('GET', `/admin/simulator/bots/${teamId}/log`, { quiet: true }),
+  clock: body => body ? request('POST', '/admin/simulator/clock', { body }) : request('GET', '/admin/simulator/clock', { quiet: true }),
+  importMaps: () => request('POST', '/admin/simulator/maps/import'),
   verify: async () => { await request('GET', '/admin/status'); return true; },
 };
 

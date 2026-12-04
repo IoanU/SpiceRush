@@ -63,8 +63,58 @@ class SimulatorDashboardTest {
 
     @Test
     void snapshotEndpointExistsOnlyInTheLocalProfile() {
-        Profile profile = SimulatorController.class.getAnnotation(Profile.class);
-        assertNotNull(profile);
-        assertArrayEquals(new String[] {"local"}, profile.value());
+        for (Class<?> local : new Class<?>[] {SimulatorController.class, SimulatorControlController.class,
+                com.hackathon.retail.service.BotLauncher.class}) {
+            Profile profile = local.getAnnotation(Profile.class);
+            assertNotNull(profile, local.getSimpleName());
+            assertArrayEquals(new String[] {"local"}, profile.value(), local.getSimpleName());
+        }
+    }
+
+    private HttpResponse<String> post(String path, String json) throws Exception {
+        var request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + env.getProperty("local.server.port") + path))
+                .header("X-Admin-Secret", SECRET).header("Content-Type", "application/json")
+                .POST(HttpRequest.BodyPublishers.ofString(json)).build();
+        return http.send(request, HttpResponse.BodyHandlers.ofString());
+    }
+
+    @Test
+    void controlEndpointsNeedTheAdminSecret() throws Exception {
+        for (String path : new String[] {"/admin/simulator/clock", "/admin/simulator/bots", "/admin/simulator/bots/catalog"})
+            assertEquals(401, get(path, null).statusCode(), path);
+    }
+
+    @Test
+    void clockPausesStepsAndRejectsStepsWhileRunning() throws Exception {
+        try {
+            assertEquals(400, post("/admin/simulator/clock", "{\"step\":1}").statusCode());
+            var paused = post("/admin/simulator/clock", "{\"paused\":true,\"speed\":0.5}");
+            assertEquals(200, paused.statusCode());
+            assertTrue(paused.body().contains("\"paused\":true") && paused.body().contains("\"speed\":0.5"), paused.body());
+            assertTrue(post("/admin/simulator/clock", "{\"step\":3}").body().contains("\"pendingSteps\":3"));
+        } finally {
+            post("/admin/simulator/clock", "{\"paused\":false,\"speed\":1}");
+        }
+    }
+
+    @Test
+    void catalogListsOnlyTheFixedBotTypesWithoutCommands() throws Exception {
+        String body = get("/admin/simulator/bots/catalog", SECRET).body();
+        for (String id : new String[] {"champion", "cpp_baseline", "py_baseline", "zoo_aggressive", "zoo_random", "go_reference"})
+            assertTrue(body.contains("\"id\":\"" + id + "\""), id);
+        assertTrue(!body.contains("--api-key") && !body.contains(".exe"), "no command lines are exposed");
+    }
+
+    @Test
+    void launchRejectsUnknownBotTypes() throws Exception {
+        assertEquals(400, post("/admin/simulator/bots/launch", "{\"seats\":[{\"teamId\":1,\"bot\":\"rm -rf\"}]}").statusCode());
+    }
+
+    @Test
+    void seatsCreatesTheMissingCompetitionTeams() throws Exception {
+        var response = post("/admin/simulator/seats", "{\"count\":10}");
+        assertEquals(200, response.statusCode());
+        assertTrue(response.body().contains("Team Kappa"), response.body());
+        assertEquals(400, post("/admin/simulator/seats", "{\"count\":21}").statusCode());
     }
 }
