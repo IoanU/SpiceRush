@@ -37,3 +37,6 @@ Format: `HH:MM — done / next / SIGNAL ... / CLAIM B<n> / DONE B<n> <commit>`
 13:01 — NOTE M3c bug class found: LIQUIDITY TRAP — thin margins + prepaid supply -> cash stuck at cash_buffer, no stock, no revenue for the rest of the game (P2 g180 final 2k vs 103k; baseline seat in g354 too, 5k). P2 cash guard added; A1 working-capital cap keeps teams out of it. Python champion is exposed too -> candidate card (rescue rule)
 13:01 — NOTE M3c baseline refactor: virtual tick_price / supply_price / on_observe hooks (parity test still exact); A1 class exposed (auction_analytic.hpp) so pricing/supply variants stack on it via a1_enabled; compare.py --override for hidden-setting sensitivity
 13:01 — FIG M3c docs/results/M3c/p2_vs_p1.png MPC pricing vs myopic: held-out median and worst-decile ratios under default and 5x rating sensitivity
+13:01 — DONE M3c f42a699
+13:01 — SIGNAL POLICY_READY pricing_p2 f42a699 (neutral under default constants; keep for M9 / sensitivity)
+13:01 — START M3d pricing P3 RST/PI + Kalman/RLS
