@@ -68,6 +68,7 @@ def evaluate(cand: str, champ: str, zoo: list[str], scenarios: list[dict], games
         rec = {"cand": [], "champ": [], "cand_zero": 0, "champ_zero": 0, "cand_err": 0, "champ_err": 0,
                "runs": []}
         rec["panel_stats"] = {}
+        rec["starting_balance"] = int(sc.get("game", {}).get("startingBalance", START_BALANCE))
         for g in range(games):
             panel = opponents.field(research, elite, zoo, g) if research else list(zoo)
             # Track roles through rotation: the same spec can legitimately occupy
@@ -126,11 +127,75 @@ def evaluate(cand: str, champ: str, zoo: list[str], scenarios: list[dict], games
                      "MAX_WORST_DROP": MAX_WORST_DROP}}
 
 
+START_BALANCE = 100_000  # every team starts the auction with this cash unless a scenario overrides it
+
+
+def _start(rec: dict) -> int:
+    return int(rec.get("starting_balance", START_BALANCE))
+
+
+def _short(spec: str) -> str:
+    """Human name for a bot spec: research opponents by their opponents.json name."""
+    try:
+        cfg = json.loads((WORKFLOW / "opponents.json").read_text(encoding="utf-8"))
+        _, _, rest = spec.partition(":")
+        _, _, params = rest.partition(":")
+        p = json.loads(params or "{}")
+        for bot in cfg.get("research", []):
+            if p == bot["params"]:
+                return bot["name"]
+    except (OSError, ValueError, KeyError):
+        pass
+    kind, _, rest = spec.partition(":")
+    policy, _, params = rest.partition(":")
+    runtime = kind.split("@")[0]
+    return f"{runtime}:{policy}" + (f" {params}" if params and len(params) < 60 else (" (params)" if params else ""))
+
+
+def _stats(scores: list, start: int) -> dict:
+    return {"n": len(scores), "median": statistics.median(scores), "mean": statistics.mean(scores),
+            "min": min(scores), "max": max(scores), "profit_median": statistics.median(scores) - start,
+            "profit_mean": statistics.mean(scores) - start}
+
+
+def money_tables(res: dict) -> list[str]:
+    """How much each bot actually makes: final net worth and profit over the starting cash."""
+    pooled: dict[str, list] = {}
+    start = START_BALANCE
+    for rec in res["scenarios"].values():
+        start = _start(rec)
+        pooled.setdefault("candidate", []).extend(rec["cand"])
+        pooled.setdefault("champion", []).extend(rec["champ"])
+        for role, st in (rec.get("panel_stats") or {}).items():
+            if role.startswith("opponent:"):
+                pooled.setdefault(_short(role.partition(":")[2]), []).extend(st["scores"])
+    lines = [f"## How much each bot makes (final net worth; every bot starts with {start:,} cash)", "",
+             "| bot | games | median score | mean score | worst | best | profit (median) | profit (mean) |",
+             "|---|---:|---:|---:|---:|---:|---:|---:|"]
+    order = ["candidate", "champion"] + sorted(k for k in pooled if k not in ("candidate", "champion"))
+    for name in order:
+        if pooled.get(name):
+            m = _stats(pooled[name], start)
+            lines.append(f"| **{name}** | {m['n']} | {m['median']:,.0f} | {m['mean']:,.0f} | {m['min']:,} | "
+                         f"{m['max']:,} | {m['profit_median']:+,.0f} | {m['profit_mean']:+,.0f} |")
+    lines += ["", "Per scenario (candidate vs champion):", "",
+              "| scenario | candidate median | candidate mean | candidate profit (median) | champion median | "
+              "champion mean | champion profit (median) | difference (median) |",
+              "|---|---:|---:|---:|---:|---:|---:|---:|"]
+    for name, rec in res["scenarios"].items():
+        c, h = _stats(rec["cand"], _start(rec)), _stats(rec["champ"], _start(rec))
+        lines.append(f"| {name} | {c['median']:,.0f} | {c['mean']:,.0f} | {c['profit_median']:+,.0f} | "
+                     f"{h['median']:,.0f} | {h['mean']:,.0f} | {h['profit_median']:+,.0f} | "
+                     f"{c['median'] - h['median']:+,.0f} |")
+    return lines + [""]
+
+
 def report_md(res: dict, label: str) -> str:
     lines = [f"# Evaluation {label}", "", f"**Decision: {res['decision']}** — mean median gain {res['gain']:+.2%}", "",
              f"- candidate: `{res['candidate']}` ({res.get('candidate_sha', '?')[:12]})",
              f"- champion: `{res['champion']}` ({res.get('champion_sha', '?')[:12]})",
              f"- zoo: {res['zoo'] or '-'}; games per scenario: {res['games_per_scenario']}", ""]
+    lines += money_tables(res)
     if panel := res.get("opponent_pool"):
         lines += ["Research rotation: " + ", ".join(f"`{bot}`" for bot in panel["research"]),
                   "", "Defending elite: " + ", ".join(f"`{bot}`" for bot in panel["elite"]), ""]
@@ -168,7 +233,17 @@ def main(argv=None) -> None:
     ap.add_argument("--only", nargs="*", help="subset of scenario names")
     ap.add_argument("--server", default="http://127.0.0.1:8081")
     ap.add_argument("--label")
+    ap.add_argument("--render", nargs="+", metavar="REPORT.json",
+                    help="only rebuild the .md of existing JSON reports (no games)")
     a = ap.parse_args(argv)
+    if a.render:
+        for f in a.render:
+            src = Path(f)
+            res = json.loads(src.read_text(encoding="utf-8"))
+            src.with_suffix(".md").write_text(report_md(res, src.stem),
+                                              encoding="utf-8")
+            print(f"rendered {src.with_suffix('.md')}")
+        return
     ch = champion()
     champ_spec = a.champion or spec_of(ch["ref"], ch["strategy"], ch["params"])
     if a.card:
