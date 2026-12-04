@@ -53,3 +53,6 @@ Format: `HH:MM — done / next / SIGNAL ... / CLAIM B<n> / DONE B<n> <commit>`
 13:19 — NOTE M3e S1 overhead (200 games): unit cost 1.30x min list (p90 2.0x) = 13% of revenue (21% short games): supplier premium 8.3%, 2-tick contracts 7.6% of spend, 3-4 tick 10.8%, 528 stuck-queue cancels/60 games. LP not needed: each contract wastes exactly 1 paid tick, alignment is cost-neutral -> 2 rules: margin filter (skip deliveries costing > price) + endgame front-loading
 13:19 — NOTE M3e held-out: S2 (margin 10% + frontload) vs baseline 1.003/1.013 (mean 1.06/2.84); STACK A1 + rescue + S2 vs baseline 1.125/1.213 (mean 1.21/3.42, p10 0.88); vs A1 +0.3/+0.6%
 13:19 — FIG M3e docs/results/M3e/s2_supply.png S2 variants and the stacked candidate, held-out median and worst decile
+13:19 — DONE M3e d5e8ca9
+13:19 — SIGNAL POLICY_READY baseline/auction_a1 params s2_min_margin, s2_frontload, cash_shrink_qty d5e8ca9
+13:19 — SIGNAL CANDIDATE auction_a1 {"cash_shrink_qty":true,"s2_min_margin":0.0,"s2_frontload":true} sim held-out median x1.125/x1.213 vs baseline
