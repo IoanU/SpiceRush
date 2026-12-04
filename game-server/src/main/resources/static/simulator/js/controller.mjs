@@ -1,24 +1,22 @@
 // Lifecycle + live data: the only module that mutates state.match.
-import { admin, adminHeaders, onHttp } from './api.mjs';
+import { admin, adminHeaders } from './api.mjs';
 import { state, notify, logEvent, resetMatch } from './state.mjs';
 import { connectWithHeaders } from '/player/js/sse.mjs';
 
-let stopStream = null, lobbyTimer = null, refreshing = false, refreshQueued = false;
+let stopStream = null, lobbyTimer = null, botTimer = null, refreshing = false, refreshQueued = false;
 const seen = new Set();          // dedupe keys of SSE events (reconnects replay the snapshot)
-
-onHttp(entry => { if (!entry.quiet || entry.status >= 400 || entry.status === 0)
-  logEvent({ kind: entry.status >= 400 || entry.status === 0 ? 'error' : 'http', name: `${entry.method} ${entry.path}`,
-             detail: entry }); });
+const AUTO_START_TIMEOUT_MS = 60_000;
 
 export async function attach() {
   // Pick up whatever game is active (a page reload must not lose a running match).
-  const s = await admin.state().catch(() => null);
-  const games = await admin.games().catch(() => []);
-  const active = [...games].reverse().find(g => ['CREATED', 'AUCTION', 'PLAYING'].includes(g.status))
-    ?? [...games].reverse().find(g => g.status === 'FINISHED');
+  const games = [...await admin.games().catch(() => [])].sort((a, b) => (b.gameId ?? b.id) - (a.gameId ?? a.id));  // newest first
+  const active = games.find(g => ['CREATED', 'AUCTION', 'PLAYING'].includes(g.status))
+    ?? games.find(g => ['FINISHED', 'CANCELLED'].includes(g.status));
   if (active) await follow(active.gameId ?? active.id, { quietReset: true });
-  else if (s) { state.match.phase = s.phase; notify('match'); }
+  else { const s = await admin.state().catch(() => null); if (s) { state.match.phase = s.phase; notify('match'); } }
+  await refreshClockAndBots();
   startStream();
+  startBotWatch();
 }
 
 export async function follow(gameId, { quietReset = false } = {}) {
@@ -32,26 +30,60 @@ export async function follow(gameId, { quietReset = false } = {}) {
   startLobbyWatch();
 }
 
-export async function createAndPublish(body) {
-  const { gameId } = await admin.init(body);
-  logEvent({ kind: 'phase', name: `game ${gameId} created (draft)` });
+// ---------------------------------------------------------------- one-click simulation
+
+const step = text => { state.match.progress = text; notify('match'); };
+
+/**
+ * Full lifecycle from the dashboard: seats → game (draft → published lobby) → bots started → auction
+ * auto-starts once every bot joined. `seats` is a list of bot type ids, one per team.
+ */
+export async function runSimulation({ config, seats, startPaused, speed }) {
+  const current = state.match.game?.status;
+  if (state.match.gameId && ['CREATED', 'AUCTION', 'PLAYING'].includes(current)) {
+    step('Cancelling the previous game…');
+    await admin.cancel(state.match.gameId).catch(() => {});
+  }
+  step('Stopping previous bots…');
+  await admin.stopBots().catch(() => {});
+  step(`Preparing ${seats.length} teams…`);
+  const teams = await admin.seats(seats.length);
+  step('Creating the game…');
+  const { gameId } = await admin.init({ ...config, participatingTeamIds: teams.map(t => t.id) });
   await admin.publish(gameId);
-  logEvent({ kind: 'phase', name: `game ${gameId} published → LOBBY` });
+  await admin.clock({ paused: !!startPaused, speed: speed ?? 1 });
+  resetMatch();
   await follow(gameId);
   startStream(true);
+  step(`Starting ${seats.length} bots…`);
+  state.match.bots = await admin.launch(teams.map((t, i) => ({ teamId: t.id, bot: seats[i] })));
+  state.match.auctionTarget = { count: seats.length, deadline: Date.now() + AUTO_START_TIMEOUT_MS };
+  step(`Waiting for bots to connect (0/${seats.length})…`);
+  logEvent({ kind: 'phase', name: `game ${gameId} started with ${seats.length} bots` });
   return gameId;
 }
+
 export async function startAuction() {
+  state.match.auctionTarget = null;
+  state.match.progress = null;
   await admin.startAuction(state.match.gameId);
-  logEvent({ kind: 'phase', name: 'auction started' });
   await refreshGame(); await refreshState();
 }
 export async function cancelGame() {
   await admin.cancel(state.match.gameId);
-  logEvent({ kind: 'phase', name: `game ${state.match.gameId} cancelled` });
-  await refreshGame();
+  state.match.auctionTarget = null; state.match.progress = null;
+  await admin.stopBots().catch(() => {});
+  await refreshGame(); await refreshClockAndBots();
 }
-export function prepareNew() { resetMatch(); seen.clear(); startLobbyWatch(); }
+
+// ---------------------------------------------------------------- clock (playing phase pacing)
+
+export async function setClock(body) {
+  state.match.clock = await admin.clock(body);
+  notify('match');
+}
+
+// ---------------------------------------------------------------- data refresh
 
 export async function refreshGame() {
   if (!state.match.gameId) return;
@@ -59,20 +91,30 @@ export async function refreshGame() {
   notify('match', 'roster');
 }
 
+async function refreshClockAndBots() {
+  const [clock, bots] = await Promise.all([admin.clock().catch(() => null), admin.bots().catch(() => null)]);
+  if (clock) state.match.clock = clock;
+  if (bots) state.match.bots = bots;
+  notify('match', 'roster');
+}
+function startBotWatch() {
+  clearInterval(botTimer);
+  botTimer = setInterval(() => { if (state.match.bots.length || state.match.phase === 'PLAYING') void refreshClockAndBots(); }, 3000);
+}
+
 async function loadMap() {
   const m = await admin.map().catch(() => null);
-  if (m?.data) { state.match.mapData = m.data; state.match.mapSource = 'server'; }
+  if (m?.data?.stores?.length) { state.match.mapData = m.data; state.match.mapSource = 'server'; }
   else {   // the Default map has no archive; its geometry ships with the player console
     try {
       const get = p => fetch(p, { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error(p); return r.json(); });
-      const [outline, zones, stores] = await Promise.all(['outline', 'zones-geo', 'stores-geo']
-        .map(n => get(`/player/assets/${n}.json`)));
+      const [zones, stores] = await Promise.all(['zones-geo', 'stores-geo'].map(n => get(`/player/assets/${n}.json`)));
       const names = new Set(stores.map(s => s.name));
-      // Use it only when it really is this game's map (every store name matches); else schematic.
+      // Use it only when it really is this game's map (every store name matches); else a schematic layout.
       const ours = [...state.match.stores.keys()];
-      if (ours.length && ours.every(n => names.has(n))) { state.match.mapData = { outline, zones, stores }; state.match.mapSource = 'default'; }
-      else { state.match.mapData = null; state.match.mapSource = 'none'; }
-    } catch { state.match.mapData = null; state.match.mapSource = 'none'; }
+      if (ours.length && ours.every(n => names.has(n))) { state.match.mapData = { zones, stores }; state.match.mapSource = 'geo'; }
+      else { state.match.mapData = null; state.match.mapSource = 'schematic'; }
+    } catch { state.match.mapData = null; state.match.mapSource = 'schematic'; }
   }
   notify('map');
 }
@@ -89,58 +131,35 @@ export async function refreshState() {
     m.displayNames = s.teamDisplayNames ?? m.displayNames;
     for (const st of s.stores ?? []) {
       const prev = m.stores.get(st.name) ?? { name: st.name };
-      trackOwner(prev, st.owner);
-      m.stores.set(st.name, { ...prev, id: st.id, owner: st.owner, rating: st.rating,
-        pricing: st.pricing, financials: st.financials });
+      m.stores.set(st.name, { ...prev, id: st.id, owner: st.owner, rating: st.rating, pricing: st.pricing });
     }
-    if (m.snapshotAvailable !== false) {
-      try {
-        const snap = await admin.snapshot();
-        m.snapshotAvailable = true;
-        for (const st of snap.stores) {
-          const prev = m.stores.get(st.name) ?? { name: st.name };
-          trackOwner(prev, st.owner);
-          m.stores.set(st.name, { ...prev, id: st.id, owner: st.owner, rating: st.rating,
-            shelfCapacity: st.shelfCapacity, inventory: st.inventory, prices: st.prices });
-        }
-        if (snap.zones?.length && !m.zones.length) {   // before the first zone-stats event
-          m.zones = snap.zones.map(z => ({ id: z.id, name: z.name, population: z.population, stores: z.stores }));
-          for (const z of snap.zones) for (const name of z.stores) {
-            const st = m.stores.get(name); if (st) st.zones = [...new Set([...(st.zones ?? []), z.name])];
-          }
-        }
-        trackContracts(m.contracts, snap.contracts);
-        m.contracts = snap.contracts; m.suppliers = snap.suppliers;
-      } catch (error) {
-        if (error.status === 404) m.snapshotAvailable = false;   // server without the local profile
+    try {
+      const snap = await admin.snapshot();
+      for (const st of snap.stores) {
+        const prev = m.stores.get(st.name) ?? { name: st.name };
+        m.stores.set(st.name, { ...prev, id: st.id, owner: st.owner, rating: st.rating,
+          shelfCapacity: st.shelfCapacity, inventory: st.inventory, prices: st.prices });
       }
-    }
-    if (m.snapshotAvailable === false) m.suppliers = await admin.suppliers().catch(() => m.suppliers);
-    notify('map', 'market', 'leaderboard');
+      if (snap.zones?.length && !m.zones.length) {   // before the first zone-stats event
+        m.zones = snap.zones.map(z => ({ id: z.id, name: z.name, population: z.population, stores: z.stores }));
+        for (const z of snap.zones) for (const name of z.stores) {
+          const st = m.stores.get(name); if (st) st.zones = [...new Set([...(st.zones ?? []), z.name])];
+        }
+      }
+      m.contracts = snap.contracts; m.suppliers = snap.suppliers;
+      if (snap.clock) m.clock = snap.clock;
+      if (snap.bots) m.bots = snap.bots;
+    } catch { /* snapshot is local-profile only */ }
+    notify('map', 'leaderboard', 'match');
   } finally {
     refreshing = false;
     if (refreshQueued) { refreshQueued = false; void refreshState(); }
   }
 }
 
-function trackOwner(prev, owner) {
-  if (prev.owner === undefined || prev.owner === owner) return;
-  const change = { at: Date.now(), tick: state.match.tick, store: prev.name, from: prev.owner, to: owner };
-  state.match.ownershipChanges.push(change);
-  logEvent({ kind: 'ownership', name: `${prev.name}: ${prev.owner ?? 'unowned'} → ${owner ?? 'unowned'}`,
-             store: prev.name, team: owner, detail: change });
-}
-function trackContracts(before, after) {
-  const old = new Map(before.map(c => [c.id, c.status]));
-  for (const c of after) if (old.get(c.id) !== c.status)
-    logEvent({ kind: 'contract', name: `contract ${c.id} ${old.has(c.id) ? old.get(c.id) + ' → ' : ''}${c.status}`,
-               team: c.team, store: c.storeName, detail: c });
-}
-
 function phaseChange(phase) {
-  const from = state.match.phase;
   state.match.phase = phase;
-  logEvent({ kind: 'phase', name: `phase ${from ?? '—'} → ${phase}` });
+  if (phase !== 'LOBBY') { state.match.auctionTarget = null; state.match.progress = null; }
   if (phase === 'FINISHED') void loadResults();
   if (phase !== 'LOBBY') stopLobbyWatch(); else startLobbyWatch();
   notify('match');
@@ -151,44 +170,61 @@ export async function loadResults() {
   try {
     state.match.results = await admin.results(state.match.gameId);
     await refreshGame();
-    notify('results');
+    notify('results', 'leaderboard');
   } catch (error) { logEvent({ kind: 'error', name: 'results unavailable', detail: String(error) }); }
 }
 
-// Lobby readiness has no SSE event: poll /admin/lobby only while the lobby/auction is open.
+// Lobby readiness has no SSE event: poll /admin/lobby while the lobby is open; auto-start the auction
+// once every launched bot has joined (or after a timeout, with whoever made it).
 function startLobbyWatch() {
   stopLobbyWatch();
-  const tick = async () => {
+  const poll = async () => {
     try {
       const lobby = await admin.lobby();
-      state.match.roster = lobby.teams ?? [];
-      notify('roster', 'leaderboard');
-    } catch { /* surfaced by the HTTP log */ }
+      const m = state.match;
+      m.roster = participants(lobby.teams);
+      if (lobby.phase && lobby.phase !== m.phase && lobby.phase !== 'LOBBY') { await refreshGame(); await refreshState(); }
+      const target = m.auctionTarget;
+      if (target && m.phase === 'LOBBY') {
+        const joined = m.roster.filter(t => t.connected && t.name !== 'Spectator').length;
+        m.progress = `Waiting for bots to connect (${joined}/${target.count})…`;
+        if (joined >= target.count || (joined > 0 && Date.now() > target.deadline)) {
+          m.progress = 'Starting the auction…'; notify('match');
+          await startAuction();
+        }
+      }
+      notify('roster', 'leaderboard', 'match');
+    } catch { /* next poll retries */ }
   };
-  void tick();
-  lobbyTimer = setInterval(tick, 2000);
+  void poll();
+  lobbyTimer = setInterval(poll, 1500);
 }
-function stopLobbyWatch() { clearInterval(lobbyTimer); lobbyTimer = null; void admin.lobby().then(l => {
-  state.match.roster = l.teams ?? []; notify('roster'); }).catch(() => {}); }
+function stopLobbyWatch() {
+  clearInterval(lobbyTimer); lobbyTimer = null;
+  void admin.lobby().then(l => { state.match.roster = participants(l.teams); notify('roster'); }).catch(() => {});
+}
+
+/** Lobby lists every team on the server; keep the ones playing this game. */
+function participants(teams = []) {
+  const names = new Set((state.match.game?.participatingTeams ?? []).map(t => t.name));
+  return teams.filter(t => t.name !== 'Spectator' && (!names.size || names.has(t.name)));
+}
 
 function startStream(restart = false) {
   if (stopStream && !restart) return;
   stopStream?.();
   stopStream = connectWithHeaders(adminHeaders(), onEvent, status => {
     state.match.connection = status;
-    logEvent({ kind: 'connection', name: `stream ${status}` });
-    if (status === 'connected') void refreshState();   // resync after (re)connect
+    if (status === 'connected' && state.match.gameId) void refreshState();   // resync after (re)connect
     notify('match');
   });
 }
-export function stopAll() { stopStream?.(); stopStream = null; stopLobbyWatch(); }
 
 function onEvent({ type, data }) {
-  if (!data) return;
+  if (!data || !state.match.gameId) return;   // nothing to show until a game is followed
   const key = type + JSON.stringify(data);
   if (seen.has(key)) return;                           // duplicate frames after reconnect
   seen.add(key); if (seen.size > 5000) seen.clear();
-  logEvent({ kind: 'sse', name: type, detail: data, team: data.currentLeader, store: data.storeName });
   if (type === 'tick') onTick(data);
   else if (type === 'auction') onAuction(data);
   else if (type === 'zone-stats') onZoneStats(data);
@@ -211,12 +247,9 @@ function recordHistory(ev) {
   const teams = {};
   ranked.forEach((row, i) => {
     const own = [...m.stores.values()].filter(s => s.owner === row.teamName);
-    const ratings = own.map(s => s.rating).filter(Number.isFinite);
     const inv = own.every(s => Number.isFinite(s.inventory)) ? own.reduce((a, s) => a + s.inventory, 0) : null;
-    const cap = own.reduce((a, s) => a + (s.shelfCapacity ?? 0), 0);
     teams[row.teamName] = { score: row.score, balance: row.balance, revenue: row.totalRevenue, rank: i + 1,
-      stores: own.length, avgRating: ratings.length ? ratings.reduce((a, b) => a + b, 0) / ratings.length : null,
-      inventory: inv, shelfUtil: inv != null && cap > 0 ? inv / cap : null };
+      stores: own.length, inventory: inv };
   });
   m.history.push({ tick: ev.tick, teams });
   notify('charts');
@@ -226,17 +259,18 @@ function onAuction(ev) {
   const m = state.match;
   if (m.phase !== 'AUCTION' && ev.status === 'OPEN') phaseChange('AUCTION');
   const round = m.auctions.get(ev.roundId) ?? { roundId: ev.roundId, bids: [], openedAt: Date.now() };
-  const last = round.bids[round.bids.length - 1];
-  if (ev.currentLeader && (!last || last.amount !== ev.currentHighBid || last.team !== ev.currentLeader))
-    round.bids.push({ at: Date.now(), amount: ev.currentHighBid, team: ev.currentLeader });
   Object.assign(round, { storeName: ev.storeName, shelfCapacity: ev.shelfCapacity, status: ev.status,
     high: ev.currentHighBid, leader: ev.currentLeader, endsAt: ev.endsAtEpochMs, zoneNames: ev.zoneNames,
-    restricted: ev.restricted, outcome: ev.winOutcome ?? round.outcome });
+    outcome: ev.winOutcome ?? round.outcome });
   m.auctions.set(ev.roundId, round);
-  if (ev.status === 'CLOSED') {
-    logEvent({ kind: 'auction', name: `round ${ev.roundId} closed: ${ev.storeName} (${ev.winOutcome})`, store: ev.storeName });
+  // The stream only carries open rounds, so a round is over once a later round opened after its end time.
+  const ended = ev.status === 'CLOSED' ? [round] : [];
+  if (ev.status === 'OPEN') for (const r of m.auctions.values())
+    if (r.status === 'OPEN' && r.roundId < ev.roundId && r.endsAt <= Date.now() + 250) { r.status = 'CLOSED'; ended.push(r); }
+  if (ended.length) {
     void refreshState().then(() => {   // the actual owner can differ from the highest bidder (FALLBACK)
-      round.winner = m.stores.get(ev.storeName)?.owner ?? null; notify('auction', 'map');
+      for (const r of ended) r.winner = m.stores.get(r.storeName)?.owner ?? null;
+      notify('auction', 'map');
     });
   }
   notify('auction', 'map');
@@ -248,9 +282,8 @@ function onZoneStats(ev) {
     stores: z.stores.map(s => s.storeName) }));
   for (const z of ev.zones) for (const s of z.stores) {
     const prev = m.stores.get(s.storeName) ?? { name: s.storeName };
-    trackOwner(prev, s.ownerTeam);
     m.stores.set(s.storeName, { ...prev, id: s.storeId, owner: s.ownerTeam, rating: s.rating,
       zones: [...new Set([...(prev.zones ?? []), z.zoneName])] });
   }
-  notify('map', 'market');
+  notify('map');
 }

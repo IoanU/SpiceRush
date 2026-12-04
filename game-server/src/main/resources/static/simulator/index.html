@@ -3,117 +3,78 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Spice Rush Simulator</title>
-  <link rel="stylesheet" href="/map-renderer/map.css">
+  <title>SpiceRush Simulator</title>
   <link rel="stylesheet" href="simulator.css">
 </head>
 <body>
-<div id="login" class="login" hidden>
-  <form id="login-form" class="login-card" onsubmit="return false">
-    <h1>Spice Rush / Simulator</h1>
-    <p>Local control center. Enter the admin secret of this server (local profile: <code>changeme-local</code> unless <code>ADMIN_SECRET</code> is set). It is kept in memory only.</p>
-    <input id="login-secret" type="password" autocomplete="off" placeholder="Admin secret" required>
-    <button type="submit">Open</button>
-    <p id="login-error" class="error" role="alert"></p>
+<!-- Local Simulation Dashboard. The admin secret stays in memory only (never in URLs, storage or logs). -->
+<section id="login" class="login" hidden>
+  <form id="login-form" class="login-box" autocomplete="off" onsubmit="return false">
+    <h1>SpiceRush Simulator</h1>
+    <p class="muted">Enter the local server's admin secret.</p>
+    <input id="login-secret" type="password" placeholder="Admin secret" autofocus>
+    <button class="primary big" type="submit">Open</button>
+    <p id="login-error" class="bad"></p>
   </form>
-</div>
+</section>
 
-<div id="app" class="app" hidden>
-  <header class="topbar">
-    <div class="brand">SPICE RUSH <span>/ SIMULATOR</span></div>
-    <div class="status">
-      <span id="phase" class="phase" data-phase="">—</span>
-      <span id="tick">Tick —</span>
-      <div class="progress" title="Playing progress"><div id="progress-bar"></div></div>
-      <span id="conn" class="conn">stream: —</span>
-      <span id="game-name" class="muted"></span>
+<div id="app" hidden>
+  <header class="top">
+    <div class="brand">SpiceRush <span>Simulator</span></div>
+    <div class="game">
+      <div id="game-name" class="game-name">No simulation</div>
+      <span id="phase" class="pill">—</span>
     </div>
-    <div class="controls">
-      <button id="btn-start-auction" disabled>Start auction</button>
-      <button id="btn-cancel" class="danger" disabled>Cancel game</button>
-      <button id="btn-new">New simulation</button>
-      <span class="unsupported" title="The server has no pause, step or speed control; tick interval is fixed per game.">pause / step / speed: not supported by server</span>
+    <div class="progress">
+      <div id="tick" class="tick"></div>
+      <div class="track"><i id="tick-bar"></i></div>
     </div>
+    <div class="clock-box">
+      <div id="clock" class="clock"></div>
+      <div id="clock-note" class="clock-note"></div>
+    </div>
+    <button id="btn-new" class="primary">+ New simulation</button>
   </header>
-
-  <section class="kpis" id="kpis"></section>
+  <div id="banner" class="banner" hidden></div>
 
   <main class="layout">
-    <aside class="side left" id="side-left">
-      <nav class="tabs" role="tablist">
-        <button data-tab="setup" class="active">Setup</button>
-        <button data-tab="roster">Teams</button>
-        <button data-tab="auction">Auction</button>
-        <button data-tab="market">Market</button>
-        <button data-tab="player">Player</button>
-        <button data-tab="results">Results</button>
-      </nav>
-      <div class="tab-body">
-        <section data-panel="setup" class="panel active" id="panel-setup"></section>
-        <section data-panel="roster" class="panel" id="panel-roster"></section>
-        <section data-panel="auction" class="panel" id="panel-auction"></section>
-        <section data-panel="market" class="panel" id="panel-market"></section>
-        <section data-panel="player" class="panel" id="panel-player"></section>
-        <section data-panel="results" class="panel" id="panel-results"></section>
+    <section class="card map-card">
+      <div class="card-head">
+        <h2>Map <small id="map-source" class="muted"></small></h2>
+        <div class="tools">
+          <label class="check"><input id="map-names" type="checkbox"> Store names</label>
+          <button id="map-fit" class="ghost" title="Reset zoom">Fit</button>
+        </div>
       </div>
-      <button class="collapse" data-collapse="side-left" title="Collapse panel">⟨</button>
-    </aside>
-
-    <section class="center">
-      <div class="map-card">
-        <div class="card-head">
-          <h2 id="map-title">Map</h2>
-          <div class="map-tools">
-            <label>Team filter <select id="map-team-filter"><option value="">All teams</option></select></label>
-            <span id="map-source" class="muted"></span>
-          </div>
-        </div>
-        <div id="map-controls" class="map-controls"></div>
-        <div class="map-wrap" id="map-wrap">
-          <canvas id="map-canvas" aria-label="Game map"></canvas>
-
-          <div id="map-empty" class="map-empty" hidden></div>
-        </div>
-        <div id="map-legend" class="legend"></div>
-      </div>
-      <div class="lower">
-        <div class="card chart-card">
-          <div class="card-head"><h2>History <small class="muted">(observed in this browser, one point per tick)</small></h2>
-            <select id="chart-metric">
-              <option value="score">Net worth (score)</option>
-              <option value="balance">Cash balance</option>
-              <option value="revenue">Total revenue</option>
-              <option value="rank">Rank</option>
-              <option value="avgRating">Avg store rating</option>
-              <option value="inventory">Inventory (units)</option>
-              <option value="shelfUtil">Shelf utilization</option>
-            </select>
-          </div>
-          <canvas id="chart" height="220"></canvas>
-          <div id="chart-teams" class="chips"></div>
-        </div>
-        <div class="card events-card">
-          <div class="card-head"><h2>Event inspector</h2>
-            <div class="event-tools">
-              <select id="ev-kind"><option value="">all kinds</option><option>sse</option><option>http</option><option>phase</option><option>auction</option><option>ownership</option><option>contract</option><option>connection</option><option>error</option></select>
-              <input id="ev-search" placeholder="search team/store/text">
-              <label><input type="checkbox" id="ev-follow" checked> auto-scroll</label>
-              <button id="ev-clear">Clear</button>
-            </div>
-          </div>
-          <div id="events" class="events"></div>
-        </div>
+      <div id="map-wrap" class="map-wrap"></div>
+      <div id="map-empty" class="map-empty">No game on the server yet. Start one with <b>+ New simulation</b>.</div>
+      <div class="legend">
+        <span><svg width="22" height="22"><rect x="2" y="2" width="18" height="18" rx="4" fill="#4f9dff"/><text x="11" y="15" text-anchor="middle" font-size="12" font-weight="700" fill="#0b0f14">α</text></svg> Store (color = owner)</span>
+        <span><svg width="22" height="22"><rect x="2" y="2" width="18" height="18" rx="4" fill="#1a2230" stroke="#8792a3" stroke-dasharray="3 2"/></svg> No owner yet</span>
+        <span><svg width="26" height="12"><rect x="1" y="3" width="24" height="6" rx="2" fill="#2a3341"/><rect x="1" y="3" width="15" height="6" rx="2" fill="#3fd18b"/></svg> Stock</span>
+        <span><svg width="22" height="22"><circle cx="11" cy="11" r="9" fill="#e2b25a" fill-opacity=".18" stroke="#e2b25a" stroke-opacity=".5" stroke-dasharray="4 3"/></svg> Customer zone (size = customers)</span>
+        <span><svg width="22" height="22"><circle cx="11" cy="11" r="8" fill="none" stroke="#ffd23f" stroke-width="2.5"/></svg> On auction</span>
+        <span class="muted">Bigger square = bigger shelf · hover a store · scroll to zoom</span>
       </div>
     </section>
 
-    <aside class="side right" id="side-right">
-      <div class="card-head"><h2>Live leaderboard</h2></div>
-      <div id="leaderboard"></div>
-      <div id="inspector" class="inspector"></div>
-      <button class="collapse" data-collapse="side-right" title="Collapse panel">⟩</button>
+    <aside class="side">
+      <section id="side-card" class="card side-card"></section>
+      <section class="card board-card">
+        <div class="card-head"><h2 id="standings-title">Standings</h2></div>
+        <div id="standings" class="board-wrap"></div>
+      </section>
     </aside>
+
+    <section class="card chart-card">
+      <div class="card-head"><h2>Over time</h2><div id="chart-tabs" class="seg"></div></div>
+      <div class="chart-box"><canvas id="chart"></canvas></div>
+    </section>
   </main>
 </div>
+
+<dialog id="setup" class="setup"></dialog>
+
 <script src="/admin/game-configuration.js"></script>
 <script type="module" src="js/app.mjs"></script>
 </body>
