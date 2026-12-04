@@ -36,7 +36,7 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 
-from arena.admin import LOCAL_TEAM_KEYS, Admin
+from arena.admin import LOCAL_TEAM_NAMES, Admin
 
 REPO = Path(__file__).resolve().parents[2]
 BOTS_DIR = REPO / "bots"
@@ -152,17 +152,25 @@ def run_match(bots: list[str], server: str = "http://127.0.0.1:8080", ticks: int
               tick_ms: int = 500, round_s: int = 2, starting_balance: int = 100_000,
               auction_strategy: str = "SEQUENTIAL", game_overrides: dict | None = None,
               label: str = "match", runs_dir: Path = REPO / "runs", extra_py: list[str] | None = None,
-              connect_timeout_s: float = 40.0, quiet: bool = False, tell_bots: bool = False, settle_s: float = 6.0) -> dict:
+              connect_timeout_s: float = 40.0, quiet: bool = False, tell_bots: bool = False, settle_s: float = 6.0,
+              map_zip: str | Path | None = None) -> dict:
     admin = Admin(server)
     if not admin.health():
         raise SystemExit(f"server not healthy at {server} (start it with scripts/run-server.sh)")
-    if len(bots) > len(LOCAL_TEAM_KEYS):
-        raise SystemExit(f"at most {len(LOCAL_TEAM_KEYS)} seats with the seeded local teams")
+    if len(bots) > len(LOCAL_TEAM_NAMES):
+        raise SystemExit(f"at most {len(LOCAL_TEAM_NAMES)} seats (competition day: 20)")
     out = runs_dir / f"{time.strftime('%Y%m%d-%H%M%S')}-{label}"
     out.mkdir(parents=True, exist_ok=True)
+    keys = admin.team_keys(len(bots))  # creates/re-keys local teams 9-20 when needed
     team_ids = {t["name"]: int(t["id"]) for t in admin.teams()}
     seats = [Seat(team, key, spec, f"{i}:{spec}") for i, ((team, key), spec)
-             in enumerate(zip(LOCAL_TEAM_KEYS.items(), bots))]
+             in enumerate(zip(keys.items(), bots))]
+    map_id, n_stores = None, 24  # None = the server's Default map (24 stores)
+    if map_zip:
+        import zipfile
+        map_id = admin.map_id(str(map_zip))
+        with zipfile.ZipFile(map_zip) as z:
+            n_stores = z.read("stores.yaml").decode("utf-8").count("- name:")
 
     commands = [bot_command(seat, server, ticks, out, extra_py or [], tell_bots) for seat in seats]
     admin.cancel_running_games()
@@ -171,7 +179,7 @@ def run_match(bots: list[str], server: str = "http://127.0.0.1:8080", ticks: int
         "tickIntervalMs": tick_ms, "playingTicks": ticks,
         "auctionRoundDurationSeconds": round_s, "startingBalance": starting_balance,
         "participatingTeamIds": [team_ids[s.team] for s in seats],
-        "mapId": None, "auctionStrategy": auction_strategy,
+        "mapId": map_id, "auctionStrategy": auction_strategy,
         **(game_overrides or {}),
     }
     game_id = admin.init_game(body)
@@ -203,7 +211,6 @@ def run_match(bots: list[str], server: str = "http://127.0.0.1:8080", ticks: int
         time.sleep(settle_s)
         t0 = time.time()
         admin.start_auction(game_id)
-        n_stores = 24  # only for the timeout estimate
         timeout = n_stores * (round_s + 1) * 2 + ticks * tick_ms / 1000 * 2 + 60
         status = None
         exited_at: dict[str, float] = {}  # team -> seconds after auction start when its bot process ended
@@ -271,9 +278,11 @@ def main(argv=None) -> None:
     ap.add_argument("--settle-s", type=float, default=6.0, help="lobby wait after all bots are ready")
     ap.add_argument("--tell-bots", action="store_true",
                     help="pass --playing-ticks to py bots (default: they must infer it, as in competition)")
+    ap.add_argument("--map", help="map zip to upload/use, e.g. ../workflow/maps/final20-s1.zip "
+                                  "(default: the server's Default map)")
     a = ap.parse_args(argv)
     run_match(a.bots, a.server, a.ticks, a.tick_ms, a.round_s, a.balance, a.auction_strategy,
-              json.loads(a.game_json), a.label, tell_bots=a.tell_bots, settle_s=a.settle_s)
+              json.loads(a.game_json), a.label, tell_bots=a.tell_bots, settle_s=a.settle_s, map_zip=a.map)
 
 
 if __name__ == "__main__":

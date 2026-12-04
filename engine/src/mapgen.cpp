@@ -136,10 +136,11 @@ bool try_generate(std::mt19937_64& rng, int players, const GenConfig& c, MapSpec
 
 }  // namespace
 
-MapSpec detail::generate_map_stats(uint64_t seed, int players, GenStats& st) {
+MapSpec detail::generate_map_stats(uint64_t seed, int players, GenStats& st, int stores_per_player) {
   players = std::clamp(players, 2, 40);
   std::mt19937_64 rng(seed ^ 0x9E3779B97F4A7C15ull);
   GenConfig c;
+  c.stores_per_player = std::clamp(stores_per_player, 1, 6);
   MapSpec m;
   for (st.attempts = 1;; ++st.attempts) {  // Las Vegas: loop until valid (expected < 3 attempts)
     int why = -1;
@@ -150,9 +151,9 @@ MapSpec detail::generate_map_stats(uint64_t seed, int players, GenStats& st) {
   return m;
 }
 
-MapSpec generate_map(uint64_t seed, int players) {
+MapSpec generate_map(uint64_t seed, int players, int stores_per_player) {
   detail::GenStats st;
-  return detail::generate_map_stats(seed, players, st);
+  return detail::generate_map_stats(seed, players, st, stores_per_player);
 }
 
 GameSettings sample_settings(uint64_t seed) {
@@ -161,9 +162,14 @@ GameSettings sample_settings(uint64_t seed) {
   auto pick = [&](std::initializer_list<int> xs) { return *(xs.begin() + rng() % xs.size()); };
   GameSettings g;
   g.playing_ticks = pick({30, 40, 50, 50, 60, 70, 80, 100, 120, 150, 200});
-  g.n_teams = 6 + static_cast<int>(rng() % 15);  // 6–20
-  g.max_stores_per_team = pick({1, 2, 2, 2, 3});
-  g.auction = U(rng) < 0.6 ? AuctionStrategy::Sequential : AuctionStrategy::ZoneParallel;
+  (void)(rng() % 15);  // was 6–20 teams; competition day: 20 teams on a 40-store map (draw kept)
+  g.n_teams = 20;
+  // docs/RULES_UPDATE.md: R2 max 2 stores per team, R1 SEQUENTIAL only. The old random draws are kept
+  // so every other setting sampled for a given seed stays the same as before the rule change.
+  (void)pick({1, 2, 2, 2, 3});
+  g.max_stores_per_team = 2;
+  (void)U(rng);
+  g.auction = AuctionStrategy::Sequential;
   g.demand_per_customer = std::round((1.0 + U(rng) * 1.2) * 100) / 100;  // 1.0–2.2
   g.elasticity_k = std::round((2.0 + U(rng) * 2.0) * 100) / 100;         // 2–4
   g.cancel_penalty_pct = pick({10, 20, 20, 30, 35, 50});

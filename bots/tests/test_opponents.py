@@ -3,7 +3,7 @@ import json
 import pytest
 
 from arena import evaluate, opponents
-from arena.admin import LOCAL_TEAM_KEYS
+from arena.admin import LOCAL_TEAM_KEYS, LOCAL_TEAM_NAMES
 
 
 def test_seats_and_scores_are_attributed_by_role(monkeypatch, tmp_path):
@@ -72,6 +72,7 @@ def test_new_candidate_cli_promotes_only_after_full_suite(monkeypatch, tmp_path,
     monkeypatch.setattr(opponents, "identity", lambda spec: spec)
     monkeypatch.setattr(evaluate, "champion", lambda: dict(ref="main", strategy="baseline", params={}))
     monkeypatch.setattr(opponents, "pool", lambda: (["a","b","c","d"], ["e","f"]))
+    monkeypatch.setattr(opponents, "zoo", lambda: ["z1", "z2"])
     monkeypatch.setattr(opponents, "freeze", lambda s: s)
     monkeypatch.setattr(evaluate, "resolve_ref", lambda ref: "0" * 40)
     def match(seats, **kwargs):
@@ -87,3 +88,64 @@ def test_new_candidate_cli_promotes_only_after_full_suite(monkeypatch, tmp_path,
     report = json.loads(next((tmp_path / "reports").glob("*.json")).read_text())
     assert report["opponent_pool"]["elite"] == ["e","f"]
     assert ("opponent_update" in report) == updates
+
+
+def test_live_zoo_takes_one_rotating_seat(monkeypatch, tmp_path):
+    monkeypatch.setattr(opponents, "identity", lambda spec: (spec,))
+    fields = [opponents.field(["a", "b", "c", "d"], ["e", "f"], [], g, ["z1", "z2", "z3"]) for g in range(6)]
+    assert [f[1] for f in fields] == ["z1", "z2", "z3", "z1", "z2", "z3"]
+    assert [f[0] for f in fields] == ["a", "b", "c", "d", "a", "b"]
+    assert all(f[2:] == ["e", "f"] for f in fields)
+    # and evaluate still fills 8 seats: 2 candidate + 2 champion + research + zoo + 2 elite
+    seen = []
+    monkeypatch.setattr(evaluate, "run_match", lambda seats, **kw: seen.append(seats) or dict(
+        status="FINISHED", out=str(tmp_path),
+        standings=[dict(team=t, bot=s, score=100, stores=1) for t, s in zip(LOCAL_TEAM_KEYS, seats)]))
+    evaluate.evaluate("cand", "champ", [], [{"name": "a", "ticks": 5}], 2, "unused", "t",
+                      research=["a", "b"], elite=["e", "f"], live_zoo=["z1", "z2"])
+    assert all(len(s) == 8 and s.count("cand") == 2 and s.count("champ") == 2 for s in seen)
+    assert [sum(x.startswith("z") for x in s) for s in seen] == [1, 1]
+
+
+def test_zoo_specs_are_pinned_cpp_policies(monkeypatch):
+    # No git lookup here: CI checks out with depth 1, so the pinned zoo_ref commit isn't in the clone.
+    monkeypatch.setattr(opponents, "resolve_ref", lambda ref: ref)
+    config = json.loads((opponents.WORKFLOW / "opponents.json").read_text(encoding="utf-8"))
+    assert len(config["zoo_ref"]) == 40
+    specs = opponents.zoo()
+    assert specs == [f"cpp@{config['zoo_ref']}:{name}" for name in config["zoo"]]
+    assert set(config["zoo"]) == {"zoo_aggressive", "zoo_passive", "zoo_undercut", "zoo_premium", "zoo_go", "zoo_random"}
+
+
+def test_twenty_seats_play_the_whole_field(monkeypatch, tmp_path):
+    """Competition day: 20 teams. Every opponent plays every game; 4 candidate + 4 champion seats."""
+    monkeypatch.setattr(opponents, "identity", lambda spec: (spec,))
+    research, elite, live_zoo = ["r1", "r2", "r3", "r4"], ["e1", "e2"], [f"z{i}" for i in range(6)]
+    seen, maps = [], []
+
+    def match(seats, **kw):
+        seen.append(seats)
+        maps.append(kw["map_zip"].name)
+        return dict(status="FINISHED", out=str(tmp_path),
+                    standings=[dict(team=t, bot=s, score=100, stores=1) for t, s in zip(LOCAL_TEAM_NAMES, seats)])
+
+    monkeypatch.setattr(evaluate, "run_match", match)
+    monkeypatch.setattr(evaluate, "count_errors", lambda *a: 0)
+    res = evaluate.evaluate("cand", "champ", [], [{"name": "a", "ticks": 5, "teams": 20,
+                                                   "maps": ["m1", "m2"]}], 4, "unused", "t",
+                            research=research, elite=elite, live_zoo=live_zoo)
+    for s in seen:
+        assert len(s) == 20 and s.count("cand") == 4 and s.count("champ") == 4
+        assert sorted(x for x in s if x not in ("cand", "champ")) == sorted(research + elite + live_zoo)
+    assert maps == ["m1.zip", "m2.zip", "m1.zip", "m2.zip"]
+    assert len(res["scenarios"]["a"]["cand"]) == 16
+
+
+def test_standard_scenarios_are_competition_shaped():
+    from arena.maps import map_path
+    for sc in json.loads((evaluate.WORKFLOW / "scenarios.json").read_text(encoding="utf-8")):
+        assert sc["teams"] == 20 and sc["auction_strategy"] == "SEQUENTIAL"
+        assert sc["game"]["auctionMaxStoresPerTeam"] == 2
+        for name in sc["maps"]:
+            text = __import__("zipfile").ZipFile(map_path(name)).read("stores.yaml").decode()
+            assert text.count("- name:") == 40

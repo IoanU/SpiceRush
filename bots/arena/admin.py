@@ -17,6 +17,11 @@ LOCAL_TEAM_KEYS = {
     "Team Eta": "eta-key-000000007000000000000000",
     "Team Theta": "theta-key-0000000800000000000000",
 }
+# Competition day has 20 teams. The local server seeds the 8 above; these 12 are created through the
+# admin API on first use and get a fresh server-generated key for every match (local test keys only).
+EXTRA_TEAM_NAMES = ["Team Iota", "Team Kappa", "Team Lambda", "Team Mu", "Team Nu", "Team Xi",
+                    "Team Omicron", "Team Pi", "Team Rho", "Team Sigma", "Team Tau", "Team Upsilon"]
+LOCAL_TEAM_NAMES = [*LOCAL_TEAM_KEYS, *EXTRA_TEAM_NAMES]  # seat order, 20 seats
 SPECTATOR_KEY = "spectator00000000000000000000000"
 LOCAL_ADMIN_SECRET = "changeme-local"
 
@@ -78,6 +83,36 @@ class Admin:
         if r.status_code >= 300:
             raise AdminError(f"map upload -> {r.status_code}: {r.text[:500]}")
         return r.json()
+
+    def team_keys(self, n: int) -> dict[str, str]:
+        """API keys for the first n seats of LOCAL_TEAM_NAMES (creates/re-keys the extra teams)."""
+        if n > len(LOCAL_TEAM_NAMES):
+            raise AdminError(f"at most {len(LOCAL_TEAM_NAMES)} local seats")
+        keys = {name: LOCAL_TEAM_KEYS[name] for name in LOCAL_TEAM_NAMES[:n] if name in LOCAL_TEAM_KEYS}
+        extra = [name for name in LOCAL_TEAM_NAMES[:n] if name not in LOCAL_TEAM_KEYS]
+        if not extra:
+            return keys
+        ids = {t["name"]: int(t["id"]) for t in self.teams()}
+        missing = [name for name in extra if name not in ids]
+        if missing:
+            for cred in self._req("POST", "/admin/teams/named-bulk", {"names": missing}):
+                keys[cred["name"]] = cred["apiKey"]
+        for name in extra:
+            if name not in keys:  # existing team: its key is shown only once, so mint a new one
+                keys[name] = self._req("POST", f"/admin/teams/{ids[name]}/reset-key")["apiKey"]
+        return {name: keys[name] for name in LOCAL_TEAM_NAMES[:n]}
+
+    def map_id(self, zip_path: str) -> int:
+        """Id of the uploaded map named in the zip's map.yaml; uploads it on first use."""
+        import re
+        import zipfile
+
+        with zipfile.ZipFile(zip_path) as z:
+            name = re.search(r"^name:\s*(.+?)\s*$", z.read("map.yaml").decode("utf-8"), re.M).group(1).strip("'\"")
+        for m in self._req("GET", "/admin/maps"):
+            if m.get("name") == name:
+                return int(m.get("id", m.get("mapId")))
+        return int(self.upload_map(zip_path)["mapId"])
 
     def cancel_running_games(self) -> None:
         for g in self.games():

@@ -70,7 +70,7 @@ json eval(const json& req) {
     return {{"attempts", attempts}, {"rejected", {rej[0], rej[1], rej[2], rej[3]}},
             {"reasons", {"zone assignment stuck", "monopoly zone", "zone too crowded", "no price spread"}}};
   }
-  if (op == "generate_map") return map_to_json(spice::generate_map(req.at("seed").get<uint64_t>(), req.value("players", 8)));
+  if (op == "generate_map") return map_to_json(spice::generate_map(req.at("seed").get<uint64_t>(), req.value("players", 8), req.value("stores_per_player", 3)));
   if (op == "sample_settings") { auto g = spice::sample_settings(req.at("seed").get<uint64_t>()); return {{"playing_ticks", g.playing_ticks}, {"n_teams", g.n_teams}, {"max_stores_per_team", g.max_stores_per_team}, {"demand_per_customer", g.demand_per_customer}, {"elasticity_k", g.elasticity_k}, {"cancel_penalty_pct", g.cancel_penalty_pct}, {"initial_rating", g.initial_rating}, {"zone_parallel", g.auction == spice::AuctionStrategy::ZoneParallel}}; }
   if (op == "batches") return {{"batches", zone_parallel_batches(map_from_json(req.at("map")))}};
   if (op == "shop") {

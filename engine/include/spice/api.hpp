@@ -123,7 +123,7 @@ struct GameResult {
 
 // Implemented by X in engine/src (signatures fixed):
 MapSpec default_map();                                     // server's Default map (YAMLs)
-MapSpec generate_map(uint64_t seed, int players);         // Las Vegas: always valid
+MapSpec generate_map(uint64_t seed, int players, int stores_per_player = 3);  // Las Vegas: always valid; competition day = 20 players x 2
 GameSettings sample_settings(uint64_t seed);               // Monte Carlo prior
 GameResult run_game(const MapSpec&, const GameSettings&, std::vector<Policy*>& teams,
                     uint64_t seed, bool trace = false);

@@ -1,8 +1,11 @@
 [
   {"name": "default-50", "ticks": 50, "tick_ms": 500, "round_s": 2, "auction_strategy": "SEQUENTIAL",
-   "game": {}},
+   "teams": 20, "maps": ["final20-s1", "final20-s2", "final20-s3", "final20-s4"],
+   "game": {"auctionMaxStoresPerTeam": 2}},
   {"name": "hidden-70", "ticks": 70, "tick_ms": 500, "round_s": 2, "auction_strategy": "SEQUENTIAL",
-   "game": {"demandPerCustomer": 2.2, "demandElasticityK": 2.4, "contractCancelPenaltyPercent": 35, "initialRating": 2.5}},
-  {"name": "parallel-60", "ticks": 60, "tick_ms": 500, "round_s": 3, "auction_strategy": "ZONE_PARALLEL",
-   "game": {"demandPerCustomer": 1.2, "demandElasticityK": 3.5, "contractCancelPenaltyPercent": 10, "auctionMaxStoresPerTeam": 3}}
+   "teams": 20, "maps": ["final20-s2", "final20-s3", "final20-s4", "final20-s1"],
+   "game": {"auctionMaxStoresPerTeam": 2, "demandPerCustomer": 2.2, "demandElasticityK": 2.4, "contractCancelPenaltyPercent": 35, "initialRating": 2.5}},
+  {"name": "lowdemand-60", "ticks": 60, "tick_ms": 500, "round_s": 2, "auction_strategy": "SEQUENTIAL",
+   "teams": 20, "maps": ["final20-s3", "final20-s4", "final20-s1", "final20-s2"],
+   "game": {"auctionMaxStoresPerTeam": 2, "demandPerCustomer": 1.2, "demandElasticityK": 3.5, "contractCancelPenaltyPercent": 10}}
 ]
