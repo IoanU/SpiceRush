@@ -1,8 +1,8 @@
 # HANDOFF — Spice Rush bot project
 
 Read this first. It is written so that another engineer/agent can continue without the chat history.
-Date of this hand-off: 2026-12-04. Branch: `setup/research-and-dev-env` (pushed to the private repo, §9;
-`main` = upstream `https://github.com/lmarsanu/SpiceRush.git`, untouched).
+Date of this hand-off: 2026-12-04. All work is on `main` of the private repo (§9), merged from
+`setup/research-and-dev-env`; the organizers' original is the `upstream` remote.
 
 ## 1. What this project is
 
@@ -203,9 +203,10 @@ and do **not** treat beating it as evidence of strength — build a sparring zoo
 
 ## 9. Housekeeping
 
-* Remotes: `origin` = **private** team repo https://github.com/IoanU/SpiceRush (branches `main` =
-  upstream snapshot, `setup/research-and-dev-env` = this work); `upstream` = organizers' repo
-  https://github.com/lmarsanu/SpiceRush.git (`git fetch upstream` to pick up rule/server changes).
+* Remotes: `origin` = **private** team repo https://github.com/IoanU/SpiceRush (`main` = organizers'
+  code + all of this work; `setup/research-and-dev-env` = the same history, kept for reference);
+  `upstream` = organizers' repo https://github.com/lmarsanu/SpiceRush.git (`git fetch upstream`
+  then merge to pick up rule/server changes).
 
 * The local server started during this session runs from `runs/server/` (`java -jar … --spring.profiles.active=local`); stop it with Ctrl+C / by ending the process.
 * Research scratch (downloaded PDFs → text) was kept outside the repo; everything needed is in `docs/research/`.
