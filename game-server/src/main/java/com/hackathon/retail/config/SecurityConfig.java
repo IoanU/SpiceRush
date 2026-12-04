@@ -28,7 +28,7 @@ public class SecurityConfig {
             .authorizeHttpRequests(a -> a
                 .requestMatchers("/metrics", "/metrics/**").hasRole("ADMIN")
                 .requestMatchers("/generator", "/generator/**").denyAll()
-                .requestMatchers("/health", "/actuator/**", "/admin/**", "/player/**", "/map-renderer/**").permitAll()
+                .requestMatchers("/health", "/actuator/**", "/admin/**", "/player/**", "/map-renderer/**", "/simulator/**").permitAll()
                 .anyRequest().authenticated())
             .addFilterBefore(new AdminSecretFilter(adminSecret, requests, properties), UsernamePasswordAuthenticationFilter.class)
             .addFilterBefore(new JsonBodyLimitFilter(properties.getMaxJsonBytes()), AdminSecretFilter.class)

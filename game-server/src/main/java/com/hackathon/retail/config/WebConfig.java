@@ -12,6 +12,9 @@ public class WebConfig implements WebMvcConfigurer {
             .addResourceLocations("file:../map-renderer/", "classpath:/static/map-renderer/");
         // Local dev (cwd = game-server/): serve the source folder live.
         // Prod/jar: the Maven build copies player-console into classpath:/static/player.
+        // Simulation Dashboard: live source in local dev, classpath copy in the jar.
+        registry.addResourceHandler("/simulator/**")
+            .addResourceLocations("file:src/main/resources/static/simulator/", "classpath:/static/simulator/");
         registry.addResourceHandler("/player/**")
             .addResourceLocations("file:../player-console/", "classpath:/static/player/");
     }

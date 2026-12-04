@@ -39,10 +39,10 @@ public class ApiKeyFilter extends OncePerRequestFilter {
     protected boolean shouldNotFilter(HttpServletRequest request) {
         String path = request.getRequestURI();
         // Admin routes are protected by AdminSecretFilter.
-        // player/map-renderer are public static UIs.
+        // player/map-renderer/simulator are public static UIs (their API calls still authenticate).
         return path.equals("/health") || path.equals("/metrics") || path.startsWith("/metrics/")
             || path.startsWith("/admin/") && !path.equals("/admin/supplier-links")
-            || path.startsWith("/player/") || path.startsWith("/map-renderer/");
+            || path.startsWith("/player/") || path.startsWith("/map-renderer/") || path.startsWith("/simulator/");
     }
 
     @Override
