@@ -1,0 +1,188 @@
+{
+ "schema_version": 1,
+ "diagram_type": "tree",
+ "meta": {
+  "title": "Spice Rush \u2014 main app architecture",
+  "subtitle": "What runs live, what trains it, and what judges it. Owners in each box; colours per branch.",
+  "output": "app-tree.html",
+  "quality_profile": "showcase"
+ },
+ "layout": {
+  "direction": "down"
+ },
+ "nodes": [
+  {
+   "id": "root",
+   "label": "Spice Rush bot",
+   "sublabel": "C++20 core \u00b7 Python ML \u00b7 real-server referee"
+  },
+  {
+   "id": "live",
+   "label": "Live bot",
+   "parent": "root",
+   "sublabel": "spicebot_cpp \u00b7 X2 (X)"
+  },
+  {
+   "id": "strat",
+   "label": "Strategy",
+   "parent": "root",
+   "sublabel": "engine/policies \u00b7 MATEI"
+  },
+  {
+   "id": "sim",
+   "label": "Simulator",
+   "parent": "root",
+   "sublabel": "engine/src \u00b7 X1\u2013X4 (X)"
+  },
+  {
+   "id": "learn",
+   "label": "Learning loops",
+   "parent": "root",
+   "sublabel": "bots/learn \u00b7 MATEI"
+  },
+  {
+   "id": "judge",
+   "label": "Evaluation",
+   "parent": "root",
+   "sublabel": "referee + CI"
+  },
+  {
+   "id": "rt",
+   "label": "Runtime",
+   "parent": "live",
+   "sublabel": "phases, tick scheduling"
+  },
+  {
+   "id": "net",
+   "label": "HTTP + SSE",
+   "parent": "live",
+   "sublabel": "cpp-httplib, resync"
+  },
+  {
+   "id": "snipe",
+   "label": "Sniper",
+   "parent": "live",
+   "sublabel": "clock offset, final bid"
+  },
+  {
+   "id": "rec",
+   "label": "Flight recorder",
+   "parent": "live",
+   "sublabel": "JSONL, arena.analyze"
+  },
+  {
+   "id": "pyfb",
+   "label": "Python fallback",
+   "parent": "live",
+   "sublabel": "bots/spicebot (champion)"
+  },
+  {
+   "id": "auc",
+   "label": "Auction",
+   "parent": "strat",
+   "sublabel": "A1 analytic \u00b7 A2 Monte Carlo \u00b7 A3 GBDT"
+  },
+  {
+   "id": "price",
+   "label": "Pricing",
+   "parent": "strat",
+   "sublabel": "P1 myopic \u00b7 P2 MPC \u00b7 P3 RST+Kalman"
+  },
+  {
+   "id": "sup",
+   "label": "Supply",
+   "parent": "strat",
+   "sublabel": "S1 pipeline \u00b7 S2 LP"
+  },
+  {
+   "id": "meta",
+   "label": "Meta-model",
+   "parent": "strat",
+   "sublabel": "LightGBM stacking"
+  },
+  {
+   "id": "zoo",
+   "label": "Rival zoo",
+   "parent": "strat",
+   "sublabel": "6 sparring bots"
+  },
+  {
+   "id": "core",
+   "label": "Engine core",
+   "parent": "sim",
+   "sublabel": "ticks, contracts, auction"
+  },
+  {
+   "id": "maps",
+   "label": "Map generator",
+   "parent": "sim",
+   "sublabel": "Las Vegas, generation.json"
+  },
+  {
+   "id": "prior",
+   "label": "Settings priors",
+   "parent": "sim",
+   "sublabel": "Monte Carlo"
+  },
+  {
+   "id": "batch",
+   "label": "Batch runner",
+   "parent": "sim",
+   "sublabel": "threads, CRN, 100k+ games"
+  },
+  {
+   "id": "abi",
+   "label": "C ABI",
+   "parent": "sim",
+   "sublabel": "ctypes \u00b7 .dll / .so"
+  },
+  {
+   "id": "surr",
+   "label": "Surrogates",
+   "parent": "learn",
+   "sublabel": "LightGBM / XGBoost"
+  },
+  {
+   "id": "opt",
+   "label": "Self-improvement",
+   "parent": "learn",
+   "sublabel": "Optuna, held-out maps"
+  },
+  {
+   "id": "ctl",
+   "label": "Signal loop",
+   "parent": "learn",
+   "sublabel": "RST / PI, Kalman / RLS"
+  },
+  {
+   "id": "nn",
+   "label": "NN arm",
+   "parent": "learn",
+   "sublabel": "CfC \u00b7 LIF SNN \u00b7 ESN \u00b7 GRU"
+  },
+  {
+   "id": "ref",
+   "label": "Referee",
+   "parent": "judge",
+   "sublabel": "arena.evaluate, real server"
+  },
+  {
+   "id": "champ",
+   "label": "Champion",
+   "parent": "judge",
+   "sublabel": "workflow/champion.json"
+  },
+  {
+   "id": "ci",
+   "label": "CI",
+   "parent": "judge",
+   "sublabel": "Ubuntu + Windows"
+  },
+  {
+   "id": "algo",
+   "label": "ALGO_DECISIONS",
+   "parent": "judge",
+   "sublabel": "3 combos to tick"
+  }
+ ]
+}
