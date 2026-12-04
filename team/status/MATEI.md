@@ -98,3 +98,7 @@ Format: `HH:MM — done / next / SIGNAL ... / CLAIM B<n> / DONE B<n> <commit>`
 14:19 — DONE M6 6b7eaf1
 14:49 — NOTE integration: ioan/opponent-league (20137a9) merges cleanly onto main @c74f617 (local test merge only, not pushed — Ioan's branch): 73 pytest + 13 ctest green on Linux
 14:49 — NOTE league-baseline report "2 silent C++ deaths at tick 1" (hidden-70, parallel-60): NOT reproduced here — 3 local games of those exact scenarios (cpp:baseline hold_price vs py champion), 6 C++ seats, all traded 60-70 ticks, 0 errors in logs; C++ placed 1st/2nd/4th. Suspect the evaluator machine or the cpp@<ref> snapshot build (snapshot_cpp: fresh cmake in a worktree, Windows/MinGW?). Ioan/X: please attach Team_*.log + bot-*.jsonl of runs/*parallel-60-g? / *hidden-70-g? where the cpp seat ended at ~100k
+14:52 — START M8 NN arm (bots/nn/bench.py)
+14:52 — NOTE M8 next-tick sales from 8 ticks of history, 166k train / 74k held-out windows (map-seed split): MAE CfC 2.26 < LightGBM 2.42 ~ GRU 2.45 < MLP 2.52 < LIF SNN 3.39 < ESN 6.24; exact formula with true dpc/k 0.039 (bot uses it with online-learned dpc/k). Latency: GBDT ~1 us (C++), MLP 36 us, GRU 213, CfC 945, SNN 1133 (Python, batch 1). Adoption: none (60x worse than the exact model). SNN on bid trains needs live auction logs
+14:52 — SIGNAL NEED torch (CPU), ncps, snntorch in a new "nn" dependency group (installed locally with uv pip meanwhile)
+14:52 — FIG M8 docs/results/M8/nn_bench.png MAE and latency per model vs the exact-formula ceiling
