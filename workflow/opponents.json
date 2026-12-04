@@ -41,7 +41,7 @@
     "py@7db9c79cfcef5a92f322feb01a7f43196d872d49:baseline:{\"hold_price_until_stock\":true}",
     "py@e555e02aba0b462a35260946cb32b4a5d3176fcd:baseline"
   ],
-  "zoo_ref": "7afbe49f702ef8d9d14bc9e45d5bd9a15093fe6b",
+  "zoo_ref": "7afbe490702ef8d9d14bc9e45d5bd9a15093fe6b",
   "zoo_source": "engine/policies/zoo.cpp (M2 rival zoo), run live through spicebot_cpp; one zoo seat per game, rotating",
   "zoo": [
     "zoo_aggressive",
