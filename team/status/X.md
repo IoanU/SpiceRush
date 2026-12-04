@@ -8,3 +8,7 @@ Format: `HH:MM — done / next / SIGNAL ... / CLAIM B<n> / DONE B<n> <commit>`
 13:29 — START X4 Las Vegas map generator + Monte Carlo priors (main session)
 13:31 — NOTE X4 2000 maps (6-20 players) generated+validated in <0.5 s; 8 players -> 24 stores, 6-9 zones, mean pop ~2700, capacity ~5k/tick (Default map 5 027)
 13:31 — DONE X4 20f5628
+13:33 — PROGRESS X1 90 engine core + default map + C ABI v2 (spice_run_one, spice_eval) + doctest + parity tests green
+13:33 — NOTE X1 api.hpp additive: GameSettings.bid_increment=1, snipe_prob=0, min_bid=1, max_bid=1e6 (auction model: winner pays min(cap, 2nd cap+inc), losers' bids = their caps, fallback by bid desc)
+13:33 — NOTE X1 parity: refund/allocation/max_duration/shop+ratings (400 random scenarios, bit-exact) + 30-tick 3-team scripted game replayed in Python via econ = equal scores and per-tick rows
+13:33 — NOTE X1 throughput 1 thread Default map 50 ticks: fixed x8 11-21k games/s (load-dependent), test trader x8 3.2-5.4k games/s
