@@ -15,7 +15,7 @@ export const GAME_PRESETS = {
   'Competition day': { playingTicks: 500, tickIntervalMs: 2000, auctionRoundDurationSeconds: 10 },
   'Short': { playingTicks: 60, tickIntervalMs: 1000, auctionRoundDurationSeconds: 4 },
 };
-const SPEEDS = [0.25, 0.5, 1, 2, 4];
+const SPEEDS = [0.25, 0.5, 1, 2, 4, 10, 40];
 const LIMITS = { playingTicks: [1, 100_000], tickIntervalMs: [500, 60_000], auctionRoundDurationSeconds: [1, 600], startingBalance: [1, 10_000_000] };
 const LABELS = { playingTicks: 'Game length (ticks)', tickIntervalMs: 'Tick length (ms)',
   auctionRoundDurationSeconds: 'Auction round (s)', startingBalance: 'Starting cash' };

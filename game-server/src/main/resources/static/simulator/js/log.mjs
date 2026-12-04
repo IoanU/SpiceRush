@@ -1,5 +1,5 @@
 // Game log: what happened, grouped by tick (auction bids and sales, contracts, prices, stock, alerts).
-import { state, subscribe } from './state.mjs';
+import { state, subscribe, current } from './state.mjs';
 import { el, teamChip } from './dom.mjs';
 
 export const KINDS = { all: 'Everything', auction: 'Auction', sales: 'Sales', contract: 'Contracts', price: 'Prices', alert: 'Alerts' };
@@ -14,6 +14,7 @@ export function mountLog() {
   select.addEventListener('change', () => { filter = select.value; render(true); });
   subscribe('log', () => render(false));
   subscribe('select', () => render(true));
+  subscribe('view', () => render(false));
 }
 
 /** Entries visible under a kind filter and an optional team (phase lines always stay). */
@@ -26,9 +27,10 @@ function heading(e) {
 }
 
 function render(full) {
-  const team = state.selection.team ?? null, key = `${filter}|${team}|${state.match.gameId}`;
+  const team = state.selection.team ?? null, upTo = current().logId;   // rewound: only what happened up to that tick
+  const key = `${filter}|${team}|${state.match.gameId}|${upTo}`;
   if (key !== shownKey) { full = true; shownKey = key; }
-  let entries = visibleEntries(state.match.log, filter, team);
+  let entries = visibleEntries(state.match.log, filter, team).filter(e => e.id <= upTo);
   if (full) { box.replaceChildren(); lastHeader = null; shownId = 0; entries = entries.slice(-MAX_SHOWN); }
   else entries = entries.filter(e => e.id > shownId);
   const frag = document.createDocumentFragment();

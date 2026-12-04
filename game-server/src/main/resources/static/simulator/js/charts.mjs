@@ -1,6 +1,6 @@
 // Line chart of the per-tick history this browser observed (net worth / cash / revenue per team),
 // with a crosshair tooltip. The selected team is highlighted; the others fade.
-import { state, subscribe } from './state.mjs';
+import { state, subscribe, current } from './state.mjs';
 import { colorOf, symbolOf, shortName } from './colors.mjs';
 import { el, fmt } from './dom.mjs';
 
@@ -18,7 +18,7 @@ export function mountCharts() {
       metric = key; e.target.parentElement.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === e.target)); draw(); } }, label)));
   canvas.addEventListener('pointermove', e => { hoverX = e.offsetX; draw(); });
   canvas.addEventListener('pointerleave', () => { hoverX = null; tip.hidden = true; draw(); });
-  subscribe('charts', draw); subscribe('select', draw);
+  subscribe('charts', draw); subscribe('select', draw); subscribe('view', draw);
   new ResizeObserver(() => draw()).observe(box);
 }
 
@@ -67,6 +67,11 @@ export function draw() {
     ctx.fillStyle = colorOf(team); ctx.font = '600 13px Inter, system-ui, sans-serif'; ctx.fillText(symbolOf(team), X(lx) + 5, Y(ly) + 4);
   }
   ctx.globalAlpha = 1;
+  const cur = current();
+  if (cur.replay) {   // the tick the timeline is rewound to
+    ctx.strokeStyle = css.getPropertyValue('--brand').trim(); ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(X(cur.tick), PAD.t); ctx.lineTo(X(cur.tick), h - PAD.b); ctx.stroke();
+  }
   crosshair(ctx, all, X, Y, x0, x1, h);
 }
 

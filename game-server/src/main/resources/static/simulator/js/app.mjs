@@ -6,6 +6,7 @@ import { mountMap } from './map.mjs';
 import { mountBoard } from './board.mjs';
 import { mountCharts, draw as drawChart } from './charts.mjs';
 import { mountLog } from './log.mjs';
+import { mountTimeline } from './timeline.mjs';
 import { notify, state } from './state.mjs';
 
 const $ = id => document.getElementById(id);
@@ -24,13 +25,13 @@ function mountTabs() {
 
 async function start() {
   $('login').hidden = true; $('app').hidden = false;
-  mountMap(); mountBoard(); mountCharts(); mountLog(); mountTabs();
+  mountMap(); mountBoard(); mountCharts(); mountLog(); mountTimeline(); mountTabs();
   $('btn-new').addEventListener('click', () => openSetup());
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape' && (state.selection.team || state.selection.store)) { state.selection = {}; notify('select'); }
   });
   await attach();
-  notify('match', 'standings', 'map', 'charts', 'auction', 'log', 'select');
+  notify('match', 'standings', 'map', 'charts', 'auction', 'log', 'select', 'view');
 }
 
 $('login').hidden = false;

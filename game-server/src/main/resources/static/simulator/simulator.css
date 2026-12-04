@@ -215,3 +215,11 @@ dialog.setup::backdrop { background: rgba(5, 5, 4, .7); }
   .log-card { height: 420px; }
   .modes { grid-template-columns: 1fr; }
 }
+
+/* timeline */
+.timeline { display: flex; align-items: center; gap: 10px; padding: 6px 18px; background: var(--card); border-bottom: 1px solid var(--line); }
+.timeline input[type=range] { flex: 1 1 auto; accent-color: var(--brand); padding: 0; border: 0; background: transparent; }
+.timeline .ghost { padding: 4px 8px; }
+.tl-label { font-size: 13px; color: var(--muted); min-width: 170px; text-align: right; }
+.timeline.replay { background: #1f1c14; }
+.timeline.replay .tl-label { color: var(--brand); font-weight: 600; }

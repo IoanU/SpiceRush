@@ -345,8 +345,13 @@ its bot as a child process of the server (output: `runs/simulator/<time>/<team>.
 every bot has connected.
 
 **Screen**
-- **Top bar**: phase, tick progress, **Pause / Resume**, **Step / +10** (playing, while paused), speed 0.25×–4×.
+- **Top bar**: phase, tick progress, **Pause / Resume**, **Step / +10** (playing, while paused), speed 0.25×–40×.
   Pause freezes the auction round timer too (bots may still bid); speed also scales the length of new auction rounds.
+  At high speed the server itself is the limit (~200–300 ms per tick with 20 bots); the bar shows the measured pace.
+- **Timeline** (under the top bar): every playing tick this page observed is recorded, so the slider (or ← / →)
+  rewinds the map, standings, phase card, log and chart to that tick while the game keeps running; *Back to live*
+  returns. The server cannot rewind or skip ahead: going further than the live tick means running the game faster.
+  Frames live in the page only (a reload starts a new recording).
 - **Map**: shaded circles are customer zones (size = customers); squares are stores colored by owner with the team's
   Greek letter, sized by shelf, with a stock bar; gold ring = on auction. Maps without coordinates (`final20`) use a
   schematic grid where each store sits in the zones it serves (1 or 2 zones per store, like the organizers' map).
