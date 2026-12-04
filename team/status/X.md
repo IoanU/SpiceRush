@@ -12,3 +12,5 @@ Format: `HH:MM — done / next / SIGNAL ... / CLAIM B<n> / DONE B<n> <commit>`
 13:33 — NOTE X1 api.hpp additive: GameSettings.bid_increment=1, snipe_prob=0, min_bid=1, max_bid=1e6 (auction model: winner pays min(cap, 2nd cap+inc), losers' bids = their caps, fallback by bid desc)
 13:33 — NOTE X1 parity: refund/allocation/max_duration/shop+ratings (400 random scenarios, bit-exact) + 30-tick 3-team scripted game replayed in Python via econ = equal scores and per-tick rows
 13:33 — NOTE X1 throughput 1 thread Default map 50 ticks: fixed x8 11-21k games/s (load-dependent), test trader x8 3.2-5.4k games/s
+13:36 — DONE X1 5038df8
+13:36 — SIGNAL ENGINE_READY 5038df8 ~12k-21k games/s (1 thread, Default map, 8x fixed, 50 ticks)
