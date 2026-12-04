@@ -76,7 +76,7 @@ Exact demand formula with the true settings: MAE 0.039 — the bot already uses 
 
 All three keep **P1 pricing**, the online learners and the never-DNQ guard (batch-aware + spread).
 
-- [ ] **A — Best score (recommended):** auction **A1 tuned** · pricing **P1** · supply **S1 + rescue + S2** ·
+- [x] **A — Best score (recommended):** ✅ chosen by the team 2026-12-04, champion switched (`workflow/champion.json`, runtime cpp) — auction **A1 tuned** · pricing **P1** · supply **S1 + rescue + S2** ·
       models: none at runtime → median **1.355 / 1.459** (max-bid) · 1.005 / 1.009 (snipers) · 1.012 (mixed);
       worst decile 0.972 / 0.956; zero-store 0 / −3; **1.5 µs / bid, 4.9 µs / tick** (p99 59).
       Params: `auction_a1` + `docs/results/M7/m7a_confirm.json`.

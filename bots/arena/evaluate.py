@@ -44,8 +44,9 @@ def champion() -> dict:
     return json.loads((WORKFLOW / "champion.json").read_text(encoding="utf-8"))
 
 
-def spec_of(ref: str, strategy: str, params: dict) -> str:
-    return f"py@{ref}:{strategy}" + (f":{json.dumps(params, separators=(',', ':'))}" if params else "")
+def spec_of(ref: str, strategy: str, params: dict, runtime: str = "py") -> str:
+    """Bot spec for arena.match; runtime "py" (spicebot) or "cpp" (spicebot_cpp + engine policy)."""
+    return f"{runtime}@{ref}:{strategy}" + (f":{json.dumps(params, separators=(',', ':'))}" if params else "")
 
 
 def count_errors(run_dir: str, teams: list[str], require_finish: bool = False) -> int:
@@ -255,11 +256,12 @@ def main(argv=None) -> None:
             print(f"rendered {src.with_suffix('.md')}")
         return
     ch = champion()
-    champ_spec = a.champion or spec_of(ch["ref"], ch["strategy"], ch["params"])
+    champ_spec = a.champion or spec_of(ch["ref"], ch["strategy"], ch["params"], ch.get("runtime", "py"))
     if a.card:
         card = find(a.card)
         params = {**ch["params"], **card.params}
-        cand_spec = a.candidate or spec_of(a.ref or f"origin/{card.meta['branch']}", ch["strategy"], params)
+        cand_spec = a.candidate or spec_of(a.ref or f"origin/{card.meta['branch']}", ch["strategy"], params,
+                                           ch.get("runtime", "py"))
         label = a.label or card.id
     else:
         if not a.candidate:

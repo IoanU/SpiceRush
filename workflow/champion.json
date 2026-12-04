@@ -1,8 +1,18 @@
 {
   "ref": "origin/main",
-  "strategy": "baseline",
+  "strategy": "auction_a1",
   "params": {
-    "hold_price_until_stock": true
+    "a1_haircut": 0.1931735499366078,
+    "a1_wc_cycles": 0.47666851302986446,
+    "cash_shrink_qty": true,
+    "hold_price_until_stock": true,
+    "must_win_cap_frac": 0.5907087906861901,
+    "must_win_rounds_left": 6,
+    "must_win_spread": true,
+    "reserve_cash": 36474,
+    "s2_frontload": true,
+    "s2_min_margin": -0.046585569155815076,
+    "stock_buffer_frac": 0.29971277193888446
   },
   "zoo": [],
   "history": [
@@ -16,6 +26,14 @@
       "card": "C001",
       "gain": "+4.90%",
       "report": "workflow/reports/C001-20261204-124024.md"
+    },
+    {
+      "date": "2026-12-04",
+      "card": null,
+      "gain": "+12.36% (combo A, real-server referee, 4 scenarios x 4 games)",
+      "report": "docs/results/referee/comboA-20261204-180900-a3885aa0.md",
+      "note": "humans chose combo A (team/ALGO_DECISIONS.md section 6); champion = C++ spicebot_cpp + auction_a1 with the accepted params; runtime cpp"
     }
-  ]
+  ],
+  "runtime": "cpp"
 }
