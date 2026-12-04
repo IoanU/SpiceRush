@@ -206,8 +206,12 @@ def run_match(bots: list[str], server: str = "http://127.0.0.1:8080", ticks: int
         n_stores = 24  # only for the timeout estimate
         timeout = n_stores * (round_s + 1) * 2 + ticks * tick_ms / 1000 * 2 + 60
         status = None
+        exited_at: dict[str, float] = {}  # team -> seconds after auction start when its bot process ended
         while time.time() - t0 < timeout:
             status = admin.game_status(game_id)
+            for st, p, _ in procs:  # a bot that dies mid-game: record when (crash forensics)
+                if st.team not in exited_at and p.poll() is not None:
+                    exited_at[st.team] = round(time.time() - t0, 1)
             if status["status"] in ("FINISHED", "CANCELLED"):
                 break
             time.sleep(1.0)
@@ -225,6 +229,13 @@ def run_match(bots: list[str], server: str = "http://127.0.0.1:8080", ticks: int
                 p.kill()
             fh.close()
 
+    # Exit forensics: a bot that died during the game has exited_during_game=True; on Windows its exit
+    # code tells why (3221225477 = 0xC0000005 access violation, 3221226505 = 0xC0000409 stack/heap
+    # corruption, 3 = abort(), 1 = handled error); -9/1 after kill means it was still running at the end.
+    game_end_s = round(time.time() - t0, 1)
+    exit_info = {st.team: {"exit_code": p.returncode,
+                           "exited_during_game": exited_at.get(st.team, game_end_s) < game_end_s - 25,
+                           "exit_after_s": exited_at.get(st.team)} for st, p, _ in procs}
     results = admin.results(game_id)
     (out / "results.json").write_text(json.dumps(results, indent=2))
     label_of = {s.team: s.spec for s in seats}
@@ -233,7 +244,7 @@ def run_match(bots: list[str], server: str = "http://127.0.0.1:8080", ticks: int
         standings.append({"rank": r["rank"], "team": r["teamName"], "bot": label_of.get(r["teamName"], "?"),
                           "score": r["finalScore"], "balance": r["balance"], "revenue": r["totalRevenue"],
                           "inventoryValue": r["inventoryValue"], "contractValue": r["contractRefundValue"],
-                          "stores": r["ownedStores"]})
+                          "stores": r["ownedStores"], **exit_info.get(r["teamName"], {})})
     summary = {"gameId": game_id, "status": status["status"] if status else None, "out": str(out),
                "elapsed_s": round(time.time() - t0, 1), "standings": standings}
     (out / "summary.json").write_text(json.dumps(summary, indent=2))
