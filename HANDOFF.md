@@ -148,6 +148,10 @@ IPv4 only). Fixed: defaults now use `127.0.0.1`. In production the laptop→serv
   start) — a heuristic budget there underestimated the offset by ~600 ms;
 * `BID_TOO_LOW` responses reveal the true high bid (parsed) — staler SSE data is ignored.
 Arena now waits `--settle-s` (6 s) after all bots connect before starting the auction (like a lobby).
+Final live validation (`runs/*-snipe-w-*`, 4 identical baselines, 2× SEQUENTIAL + 1× ZONE_PARALLEL,
+3-s rounds): offset estimate ≥ 0 in every bid (min +0.2 ms, truth 0) ⇒ no late bid; 0 ROUND_EXPIRED /
+NO_OPEN_ROUND / 429; final word typically 50–75 ms before the deadline. Cost of safety: before the
+Date sync converges (first round only) a bid can go up to ~1 s early.
 
 ## 6. Results so far (local, Default map, 50 ticks @ 500 ms)
 
