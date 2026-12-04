@@ -15,3 +15,13 @@ target/
 
 # Local agent state
 .codex/
+
+# Local toolchain + match artifacts (see scripts/setup-tools.sh, bots/arena)
+/.tools/
+/runs/
+/playbot/bot.exe
+# Python
+__pycache__/
+*.pyc
+/bots/.venv/
+/bots/.pytest_cache/

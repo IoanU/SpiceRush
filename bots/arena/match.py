@@ -1,0 +1,183 @@
+"""Run one fully automated local match against the real game server.
+
+    uv run python -m arena.match --bots py:baseline go go go
+    uv run python -m arena.match --bots 'py:baseline:{"value_haircut":0.7}' py:baseline go \
+        --ticks 50 --tick-ms 500 --round-s 2 --auction-strategy SEQUENTIAL
+
+Bot specs (one per seat; seats map onto the seeded local teams in order):
+  py:<strategy>[:<json params>]   our Python bot (spicebot), e.g. py:baseline
+  go[:<extra flags>]              the reference Go playbot (build it: scripts/build-playbot.sh)
+  none                            seat on the roster but no bot connects (tests DNS handling)
+
+Requires the server running with the `local` profile (scripts/run-server.sh).
+Writes everything to runs/<timestamp>-<label>/ : game.json, results.json, summary.json,
+<team>.log (bot stdout/stderr) and <team>/bot-*.jsonl (flight records of py bots).
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import shlex
+import subprocess
+import sys
+import time
+from dataclasses import dataclass
+from pathlib import Path
+
+from arena.admin import LOCAL_TEAM_KEYS, Admin
+
+REPO = Path(__file__).resolve().parents[2]
+BOTS_DIR = REPO / "bots"
+PLAYBOT_BIN = REPO / "playbot" / ("bot.exe" if os.name == "nt" else "bot")
+
+
+@dataclass
+class Seat:
+    team: str
+    key: str
+    spec: str
+    label: str
+
+
+def bot_command(seat: Seat, server: str, ticks: int, out: Path, extra_py: list[str],
+                tell_bots: bool = False) -> list[str] | None:
+    kind, _, rest = seat.spec.partition(":")
+    if kind == "py":
+        strategy, _, params = rest.partition(":")
+        cmd = [sys.executable, "-m", "spicebot", "--server", server, "--api-key", seat.key,
+               "--strategy", strategy or "baseline",
+               "--log-dir", str(out / seat.team.replace(" ", "_"))]
+        if tell_bots:  # default: bots must infer the game settings, as in the competition
+            cmd += ["--playing-ticks", str(ticks)]
+        if params:
+            cmd += ["--params", params]
+        return cmd + extra_py
+    if kind == "go":
+        if not PLAYBOT_BIN.exists():
+            raise SystemExit(f"reference bot not built: run scripts/build-playbot.sh ({PLAYBOT_BIN})")
+        return [str(PLAYBOT_BIN), "--server", server, "--api-key", seat.key] + shlex.split(rest)
+    if kind == "none":
+        return None
+    raise SystemExit(f"unknown bot spec {seat.spec!r}")
+
+
+def run_match(bots: list[str], server: str = "http://127.0.0.1:8080", ticks: int = 50,
+              tick_ms: int = 500, round_s: int = 2, starting_balance: int = 100_000,
+              auction_strategy: str = "SEQUENTIAL", game_overrides: dict | None = None,
+              label: str = "match", runs_dir: Path = REPO / "runs", extra_py: list[str] | None = None,
+              connect_timeout_s: float = 40.0, quiet: bool = False, tell_bots: bool = False, settle_s: float = 6.0) -> dict:
+    admin = Admin(server)
+    if not admin.health():
+        raise SystemExit(f"server not healthy at {server} (start it with scripts/run-server.sh)")
+    if len(bots) > len(LOCAL_TEAM_KEYS):
+        raise SystemExit(f"at most {len(LOCAL_TEAM_KEYS)} seats with the seeded local teams")
+    out = runs_dir / f"{time.strftime('%Y%m%d-%H%M%S')}-{label}"
+    out.mkdir(parents=True, exist_ok=True)
+    team_ids = {t["name"]: int(t["id"]) for t in admin.teams()}
+    seats = [Seat(team, key, spec, f"{i}:{spec}") for i, ((team, key), spec)
+             in enumerate(zip(LOCAL_TEAM_KEYS.items(), bots))]
+
+    admin.cancel_running_games()
+    body = {
+        "name": f"arena {label} {time.strftime('%H:%M:%S')}",
+        "tickIntervalMs": tick_ms, "playingTicks": ticks,
+        "auctionRoundDurationSeconds": round_s, "startingBalance": starting_balance,
+        "participatingTeamIds": [team_ids[s.team] for s in seats],
+        "mapId": None, "auctionStrategy": auction_strategy,
+        **(game_overrides or {}),
+    }
+    game_id = admin.init_game(body)
+    admin.publish(game_id)
+    (out / "game.json").write_text(json.dumps({"gameId": game_id, "request": body,
+                                               "seats": [s.__dict__ | {"key": "<redacted>"} for s in seats]},
+                                              indent=2))
+    procs: list[tuple[Seat, subprocess.Popen, object]] = []
+    try:
+        for s in seats:
+            cmd = bot_command(s, server, ticks, out, extra_py or [], tell_bots)
+            if cmd is None:
+                continue
+            fh = open(out / f"{s.team.replace(' ', '_')}.log", "w", encoding="utf-8")
+            p = subprocess.Popen(cmd, cwd=str(BOTS_DIR), stdout=fh, stderr=subprocess.STDOUT)
+            procs.append((s, p, fh))
+        expected = {s.team for s, _, _ in procs}
+        deadline = time.time() + connect_timeout_s
+        while True:
+            lobby = {t["name"]: t for t in admin.lobby()["teams"]}
+            ready = {n for n in expected if lobby.get(n, {}).get("connected") and lobby[n].get("active")}
+            if ready == expected:
+                break
+            dead = [s.team for s, p, _ in procs if p.poll() is not None]
+            if dead or time.time() > deadline:
+                raise SystemExit(f"bots not ready: missing={sorted(expected - ready)} dead={dead} (see {out})")
+            time.sleep(0.25)
+        # Like a real lobby: give bots time to sync clocks (sniper Date probes) before the auction.
+        time.sleep(settle_s)
+        t0 = time.time()
+        admin.start_auction(game_id)
+        n_stores = 24  # only for the timeout estimate
+        timeout = n_stores * (round_s + 1) * 2 + ticks * tick_ms / 1000 * 2 + 60
+        status = None
+        while time.time() - t0 < timeout:
+            status = admin.game_status(game_id)
+            if status["status"] in ("FINISHED", "CANCELLED"):
+                break
+            time.sleep(1.0)
+        else:
+            admin.cancel(game_id)
+            raise SystemExit(f"match timed out after {timeout:.0f}s; cancelled (see {out})")
+        for _, p, _ in procs:
+            try:
+                p.wait(timeout=20)
+            except subprocess.TimeoutExpired:
+                p.kill()
+    finally:
+        for _, p, fh in procs:
+            if p.poll() is None:
+                p.kill()
+            fh.close()
+
+    results = admin.results(game_id)
+    (out / "results.json").write_text(json.dumps(results, indent=2))
+    label_of = {s.team: s.spec for s in seats}
+    standings = []
+    for r in results.get("standings") or []:
+        standings.append({"rank": r["rank"], "team": r["teamName"], "bot": label_of.get(r["teamName"], "?"),
+                          "score": r["finalScore"], "balance": r["balance"], "revenue": r["totalRevenue"],
+                          "inventoryValue": r["inventoryValue"], "contractValue": r["contractRefundValue"],
+                          "stores": r["ownedStores"]})
+    summary = {"gameId": game_id, "status": status["status"] if status else None, "out": str(out),
+               "elapsed_s": round(time.time() - t0, 1), "standings": standings}
+    (out / "summary.json").write_text(json.dumps(summary, indent=2))
+    if not quiet:
+        print(f"game {game_id} {summary['status']} in {summary['elapsed_s']}s -> {out}")
+        print(f"{'rank':>4} {'team':<14} {'bot':<28} {'score':>9} {'cash':>9} {'revenue':>8} {'inv':>6} {'ctr':>6} st")
+        for r in standings:
+            print(f"{r['rank']:>4} {r['team']:<14} {r['bot'][:28]:<28} {r['score']:>9} {r['balance']:>9} "
+                  f"{r['revenue']:>8} {r['inventoryValue']:>6} {r['contractValue']:>6} {r['stores']}")
+    return summary
+
+
+def main(argv=None) -> None:
+    ap = argparse.ArgumentParser(prog="arena.match")
+    ap.add_argument("--bots", nargs="+", required=True)
+    ap.add_argument("--server", default="http://127.0.0.1:8080")
+    ap.add_argument("--ticks", type=int, default=50)
+    ap.add_argument("--tick-ms", type=int, default=500)
+    ap.add_argument("--round-s", type=int, default=2)
+    ap.add_argument("--balance", type=int, default=100_000)
+    ap.add_argument("--auction-strategy", default="SEQUENTIAL", choices=["SEQUENTIAL", "ZONE_PARALLEL"])
+    ap.add_argument("--game-json", default="{}", help="extra GameInitRequest fields (JSON)")
+    ap.add_argument("--label", default="match")
+    ap.add_argument("--settle-s", type=float, default=6.0, help="lobby wait after all bots are ready")
+    ap.add_argument("--tell-bots", action="store_true",
+                    help="pass --playing-ticks to py bots (default: they must infer it, as in competition)")
+    a = ap.parse_args(argv)
+    run_match(a.bots, a.server, a.ticks, a.tick_ms, a.round_s, a.balance, a.auction_strategy,
+              json.loads(a.game_json), a.label, tell_bots=a.tell_bots, settle_s=a.settle_s)
+
+
+if __name__ == "__main__":
+    main()
