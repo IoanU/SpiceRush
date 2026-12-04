@@ -31,6 +31,7 @@ def main(argv=None) -> None:
     ap.add_argument("--auction-strategy", default="SEQUENTIAL", choices=["SEQUENTIAL", "ZONE_PARALLEL"])
     ap.add_argument("--game-json", default="{}")
     ap.add_argument("--label", default="tour")
+    ap.add_argument("--server", default="http://127.0.0.1:8080")
     a = ap.parse_args(argv)
 
     per_spec: dict[str, list[dict]] = defaultdict(list)
@@ -38,7 +39,7 @@ def main(argv=None) -> None:
     for g in range(a.games):
         k = g % len(a.bots)
         bots = a.bots[k:] + a.bots[:k]
-        s = run_match(bots, ticks=a.ticks, tick_ms=a.tick_ms, round_s=a.round_s,
+        s = run_match(bots, server=a.server, ticks=a.ticks, tick_ms=a.tick_ms, round_s=a.round_s,
                       auction_strategy=a.auction_strategy, game_overrides=json.loads(a.game_json),
                       label=f"{a.label}-g{g}", quiet=True)
         games.append(s)

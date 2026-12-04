@@ -5,7 +5,9 @@
         --ticks 50 --tick-ms 500 --round-s 2 --auction-strategy SEQUENTIAL
 
 Bot specs (one per seat; seats map onto the seeded local teams in order):
-  py:<strategy>[:<json params>]   our Python bot (spicebot), e.g. py:baseline
+  py:<strategy>[:<json params>]   our Python bot (spicebot) from THIS checkout, e.g. py:baseline
+  py@<git ref>:<strategy>[:<json>] the bot code as of a commit/branch/tag (git archive snapshot under
+                                  runs/.snapshots/<sha>), e.g. py@main:baseline, py@origin/exp/C001:baseline
   go[:<extra flags>]              the reference Go playbot (build it: scripts/build-playbot.sh)
   none                            seat on the roster but no bot connects (tests DNS handling)
 
@@ -20,8 +22,10 @@ import argparse
 import json
 import os
 import shlex
+import io
 import subprocess
 import sys
+import tarfile
 import time
 from dataclasses import dataclass
 from pathlib import Path
@@ -41,10 +45,32 @@ class Seat:
     label: str
 
 
+def resolve_ref(ref: str) -> str:
+    r = subprocess.run(["git", "rev-parse", "--verify", f"{ref}^{{commit}}"], cwd=str(REPO),
+                       capture_output=True, text=True)
+    if r.returncode != 0:
+        raise SystemExit(f"unknown git ref {ref!r}: {r.stderr.strip()}")
+    return r.stdout.strip()
+
+
+def snapshot_bots(ref: str) -> Path:
+    """Extract bots/ as of `ref` (immutable per commit) and return its bots/ directory."""
+    sha = resolve_ref(ref)
+    root = REPO / "runs" / ".snapshots" / sha[:12]
+    if not (root / "bots" / "spicebot").exists():
+        tar = subprocess.run(["git", "archive", "--format=tar", sha, "bots"], cwd=str(REPO),
+                             capture_output=True, check=True).stdout
+        root.mkdir(parents=True, exist_ok=True)
+        with tarfile.open(fileobj=io.BytesIO(tar)) as tf:
+            tf.extractall(root, filter="data")
+    return root / "bots"
+
+
 def bot_command(seat: Seat, server: str, ticks: int, out: Path, extra_py: list[str],
-                tell_bots: bool = False) -> list[str] | None:
+                tell_bots: bool = False) -> tuple[list[str], Path] | None:
     kind, _, rest = seat.spec.partition(":")
-    if kind == "py":
+    if kind == "py" or kind.startswith("py@"):
+        cwd = snapshot_bots(kind[3:]) if kind.startswith("py@") else BOTS_DIR
         strategy, _, params = rest.partition(":")
         cmd = [sys.executable, "-m", "spicebot", "--server", server, "--api-key", seat.key,
                "--strategy", strategy or "baseline",
@@ -53,11 +79,11 @@ def bot_command(seat: Seat, server: str, ticks: int, out: Path, extra_py: list[s
             cmd += ["--playing-ticks", str(ticks)]
         if params:
             cmd += ["--params", params]
-        return cmd + extra_py
+        return cmd + extra_py, cwd
     if kind == "go":
         if not PLAYBOT_BIN.exists():
             raise SystemExit(f"reference bot not built: run scripts/build-playbot.sh ({PLAYBOT_BIN})")
-        return [str(PLAYBOT_BIN), "--server", server, "--api-key", seat.key] + shlex.split(rest)
+        return [str(PLAYBOT_BIN), "--server", server, "--api-key", seat.key] + shlex.split(rest), BOTS_DIR
     if kind == "none":
         return None
     raise SystemExit(f"unknown bot spec {seat.spec!r}")
@@ -96,11 +122,12 @@ def run_match(bots: list[str], server: str = "http://127.0.0.1:8080", ticks: int
     procs: list[tuple[Seat, subprocess.Popen, object]] = []
     try:
         for s in seats:
-            cmd = bot_command(s, server, ticks, out, extra_py or [], tell_bots)
-            if cmd is None:
+            bc = bot_command(s, server, ticks, out, extra_py or [], tell_bots)
+            if bc is None:
                 continue
+            cmd, cwd = bc
             fh = open(out / f"{s.team.replace(' ', '_')}.log", "w", encoding="utf-8")
-            p = subprocess.Popen(cmd, cwd=str(BOTS_DIR), stdout=fh, stderr=subprocess.STDOUT)
+            p = subprocess.Popen(cmd, cwd=str(cwd), stdout=fh, stderr=subprocess.STDOUT)
             procs.append((s, p, fh))
         expected = {s.team for s, _, _ in procs}
         deadline = time.time() + connect_timeout_s

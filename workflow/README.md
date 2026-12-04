@@ -1,0 +1,95 @@
+# 3-agent improvement loop
+
+Three agents improve the bot continuously and in parallel, coordinated only through git
+(`origin` = the private repo) and the experiment cards in `workflow/cards/`. Every change to the
+competition bot is a hypothesis that must beat the current **champion** on the real game server
+under hidden settings before it lands.
+
+```
+            ┌──────────── proposes / refines cards ◄──── reads reports, writes LEARNINGS ───┐
+            ▼                                                                               │
+   PLANNER ──ready──► ENGINEER ──built (branch exp/Cxxx)──► EVALUATOR ──accepted/rejected/──┘
+   (port 8083)        (port 8082)                           (port 8081)   inconclusive
+                      implements behind a param             arena.evaluate vs champion,
+                      tests + smoke match                   merges + updates champion.json
+```
+
+## Roles
+
+| Role | Takes cards in | Moves them to | Writes (and nobody else does) | Never touches |
+|---|---|---|---|---|
+| **Planner** | `accepted`, `rejected`, `inconclusive` (first), then `proposed` | `closed` / back to `ready` or `built` (more games); `proposed → ready` | new cards, card Hypothesis/Acceptance, `workflow/LEARNINGS.md`, `docs/research/*`, `workflow/scenarios.json` (via a card) | bot code |
+| **Engineer** | `ready` (lowest priority number first) | `building` → `built` | branch `exp/<ID>`: code under `bots/`, tests; card Notes | `main`, `workflow/champion.json`, reports |
+| **Evaluator** | `built` | `evaluating` → `accepted` / `rejected` / `inconclusive` (or back to `ready` if the branch does not merge) | `workflow/reports/*`, merges `exp/<ID>` into `main`, `workflow/champion.json` | card Hypothesis, decision constants (only via a card) |
+
+`python -m arena.board next <role>` prints the card a role should take; `python -m arena.board move
+<ID> <status> --role <role> --owner <role> --note "..."` enforces the state machine (`ALLOWED` in
+`bots/arena/board.py`).
+
+## State machine
+
+```
+proposed ─► ready ─► building ─► built ─► evaluating ─► accepted ─► closed
+   │          ▲          │                  │   ▲           rejected ─► closed | ready
+   └─► closed │          └─► ready          │   └ built     inconclusive ─► closed | built | ready
+              └──────────── (evaluator: branch does not merge / tests fail) ◄┘
+```
+
+## One iteration of each agent (what `/loop` repeats)
+
+Common start: `git fetch origin && git rebase origin/main` on the role's local branch
+(`agent/<role>`), make sure the role's server answers `GET /health` on its port (else start
+`PORT=<port> bash scripts/run-server.sh` in the background), `cd bots && uv run pytest -q` green.
+If `arena.board next <role>` prints `NONE`, end the iteration immediately (idle).
+
+* **Planner** (`workflow/prompts/planner.md`): for a finished card read its report
+  (`workflow/reports/<ID>-*.md`), append the conclusion to `workflow/LEARNINGS.md`, update the
+  dossier status line, then `closed` (or re-queue with a reason). Keep ≥ 2 cards `ready`: refine
+  `proposed` ones or write new ones from `docs/research/IDEAS_DOSSIER.md` / LEARNINGS
+  (`arena.board new`). Push to `main`.
+* **Engineer** (`workflow/prompts/engineer.md`): claim (`ready → building`, push to `main` first —
+  the push is the lock), `git switch -c exp/<ID> origin/main` (or rebase the existing branch),
+  implement **behind the card params, defaults = champion behaviour bit-for-bit**, add unit tests,
+  `pytest`, one smoke match on port 8082 with the param on (no tracebacks, ≥ 1 store), push the
+  branch, then `building → built` on `main`.
+* **Evaluator** (`workflow/prompts/evaluator.md`): claim (`built → evaluating`, push), `git fetch`,
+  `uv run python -m arena.evaluate --card <ID> --server http://127.0.0.1:8081`. ACCEPT → merge
+  `origin/exp/<ID>` into main (`--no-ff`), `pytest`, add the card params to `champion.json` (+ a
+  history entry), commit report + card `accepted`, push. REJECT / INCONCLUSIVE → commit report +
+  card status, push (no merge). Merge conflict or red tests → card back to `ready` with a note.
+
+## Rules that keep three agents from colliding
+
+1. **One writer per file family** (table above). Card files are edited only by the role that owns
+   the current transition, through `arena.board move`.
+2. **The push is the lock.** Claim = status change committed and pushed to `main`. If the push is
+   rejected: `git fetch && git rebase origin/main`; if the card is no longer in your input state,
+   someone else has it — drop it and pick the next one. Never `--force`.
+3. **Only the evaluator merges code into `main`.** The engineer only pushes `exp/*` branches.
+4. **Defaults never change behaviour.** Every new behaviour is a param defaulting to the champion's
+   behaviour; the champion is `workflow/champion.json` = `ref` + `params` (accepted params
+   accumulate there). Competition runs use the champion: `scripts/run-champion.sh`.
+5. **Separate servers and working copies.** Each agent works in its own git worktree
+   (`scripts/agent-setup.sh <role>`) and its own server port: evaluator 8081, engineer 8082,
+   planner 8083 (port 8080 stays free for humans). Never run two matches on one server at once
+   (`arena.match` cancels running games).
+6. **No silent rule changes.** `GAME_MANUAL.md` is the authority. `game-server/`, the manual, the
+   decision constants in `arena/evaluate.py` and `scenarios.json` change only through a card.
+7. **Never push to `upstream`** (organizers' repo). Only local demo keys/secrets in code.
+8. Commit messages: `<ID>: <what>` and the repo's co-author trailer.
+
+## Starting the loop
+
+```bash
+bash scripts/agent-setup.sh planner     # -> ../SpiceRush-planner   (branch agent/planner)
+bash scripts/agent-setup.sh engineer    # -> ../SpiceRush-engineer  (branch agent/engineer)
+bash scripts/agent-setup.sh evaluator   # -> ../SpiceRush-evaluator (branch agent/evaluator)
+```
+
+Open one Claude Code session per worktree and run in each:
+`/loop Follow workflow/prompts/<role>.md for one iteration.` (no interval = self-paced; idle
+iterations end immediately and wake later). The `.claude/agents/spice-*.md` definitions let a
+single session run the same roles as subagents instead (sequential mode, e.g. for a quick cycle).
+
+Stop: tell each session to stop its loop, or leave no `ready`/`built` cards. Before the
+competition: freeze — evaluator stops merging; `scripts/run-champion.sh` runs the champion.

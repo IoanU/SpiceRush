@@ -1,0 +1,9 @@
+{
+  "ref": "origin/main",
+  "strategy": "baseline",
+  "params": {},
+  "zoo": [],
+  "history": [
+    {"date": "2026-12-04", "card": null, "note": "initial champion: BaselineStrategy defaults (ref origin/main: always the latest merged code; accepted behaviour is switched on through params)"}
+  ]
+}
