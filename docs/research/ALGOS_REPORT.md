@@ -14,6 +14,7 @@ game seed % 10 ≥ 7. Ratios are candidate ÷ base per game.
 | Auction | A1, haircut 0.35 | **1.18 / 1.33** | tune in M7 |
 | Auction | A2 Monte Carlo rollouts (M3b) | 1.157 / 1.405 vs baseline; **0.973 / 1.011 vs tuned A1** | tie with the tuned A1 at ~100× cost |
 | Auction | A3 learned (GBDT → C++, M5) | 1.089 / 1.213 vs baseline; 0.99 / 1.00 vs tuned A1 (haircut 0.2) | tie; exact export, 0.8 µs/call |
+| Auction | M6 meta-model (LightGBM) over A1–A3 | predicts realized value worse than A1 alone (R² 0.32 vs 0.37) | not built into a policy |
 | Pricing | P2 MPC with rating dynamics (M3c) | 1.000 / 1.001 vs P1 | neutral (default constants) |
 | Pricing | P2 with 5× rating sensitivity, scale known | 1.004 / 1.035 | pays only if strong + known |
 | Pricing | P3 RLS + RST fill controller (M3d), best variant | 1.000 / 0.989 vs P1 | neutral / slightly worse |
@@ -137,6 +138,24 @@ our policies and the zoo); split by map seed (30 % held out). Features = what a 
 
 Top profit features: total population, supply per population, population per store, average supplier
 price, auction order, zone population.
+
+## M6 — stacking
+
+1 200 games with two `valuation_probe` seats (play the tuned A1; record the raw A1 / A2 / A3 value of every
+store they bid on), 4 724 stores the probes won, target = realized profit per tick; 1 436 held-out stores
+(split by game seed). Single signals calibrated by a 1-D linear fit; meta = LightGBM.
+
+| Signal | R² | Spearman |
+|---|---|---|
+| **A1 analytic** | **0.37** | **0.57** |
+| A2 Monte Carlo mean / 30 % quantile | 0.27 / 0.10 | 0.50 / 0.35 |
+| A3 learned (GBDT) | 0.29 | 0.52 |
+| meta: all signals / + context | 0.32 / 0.31 | 0.56 / 0.55 |
+| context features only | 0.25 | 0.51 |
+
+A1 is the best predictor in every scarcity band; the meta-model only adds variance (the other signals
+carry no information A1 lacks). With M3b/M5 (A2, A3 tie the tuned A1 in games): the valuation is not
+the bottleneck — the bid level is, and the remaining variance is hidden settings + luck (M4).
 
 ## Open follow-ups
 
