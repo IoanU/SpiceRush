@@ -56,3 +56,5 @@ Format: `HH:MM — done / next / SIGNAL ... / CLAIM B<n> / DONE B<n> <commit>`
 13:19 — DONE M3e d5e8ca9
 13:19 — SIGNAL POLICY_READY baseline/auction_a1 params s2_min_margin, s2_frontload, cash_shrink_qty d5e8ca9
 13:19 — SIGNAL CANDIDATE auction_a1 {"cash_shrink_qty":true,"s2_min_margin":0.0,"s2_frontload":true} sim held-out median x1.125/x1.213 vs baseline
+13:21 — START M7 self-improvement loop (bots/learn/improve.py, team/goal.json): Optuna TPE 60% -> CMA-ES, paired CRN search games, held-out check every 25, keep-bar 0.1 x 0.05 sqrt(ln N) in ratio units, overfit stop on 3 widening gaps; study m7a running (150 trials, ~1.5 s/trial on 10 cores)
+13:21 — SIGNAL NEED cmaes (Optuna CMA-ES sampler; installed locally with uv pip meanwhile) -> please add to bots/pyproject.toml ml group

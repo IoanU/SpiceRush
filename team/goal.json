@@ -1,0 +1,17 @@
+{
+ "version": 1,
+ "owner": "MATEI (M7). The improvement loop READS this file and never writes it.",
+ "objective": "median per-game score ratio candidate/baseline on HELD-OUT games (paired CRN, fields zoo+self pooled)",
+ "base": {"name": "baseline", "params": {}},
+ "candidate_policy": "auction_a1",
+ "fixed_params": {"cash_shrink_qty": true, "s2_frontload": true},
+ "constraints": {"p10_ratio_min": 0.97, "extra_zero_store_max": 0},
+ "splits": {"search": "game % 10 < 7", "heldout": "game % 10 >= 7"},
+ "search_games": 200, "heldout_games": 300, "fields": ["zoo", "self"],
+ "keep_bar": {"rule": "new incumbent only if search objective >= incumbent + scale * 0.05 * sqrt(ln N)", "scale": 0.1,
+              "note": "PLAN 3.6 bar (0.05 sqrt(ln N)) expressed in median-ratio units x 0.1, i.e. 0.5 pp x sqrt(ln N): ~0.9 pp at N=25, ~1.1 pp at N=100"},
+ "check_every": 25,
+ "stop": {"gap_widen_in_a_row": 3, "max_trials": 150},
+ "sampler": ["TPE (first 60%)", "CMA-ES (rest)"],
+ "never_dnq": "must_win guard may be tuned but zero-store games must not exceed the baseline's (constraint above)"
+}
