@@ -113,7 +113,13 @@ def report_md(res: dict, label: str) -> str:
         lines.append(f"| {name} | {statistics.median(r['cand']):.0f} | {statistics.median(r['champ']):.0f} | "
                      f"{r['ratio']:.3f} | {min(r['cand'])} | {min(r['champ'])} | {r['cand_zero']}/{r['champ_zero']} | "
                      f"{r['cand_err']}/{r['champ_err']} |")
-    lines += ["", "Run directories (local, git-ignored):"] + [f"- {d}" for r in res["scenarios"].values() for d in r["runs"]]
+    def rel(d: str) -> str:  # machine-independent: relative to the repo root
+        try:
+            return Path(d).resolve().relative_to(REPO.resolve()).as_posix()
+        except ValueError:
+            return d
+    lines += ["", "Run directories (on the evaluator's machine, git-ignored):"] + [
+        f"- {rel(d)}" for r in res["scenarios"].values() for d in r["runs"]]
     return "\n".join(lines) + "\n"
 
 

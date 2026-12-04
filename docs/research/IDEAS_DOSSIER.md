@@ -176,7 +176,7 @@ price affects rating via the sales-weighted zone average (only zones with ≥2 s
 1. ✅ **P0 Myopic optimum with stock**: `argmax_p (p − v) · min(willing(p), stock)`; v = replacement
    cost (or inventory score value on the final tick). Unconstrained it is ≈ (R + c)/2 (Default:
    ≈ 42–43). When stock is short it **rations by price** (keeps fulfilment ≥ 0.8 → no penalty).
-2. 💡 **P1 Pre-delivery price = R** (willing demand 0 ⇒ no stockout penalty) on ticks before the
+2. ✅ **P1 Pre-delivery price = R** (C001 accepted +4.9%, champion param `hold_price_until_stock`) (willing demand 0 ⇒ no stockout penalty) on ticks before the
    first delivery; saves up to −0.04 rating per tick early (slide 11 shows ratings at 2.5–2.6 by
    tick 17 for someone who didn't). Currently the baseline posts the normal price → 🧪.
 3. 💡 **P1 Rating as an investment** (long games): price below the zone average raises rating

@@ -1,7 +1,7 @@
 # HANDOFF — Spice Rush bot project
 
 Read this first. It is written so that another engineer/agent can continue without the chat history.
-Date of this hand-off: 2026-12-04. All work is on `main` of the private repo (§9), merged from
+Date of this hand-off: 2026-12-04. All work is on `main` of the private repo (§10), merged from
 `setup/research-and-dev-env`; the organizers' original is the `upstream` remote.
 
 ## 1. What this project is
@@ -200,8 +200,28 @@ and do **not** treat beating it as evidence of strength — build a sparring zoo
 7. Competition day: freeze a tested commit; `pytest` + one local full match before each reconnect;
    measure RTT/clock skew to the production server and set `snipe_lead_ms`; keep the stream alive;
    keep flight records of every round for between-round analysis and the pitch.
+   The improvement work itself now runs through the 3-agent loop (§9): items 2–6 are its backlog.
 
-## 9. Housekeeping
+## 9. The 3-agent loop (planner / engineer / evaluator, one machine each)
+
+Protocol: `workflow/README.md`. Agents on different machines communicate **only through commits**
+on `origin`: experiment cards (`workflow/cards/`, state machine enforced by `bots/arena/board.py`),
+branches `exp/<ID>`, reports (`workflow/reports/`) and `workflow/champion.json` (= `origin/main` +
+accepted params; competition runs it with `scripts/run-champion.sh`).
+* **Planner** keeps ≥ 2 cards `ready`, turns reports into `workflow/LEARNINGS.md`, resets stale claims.
+* **Engineer** builds one card behind params (defaults = champion), tests + smoke match, pushes `exp/<ID>`.
+* **Evaluator** runs `arena.evaluate` (candidate vs champion on `workflow/scenarios.json`, 8 seats,
+  seats rotated, bots told nothing), applies the fixed rule, merges accepted branches.
+New machine: `git clone … && bash scripts/agent-setup.sh <role>` → then in a Claude Code session in
+that clone: `/loop Follow workflow/prompts/<role>.md for one iteration.`
+Dry run done on one host with two extra clones (SR-engineer, SR-evaluator): claim → build → push →
+evaluate → merge → learnings, all through commits. **First result: C001 ACCEPT (+4.90%)**, now in the
+champion (`hold_price_until_stock`); report `workflow/reports/C001-*.md`.
+Lessons fixed on the way: worktrees
+of a deep Windows folder cannot push (`'$GIT_DIR' too big`) → one clone per agent; a `C:/…` path
+from git broke `PATH` in Git Bash → `cygpath`; card times are UTC (`role@machine` owners).
+
+## 10. Housekeeping
 
 * Remotes: `origin` = **private** team repo https://github.com/IoanU/SpiceRush (`main` = organizers'
   code + all of this work; `setup/research-and-dev-env` = the same history, kept for reference);
