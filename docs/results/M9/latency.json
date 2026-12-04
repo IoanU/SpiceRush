@@ -1,0 +1,9 @@
+{"method": "C++ -O3, timer wrapper around bid_cap / on_tick, 30 eight-team Default-map games (A2: 6), 50 ticks, this machine",
+ "us_median_p99": {"baseline": {"bid": [1.40, 4.75], "tick": [4.75, 58.46]},
+                   "auction_a1_tuned": {"bid": [1.47, 5.10], "tick": [4.89, 58.74]},
+                   "auction_a2": {"bid": [32764.57, 49879.08], "tick": [4.89, 59.16]},
+                   "auction_a3": {"bid": [4.33, 18.65], "tick": [4.89, 60.97]},
+                   "pricing_p2": {"bid": [1.40, 4.82], "tick": [69.21, 166.01]},
+                   "pricing_p3": {"bid": [1.40, 4.75], "tick": [4.75, 58.60]},
+                   "baseline_learn_off": {"bid": [1.40, 4.33], "tick": [3.84, 5.24]}},
+ "combo_B_learn_off_vs_champion_heldout": {"zoo": {"median": 1.147, "p10": 0.695}, "self": {"median": 1.299, "p10": 0.837}}}
