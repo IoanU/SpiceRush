@@ -2,7 +2,8 @@
 // fixture (parity tests against spicebot.econ), not a strategy; X owns it. Params JSON:
 //   {"bids": {"<store_id>": cap, ...}, "default_bid": 0,
 //    "prices": [{"tick": t, "store_id": s, "price": p}],
-//    "orders": [{"tick": t, "supplier_id": k, "store_id": s, "qty": q, "price": p, "duration": d}],
+//    "orders": [{"tick": t, "supplier_id": k, "store_id": s, "qty": q, "price": p, "duration": d,
+//                "key": k}],  // key (optional) = real contract id: equal-price queue order across teams
 //    "cancels": [{"tick": t, "nth": i}]}      // i = this team's i-th submitted contract (0-based)
 #pragma once
 #include <algorithm>
@@ -27,7 +28,7 @@ class ScriptPolicy final : public Policy {
       for (const auto& x : p["orders"])
         orders_.push_back({x["tick"].get<int>(),
                            {x["supplier_id"].get<int>(), x["store_id"].get<int>(), x["qty"].get<int>(),
-                            x["price"].get<int>(), x["duration"].get<int>()}});
+                            x["price"].get<int>(), x["duration"].get<int>(), x.value("key", int64_t{0})}});
     if (p.contains("cancels"))
       for (const auto& x : p["cancels"]) cancels_.push_back({x["tick"].get<int>(), x["nth"].get<int>()});
   }

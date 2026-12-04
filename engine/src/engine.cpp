@@ -28,7 +28,7 @@ constexpr int kMaxTotalContracts = 5000;
 constexpr int64_t kMaxPrice = 1000000;
 
 struct CRec {
-  int64_t id, price;
+  int64_t id, price, tie;
   int team, sup, store, qty, dur, submitted, start, end;
   uint8_t status;
 };
@@ -77,6 +77,7 @@ class Game {
     perm_.resize(nt_);
     std::iota(perm_.begin(), perm_.end(), 0);
     score_all(0);
+    trace_teams(0);
     decide(0);
     for (int tick = 1; tick <= g_.playing_ticks; ++tick) {
       step(tick);
@@ -97,7 +98,15 @@ class Game {
       std::vector<int> order;
       for (int s = 0; s < ns_; ++s)
         if (!m_.stores[s].zones.empty()) order.push_back(s);  // the server auctions zone stores only
-      std::shuffle(order.begin(), order.end(), rng_);  // server order is a HashSet walk
+      if (g_.auction_order.empty()) {
+        std::shuffle(order.begin(), order.end(), rng_);  // server order is a HashSet walk
+      } else {  // replay of a recorded game: the server's round order
+        std::vector<int> forced;
+        for (int id : g_.auction_order)
+          for (int s : order)
+            if (m_.stores[s].id == id) forced.push_back(s);
+        order.swap(forced);
+      }
       for (int s : order) batches.push_back({s});
     }
     AuctionObs obs{};
@@ -203,7 +212,8 @@ class Game {
     if (!queue_.empty()) {
       std::stable_sort(queue_.begin(), queue_.end(), [&](int a, int b) {
         const CRec &x = contracts_[a], &y = contracts_[b];
-        return x.sup != y.sup ? x.sup < y.sup : x.price > y.price;
+        if (x.sup != y.sup) return x.sup < y.sup;
+        return x.price != y.price ? x.price > y.price : x.tie < y.tie;  // then submit (id) order
       });
       for (int ci : queue_) {
         CRec& c = contracts_[ci];
@@ -246,6 +256,12 @@ class Game {
     }
     // 7) score
     score_all(tick);
+    trace_teams(tick);
+  }
+
+  void trace_teams(int tick) {
+    if (!trace_) return;
+    for (int t = 0; t < nt_; ++t) res_.team_ticks.push_back({tick, t, cash_[t], score_[t], team_rev_[t]});
   }
 
   void on_dead(const CRec& c) {
@@ -346,7 +362,7 @@ class Game {
       store_profit_[s] -= cost;
       ++team_total_[t];
       ++team_live_[t];
-      CRec c{static_cast<int64_t>(contracts_.size()) + 1, o.offered_price, t, k, s, o.qty_per_tick, o.duration,
+      CRec c{static_cast<int64_t>(contracts_.size()) + 1, o.offered_price, o.tie_key, t, k, s, o.qty_per_tick, o.duration,
              tick, -1, tick + o.duration, kQueued};
       live_.push_back(static_cast<int>(contracts_.size()));
       contracts_.push_back(c);

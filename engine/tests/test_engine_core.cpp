@@ -196,6 +196,51 @@ TEST_CASE("queue activates by offeredPrice desc; a smaller lower offer fits when
   CHECK(row(r, 4, 0)->stock_before == 200);
 }
 
+TEST_CASE("replay hooks (X5): equal-price queue order follows tie_key across teams; team_ticks trace") {
+  // two teams, one store each, same supplier and price; capacity fits only one contract
+  MapSpec m = tiny_map(2, 10000, 10, 100);
+  GameSettings g;
+  g.playing_ticks = 4;
+  g.max_contract_fraction = 1.0;
+  for (int64_t key_a : {1, 3}) {  // team A's real contract id 1 (first) or 3 (after B's id 2)
+    Owned t;
+    t.add(std::make_unique<ScriptPolicy>(json::parse(
+        R"({"bids": {"1": 2, "2": 1}, "prices": [{"tick": 0, "store_id": 1, "price": 1000000}],
+            "orders": [{"tick": 0, "supplier_id": 1, "store_id": 1, "qty": 80, "price": 10, "duration": 3, "key": )" +
+        std::to_string(key_a) + "}]}")));
+    t.add(std::make_unique<ScriptPolicy>(json::parse(
+        R"({"bids": {"1": 1, "2": 2}, "prices": [{"tick": 0, "store_id": 2, "price": 1000000}],
+            "orders": [{"tick": 0, "supplier_id": 1, "store_id": 2, "qty": 80, "price": 10, "duration": 3, "key": 2}]})")));
+    auto r = run_game(m, g, t.raw, 5, true);
+    const int winner = key_a == 1 ? 0 : 1;  // the lower key activates, the other expires queued
+    CHECK(row(r, 2, winner)->stock_before == 80);
+    CHECK(row(r, 2, 1 - winner)->stock_before == 0);
+    REQUIRE(r.team_ticks.size() == static_cast<size_t>((g.playing_ticks + 1) * 2));
+    CHECK(r.team_ticks.front().tick == 0);
+    CHECK(r.team_ticks.back().tick == g.playing_ticks);
+    for (const auto& tt : r.team_ticks)
+      if (tt.tick == g.playing_ticks) CHECK(tt.score == r.scores[tt.team]);
+  }
+}
+
+TEST_CASE("replay hooks (X5): forced SEQUENTIAL auction order") {
+  MapSpec m = tiny_map(3, 100, 10, 100);
+  GameSettings g;
+  g.playing_ticks = 2;
+  g.max_stores_per_team = 1;
+  g.auction_order = {3, 1, 2};
+  Owned t;
+  t.add(std::make_unique<ScriptPolicy>(json::parse(R"({"default_bid": 9000})")));
+  t.add(std::make_unique<ScriptPolicy>(json::parse(R"({"default_bid": 5000})")));
+  auto r = run_game(m, g, t.raw, 11, false);
+  REQUIRE(r.auction.size() == 3);
+  CHECK(r.auction[0].store_index == 2);  // store id 3 first
+  CHECK(r.auction[1].store_index == 0);
+  CHECK(r.auction[2].store_index == 1);
+  CHECK(r.auction[0].winner == 0);
+  CHECK(r.auction[1].winner == 1);
+}
+
 TEST_CASE("shelf overflow is discarded") {
   MapSpec m = tiny_map(1, 25, 10, 100);
   GameSettings g;

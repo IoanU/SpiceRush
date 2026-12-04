@@ -271,8 +271,96 @@ def charts_x2(summary: Path) -> None:
     (OUT / "X2" / "charts.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
 
 
+def _x5_reports() -> list[tuple[str, dict, dict]]:
+    d = OUT / "X5"
+    out = []
+    for stem, label in (("parity", "Game A"), ("parity_b", "Game B")):
+        f, g = d / f"{stem}.json", d / f"{stem}_shuffled.json"
+        if f.exists() and g.exists():
+            out.append((label, json.loads(f.read_text(encoding="utf-8")), json.loads(g.read_text(encoding="utf-8"))))
+    return out
+
+
+def fig_x5() -> list[tuple[str, str]]:
+    """Real server vs engine replay: score of every team after every tick (sim/replay_parity.py)."""
+    reps = _x5_reports()
+    if not reps:
+        return []
+    label, rep, shuf = reps[0]
+    colors = ["#7c3aed", "#0891b2", "#ea580c", "#65a30d"]
+    fig, (a, b) = plt.subplots(1, 2, figsize=(13, 4.4), sharey=True)
+    for ax, src, title in ((a, rep, "Replay with the server's order of events"),
+                           (b, shuf, "Same actions, queue ties and auction order shuffled")):
+        for i, team in enumerate(rep["teams"]):
+            rows = [r for r in src["team_ticks"]["rows"] if r["team"] == team]
+            ax.plot([r["tick"] for r in rows], [r["real_score"] for r in rows], color=colors[i], lw=2.2, alpha=0.35)
+            ax.plot([r["tick"] for r in rows], [r["sim_score"] for r in rows], color=colors[i], lw=0, marker="o", ms=3.2,
+                    label=team)
+        tt = src["team_ticks"]
+        ax.set_title(f"{title}\n{tt['exact']}/{tt['n']} team-ticks identical, largest gap {tt['max_abs_score_diff']:,}",
+                     color=INK, fontsize=11, loc="left")
+        ax.set_xlabel("tick")
+        ax.yaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: f"{v / 1000:.0f}k"))
+    a.set_ylabel("net worth (score)")
+    a.legend(frameon=False, fontsize=9, loc="upper left")
+    n_tt = sum(r["team_ticks"]["n"] for _, r, _ in reps)
+    n_ok = sum(r["team_ticks"]["exact"] for _, r, _ in reps)
+    fig.suptitle(f"Our engine replays real server games exactly: {n_ok}/{n_tt} team-ticks identical in {len(reps)} games",
+                 color=INK, fontsize=13, x=0.02, ha="left")
+    fig.text(0.02, 0.02, "Lines = what the official Java server reported live; dots = our C++ engine fed the same bids, prices, "
+             "orders and cancels. Right: who reaches the supplier queue first decides who gets stock.", color=MUTED, fontsize=9)
+    fig.tight_layout(rect=(0, 0.06, 1, 0.9))
+    (OUT / "X5").mkdir(parents=True, exist_ok=True)
+    fig.savefig(OUT / "X5" / "parity.png", dpi=130)
+    plt.close(fig)
+    return [("X5", f"docs/results/X5/parity.png Real server vs our engine replay: {n_ok}/{n_tt} team-ticks identical in {len(reps)} games")]
+
+
+def charts_x5() -> None:
+    reps = _x5_reports()
+    if not reps:
+        return
+    n_tt = sum(r["team_ticks"]["n"] for _, r, _ in reps)
+    n_ok = sum(r["team_ticks"]["exact"] for _, r, _ in reps)
+    n_st = sum(r["store_ticks"]["n"] for _, r, _ in reps)
+    n_st_ok = sum(r["store_ticks"]["exact"] for _, r, _ in reps)
+    n_act = sum(v["prices"] + v["orders"] + v["cancels"] for _, r, _ in reps for v in r["actions"].values())
+    labels, real, shuf = [], [], []
+    for lab, r, s in reps:
+        for team in r["teams"]:
+            labels.append(f"{lab} · {team}")
+            real.append(r["final"][team]["real"])
+            shuf.append(s["final"][team]["sim"])
+    gaps = [abs(x - y) / x * 100 for x, y in zip(real, shuf)]
+    out = {
+        "explain": [
+            {"t": "Record a real game", "d": "Four of our bots (two Python, two C++) play on the official Java server. Every bot logs what the server streams each tick and every request it sends."},
+            {"t": "Replay it in our engine", "d": "The same bids, prices, orders and cancels go into our C++ copy of the game, at the tick the server applied them."},
+            {"t": "Compare every tick", "d": f"Cash, score and revenue of every team, rating and stock of every store: {n_ok}/{n_tt} team-ticks and {n_st_ok}/{n_st} store-ticks identical, final scores equal to the credit."},
+            {"t": "What the replay taught us", "d": "Everyone orders from the cheapest supplier at the list price, so ties are broken by who submitted first. Replay the same actions with that order (and the auction order) shuffled and final scores move by up to " + f"{max(gaps):.0f} %" + ": getting into the supplier queue first is worth real money."},
+        ],
+        "kpis": [{"label": "team-ticks identical", "value": n_ok, "unit": f"/{n_tt}"},
+                 {"label": "store-ticks identical", "value": n_st_ok, "unit": f"/{n_st}"},
+                 {"label": "live actions replayed", "value": n_act},
+                 {"label": "largest score gap", "value": max(r["team_ticks"]["max_abs_score_diff"] for _, r, _ in reps)}],
+        "charts": [
+            {"type": "bars", "title": "Final score: real server", "labels": labels, "values": real, "unit": "",
+             "caption": "The engine replay gives exactly these numbers for every team."},
+            {"type": "bars", "title": "Final score change if equal-price queue ties were shuffled (%)", "labels": labels,
+             "values": [round(g, 1) for g in gaps], "unit": " %",
+             "caption": "Same actions; only the order in which equal offers reach the supplier queue (and the auction order) changes."},
+        ],
+    }
+    (OUT / "X5" / "charts.json").write_text(json.dumps(out, indent=1, ensure_ascii=False), encoding="utf-8")
+
+
 if __name__ == "__main__":
     import sys
+    if "--x5" in sys.argv:
+        for tid, line in fig_x5():
+            print(f"FIG {tid} {line}")
+        charts_x5()
+        sys.exit(0)
     if "--charts" in sys.argv:
         charts_x4(); charts_x1()
         runs = sorted((Path(__file__).resolve().parents[2] / "runs").glob("*smoke-cpp/summary.json"))

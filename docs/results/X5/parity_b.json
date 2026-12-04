@@ -1,0 +1,10074 @@
+{
+ "run": "..\\runs\\20261204-200654-parity-x5b",
+ "teams": [
+  "Team Alpha",
+  "Team Beta",
+  "Team Gamma",
+  "Team Delta"
+ ],
+ "playing_ticks": 60,
+ "auction": {
+  "rounds": 24,
+  "matching": 24,
+  "rows": [
+   {
+    "store_id": 1,
+    "real": [
+     "Team Beta",
+     1
+    ],
+    "sim": [
+     "Team Beta",
+     1
+    ],
+    "ok": true
+   },
+   {
+    "store_id": 2,
+    "real": [
+     null,
+     0
+    ],
+    "sim": [
+     null,
+     0
+    ],
+    "ok": true
+   },
+   {
+    "store_id": 3,
+    "real": [
+     null,
+     0
+    ],
+    "sim": [
+     null,
+     0
+    ],
+    "ok": true
+   },
+   {
+    "store_id": 4,
+    "real": [
+     "Team Alpha",
+     2
+    ],
+    "sim": [
+     "Team Alpha",
+     2
+    ],
+    "ok": true
+   },
+   {
+    "store_id": 5,
+    "real": [
+     null,
+     0
+    ],
+    "sim": [
+     null,
+     0
+    ],
+    "ok": true
+   },
+   {
+    "store_id": 6,
+    "real": [
+     null,
+     0
+    ],
+    "sim": [
+     null,
+     0
+    ],
+    "ok": true
+   },
+   {
+    "store_id": 7,
+    "real": [
+     "Team Delta",
+     2
+    ],
+    "sim": [
+     "Team Delta",
+     2
+    ],
+    "ok": true
+   },
+   {
+    "store_id": 8,
+    "real": [
+     null,
+     0
+    ],
+    "sim": [
+     null,
+     0
+    ],
+    "ok": true
+   },
+   {
+    "store_id": 9,
+    "real": [
+     null,
+     0
+    ],
+    "sim": [
+     null,
+     0
+    ],
+    "ok": true
+   },
+   {
+    "store_id": 10,
+    "real": [
+     null,
+     0
+    ],
+    "sim": [
+     null,
+     0
+    ],
+    "ok": true
+   },
+   {
+    "store_id": 11,
+    "real": [
+     null,
+     0
+    ],
+    "sim": [
+     null,
+     0
+    ],
+    "ok": true
+   },
+   {
+    "store_id": 12,
+    "real": [
+     null,
+     0
+    ],
+    "sim": [
+     null,
+     0
+    ],
+    "ok": true
+   },
+   {
+    "store_id": 13,
+    "real": [
+     "Team Beta",
+     1
+    ],
+    "sim": [
+     "Team Beta",
+     1
+    ],
+    "ok": true
+   },
+   {
+    "store_id": 14,
+    "real": [
+     null,
+     0
+    ],
+    "sim": [
+     null,
+     0
+    ],
+    "ok": true
+   },
+   {
+    "store_id": 15,
+    "real": [
+     null,
+     0
+    ],
+    "sim": [
+     null,
+     0
+    ],
+    "ok": true
+   },
+   {
+    "store_id": 16,
+    "real": [
+     null,
+     0
+    ],
+    "sim": [
+     null,
+     0
+    ],
+    "ok": true
+   },
+   {
+    "store_id": 17,
+    "real": [
+     "Team Gamma",
+     2
+    ],
+    "sim": [
+     "Team Gamma",
+     2
+    ],
+    "ok": true
+   },
+   {
+    "store_id": 18,
+    "real": [
+     null,
+     0
+    ],
+    "sim": [
+     null,
+     0
+    ],
+    "ok": true
+   },
+   {
+    "store_id": 19,
+    "real": [
+     "Team Delta",
+     2
+    ],
+    "sim": [
+     "Team Delta",
+     2
+    ],
+    "ok": true
+   },
+   {
+    "store_id": 20,
+    "real": [
+     null,
+     0
+    ],
+    "sim": [
+     null,
+     0
+    ],
+    "ok": true
+   },
+   {
+    "store_id": 21,
+    "real": [
+     null,
+     0
+    ],
+    "sim": [
+     null,
+     0
+    ],
+    "ok": true
+   },
+   {
+    "store_id": 22,
+    "real": [
+     "Team Gamma",
+     4
+    ],
+    "sim": [
+     "Team Gamma",
+     4
+    ],
+    "ok": true
+   },
+   {
+    "store_id": 23,
+    "real": [
+     "Team Alpha",
+     2
+    ],
+    "sim": [
+     "Team Alpha",
+     2
+    ],
+    "ok": true
+   },
+   {
+    "store_id": 24,
+    "real": [
+     null,
+     0
+    ],
+    "sim": [
+     null,
+     0
+    ],
+    "ok": true
+   }
+  ]
+ },
+ "actions": {
+  "Team Alpha": {
+   "prices": 16,
+   "orders": 77,
+   "cancels": 68,
+   "late_orders": 0,
+   "unmatched_cancels": 0,
+   "unmatched_orders": 0
+  },
+  "Team Beta": {
+   "prices": 16,
+   "orders": 77,
+   "cancels": 68,
+   "late_orders": 0,
+   "unmatched_cancels": 0,
+   "unmatched_orders": 0
+  },
+  "Team Gamma": {
+   "prices": 23,
+   "orders": 78,
+   "cancels": 69,
+   "late_orders": 3,
+   "unmatched_cancels": 0,
+   "unmatched_orders": 0
+  },
+  "Team Delta": {
+   "prices": 19,
+   "orders": 69,
+   "cancels": 64,
+   "late_orders": 0,
+   "unmatched_cancels": 0,
+   "unmatched_orders": 0
+  }
+ },
+ "team_ticks": {
+  "n": 236,
+  "exact": 236,
+  "exact_pct": 100.0,
+  "max_abs_score_diff": 0,
+  "first_divergence": null,
+  "rows": [
+   {
+    "tick": 1,
+    "team": "Team Alpha",
+    "real_score": 99996,
+    "sim_score": 99996,
+    "real_cash": 99996,
+    "sim_cash": 99996,
+    "real_rev": 0,
+    "sim_rev": 0,
+    "exact": true
+   },
+   {
+    "tick": 1,
+    "team": "Team Beta",
+    "real_score": 99998,
+    "sim_score": 99998,
+    "real_cash": 99998,
+    "sim_cash": 99998,
+    "real_rev": 0,
+    "sim_rev": 0,
+    "exact": true
+   },
+   {
+    "tick": 1,
+    "team": "Team Gamma",
+    "real_score": 99994,
+    "sim_score": 99994,
+    "real_cash": 99994,
+    "sim_cash": 99994,
+    "real_rev": 0,
+    "sim_rev": 0,
+    "exact": true
+   },
+   {
+    "tick": 1,
+    "team": "Team Delta",
+    "real_score": 99996,
+    "sim_score": 99996,
+    "real_cash": 99996,
+    "sim_cash": 99996,
+    "real_rev": 0,
+    "sim_rev": 0,
+    "exact": true
+   },
+   {
+    "tick": 2,
+    "team": "Team Alpha",
+    "real_score": 96994,
+    "sim_score": 96994,
+    "real_cash": 84984,
+    "sim_cash": 84984,
+    "real_rev": 0,
+    "sim_rev": 0,
+    "exact": true
+   },
+   {
+    "tick": 2,
+    "team": "Team Beta",
+    "real_score": 96996,
+    "sim_score": 96996,
+    "real_cash": 84986,
+    "sim_cash": 84986,
+    "real_rev": 0,
+    "sim_rev": 0,
+    "exact": true
+   },
+   {
+    "tick": 2,
+    "team": "Team Gamma",
+    "real_score": 99994,
+    "sim_score": 99994,
+    "real_cash": 99994,
+    "sim_cash": 99994,
+    "real_rev": 0,
+    "sim_rev": 0,
+    "exact": true
+   },
+   {
+    "tick": 2,
+    "team": "Team Delta",
+    "real_score": 92544,
+    "sim_score": 92544,
+    "real_cash": 62736,
+    "sim_cash": 62736,
+    "real_rev": 0,
+    "sim_rev": 0,
+    "exact": true
+   },
+   {
+    "tick": 3,
+    "team": "Team Alpha",
+    "real_score": 100531,
+    "sim_score": 100531,
+    "real_cash": 90199,
+    "sim_cash": 90199,
+    "real_rev": 5215,
+    "sim_rev": 5215,
+    "exact": true
+   },
+   {
+    "tick": 3,
+    "team": "Team Beta",
+    "real_score": 100533,
+    "sim_score": 100533,
+    "real_cash": 90201,
+    "sim_cash": 90201,
+    "real_rev": 5215,
+    "sim_rev": 5215,
+    "exact": true
+   },
+   {
+    "tick": 3,
+    "team": "Team Gamma",
+    "real_score": 95114,
+    "sim_score": 95114,
+    "real_cash": 75586,
+    "sim_cash": 75586,
+    "real_rev": 0,
+    "sim_rev": 0,
+    "exact": true
+   },
+   {
+    "tick": 3,
+    "team": "Team Delta",
+    "real_score": 96778,
+    "sim_score": 96778,
+    "real_cash": 68716,
+    "sim_cash": 68716,
+    "real_rev": 5980,
+    "sim_rev": 5980,
+    "exact": true
+   },
+   {
+    "tick": 4,
+    "team": "Team Alpha",
+    "real_score": 104069,
+    "sim_score": 104069,
+    "real_cash": 95414,
+    "sim_cash": 95414,
+    "real_rev": 10430,
+    "sim_rev": 10430,
+    "exact": true
+   },
+   {
+    "tick": 4,
+    "team": "Team Beta",
+    "real_score": 104071,
+    "sim_score": 104071,
+    "real_cash": 95416,
+    "sim_cash": 95416,
+    "real_rev": 10430,
+    "sim_rev": 10430,
+    "exact": true
+   },
+   {
+    "tick": 4,
+    "team": "Team Gamma",
+    "real_score": 100732,
+    "sim_score": 100732,
+    "real_cash": 84028,
+    "sim_cash": 84028,
+    "real_rev": 8442,
+    "sim_rev": 8442,
+    "exact": true
+   },
+   {
+    "tick": 4,
+    "team": "Team Delta",
+    "real_score": 97008,
+    "sim_score": 97008,
+    "real_cash": 70548,
+    "sim_cash": 70548,
+    "real_rev": 12780,
+    "sim_rev": 12780,
+    "exact": true
+   },
+   {
+    "tick": 5,
+    "team": "Team Alpha",
+    "real_score": 107632,
+    "sim_score": 107632,
+    "real_cash": 100583,
+    "sim_cash": 100583,
+    "real_rev": 15599,
+    "sim_rev": 15599,
+    "exact": true
+   },
+   {
+    "tick": 5,
+    "team": "Team Beta",
+    "real_score": 107634,
+    "sim_score": 107634,
+    "real_cash": 100585,
+    "sim_cash": 100585,
+    "real_rev": 15599,
+    "sim_rev": 15599,
+    "exact": true
+   },
+   {
+    "tick": 5,
+    "team": "Team Gamma",
+    "real_score": 106353,
+    "sim_score": 106353,
+    "real_cash": 92470,
+    "sim_cash": 92470,
+    "real_rev": 16884,
+    "sim_rev": 16884,
+    "exact": true
+   },
+   {
+    "tick": 5,
+    "team": "Team Delta",
+    "real_score": 105706,
+    "sim_score": 105706,
+    "real_cash": 83728,
+    "sim_cash": 83728,
+    "real_rev": 25960,
+    "sim_rev": 25960,
+    "exact": true
+   },
+   {
+    "tick": 6,
+    "team": "Team Alpha",
+    "real_score": 109955,
+    "sim_score": 109955,
+    "real_cash": 99365,
+    "sim_cash": 99365,
+    "real_rev": 20879,
+    "sim_rev": 20879,
+    "exact": true
+   },
+   {
+    "tick": 6,
+    "team": "Team Beta",
+    "real_score": 109957,
+    "sim_score": 109957,
+    "real_cash": 99367,
+    "sim_cash": 99367,
+    "real_rev": 20879,
+    "sim_rev": 20879,
+    "exact": true
+   },
+   {
+    "tick": 6,
+    "team": "Team Gamma",
+    "real_score": 111973,
+    "sim_score": 111973,
+    "real_cash": 100912,
+    "sim_cash": 100912,
+    "real_rev": 25326,
+    "sim_rev": 25326,
+    "exact": true
+   },
+   {
+    "tick": 6,
+    "team": "Team Delta",
+    "real_score": 112612,
+    "sim_score": 112612,
+    "real_cash": 87928,
+    "sim_cash": 87928,
+    "real_rev": 39280,
+    "sim_rev": 39280,
+    "exact": true
+   },
+   {
+    "tick": 7,
+    "team": "Team Alpha",
+    "real_score": 111798,
+    "sim_score": 111798,
+    "real_cash": 101467,
+    "sim_cash": 101467,
+    "real_rev": 26159,
+    "sim_rev": 26159,
+    "exact": true
+   },
+   {
+    "tick": 7,
+    "team": "Team Beta",
+    "real_score": 111800,
+    "sim_score": 111800,
+    "real_cash": 101469,
+    "sim_cash": 101469,
+    "real_rev": 26159,
+    "sim_rev": 26159,
+    "exact": true
+   },
+   {
+    "tick": 7,
+    "team": "Team Gamma",
+    "real_score": 114822,
+    "sim_score": 114822,
+    "real_cash": 94963,
+    "sim_cash": 94963,
+    "real_rev": 33969,
+    "sim_rev": 33969,
+    "exact": true
+   },
+   {
+    "tick": 7,
+    "team": "Team Delta",
+    "real_score": 119427,
+    "sim_score": 119427,
+    "real_cash": 97577,
+    "sim_cash": 97577,
+    "real_rev": 52841,
+    "sim_rev": 52841,
+    "exact": true
+   },
+   {
+    "tick": 8,
+    "team": "Team Alpha",
+    "real_score": 115280,
+    "sim_score": 115280,
+    "real_cash": 106828,
+    "sim_cash": 106828,
+    "real_rev": 31520,
+    "sim_rev": 31520,
+    "exact": true
+   },
+   {
+    "tick": 8,
+    "team": "Team Beta",
+    "real_score": 115282,
+    "sim_score": 115282,
+    "real_cash": 106830,
+    "sim_cash": 106830,
+    "real_rev": 31520,
+    "sim_rev": 31520,
+    "exact": true
+   },
+   {
+    "tick": 8,
+    "team": "Team Gamma",
+    "real_score": 116055,
+    "sim_score": 116055,
+    "real_cash": 97439,
+    "sim_cash": 97439,
+    "real_rev": 38899,
+    "sim_rev": 38899,
+    "exact": true
+   },
+   {
+    "tick": 8,
+    "team": "Team Delta",
+    "real_score": 123761,
+    "sim_score": 123761,
+    "real_cash": 91179,
+    "sim_cash": 91179,
+    "real_rev": 64797,
+    "sim_rev": 64797,
+    "exact": true
+   },
+   {
+    "tick": 9,
+    "team": "Team Alpha",
+    "real_score": 118613,
+    "sim_score": 118613,
+    "real_cash": 111433,
+    "sim_cash": 111433,
+    "real_rev": 36881,
+    "sim_rev": 36881,
+    "exact": true
+   },
+   {
+    "tick": 9,
+    "team": "Team Beta",
+    "real_score": 118615,
+    "sim_score": 118615,
+    "real_cash": 111435,
+    "sim_cash": 111435,
+    "real_rev": 36881,
+    "sim_rev": 36881,
+    "exact": true
+   },
+   {
+    "tick": 9,
+    "team": "Team Gamma",
+    "real_score": 116894,
+    "sim_score": 116894,
+    "real_cash": 99163,
+    "sim_cash": 99163,
+    "real_rev": 43939,
+    "sim_rev": 43939,
+    "exact": true
+   },
+   {
+    "tick": 9,
+    "team": "Team Delta",
+    "real_score": 132056,
+    "sim_score": 132056,
+    "real_cash": 108160,
+    "sim_cash": 108160,
+    "real_rev": 78358,
+    "sim_rev": 78358,
+    "exact": true
+   },
+   {
+    "tick": 10,
+    "team": "Team Alpha",
+    "real_score": 120978,
+    "sim_score": 120978,
+    "real_cash": 111070,
+    "sim_cash": 111070,
+    "real_rev": 42242,
+    "sim_rev": 42242,
+    "exact": true
+   },
+   {
+    "tick": 10,
+    "team": "Team Beta",
+    "real_score": 120980,
+    "sim_score": 120980,
+    "real_cash": 111072,
+    "sim_cash": 111072,
+    "real_rev": 42242,
+    "sim_rev": 42242,
+    "exact": true
+   },
+   {
+    "tick": 10,
+    "team": "Team Gamma",
+    "real_score": 122750,
+    "sim_score": 122750,
+    "real_cash": 108025,
+    "sim_cash": 108025,
+    "real_rev": 52801,
+    "sim_rev": 52801,
+    "exact": true
+   },
+   {
+    "tick": 10,
+    "team": "Team Delta",
+    "real_score": 139742,
+    "sim_score": 139742,
+    "real_cash": 116363,
+    "sim_cash": 116363,
+    "real_rev": 91919,
+    "sim_rev": 91919,
+    "exact": true
+   },
+   {
+    "tick": 11,
+    "team": "Team Alpha",
+    "real_score": 123208,
+    "sim_score": 123208,
+    "real_cash": 111613,
+    "sim_cash": 111613,
+    "real_rev": 47603,
+    "sim_rev": 47603,
+    "exact": true
+   },
+   {
+    "tick": 11,
+    "team": "Team Beta",
+    "real_score": 123210,
+    "sim_score": 123210,
+    "real_cash": 111615,
+    "sim_cash": 111615,
+    "real_rev": 47603,
+    "sim_rev": 47603,
+    "exact": true
+   },
+   {
+    "tick": 11,
+    "team": "Team Gamma",
+    "real_score": 128153,
+    "sim_score": 128153,
+    "real_cash": 114619,
+    "sim_cash": 114619,
+    "real_rev": 61663,
+    "sim_rev": 61663,
+    "exact": true
+   },
+   {
+    "tick": 11,
+    "team": "Team Delta",
+    "real_score": 146287,
+    "sim_score": 146287,
+    "real_cash": 121754,
+    "sim_cash": 121754,
+    "real_rev": 105480,
+    "sim_rev": 105480,
+    "exact": true
+   },
+   {
+    "tick": 12,
+    "team": "Team Alpha",
+    "real_score": 125609,
+    "sim_score": 125609,
+    "real_cash": 116238,
+    "sim_cash": 116238,
+    "real_rev": 51392,
+    "sim_rev": 51392,
+    "exact": true
+   },
+   {
+    "tick": 12,
+    "team": "Team Beta",
+    "real_score": 125611,
+    "sim_score": 125611,
+    "real_cash": 116240,
+    "sim_cash": 116240,
+    "real_rev": 51392,
+    "sim_rev": 51392,
+    "exact": true
+   },
+   {
+    "tick": 12,
+    "team": "Team Gamma",
+    "real_score": 132274,
+    "sim_score": 132274,
+    "real_cash": 115626,
+    "sim_cash": 115626,
+    "real_rev": 70525,
+    "sim_rev": 70525,
+    "exact": true
+   },
+   {
+    "tick": 12,
+    "team": "Team Delta",
+    "real_score": 151329,
+    "sim_score": 151329,
+    "real_cash": 120427,
+    "sim_cash": 120427,
+    "real_rev": 119041,
+    "sim_rev": 119041,
+    "exact": true
+   },
+   {
+    "tick": 13,
+    "team": "Team Alpha",
+    "real_score": 126679,
+    "sim_score": 126679,
+    "real_cash": 117449,
+    "sim_cash": 117449,
+    "real_rev": 54725,
+    "sim_rev": 54725,
+    "exact": true
+   },
+   {
+    "tick": 13,
+    "team": "Team Beta",
+    "real_score": 126681,
+    "sim_score": 126681,
+    "real_cash": 117451,
+    "sim_cash": 117451,
+    "real_rev": 54725,
+    "sim_rev": 54725,
+    "exact": true
+   },
+   {
+    "tick": 13,
+    "team": "Team Gamma",
+    "real_score": 135816,
+    "sim_score": 135816,
+    "real_cash": 115839,
+    "sim_cash": 115839,
+    "real_rev": 79387,
+    "sim_rev": 79387,
+    "exact": true
+   },
+   {
+    "tick": 13,
+    "team": "Team Delta",
+    "real_score": 159632,
+    "sim_score": 159632,
+    "real_cash": 136831,
+    "sim_cash": 136831,
+    "real_rev": 132602,
+    "sim_rev": 132602,
+    "exact": true
+   },
+   {
+    "tick": 14,
+    "team": "Team Alpha",
+    "real_score": 129237,
+    "sim_score": 129237,
+    "real_cash": 117996,
+    "sim_cash": 117996,
+    "real_rev": 60086,
+    "sim_rev": 60086,
+    "exact": true
+   },
+   {
+    "tick": 14,
+    "team": "Team Beta",
+    "real_score": 129239,
+    "sim_score": 129239,
+    "real_cash": 117998,
+    "sim_cash": 117998,
+    "real_rev": 60086,
+    "sim_rev": 60086,
+    "exact": true
+   },
+   {
+    "tick": 14,
+    "team": "Team Gamma",
+    "real_score": 140859,
+    "sim_score": 140859,
+    "real_cash": 125666,
+    "sim_cash": 125666,
+    "real_rev": 88249,
+    "sim_rev": 88249,
+    "exact": true
+   },
+   {
+    "tick": 14,
+    "team": "Team Delta",
+    "real_score": 167574,
+    "sim_score": 167574,
+    "real_cash": 146962,
+    "sim_cash": 146962,
+    "real_rev": 146061,
+    "sim_rev": 146061,
+    "exact": true
+   },
+   {
+    "tick": 15,
+    "team": "Team Alpha",
+    "real_score": 132457,
+    "sim_score": 132457,
+    "real_cash": 123516,
+    "sim_cash": 123516,
+    "real_rev": 65447,
+    "sim_rev": 65447,
+    "exact": true
+   },
+   {
+    "tick": 15,
+    "team": "Team Beta",
+    "real_score": 132459,
+    "sim_score": 132459,
+    "real_cash": 123518,
+    "sim_cash": 123518,
+    "real_rev": 65447,
+    "sim_rev": 65447,
+    "exact": true
+   },
+   {
+    "tick": 15,
+    "team": "Team Gamma",
+    "real_score": 146001,
+    "sim_score": 146001,
+    "real_cash": 132260,
+    "sim_cash": 132260,
+    "real_rev": 97111,
+    "sim_rev": 97111,
+    "exact": true
+   },
+   {
+    "tick": 15,
+    "team": "Team Delta",
+    "real_score": 173977,
+    "sim_score": 173977,
+    "real_cash": 150450,
+    "sim_cash": 150450,
+    "real_rev": 159520,
+    "sim_rev": 159520,
+    "exact": true
+   },
+   {
+    "tick": 16,
+    "team": "Team Alpha",
+    "real_score": 135632,
+    "sim_score": 135632,
+    "real_cash": 127646,
+    "sim_cash": 127646,
+    "real_rev": 70808,
+    "sim_rev": 70808,
+    "exact": true
+   },
+   {
+    "tick": 16,
+    "team": "Team Beta",
+    "real_score": 135634,
+    "sim_score": 135634,
+    "real_cash": 127648,
+    "sim_cash": 127648,
+    "real_rev": 70808,
+    "sim_rev": 70808,
+    "exact": true
+   },
+   {
+    "tick": 16,
+    "team": "Team Gamma",
+    "real_score": 149977,
+    "sim_score": 149977,
+    "real_cash": 133627,
+    "sim_cash": 133627,
+    "real_rev": 105973,
+    "sim_rev": 105973,
+    "exact": true
+   },
+   {
+    "tick": 16,
+    "team": "Team Delta",
+    "real_score": 179009,
+    "sim_score": 179009,
+    "real_cash": 148383,
+    "sim_cash": 148383,
+    "real_rev": 172979,
+    "sim_rev": 172979,
+    "exact": true
+   },
+   {
+    "tick": 17,
+    "team": "Team Alpha",
+    "real_score": 137923,
+    "sim_score": 137923,
+    "real_cash": 127397,
+    "sim_cash": 127397,
+    "real_rev": 76169,
+    "sim_rev": 76169,
+    "exact": true
+   },
+   {
+    "tick": 17,
+    "team": "Team Beta",
+    "real_score": 137925,
+    "sim_score": 137925,
+    "real_cash": 127399,
+    "sim_cash": 127399,
+    "real_rev": 76169,
+    "sim_rev": 76169,
+    "exact": true
+   },
+   {
+    "tick": 17,
+    "team": "Team Gamma",
+    "real_score": 152028,
+    "sim_score": 152028,
+    "real_cash": 130679,
+    "sim_cash": 130679,
+    "real_rev": 112735,
+    "sim_rev": 112735,
+    "exact": true
+   },
+   {
+    "tick": 17,
+    "team": "Team Delta",
+    "real_score": 187300,
+    "sim_score": 187300,
+    "real_cash": 164685,
+    "sim_cash": 164685,
+    "real_rev": 186438,
+    "sim_rev": 186438,
+    "exact": true
+   },
+   {
+    "tick": 18,
+    "team": "Team Alpha",
+    "real_score": 140411,
+    "sim_score": 140411,
+    "real_cash": 129415,
+    "sim_cash": 129415,
+    "real_rev": 81530,
+    "sim_rev": 81530,
+    "exact": true
+   },
+   {
+    "tick": 18,
+    "team": "Team Beta",
+    "real_score": 140413,
+    "sim_score": 140413,
+    "real_cash": 129417,
+    "sim_cash": 129417,
+    "real_rev": 81530,
+    "sim_rev": 81530,
+    "exact": true
+   },
+   {
+    "tick": 18,
+    "team": "Team Gamma",
+    "real_score": 156684,
+    "sim_score": 156684,
+    "real_cash": 138153,
+    "sim_cash": 138153,
+    "real_rev": 120637,
+    "sim_rev": 120637,
+    "exact": true
+   },
+   {
+    "tick": 18,
+    "team": "Team Delta",
+    "real_score": 195226,
+    "sim_score": 195226,
+    "real_cash": 174816,
+    "sim_cash": 174816,
+    "real_rev": 199897,
+    "sim_rev": 199897,
+    "exact": true
+   },
+   {
+    "tick": 19,
+    "team": "Team Alpha",
+    "real_score": 143628,
+    "sim_score": 143628,
+    "real_cash": 134746,
+    "sim_cash": 134746,
+    "real_rev": 86891,
+    "sim_rev": 86891,
+    "exact": true
+   },
+   {
+    "tick": 19,
+    "team": "Team Beta",
+    "real_score": 143630,
+    "sim_score": 143630,
+    "real_cash": 134748,
+    "sim_cash": 134748,
+    "real_rev": 86891,
+    "sim_rev": 86891,
+    "exact": true
+   },
+   {
+    "tick": 19,
+    "team": "Team Gamma",
+    "real_score": 160897,
+    "sim_score": 160897,
+    "real_cash": 145110,
+    "sim_cash": 145110,
+    "real_rev": 128539,
+    "sim_rev": 128539,
+    "exact": true
+   },
+   {
+    "tick": 19,
+    "team": "Team Delta",
+    "real_score": 201648,
+    "sim_score": 201648,
+    "real_cash": 177909,
+    "sim_cash": 177909,
+    "real_rev": 213356,
+    "sim_rev": 213356,
+    "exact": true
+   },
+   {
+    "tick": 20,
+    "team": "Team Alpha",
+    "real_score": 146801,
+    "sim_score": 146801,
+    "real_cash": 138876,
+    "sim_cash": 138876,
+    "real_rev": 92252,
+    "sim_rev": 92252,
+    "exact": true
+   },
+   {
+    "tick": 20,
+    "team": "Team Beta",
+    "real_score": 146803,
+    "sim_score": 146803,
+    "real_cash": 138878,
+    "sim_cash": 138878,
+    "real_rev": 92252,
+    "sim_rev": 92252,
+    "exact": true
+   },
+   {
+    "tick": 20,
+    "team": "Team Gamma",
+    "real_score": 164655,
+    "sim_score": 164655,
+    "real_cash": 145001,
+    "sim_cash": 145001,
+    "real_rev": 137401,
+    "sim_rev": 137401,
+    "exact": true
+   },
+   {
+    "tick": 20,
+    "team": "Team Delta",
+    "real_score": 206680,
+    "sim_score": 206680,
+    "real_cash": 176054,
+    "sim_cash": 176054,
+    "real_rev": 226815,
+    "sim_rev": 226815,
+    "exact": true
+   },
+   {
+    "tick": 21,
+    "team": "Team Alpha",
+    "real_score": 149086,
+    "sim_score": 149086,
+    "real_cash": 138621,
+    "sim_cash": 138621,
+    "real_rev": 97613,
+    "sim_rev": 97613,
+    "exact": true
+   },
+   {
+    "tick": 21,
+    "team": "Team Beta",
+    "real_score": 149088,
+    "sim_score": 149088,
+    "real_cash": 138623,
+    "sim_cash": 138623,
+    "real_rev": 97613,
+    "sim_rev": 97613,
+    "exact": true
+   },
+   {
+    "tick": 21,
+    "team": "Team Gamma",
+    "real_score": 169403,
+    "sim_score": 169403,
+    "real_cash": 152657,
+    "sim_cash": 152657,
+    "real_rev": 146263,
+    "sim_rev": 146263,
+    "exact": true
+   },
+   {
+    "tick": 21,
+    "team": "Team Delta",
+    "real_score": 214971,
+    "sim_score": 214971,
+    "real_cash": 192356,
+    "sim_cash": 192356,
+    "real_rev": 240274,
+    "sim_rev": 240274,
+    "exact": true
+   },
+   {
+    "tick": 22,
+    "team": "Team Alpha",
+    "real_score": 151574,
+    "sim_score": 151574,
+    "real_cash": 140578,
+    "sim_cash": 140578,
+    "real_rev": 102974,
+    "sim_rev": 102974,
+    "exact": true
+   },
+   {
+    "tick": 22,
+    "team": "Team Beta",
+    "real_score": 151576,
+    "sim_score": 151576,
+    "real_cash": 140580,
+    "sim_cash": 140580,
+    "real_rev": 102974,
+    "sim_rev": 102974,
+    "exact": true
+   },
+   {
+    "tick": 22,
+    "team": "Team Gamma",
+    "real_score": 174084,
+    "sim_score": 174084,
+    "real_cash": 158812,
+    "sim_cash": 158812,
+    "real_rev": 155125,
+    "sim_rev": 155125,
+    "exact": true
+   },
+   {
+    "tick": 22,
+    "team": "Team Delta",
+    "real_score": 222578,
+    "sim_score": 222578,
+    "real_cash": 201088,
+    "sim_cash": 201088,
+    "real_rev": 253588,
+    "sim_rev": 253588,
+    "exact": true
+   },
+   {
+    "tick": 23,
+    "team": "Team Alpha",
+    "real_score": 154791,
+    "sim_score": 154791,
+    "real_cash": 145909,
+    "sim_cash": 145909,
+    "real_rev": 108335,
+    "sim_rev": 108335,
+    "exact": true
+   },
+   {
+    "tick": 23,
+    "team": "Team Beta",
+    "real_score": 154793,
+    "sim_score": 154793,
+    "real_cash": 145911,
+    "sim_cash": 145911,
+    "real_rev": 108335,
+    "sim_rev": 108335,
+    "exact": true
+   },
+   {
+    "tick": 23,
+    "team": "Team Gamma",
+    "real_score": 178582,
+    "sim_score": 178582,
+    "real_cash": 162988,
+    "sim_cash": 162988,
+    "real_rev": 163987,
+    "sim_rev": 163987,
+    "exact": true
+   },
+   {
+    "tick": 23,
+    "team": "Team Delta",
+    "real_score": 229029,
+    "sim_score": 229029,
+    "real_cash": 204181,
+    "sim_cash": 204181,
+    "real_rev": 267047,
+    "sim_rev": 267047,
+    "exact": true
+   },
+   {
+    "tick": 24,
+    "team": "Team Alpha",
+    "real_score": 157964,
+    "sim_score": 157964,
+    "real_cash": 150039,
+    "sim_cash": 150039,
+    "real_rev": 113696,
+    "sim_rev": 113696,
+    "exact": true
+   },
+   {
+    "tick": 24,
+    "team": "Team Beta",
+    "real_score": 157966,
+    "sim_score": 157966,
+    "real_cash": 150041,
+    "sim_cash": 150041,
+    "real_rev": 113696,
+    "sim_rev": 113696,
+    "exact": true
+   },
+   {
+    "tick": 24,
+    "team": "Team Gamma",
+    "real_score": 182325,
+    "sim_score": 182325,
+    "real_cash": 163778,
+    "sim_cash": 163778,
+    "real_rev": 172849,
+    "sim_rev": 172849,
+    "exact": true
+   },
+   {
+    "tick": 24,
+    "team": "Team Delta",
+    "real_score": 234595,
+    "sim_score": 234595,
+    "real_cash": 204834,
+    "sim_cash": 204834,
+    "real_rev": 280506,
+    "sim_rev": 280506,
+    "exact": true
+   },
+   {
+    "tick": 25,
+    "team": "Team Alpha",
+    "real_score": 160249,
+    "sim_score": 160249,
+    "real_cash": 149784,
+    "sim_cash": 149784,
+    "real_rev": 119057,
+    "sim_rev": 119057,
+    "exact": true
+   },
+   {
+    "tick": 25,
+    "team": "Team Beta",
+    "real_score": 160251,
+    "sim_score": 160251,
+    "real_cash": 149786,
+    "sim_cash": 149786,
+    "real_rev": 119057,
+    "sim_rev": 119057,
+    "exact": true
+   },
+   {
+    "tick": 25,
+    "team": "Team Gamma",
+    "real_score": 187121,
+    "sim_score": 187121,
+    "real_cash": 170886,
+    "sim_cash": 170886,
+    "real_rev": 181711,
+    "sim_rev": 181711,
+    "exact": true
+   },
+   {
+    "tick": 25,
+    "team": "Team Delta",
+    "real_score": 242603,
+    "sim_score": 242603,
+    "real_cash": 219882,
+    "sim_cash": 219882,
+    "real_rev": 293965,
+    "sim_rev": 293965,
+    "exact": true
+   },
+   {
+    "tick": 26,
+    "team": "Team Alpha",
+    "real_score": 162737,
+    "sim_score": 162737,
+    "real_cash": 151741,
+    "sim_cash": 151741,
+    "real_rev": 124418,
+    "sim_rev": 124418,
+    "exact": true
+   },
+   {
+    "tick": 26,
+    "team": "Team Beta",
+    "real_score": 162739,
+    "sim_score": 162739,
+    "real_cash": 151743,
+    "sim_cash": 151743,
+    "real_rev": 124418,
+    "sim_rev": 124418,
+    "exact": true
+   },
+   {
+    "tick": 26,
+    "team": "Team Gamma",
+    "real_score": 191849,
+    "sim_score": 191849,
+    "real_cash": 176374,
+    "sim_cash": 176374,
+    "real_rev": 190573,
+    "sim_rev": 190573,
+    "exact": true
+   },
+   {
+    "tick": 26,
+    "team": "Team Delta",
+    "real_score": 250280,
+    "sim_score": 250280,
+    "real_cash": 229032,
+    "sim_cash": 229032,
+    "real_rev": 307424,
+    "sim_rev": 307424,
+    "exact": true
+   },
+   {
+    "tick": 27,
+    "team": "Team Alpha",
+    "real_score": 165954,
+    "sim_score": 165954,
+    "real_cash": 157072,
+    "sim_cash": 157072,
+    "real_rev": 129779,
+    "sim_rev": 129779,
+    "exact": true
+   },
+   {
+    "tick": 27,
+    "team": "Team Beta",
+    "real_score": 165956,
+    "sim_score": 165956,
+    "real_cash": 157074,
+    "sim_cash": 157074,
+    "real_rev": 129779,
+    "sim_rev": 129779,
+    "exact": true
+   },
+   {
+    "tick": 27,
+    "team": "Team Gamma",
+    "real_score": 196327,
+    "sim_score": 196327,
+    "real_cash": 180638,
+    "sim_cash": 180638,
+    "real_rev": 199435,
+    "sim_rev": 199435,
+    "exact": true
+   },
+   {
+    "tick": 27,
+    "team": "Team Delta",
+    "real_score": 256701,
+    "sim_score": 256701,
+    "real_cash": 232460,
+    "sim_cash": 232460,
+    "real_rev": 320883,
+    "sim_rev": 320883,
+    "exact": true
+   },
+   {
+    "tick": 28,
+    "team": "Team Alpha",
+    "real_score": 169127,
+    "sim_score": 169127,
+    "real_cash": 161202,
+    "sim_cash": 161202,
+    "real_rev": 135140,
+    "sim_rev": 135140,
+    "exact": true
+   },
+   {
+    "tick": 28,
+    "team": "Team Beta",
+    "real_score": 169129,
+    "sim_score": 169129,
+    "real_cash": 161204,
+    "sim_cash": 161204,
+    "real_rev": 135140,
+    "sim_rev": 135140,
+    "exact": true
+   },
+   {
+    "tick": 28,
+    "team": "Team Gamma",
+    "real_score": 200057,
+    "sim_score": 200057,
+    "real_cash": 181414,
+    "sim_cash": 181414,
+    "real_rev": 208297,
+    "sim_rev": 208297,
+    "exact": true
+   },
+   {
+    "tick": 28,
+    "team": "Team Delta",
+    "real_score": 262236,
+    "sim_score": 262236,
+    "real_cash": 233113,
+    "sim_cash": 233113,
+    "real_rev": 334342,
+    "sim_rev": 334342,
+    "exact": true
+   },
+   {
+    "tick": 29,
+    "team": "Team Alpha",
+    "real_score": 171412,
+    "sim_score": 171412,
+    "real_cash": 160947,
+    "sim_cash": 160947,
+    "real_rev": 140501,
+    "sim_rev": 140501,
+    "exact": true
+   },
+   {
+    "tick": 29,
+    "team": "Team Beta",
+    "real_score": 171414,
+    "sim_score": 171414,
+    "real_cash": 160949,
+    "sim_cash": 160949,
+    "real_rev": 140501,
+    "sim_rev": 140501,
+    "exact": true
+   },
+   {
+    "tick": 29,
+    "team": "Team Gamma",
+    "real_score": 204877,
+    "sim_score": 204877,
+    "real_cash": 188702,
+    "sim_cash": 188702,
+    "real_rev": 217159,
+    "sim_rev": 217159,
+    "exact": true
+   },
+   {
+    "tick": 29,
+    "team": "Team Delta",
+    "real_score": 270275,
+    "sim_score": 270275,
+    "real_cash": 247493,
+    "sim_cash": 247493,
+    "real_rev": 347801,
+    "sim_rev": 347801,
+    "exact": true
+   },
+   {
+    "tick": 30,
+    "team": "Team Alpha",
+    "real_score": 173900,
+    "sim_score": 173900,
+    "real_cash": 162904,
+    "sim_cash": 162904,
+    "real_rev": 145862,
+    "sim_rev": 145862,
+    "exact": true
+   },
+   {
+    "tick": 30,
+    "team": "Team Beta",
+    "real_score": 173902,
+    "sim_score": 173902,
+    "real_cash": 162906,
+    "sim_cash": 162906,
+    "real_rev": 145862,
+    "sim_rev": 145862,
+    "exact": true
+   },
+   {
+    "tick": 30,
+    "team": "Team Gamma",
+    "real_score": 209599,
+    "sim_score": 209599,
+    "real_cash": 194153,
+    "sim_cash": 194153,
+    "real_rev": 226021,
+    "sim_rev": 226021,
+    "exact": true
+   },
+   {
+    "tick": 30,
+    "team": "Team Delta",
+    "real_score": 277952,
+    "sim_score": 277952,
+    "real_cash": 256704,
+    "sim_cash": 256704,
+    "real_rev": 361260,
+    "sim_rev": 361260,
+    "exact": true
+   },
+   {
+    "tick": 31,
+    "team": "Team Alpha",
+    "real_score": 177117,
+    "sim_score": 177117,
+    "real_cash": 168235,
+    "sim_cash": 168235,
+    "real_rev": 151223,
+    "sim_rev": 151223,
+    "exact": true
+   },
+   {
+    "tick": 31,
+    "team": "Team Beta",
+    "real_score": 177119,
+    "sim_score": 177119,
+    "real_cash": 168237,
+    "sim_cash": 168237,
+    "real_rev": 151223,
+    "sim_rev": 151223,
+    "exact": true
+   },
+   {
+    "tick": 31,
+    "team": "Team Gamma",
+    "real_score": 214025,
+    "sim_score": 214025,
+    "real_cash": 198189,
+    "sim_cash": 198189,
+    "real_rev": 234883,
+    "sim_rev": 234883,
+    "exact": true
+   },
+   {
+    "tick": 31,
+    "team": "Team Delta",
+    "real_score": 284373,
+    "sim_score": 284373,
+    "real_cash": 260132,
+    "sim_cash": 260132,
+    "real_rev": 374719,
+    "sim_rev": 374719,
+    "exact": true
+   },
+   {
+    "tick": 32,
+    "team": "Team Alpha",
+    "real_score": 180290,
+    "sim_score": 180290,
+    "real_cash": 172365,
+    "sim_cash": 172365,
+    "real_rev": 156584,
+    "sim_rev": 156584,
+    "exact": true
+   },
+   {
+    "tick": 32,
+    "team": "Team Beta",
+    "real_score": 180292,
+    "sim_score": 180292,
+    "real_cash": 172367,
+    "sim_cash": 172367,
+    "real_rev": 156584,
+    "sim_rev": 156584,
+    "exact": true
+   },
+   {
+    "tick": 32,
+    "team": "Team Gamma",
+    "real_score": 217749,
+    "sim_score": 217749,
+    "real_cash": 199026,
+    "sim_cash": 199026,
+    "real_rev": 243745,
+    "sim_rev": 243745,
+    "exact": true
+   },
+   {
+    "tick": 32,
+    "team": "Team Delta",
+    "real_score": 289908,
+    "sim_score": 289908,
+    "real_cash": 260785,
+    "sim_cash": 260785,
+    "real_rev": 388178,
+    "sim_rev": 388178,
+    "exact": true
+   },
+   {
+    "tick": 33,
+    "team": "Team Alpha",
+    "real_score": 182575,
+    "sim_score": 182575,
+    "real_cash": 172110,
+    "sim_cash": 172110,
+    "real_rev": 161945,
+    "sim_rev": 161945,
+    "exact": true
+   },
+   {
+    "tick": 33,
+    "team": "Team Beta",
+    "real_score": 182577,
+    "sim_score": 182577,
+    "real_cash": 172112,
+    "sim_cash": 172112,
+    "real_rev": 161945,
+    "sim_rev": 161945,
+    "exact": true
+   },
+   {
+    "tick": 33,
+    "team": "Team Gamma",
+    "real_score": 222637,
+    "sim_score": 222637,
+    "real_cash": 206680,
+    "sim_cash": 206680,
+    "real_rev": 252607,
+    "sim_rev": 252607,
+    "exact": true
+   },
+   {
+    "tick": 33,
+    "team": "Team Delta",
+    "real_score": 295363,
+    "sim_score": 295363,
+    "real_cash": 269522,
+    "sim_cash": 269522,
+    "real_rev": 397818,
+    "sim_rev": 397818,
+    "exact": true
+   },
+   {
+    "tick": 34,
+    "team": "Team Alpha",
+    "real_score": 185063,
+    "sim_score": 185063,
+    "real_cash": 174067,
+    "sim_cash": 174067,
+    "real_rev": 167306,
+    "sim_rev": 167306,
+    "exact": true
+   },
+   {
+    "tick": 34,
+    "team": "Team Beta",
+    "real_score": 185065,
+    "sim_score": 185065,
+    "real_cash": 174069,
+    "sim_cash": 174069,
+    "real_rev": 167306,
+    "sim_rev": 167306,
+    "exact": true
+   },
+   {
+    "tick": 34,
+    "team": "Team Gamma",
+    "real_score": 227376,
+    "sim_score": 227376,
+    "real_cash": 212083,
+    "sim_cash": 212083,
+    "real_rev": 261469,
+    "sim_rev": 261469,
+    "exact": true
+   },
+   {
+    "tick": 34,
+    "team": "Team Delta",
+    "real_score": 303334,
+    "sim_score": 303334,
+    "real_cash": 279987,
+    "sim_cash": 279987,
+    "real_rev": 411277,
+    "sim_rev": 411277,
+    "exact": true
+   },
+   {
+    "tick": 35,
+    "team": "Team Alpha",
+    "real_score": 188280,
+    "sim_score": 188280,
+    "real_cash": 179398,
+    "sim_cash": 179398,
+    "real_rev": 172667,
+    "sim_rev": 172667,
+    "exact": true
+   },
+   {
+    "tick": 35,
+    "team": "Team Beta",
+    "real_score": 188282,
+    "sim_score": 188282,
+    "real_cash": 179400,
+    "sim_cash": 179400,
+    "real_rev": 172667,
+    "sim_rev": 172667,
+    "exact": true
+   },
+   {
+    "tick": 35,
+    "team": "Team Gamma",
+    "real_score": 231775,
+    "sim_score": 231775,
+    "real_cash": 215891,
+    "sim_cash": 215891,
+    "real_rev": 270331,
+    "sim_rev": 270331,
+    "exact": true
+   },
+   {
+    "tick": 35,
+    "team": "Team Delta",
+    "real_score": 309770,
+    "sim_score": 309770,
+    "real_cash": 283415,
+    "sim_cash": 283415,
+    "real_rev": 424736,
+    "sim_rev": 424736,
+    "exact": true
+   },
+   {
+    "tick": 36,
+    "team": "Team Alpha",
+    "real_score": 191453,
+    "sim_score": 191453,
+    "real_cash": 183528,
+    "sim_cash": 183528,
+    "real_rev": 178028,
+    "sim_rev": 178028,
+    "exact": true
+   },
+   {
+    "tick": 36,
+    "team": "Team Beta",
+    "real_score": 191455,
+    "sim_score": 191455,
+    "real_cash": 183530,
+    "sim_cash": 183530,
+    "real_rev": 178028,
+    "sim_rev": 178028,
+    "exact": true
+   },
+   {
+    "tick": 36,
+    "team": "Team Gamma",
+    "real_score": 235470,
+    "sim_score": 235470,
+    "real_cash": 216483,
+    "sim_cash": 216483,
+    "real_rev": 279007,
+    "sim_rev": 279007,
+    "exact": true
+   },
+   {
+    "tick": 36,
+    "team": "Team Delta",
+    "real_score": 315683,
+    "sim_score": 315683,
+    "real_cash": 285892,
+    "sim_cash": 285892,
+    "real_rev": 438195,
+    "sim_rev": 438195,
+    "exact": true
+   },
+   {
+    "tick": 37,
+    "team": "Team Alpha",
+    "real_score": 193738,
+    "sim_score": 193738,
+    "real_cash": 183273,
+    "sim_cash": 183273,
+    "real_rev": 183389,
+    "sim_rev": 183389,
+    "exact": true
+   },
+   {
+    "tick": 37,
+    "team": "Team Beta",
+    "real_score": 193740,
+    "sim_score": 193740,
+    "real_cash": 183275,
+    "sim_cash": 183275,
+    "real_rev": 183389,
+    "sim_rev": 183389,
+    "exact": true
+   },
+   {
+    "tick": 37,
+    "team": "Team Gamma",
+    "real_score": 240610,
+    "sim_score": 240610,
+    "real_cash": 225391,
+    "sim_cash": 225391,
+    "real_rev": 287869,
+    "sim_rev": 287869,
+    "exact": true
+   },
+   {
+    "tick": 37,
+    "team": "Team Delta",
+    "real_score": 323076,
+    "sim_score": 323076,
+    "real_cash": 299063,
+    "sim_cash": 299063,
+    "real_rev": 451654,
+    "sim_rev": 451654,
+    "exact": true
+   },
+   {
+    "tick": 38,
+    "team": "Team Alpha",
+    "real_score": 195948,
+    "sim_score": 195948,
+    "real_cash": 184003,
+    "sim_cash": 184003,
+    "real_rev": 188777,
+    "sim_rev": 188777,
+    "exact": true
+   },
+   {
+    "tick": 38,
+    "team": "Team Beta",
+    "real_score": 195950,
+    "sim_score": 195950,
+    "real_cash": 184005,
+    "sim_cash": 184005,
+    "real_rev": 188777,
+    "sim_rev": 188777,
+    "exact": true
+   },
+   {
+    "tick": 38,
+    "team": "Team Gamma",
+    "real_score": 245104,
+    "sim_score": 245104,
+    "real_cash": 229671,
+    "sim_cash": 229671,
+    "real_rev": 296731,
+    "sim_rev": 296731,
+    "exact": true
+   },
+   {
+    "tick": 38,
+    "team": "Team Delta",
+    "real_score": 331002,
+    "sim_score": 331002,
+    "real_cash": 310014,
+    "sim_cash": 310014,
+    "real_rev": 465113,
+    "sim_rev": 465113,
+    "exact": true
+   },
+   {
+    "tick": 39,
+    "team": "Team Alpha",
+    "real_score": 199082,
+    "sim_score": 199082,
+    "real_cash": 188764,
+    "sim_cash": 188764,
+    "real_rev": 194138,
+    "sim_rev": 194138,
+    "exact": true
+   },
+   {
+    "tick": 39,
+    "team": "Team Beta",
+    "real_score": 199084,
+    "sim_score": 199084,
+    "real_cash": 188766,
+    "sim_cash": 188766,
+    "real_rev": 194138,
+    "sim_rev": 194138,
+    "exact": true
+   },
+   {
+    "tick": 39,
+    "team": "Team Gamma",
+    "real_score": 249607,
+    "sim_score": 249607,
+    "real_cash": 234058,
+    "sim_cash": 234058,
+    "real_rev": 305374,
+    "sim_rev": 305374,
+    "exact": true
+   },
+   {
+    "tick": 39,
+    "team": "Team Delta",
+    "real_score": 337424,
+    "sim_score": 337424,
+    "real_cash": 313107,
+    "sim_cash": 313107,
+    "real_rev": 478572,
+    "sim_rev": 478572,
+    "exact": true
+   },
+   {
+    "tick": 40,
+    "team": "Team Alpha",
+    "real_score": 202619,
+    "sim_score": 202619,
+    "real_cash": 194490,
+    "sim_cash": 194490,
+    "real_rev": 199499,
+    "sim_rev": 199499,
+    "exact": true
+   },
+   {
+    "tick": 40,
+    "team": "Team Beta",
+    "real_score": 202621,
+    "sim_score": 202621,
+    "real_cash": 194492,
+    "sim_cash": 194492,
+    "real_rev": 199499,
+    "sim_rev": 199499,
+    "exact": true
+   },
+   {
+    "tick": 40,
+    "team": "Team Gamma",
+    "real_score": 253173,
+    "sim_score": 253173,
+    "real_cash": 234332,
+    "sim_cash": 234332,
+    "real_rev": 314236,
+    "sim_rev": 314236,
+    "exact": true
+   },
+   {
+    "tick": 40,
+    "team": "Team Delta",
+    "real_score": 343323,
+    "sim_score": 343323,
+    "real_cash": 315584,
+    "sim_cash": 315584,
+    "real_rev": 492031,
+    "sim_rev": 492031,
+    "exact": true
+   },
+   {
+    "tick": 41,
+    "team": "Team Alpha",
+    "real_score": 205546,
+    "sim_score": 205546,
+    "real_cash": 197427,
+    "sim_cash": 197427,
+    "real_rev": 204860,
+    "sim_rev": 204860,
+    "exact": true
+   },
+   {
+    "tick": 41,
+    "team": "Team Beta",
+    "real_score": 205548,
+    "sim_score": 205548,
+    "real_cash": 197429,
+    "sim_cash": 197429,
+    "real_rev": 204860,
+    "sim_rev": 204860,
+    "exact": true
+   },
+   {
+    "tick": 41,
+    "team": "Team Gamma",
+    "real_score": 258206,
+    "sim_score": 258206,
+    "real_cash": 242702,
+    "sim_cash": 242702,
+    "real_rev": 323098,
+    "sim_rev": 323098,
+    "exact": true
+   },
+   {
+    "tick": 41,
+    "team": "Team Delta",
+    "real_score": 350747,
+    "sim_score": 350747,
+    "real_cash": 326399,
+    "sim_cash": 326399,
+    "real_rev": 505490,
+    "sim_rev": 505490,
+    "exact": true
+   },
+   {
+    "tick": 42,
+    "team": "Team Alpha",
+    "real_score": 207119,
+    "sim_score": 207119,
+    "real_cash": 195166,
+    "sim_cash": 195166,
+    "real_rev": 210221,
+    "sim_rev": 210221,
+    "exact": true
+   },
+   {
+    "tick": 42,
+    "team": "Team Beta",
+    "real_score": 207121,
+    "sim_score": 207121,
+    "real_cash": 195168,
+    "sim_cash": 195168,
+    "real_rev": 210221,
+    "sim_rev": 210221,
+    "exact": true
+   },
+   {
+    "tick": 42,
+    "team": "Team Gamma",
+    "real_score": 262889,
+    "sim_score": 262889,
+    "real_cash": 247331,
+    "sim_cash": 247331,
+    "real_rev": 331960,
+    "sim_rev": 331960,
+    "exact": true
+   },
+   {
+    "tick": 42,
+    "team": "Team Delta",
+    "real_score": 358673,
+    "sim_score": 358673,
+    "real_cash": 337685,
+    "sim_cash": 337685,
+    "real_rev": 518949,
+    "sim_rev": 518949,
+    "exact": true
+   },
+   {
+    "tick": 43,
+    "team": "Team Alpha",
+    "real_score": 210222,
+    "sim_score": 210222,
+    "real_cash": 200262,
+    "sim_cash": 200262,
+    "real_rev": 215582,
+    "sim_rev": 215582,
+    "exact": true
+   },
+   {
+    "tick": 43,
+    "team": "Team Beta",
+    "real_score": 210224,
+    "sim_score": 210224,
+    "real_cash": 200264,
+    "sim_cash": 200264,
+    "real_rev": 215582,
+    "sim_rev": 215582,
+    "exact": true
+   },
+   {
+    "tick": 43,
+    "team": "Team Gamma",
+    "real_score": 267351,
+    "sim_score": 267351,
+    "real_cash": 251755,
+    "sim_cash": 251755,
+    "real_rev": 340822,
+    "sim_rev": 340822,
+    "exact": true
+   },
+   {
+    "tick": 43,
+    "team": "Team Delta",
+    "real_score": 365095,
+    "sim_score": 365095,
+    "real_cash": 340778,
+    "sim_cash": 340778,
+    "real_rev": 532408,
+    "sim_rev": 532408,
+    "exact": true
+   },
+   {
+    "tick": 44,
+    "team": "Team Alpha",
+    "real_score": 213714,
+    "sim_score": 213714,
+    "real_cash": 206140,
+    "sim_cash": 206140,
+    "real_rev": 220943,
+    "sim_rev": 220943,
+    "exact": true
+   },
+   {
+    "tick": 44,
+    "team": "Team Beta",
+    "real_score": 213716,
+    "sim_score": 213716,
+    "real_cash": 206142,
+    "sim_cash": 206142,
+    "real_rev": 220943,
+    "sim_rev": 220943,
+    "exact": true
+   },
+   {
+    "tick": 44,
+    "team": "Team Gamma",
+    "real_score": 271003,
+    "sim_score": 271003,
+    "real_cash": 252045,
+    "sim_cash": 252045,
+    "real_rev": 349684,
+    "sim_rev": 349684,
+    "exact": true
+   },
+   {
+    "tick": 44,
+    "team": "Team Delta",
+    "real_score": 370646,
+    "sim_score": 370646,
+    "real_cash": 341647,
+    "sim_cash": 341647,
+    "real_rev": 545969,
+    "sim_rev": 545969,
+    "exact": true
+   },
+   {
+    "tick": 45,
+    "team": "Team Alpha",
+    "real_score": 216636,
+    "sim_score": 216636,
+    "real_cash": 208651,
+    "sim_cash": 208651,
+    "real_rev": 226304,
+    "sim_rev": 226304,
+    "exact": true
+   },
+   {
+    "tick": 45,
+    "team": "Team Beta",
+    "real_score": 216638,
+    "sim_score": 216638,
+    "real_cash": 208653,
+    "sim_cash": 208653,
+    "real_rev": 226304,
+    "sim_rev": 226304,
+    "exact": true
+   },
+   {
+    "tick": 45,
+    "team": "Team Gamma",
+    "real_score": 276032,
+    "sim_score": 276032,
+    "real_cash": 260530,
+    "sim_cash": 260530,
+    "real_rev": 358546,
+    "sim_rev": 358546,
+    "exact": true
+   },
+   {
+    "tick": 45,
+    "team": "Team Delta",
+    "real_score": 378112,
+    "sim_score": 378112,
+    "real_cash": 352462,
+    "sim_cash": 352462,
+    "real_rev": 559428,
+    "sim_rev": 559428,
+    "exact": true
+   },
+   {
+    "tick": 46,
+    "team": "Team Alpha",
+    "real_score": 218281,
+    "sim_score": 218281,
+    "real_cash": 205538,
+    "sim_cash": 205538,
+    "real_rev": 231665,
+    "sim_rev": 231665,
+    "exact": true
+   },
+   {
+    "tick": 46,
+    "team": "Team Beta",
+    "real_score": 218283,
+    "sim_score": 218283,
+    "real_cash": 205540,
+    "sim_cash": 205540,
+    "real_rev": 231665,
+    "sim_rev": 231665,
+    "exact": true
+   },
+   {
+    "tick": 46,
+    "team": "Team Gamma",
+    "real_score": 280655,
+    "sim_score": 280655,
+    "real_cash": 265083,
+    "sim_cash": 265083,
+    "real_rev": 367408,
+    "sim_rev": 367408,
+    "exact": true
+   },
+   {
+    "tick": 46,
+    "team": "Team Delta",
+    "real_score": 386855,
+    "sim_score": 386855,
+    "real_cash": 367624,
+    "sim_cash": 367624,
+    "real_rev": 572887,
+    "sim_rev": 572887,
+    "exact": true
+   },
+   {
+    "tick": 47,
+    "team": "Team Alpha",
+    "real_score": 221384,
+    "sim_score": 221384,
+    "real_cash": 211424,
+    "sim_cash": 211424,
+    "real_rev": 237026,
+    "sim_rev": 237026,
+    "exact": true
+   },
+   {
+    "tick": 47,
+    "team": "Team Beta",
+    "real_score": 221386,
+    "sim_score": 221386,
+    "real_cash": 211426,
+    "sim_cash": 211426,
+    "real_rev": 237026,
+    "sim_rev": 237026,
+    "exact": true
+   },
+   {
+    "tick": 47,
+    "team": "Team Gamma",
+    "real_score": 285122,
+    "sim_score": 285122,
+    "real_cash": 269325,
+    "sim_cash": 269325,
+    "real_rev": 376270,
+    "sim_rev": 376270,
+    "exact": true
+   },
+   {
+    "tick": 47,
+    "team": "Team Delta",
+    "real_score": 392905,
+    "sim_score": 392905,
+    "real_cash": 369121,
+    "sim_cash": 369121,
+    "real_rev": 586346,
+    "sim_rev": 586346,
+    "exact": true
+   },
+   {
+    "tick": 48,
+    "team": "Team Alpha",
+    "real_score": 224876,
+    "sim_score": 224876,
+    "real_cash": 217302,
+    "sim_cash": 217302,
+    "real_rev": 242387,
+    "sim_rev": 242387,
+    "exact": true
+   },
+   {
+    "tick": 48,
+    "team": "Team Beta",
+    "real_score": 224878,
+    "sim_score": 224878,
+    "real_cash": 217304,
+    "sim_cash": 217304,
+    "real_rev": 242387,
+    "sim_rev": 242387,
+    "exact": true
+   },
+   {
+    "tick": 48,
+    "team": "Team Gamma",
+    "real_score": 288786,
+    "sim_score": 288786,
+    "real_cash": 269826,
+    "sim_cash": 269826,
+    "real_rev": 385132,
+    "sim_rev": 385132,
+    "exact": true
+   },
+   {
+    "tick": 48,
+    "team": "Team Delta",
+    "real_score": 398333,
+    "sim_score": 398333,
+    "real_cash": 369318,
+    "sim_cash": 369318,
+    "real_rev": 599805,
+    "sim_rev": 599805,
+    "exact": true
+   },
+   {
+    "tick": 49,
+    "team": "Team Alpha",
+    "real_score": 227798,
+    "sim_score": 227798,
+    "real_cash": 219813,
+    "sim_cash": 219813,
+    "real_rev": 247748,
+    "sim_rev": 247748,
+    "exact": true
+   },
+   {
+    "tick": 49,
+    "team": "Team Beta",
+    "real_score": 227800,
+    "sim_score": 227800,
+    "real_cash": 219815,
+    "sim_cash": 219815,
+    "real_rev": 247748,
+    "sim_rev": 247748,
+    "exact": true
+   },
+   {
+    "tick": 49,
+    "team": "Team Gamma",
+    "real_score": 293800,
+    "sim_score": 293800,
+    "real_cash": 278286,
+    "sim_cash": 278286,
+    "real_rev": 393994,
+    "sim_rev": 393994,
+    "exact": true
+   },
+   {
+    "tick": 49,
+    "team": "Team Delta",
+    "real_score": 405758,
+    "sim_score": 405758,
+    "real_cash": 380589,
+    "sim_cash": 380589,
+    "real_rev": 613264,
+    "sim_rev": 613264,
+    "exact": true
+   },
+   {
+    "tick": 50,
+    "team": "Team Alpha",
+    "real_score": 229443,
+    "sim_score": 229443,
+    "real_cash": 216700,
+    "sim_cash": 216700,
+    "real_rev": 253109,
+    "sim_rev": 253109,
+    "exact": true
+   },
+   {
+    "tick": 50,
+    "team": "Team Beta",
+    "real_score": 229445,
+    "sim_score": 229445,
+    "real_cash": 216702,
+    "sim_cash": 216702,
+    "real_rev": 253109,
+    "sim_rev": 253109,
+    "exact": true
+   },
+   {
+    "tick": 50,
+    "team": "Team Gamma",
+    "real_score": 297857,
+    "sim_score": 297857,
+    "real_cash": 280344,
+    "sim_cash": 280344,
+    "real_rev": 402973,
+    "sim_rev": 402973,
+    "exact": true
+   },
+   {
+    "tick": 50,
+    "team": "Team Delta",
+    "real_score": 414459,
+    "sim_score": 414459,
+    "real_cash": 395751,
+    "sim_cash": 395751,
+    "real_rev": 626723,
+    "sim_rev": 626723,
+    "exact": true
+   },
+   {
+    "tick": 51,
+    "team": "Team Alpha",
+    "real_score": 232546,
+    "sim_score": 232546,
+    "real_cash": 222586,
+    "sim_cash": 222586,
+    "real_rev": 258470,
+    "sim_rev": 258470,
+    "exact": true
+   },
+   {
+    "tick": 51,
+    "team": "Team Beta",
+    "real_score": 232548,
+    "sim_score": 232548,
+    "real_cash": 222588,
+    "sim_cash": 222588,
+    "real_rev": 258470,
+    "sim_rev": 258470,
+    "exact": true
+   },
+   {
+    "tick": 51,
+    "team": "Team Gamma",
+    "real_score": 302802,
+    "sim_score": 302802,
+    "real_cash": 286812,
+    "sim_cash": 286812,
+    "real_rev": 411835,
+    "sim_rev": 411835,
+    "exact": true
+   },
+   {
+    "tick": 51,
+    "team": "Team Delta",
+    "real_score": 420562,
+    "sim_score": 420562,
+    "real_cash": 396214,
+    "sim_cash": 396214,
+    "real_rev": 640182,
+    "sim_rev": 640182,
+    "exact": true
+   },
+   {
+    "tick": 52,
+    "team": "Team Alpha",
+    "real_score": 236038,
+    "sim_score": 236038,
+    "real_cash": 228464,
+    "sim_cash": 228464,
+    "real_rev": 263831,
+    "sim_rev": 263831,
+    "exact": true
+   },
+   {
+    "tick": 52,
+    "team": "Team Beta",
+    "real_score": 236040,
+    "sim_score": 236040,
+    "real_cash": 228466,
+    "sim_cash": 228466,
+    "real_rev": 263831,
+    "sim_rev": 263831,
+    "exact": true
+   },
+   {
+    "tick": 52,
+    "team": "Team Gamma",
+    "real_score": 306898,
+    "sim_score": 306898,
+    "real_cash": 289503,
+    "sim_cash": 289503,
+    "real_rev": 420697,
+    "sim_rev": 420697,
+    "exact": true
+   },
+   {
+    "tick": 52,
+    "team": "Team Delta",
+    "real_score": 426004,
+    "sim_score": 426004,
+    "real_cash": 396837,
+    "sim_cash": 396837,
+    "real_rev": 653641,
+    "sim_rev": 653641,
+    "exact": true
+   },
+   {
+    "tick": 53,
+    "team": "Team Alpha",
+    "real_score": 238960,
+    "sim_score": 238960,
+    "real_cash": 230975,
+    "sim_cash": 230975,
+    "real_rev": 269192,
+    "sim_rev": 269192,
+    "exact": true
+   },
+   {
+    "tick": 53,
+    "team": "Team Beta",
+    "real_score": 238962,
+    "sim_score": 238962,
+    "real_cash": 230977,
+    "sim_cash": 230977,
+    "real_rev": 269192,
+    "sim_rev": 269192,
+    "exact": true
+   },
+   {
+    "tick": 53,
+    "team": "Team Gamma",
+    "real_score": 311530,
+    "sim_score": 311530,
+    "real_cash": 296115,
+    "sim_cash": 296115,
+    "real_rev": 429559,
+    "sim_rev": 429559,
+    "exact": true
+   },
+   {
+    "tick": 53,
+    "team": "Team Delta",
+    "real_score": 433429,
+    "sim_score": 433429,
+    "real_cash": 408260,
+    "sim_cash": 408260,
+    "real_rev": 667100,
+    "sim_rev": 667100,
+    "exact": true
+   },
+   {
+    "tick": 54,
+    "team": "Team Alpha",
+    "real_score": 240605,
+    "sim_score": 240605,
+    "real_cash": 227862,
+    "sim_cash": 227862,
+    "real_rev": 274553,
+    "sim_rev": 274553,
+    "exact": true
+   },
+   {
+    "tick": 54,
+    "team": "Team Beta",
+    "real_score": 240607,
+    "sim_score": 240607,
+    "real_cash": 227864,
+    "sim_cash": 227864,
+    "real_rev": 274553,
+    "sim_rev": 274553,
+    "exact": true
+   },
+   {
+    "tick": 54,
+    "team": "Team Gamma",
+    "real_score": 315684,
+    "sim_score": 315684,
+    "real_cash": 298274,
+    "sim_cash": 298274,
+    "real_rev": 438421,
+    "sim_rev": 438421,
+    "exact": true
+   },
+   {
+    "tick": 54,
+    "team": "Team Delta",
+    "real_score": 442130,
+    "sim_score": 442130,
+    "real_cash": 423422,
+    "sim_cash": 423422,
+    "real_rev": 680559,
+    "sim_rev": 680559,
+    "exact": true
+   },
+   {
+    "tick": 55,
+    "team": "Team Alpha",
+    "real_score": 243708,
+    "sim_score": 243708,
+    "real_cash": 233748,
+    "sim_cash": 233748,
+    "real_rev": 279914,
+    "sim_rev": 279914,
+    "exact": true
+   },
+   {
+    "tick": 55,
+    "team": "Team Beta",
+    "real_score": 243710,
+    "sim_score": 243710,
+    "real_cash": 233750,
+    "sim_cash": 233750,
+    "real_rev": 279914,
+    "sim_rev": 279914,
+    "exact": true
+   },
+   {
+    "tick": 55,
+    "team": "Team Gamma",
+    "real_score": 320584,
+    "sim_score": 320584,
+    "real_cash": 305442,
+    "sim_cash": 305442,
+    "real_rev": 447283,
+    "sim_rev": 447283,
+    "exact": true
+   },
+   {
+    "tick": 55,
+    "team": "Team Delta",
+    "real_score": 448233,
+    "sim_score": 448233,
+    "real_cash": 423885,
+    "sim_cash": 423885,
+    "real_rev": 694018,
+    "sim_rev": 694018,
+    "exact": true
+   },
+   {
+    "tick": 56,
+    "team": "Team Alpha",
+    "real_score": 247200,
+    "sim_score": 247200,
+    "real_cash": 239626,
+    "sim_cash": 239626,
+    "real_rev": 285275,
+    "sim_rev": 285275,
+    "exact": true
+   },
+   {
+    "tick": 56,
+    "team": "Team Beta",
+    "real_score": 247202,
+    "sim_score": 247202,
+    "real_cash": 239628,
+    "sim_cash": 239628,
+    "real_rev": 285275,
+    "sim_rev": 285275,
+    "exact": true
+   },
+   {
+    "tick": 56,
+    "team": "Team Gamma",
+    "real_score": 324906,
+    "sim_score": 324906,
+    "real_cash": 308658,
+    "sim_cash": 308658,
+    "real_rev": 456145,
+    "sim_rev": 456145,
+    "exact": true
+   },
+   {
+    "tick": 56,
+    "team": "Team Delta",
+    "real_score": 454217,
+    "sim_score": 454217,
+    "real_cash": 427225,
+    "sim_cash": 427225,
+    "real_rev": 707477,
+    "sim_rev": 707477,
+    "exact": true
+   },
+   {
+    "tick": 57,
+    "team": "Team Alpha",
+    "real_score": 250692,
+    "sim_score": 250692,
+    "real_cash": 244987,
+    "sim_cash": 244987,
+    "real_rev": 290636,
+    "sim_rev": 290636,
+    "exact": true
+   },
+   {
+    "tick": 57,
+    "team": "Team Beta",
+    "real_score": 250694,
+    "sim_score": 250694,
+    "real_cash": 244989,
+    "sim_cash": 244989,
+    "real_rev": 290636,
+    "sim_rev": 290636,
+    "exact": true
+   },
+   {
+    "tick": 57,
+    "team": "Team Gamma",
+    "real_score": 330566,
+    "sim_score": 330566,
+    "real_cash": 319588,
+    "sim_cash": 319588,
+    "real_rev": 465007,
+    "sim_rev": 465007,
+    "exact": true
+   },
+   {
+    "tick": 57,
+    "team": "Team Delta",
+    "real_score": 462920,
+    "sim_score": 462920,
+    "real_cash": 445032,
+    "sim_cash": 445032,
+    "real_rev": 720936,
+    "sim_rev": 720936,
+    "exact": true
+   },
+   {
+    "tick": 58,
+    "team": "Team Alpha",
+    "real_score": 253518,
+    "sim_score": 253518,
+    "real_cash": 248923,
+    "sim_cash": 248923,
+    "real_rev": 295997,
+    "sim_rev": 295997,
+    "exact": true
+   },
+   {
+    "tick": 58,
+    "team": "Team Beta",
+    "real_score": 253520,
+    "sim_score": 253520,
+    "real_cash": 248925,
+    "sim_cash": 248925,
+    "real_rev": 295997,
+    "sim_rev": 295997,
+    "exact": true
+   },
+   {
+    "tick": 58,
+    "team": "Team Gamma",
+    "real_score": 335079,
+    "sim_score": 335079,
+    "real_cash": 325999,
+    "sim_cash": 325999,
+    "real_rev": 473869,
+    "sim_rev": 473869,
+    "exact": true
+   },
+   {
+    "tick": 58,
+    "team": "Team Delta",
+    "real_score": 470132,
+    "sim_score": 470132,
+    "real_cash": 455299,
+    "sim_cash": 455299,
+    "real_rev": 734395,
+    "sim_rev": 734395,
+    "exact": true
+   },
+   {
+    "tick": 59,
+    "team": "Team Alpha",
+    "real_score": 255162,
+    "sim_score": 255162,
+    "real_cash": 251206,
+    "sim_cash": 251206,
+    "real_rev": 301358,
+    "sim_rev": 301358,
+    "exact": true
+   },
+   {
+    "tick": 59,
+    "team": "Team Beta",
+    "real_score": 255164,
+    "sim_score": 255164,
+    "real_cash": 251208,
+    "sim_cash": 251208,
+    "real_rev": 301358,
+    "sim_rev": 301358,
+    "exact": true
+   },
+   {
+    "tick": 59,
+    "team": "Team Gamma",
+    "real_score": 339263,
+    "sim_score": 339263,
+    "real_cash": 332505,
+    "sim_cash": 332505,
+    "real_rev": 482731,
+    "sim_rev": 482731,
+    "exact": true
+   },
+   {
+    "tick": 59,
+    "team": "Team Delta",
+    "real_score": 478833,
+    "sim_score": 478833,
+    "real_cash": 468758,
+    "sim_cash": 468758,
+    "real_rev": 747854,
+    "sim_rev": 747854,
+    "exact": true
+   }
+  ]
+ },
+ "store_ticks": {
+  "n": 472,
+  "exact": 472,
+  "first_divergence": null,
+  "rows": [
+   {
+    "tick": 1,
+    "store_id": 1,
+    "real": {
+     "rating": 2.96,
+     "stock": 0
+    },
+    "sim": {
+     "rating": 2.96,
+     "stock": 0,
+     "sold": 0,
+     "price": 0
+    },
+    "exact": true
+   },
+   {
+    "tick": 1,
+    "store_id": 4,
+    "real": {
+     "rating": 2.96,
+     "stock": 0
+    },
+    "sim": {
+     "rating": 2.96,
+     "stock": 0,
+     "sold": 0,
+     "price": 0
+    },
+    "exact": true
+   },
+   {
+    "tick": 1,
+    "store_id": 7,
+    "real": {
+     "rating": 2.96,
+     "stock": 0
+    },
+    "sim": {
+     "rating": 2.96,
+     "stock": 0,
+     "sold": 0,
+     "price": 0
+    },
+    "exact": true
+   },
+   {
+    "tick": 1,
+    "store_id": 13,
+    "real": {
+     "rating": 2.96,
+     "stock": 0
+    },
+    "sim": {
+     "rating": 2.96,
+     "stock": 0,
+     "sold": 0,
+     "price": 0
+    },
+    "exact": true
+   },
+   {
+    "tick": 1,
+    "store_id": 17,
+    "real": {
+     "rating": 2.96,
+     "stock": 0
+    },
+    "sim": {
+     "rating": 2.96,
+     "stock": 0,
+     "sold": 0,
+     "price": 0
+    },
+    "exact": true
+   },
+   {
+    "tick": 1,
+    "store_id": 19,
+    "real": {
+     "rating": 2.96,
+     "stock": 0
+    },
+    "sim": {
+     "rating": 2.96,
+     "stock": 0,
+     "sold": 0,
+     "price": 0
+    },
+    "exact": true
+   },
+   {
+    "tick": 1,
+    "store_id": 22,
+    "real": {
+     "rating": 2.96,
+     "stock": 0
+    },
+    "sim": {
+     "rating": 2.96,
+     "stock": 0,
+     "sold": 0,
+     "price": 0
+    },
+    "exact": true
+   },
+   {
+    "tick": 1,
+    "store_id": 23,
+    "real": {
+     "rating": 2.96,
+     "stock": 0
+    },
+    "sim": {
+     "rating": 2.96,
+     "stock": 0,
+     "sold": 0,
+     "price": 0
+    },
+    "exact": true
+   },
+   {
+    "tick": 2,
+    "store_id": 1,
+    "real": {
+     "rating": 2.92,
+     "stock": 0
+    },
+    "sim": {
+     "rating": 2.92,
+     "stock": 0,
+     "sold": 0,
+     "price": 44
+    },
+    "exact": true
+   },
+   {
+    "tick": 2,
+    "store_id": 4,
+    "real": {
+     "rating": 2.92,
+     "stock": 0
+    },
+    "sim": {
+     "rating": 2.92,
+     "stock": 0,
+     "sold": 0,
+     "price": 44
+    },
+    "exact": true
+   },
+   {
+    "tick": 2,
+    "store_id": 7,
+    "real": {
+     "rating": 2.92,
+     "stock": 0
+    },
+    "sim": {
+     "rating": 2.92,
+     "stock": 0,
+     "sold": 0,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 2,
+    "store_id": 13,
+    "real": {
+     "rating": 2.92,
+     "stock": 0
+    },
+    "sim": {
+     "rating": 2.92,
+     "stock": 0,
+     "sold": 0,
+     "price": 41
+    },
+    "exact": true
+   },
+   {
+    "tick": 2,
+    "store_id": 17,
+    "real": {
+     "rating": 2.92,
+     "stock": 0
+    },
+    "sim": {
+     "rating": 2.92,
+     "stock": 0,
+     "sold": 0,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 2,
+    "store_id": 19,
+    "real": {
+     "rating": 2.92,
+     "stock": 0
+    },
+    "sim": {
+     "rating": 2.92,
+     "stock": 0,
+     "sold": 0,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 2,
+    "store_id": 22,
+    "real": {
+     "rating": 2.92,
+     "stock": 0
+    },
+    "sim": {
+     "rating": 2.92,
+     "stock": 0,
+     "sold": 0,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 2,
+    "store_id": 23,
+    "real": {
+     "rating": 2.92,
+     "stock": 0
+    },
+    "sim": {
+     "rating": 2.92,
+     "stock": 0,
+     "sold": 0,
+     "price": 41
+    },
+    "exact": true
+   },
+   {
+    "tick": 3,
+    "store_id": 1,
+    "real": {
+     "rating": 2.924,
+     "stock": 17
+    },
+    "sim": {
+     "rating": 2.924,
+     "stock": 17,
+     "sold": 62,
+     "price": 47
+    },
+    "exact": true
+   },
+   {
+    "tick": 3,
+    "store_id": 4,
+    "real": {
+     "rating": 2.924,
+     "stock": 17
+    },
+    "sim": {
+     "rating": 2.924,
+     "stock": 17,
+     "sold": 62,
+     "price": 47
+    },
+    "exact": true
+   },
+   {
+    "tick": 3,
+    "store_id": 7,
+    "real": {
+     "rating": 2.924,
+     "stock": 35
+    },
+    "sim": {
+     "rating": 2.924,
+     "stock": 35,
+     "sold": 130,
+     "price": 46
+    },
+    "exact": true
+   },
+   {
+    "tick": 3,
+    "store_id": 13,
+    "real": {
+     "rating": 2.924,
+     "stock": 1
+    },
+    "sim": {
+     "rating": 2.924,
+     "stock": 1,
+     "sold": 59,
+     "price": 39
+    },
+    "exact": true
+   },
+   {
+    "tick": 3,
+    "store_id": 17,
+    "real": {
+     "rating": 2.88,
+     "stock": 0
+    },
+    "sim": {
+     "rating": 2.88,
+     "stock": 0,
+     "sold": 0,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 3,
+    "store_id": 19,
+    "real": {
+     "rating": 2.88,
+     "stock": 0
+    },
+    "sim": {
+     "rating": 2.88,
+     "stock": 0,
+     "sold": 0,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 3,
+    "store_id": 22,
+    "real": {
+     "rating": 2.88,
+     "stock": 0
+    },
+    "sim": {
+     "rating": 2.88,
+     "stock": 0,
+     "sold": 0,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 3,
+    "store_id": 23,
+    "real": {
+     "rating": 2.924,
+     "stock": 1
+    },
+    "sim": {
+     "rating": 2.924,
+     "stock": 1,
+     "sold": 59,
+     "price": 39
+    },
+    "exact": true
+   },
+   {
+    "tick": 4,
+    "store_id": 1,
+    "real": {
+     "rating": 2.928,
+     "stock": 34
+    },
+    "sim": {
+     "rating": 2.928,
+     "stock": 34,
+     "sold": 62,
+     "price": 47
+    },
+    "exact": true
+   },
+   {
+    "tick": 4,
+    "store_id": 4,
+    "real": {
+     "rating": 2.928,
+     "stock": 34
+    },
+    "sim": {
+     "rating": 2.928,
+     "stock": 34,
+     "sold": 62,
+     "price": 47
+    },
+    "exact": true
+   },
+   {
+    "tick": 4,
+    "store_id": 7,
+    "real": {
+     "rating": 2.928,
+     "stock": 30
+    },
+    "sim": {
+     "rating": 2.928,
+     "stock": 30,
+     "sold": 170,
+     "price": 40
+    },
+    "exact": true
+   },
+   {
+    "tick": 4,
+    "store_id": 13,
+    "real": {
+     "rating": 2.928,
+     "stock": 2
+    },
+    "sim": {
+     "rating": 2.928,
+     "stock": 2,
+     "sold": 59,
+     "price": 39
+    },
+    "exact": true
+   },
+   {
+    "tick": 4,
+    "store_id": 17,
+    "real": {
+     "rating": 2.880055437100213,
+     "stock": 24
+    },
+    "sim": {
+     "rating": 2.880055437100213,
+     "stock": 24,
+     "sold": 87,
+     "price": 46
+    },
+    "exact": true
+   },
+   {
+    "tick": 4,
+    "store_id": 19,
+    "real": {
+     "rating": 2.84,
+     "stock": 0
+    },
+    "sim": {
+     "rating": 2.84,
+     "stock": 0,
+     "sold": 0,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 4,
+    "store_id": 22,
+    "real": {
+     "rating": 2.886565368645494,
+     "stock": 0
+    },
+    "sim": {
+     "rating": 2.886565368645494,
+     "stock": 0,
+     "sold": 111,
+     "price": 40
+    },
+    "exact": true
+   },
+   {
+    "tick": 4,
+    "store_id": 23,
+    "real": {
+     "rating": 2.928,
+     "stock": 2
+    },
+    "sim": {
+     "rating": 2.928,
+     "stock": 2,
+     "sold": 59,
+     "price": 39
+    },
+    "exact": true
+   },
+   {
+    "tick": 5,
+    "store_id": 1,
+    "real": {
+     "rating": 2.932,
+     "stock": 51
+    },
+    "sim": {
+     "rating": 2.932,
+     "stock": 51,
+     "sold": 62,
+     "price": 47
+    },
+    "exact": true
+   },
+   {
+    "tick": 5,
+    "store_id": 4,
+    "real": {
+     "rating": 2.932,
+     "stock": 51
+    },
+    "sim": {
+     "rating": 2.932,
+     "stock": 51,
+     "sold": 62,
+     "price": 47
+    },
+    "exact": true
+   },
+   {
+    "tick": 5,
+    "store_id": 7,
+    "real": {
+     "rating": 2.932,
+     "stock": 65
+    },
+    "sim": {
+     "rating": 2.932,
+     "stock": 65,
+     "sold": 130,
+     "price": 46
+    },
+    "exact": true
+   },
+   {
+    "tick": 5,
+    "store_id": 13,
+    "real": {
+     "rating": 2.9315952023988006,
+     "stock": 7
+    },
+    "sim": {
+     "rating": 2.9315952023988006,
+     "stock": 7,
+     "sold": 55,
+     "price": 41
+    },
+    "exact": true
+   },
+   {
+    "tick": 5,
+    "store_id": 17,
+    "real": {
+     "rating": 2.880110874200426,
+     "stock": 48
+    },
+    "sim": {
+     "rating": 2.880110874200426,
+     "stock": 48,
+     "sold": 87,
+     "price": 46
+    },
+    "exact": true
+   },
+   {
+    "tick": 5,
+    "store_id": 19,
+    "real": {
+     "rating": 2.8437068357713033,
+     "stock": 0
+    },
+    "sim": {
+     "rating": 2.8437068357713033,
+     "stock": 0,
+     "sold": 180,
+     "price": 40
+    },
+    "exact": true
+   },
+   {
+    "tick": 5,
+    "store_id": 22,
+    "real": {
+     "rating": 2.8931307372909885,
+     "stock": 0
+    },
+    "sim": {
+     "rating": 2.8931307372909885,
+     "stock": 0,
+     "sold": 111,
+     "price": 40
+    },
+    "exact": true
+   },
+   {
+    "tick": 5,
+    "store_id": 23,
+    "real": {
+     "rating": 2.9315952023988006,
+     "stock": 7
+    },
+    "sim": {
+     "rating": 2.9315952023988006,
+     "stock": 7,
+     "sold": 55,
+     "price": 41
+    },
+    "exact": true
+   },
+   {
+    "tick": 6,
+    "store_id": 1,
+    "real": {
+     "rating": 2.936,
+     "stock": 58
+    },
+    "sim": {
+     "rating": 2.936,
+     "stock": 58,
+     "sold": 72,
+     "price": 44
+    },
+    "exact": true
+   },
+   {
+    "tick": 6,
+    "store_id": 4,
+    "real": {
+     "rating": 2.936,
+     "stock": 58
+    },
+    "sim": {
+     "rating": 2.936,
+     "stock": 58,
+     "sold": 72,
+     "price": 44
+    },
+    "exact": true
+   },
+   {
+    "tick": 6,
+    "store_id": 7,
+    "real": {
+     "rating": 2.936,
+     "stock": 94
+    },
+    "sim": {
+     "rating": 2.936,
+     "stock": 94,
+     "sold": 136,
+     "price": 45
+    },
+    "exact": true
+   },
+   {
+    "tick": 6,
+    "store_id": 13,
+    "real": {
+     "rating": 2.9339034730754925,
+     "stock": 19
+    },
+    "sim": {
+     "rating": 2.9339034730754925,
+     "stock": 19,
+     "sold": 48,
+     "price": 44
+    },
+    "exact": true
+   },
+   {
+    "tick": 6,
+    "store_id": 17,
+    "real": {
+     "rating": 2.880166311300639,
+     "stock": 72
+    },
+    "sim": {
+     "rating": 2.880166311300639,
+     "stock": 72,
+     "sold": 87,
+     "price": 46
+    },
+    "exact": true
+   },
+   {
+    "tick": 6,
+    "store_id": 19,
+    "real": {
+     "rating": 2.8480685508698604,
+     "stock": 0
+    },
+    "sim": {
+     "rating": 2.8480685508698604,
+     "stock": 0,
+     "sold": 180,
+     "price": 40
+    },
+    "exact": true
+   },
+   {
+    "tick": 6,
+    "store_id": 22,
+    "real": {
+     "rating": 2.8996961059364827,
+     "stock": 0
+    },
+    "sim": {
+     "rating": 2.8996961059364827,
+     "stock": 0,
+     "sold": 111,
+     "price": 40
+    },
+    "exact": true
+   },
+   {
+    "tick": 6,
+    "store_id": 23,
+    "real": {
+     "rating": 2.9339034730754925,
+     "stock": 19
+    },
+    "sim": {
+     "rating": 2.9339034730754925,
+     "stock": 19,
+     "sold": 48,
+     "price": 44
+    },
+    "exact": true
+   },
+   {
+    "tick": 7,
+    "store_id": 1,
+    "real": {
+     "rating": 2.94,
+     "stock": 7
+    },
+    "sim": {
+     "rating": 2.94,
+     "stock": 7,
+     "sold": 72,
+     "price": 44
+    },
+    "exact": true
+   },
+   {
+    "tick": 7,
+    "store_id": 4,
+    "real": {
+     "rating": 2.94,
+     "stock": 7
+    },
+    "sim": {
+     "rating": 2.94,
+     "stock": 7,
+     "sold": 72,
+     "price": 44
+    },
+    "exact": true
+   },
+   {
+    "tick": 7,
+    "store_id": 7,
+    "real": {
+     "rating": 2.94,
+     "stock": 18
+    },
+    "sim": {
+     "rating": 2.94,
+     "stock": 18,
+     "sold": 156,
+     "price": 42
+    },
+    "exact": true
+   },
+   {
+    "tick": 7,
+    "store_id": 13,
+    "real": {
+     "rating": 2.937516488396927,
+     "stock": 7
+    },
+    "sim": {
+     "rating": 2.937516488396927,
+     "stock": 7,
+     "sold": 48,
+     "price": 44
+    },
+    "exact": true
+   },
+   {
+    "tick": 7,
+    "store_id": 17,
+    "real": {
+     "rating": 2.884166311300639,
+     "stock": 83
+    },
+    "sim": {
+     "rating": 2.884166311300639,
+     "stock": 83,
+     "sold": 100,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 7,
+    "store_id": 19,
+    "real": {
+     "rating": 2.852296468226562,
+     "stock": 17
+    },
+    "sim": {
+     "rating": 2.852296468226562,
+     "stock": 17,
+     "sold": 163,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 7,
+    "store_id": 22,
+    "real": {
+     "rating": 2.9036961059364828,
+     "stock": 10
+    },
+    "sim": {
+     "rating": 2.9036961059364828,
+     "stock": 10,
+     "sold": 101,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 7,
+    "store_id": 23,
+    "real": {
+     "rating": 2.937516488396927,
+     "stock": 7
+    },
+    "sim": {
+     "rating": 2.937516488396927,
+     "stock": 7,
+     "sold": 48,
+     "price": 44
+    },
+    "exact": true
+   },
+   {
+    "tick": 8,
+    "store_id": 1,
+    "real": {
+     "rating": 2.944,
+     "stock": 7
+    },
+    "sim": {
+     "rating": 2.944,
+     "stock": 7,
+     "sold": 72,
+     "price": 44
+    },
+    "exact": true
+   },
+   {
+    "tick": 8,
+    "store_id": 4,
+    "real": {
+     "rating": 2.944,
+     "stock": 7
+    },
+    "sim": {
+     "rating": 2.944,
+     "stock": 7,
+     "sold": 72,
+     "price": 44
+    },
+    "exact": true
+   },
+   {
+    "tick": 8,
+    "store_id": 7,
+    "real": {
+     "rating": 2.944,
+     "stock": 1
+    },
+    "sim": {
+     "rating": 2.944,
+     "stock": 1,
+     "sold": 97,
+     "price": 51
+    },
+    "exact": true
+   },
+   {
+    "tick": 8,
+    "store_id": 13,
+    "real": {
+     "rating": 2.941516488396927,
+     "stock": 4
+    },
+    "sim": {
+     "rating": 2.941516488396927,
+     "stock": 4,
+     "sold": 51,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 8,
+    "store_id": 17,
+    "real": {
+     "rating": 2.890194708866562,
+     "stock": 10
+    },
+    "sim": {
+     "rating": 2.890194708866562,
+     "stock": 10,
+     "sold": 100,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 8,
+    "store_id": 19,
+    "real": {
+     "rating": 2.856296468226562,
+     "stock": 34
+    },
+    "sim": {
+     "rating": 2.856296468226562,
+     "stock": 34,
+     "sold": 163,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 8,
+    "store_id": 22,
+    "real": {
+     "rating": 2.8840787969439203,
+     "stock": 0
+    },
+    "sim": {
+     "rating": 2.8840787969439203,
+     "stock": 0,
+     "sold": 10,
+     "price": 63
+    },
+    "exact": true
+   },
+   {
+    "tick": 8,
+    "store_id": 23,
+    "real": {
+     "rating": 2.941516488396927,
+     "stock": 4
+    },
+    "sim": {
+     "rating": 2.941516488396927,
+     "stock": 4,
+     "sold": 51,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 9,
+    "store_id": 1,
+    "real": {
+     "rating": 2.948,
+     "stock": 7
+    },
+    "sim": {
+     "rating": 2.948,
+     "stock": 7,
+     "sold": 72,
+     "price": 44
+    },
+    "exact": true
+   },
+   {
+    "tick": 9,
+    "store_id": 4,
+    "real": {
+     "rating": 2.948,
+     "stock": 7
+    },
+    "sim": {
+     "rating": 2.948,
+     "stock": 7,
+     "sold": 72,
+     "price": 44
+    },
+    "exact": true
+   },
+   {
+    "tick": 9,
+    "store_id": 7,
+    "real": {
+     "rating": 2.948,
+     "stock": 17
+    },
+    "sim": {
+     "rating": 2.948,
+     "stock": 17,
+     "sold": 156,
+     "price": 42
+    },
+    "exact": true
+   },
+   {
+    "tick": 9,
+    "store_id": 13,
+    "real": {
+     "rating": 2.945516488396927,
+     "stock": 1
+    },
+    "sim": {
+     "rating": 2.945516488396927,
+     "stock": 1,
+     "sold": 51,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 9,
+    "store_id": 17,
+    "real": {
+     "rating": 2.8962780421998953,
+     "stock": 5
+    },
+    "sim": {
+     "rating": 2.8962780421998953,
+     "stock": 5,
+     "sold": 105,
+     "price": 42
+    },
+    "exact": true
+   },
+   {
+    "tick": 9,
+    "store_id": 19,
+    "real": {
+     "rating": 2.860296468226562,
+     "stock": 16
+    },
+    "sim": {
+     "rating": 2.860296468226562,
+     "stock": 16,
+     "sold": 163,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 9,
+    "store_id": 22,
+    "real": {
+     "rating": 2.8643856151257383,
+     "stock": 0
+    },
+    "sim": {
+     "rating": 2.8643856151257383,
+     "stock": 0,
+     "sold": 10,
+     "price": 63
+    },
+    "exact": true
+   },
+   {
+    "tick": 9,
+    "store_id": 23,
+    "real": {
+     "rating": 2.945516488396927,
+     "stock": 1
+    },
+    "sim": {
+     "rating": 2.945516488396927,
+     "stock": 1,
+     "sold": 51,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 10,
+    "store_id": 1,
+    "real": {
+     "rating": 2.952,
+     "stock": 7
+    },
+    "sim": {
+     "rating": 2.952,
+     "stock": 7,
+     "sold": 72,
+     "price": 44
+    },
+    "exact": true
+   },
+   {
+    "tick": 10,
+    "store_id": 4,
+    "real": {
+     "rating": 2.952,
+     "stock": 7
+    },
+    "sim": {
+     "rating": 2.952,
+     "stock": 7,
+     "sold": 72,
+     "price": 44
+    },
+    "exact": true
+   },
+   {
+    "tick": 10,
+    "store_id": 7,
+    "real": {
+     "rating": 2.952,
+     "stock": 33
+    },
+    "sim": {
+     "rating": 2.952,
+     "stock": 33,
+     "sold": 156,
+     "price": 42
+    },
+    "exact": true
+   },
+   {
+    "tick": 10,
+    "store_id": 13,
+    "real": {
+     "rating": 2.949516488396927,
+     "stock": 5
+    },
+    "sim": {
+     "rating": 2.949516488396927,
+     "stock": 5,
+     "sold": 51,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 10,
+    "store_id": 17,
+    "real": {
+     "rating": 2.9002780421998953,
+     "stock": 9
+    },
+    "sim": {
+     "rating": 2.9002780421998953,
+     "stock": 9,
+     "sold": 106,
+     "price": 42
+    },
+    "exact": true
+   },
+   {
+    "tick": 10,
+    "store_id": 19,
+    "real": {
+     "rating": 2.864296468226562,
+     "stock": 16
+    },
+    "sim": {
+     "rating": 2.864296468226562,
+     "stock": 16,
+     "sold": 163,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 10,
+    "store_id": 22,
+    "real": {
+     "rating": 2.8683856151257383,
+     "stock": 11
+    },
+    "sim": {
+     "rating": 2.8683856151257383,
+     "stock": 11,
+     "sold": 105,
+     "price": 42
+    },
+    "exact": true
+   },
+   {
+    "tick": 10,
+    "store_id": 23,
+    "real": {
+     "rating": 2.949516488396927,
+     "stock": 5
+    },
+    "sim": {
+     "rating": 2.949516488396927,
+     "stock": 5,
+     "sold": 51,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 11,
+    "store_id": 1,
+    "real": {
+     "rating": 2.956,
+     "stock": 7
+    },
+    "sim": {
+     "rating": 2.956,
+     "stock": 7,
+     "sold": 72,
+     "price": 44
+    },
+    "exact": true
+   },
+   {
+    "tick": 11,
+    "store_id": 4,
+    "real": {
+     "rating": 2.956,
+     "stock": 7
+    },
+    "sim": {
+     "rating": 2.956,
+     "stock": 7,
+     "sold": 72,
+     "price": 44
+    },
+    "exact": true
+   },
+   {
+    "tick": 11,
+    "store_id": 7,
+    "real": {
+     "rating": 2.956,
+     "stock": 16
+    },
+    "sim": {
+     "rating": 2.956,
+     "stock": 16,
+     "sold": 156,
+     "price": 42
+    },
+    "exact": true
+   },
+   {
+    "tick": 11,
+    "store_id": 13,
+    "real": {
+     "rating": 2.953516488396927,
+     "stock": 5
+    },
+    "sim": {
+     "rating": 2.953516488396927,
+     "stock": 5,
+     "sold": 51,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 11,
+    "store_id": 17,
+    "real": {
+     "rating": 2.9042780421998953,
+     "stock": 13
+    },
+    "sim": {
+     "rating": 2.9042780421998953,
+     "stock": 13,
+     "sold": 106,
+     "price": 42
+    },
+    "exact": true
+   },
+   {
+    "tick": 11,
+    "store_id": 19,
+    "real": {
+     "rating": 2.868296468226562,
+     "stock": 16
+    },
+    "sim": {
+     "rating": 2.868296468226562,
+     "stock": 16,
+     "sold": 163,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 11,
+    "store_id": 22,
+    "real": {
+     "rating": 2.8723856151257383,
+     "stock": 22
+    },
+    "sim": {
+     "rating": 2.8723856151257383,
+     "stock": 22,
+     "sold": 105,
+     "price": 42
+    },
+    "exact": true
+   },
+   {
+    "tick": 11,
+    "store_id": 23,
+    "real": {
+     "rating": 2.953516488396927,
+     "stock": 5
+    },
+    "sim": {
+     "rating": 2.953516488396927,
+     "stock": 5,
+     "sold": 51,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 12,
+    "store_id": 1,
+    "real": {
+     "rating": 2.96,
+     "stock": 0
+    },
+    "sim": {
+     "rating": 2.96,
+     "stock": 0,
+     "sold": 28,
+     "price": 57
+    },
+    "exact": true
+   },
+   {
+    "tick": 12,
+    "store_id": 4,
+    "real": {
+     "rating": 2.96,
+     "stock": 0
+    },
+    "sim": {
+     "rating": 2.96,
+     "stock": 0,
+     "sold": 28,
+     "price": 57
+    },
+    "exact": true
+   },
+   {
+    "tick": 12,
+    "store_id": 7,
+    "real": {
+     "rating": 2.96,
+     "stock": 16
+    },
+    "sim": {
+     "rating": 2.96,
+     "stock": 16,
+     "sold": 156,
+     "price": 42
+    },
+    "exact": true
+   },
+   {
+    "tick": 12,
+    "store_id": 13,
+    "real": {
+     "rating": 2.957516488396927,
+     "stock": 5
+    },
+    "sim": {
+     "rating": 2.957516488396927,
+     "stock": 5,
+     "sold": 51,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 12,
+    "store_id": 17,
+    "real": {
+     "rating": 2.9082780421998953,
+     "stock": 11
+    },
+    "sim": {
+     "rating": 2.9082780421998953,
+     "stock": 11,
+     "sold": 106,
+     "price": 42
+    },
+    "exact": true
+   },
+   {
+    "tick": 12,
+    "store_id": 19,
+    "real": {
+     "rating": 2.872296468226562,
+     "stock": 16
+    },
+    "sim": {
+     "rating": 2.872296468226562,
+     "stock": 16,
+     "sold": 163,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 12,
+    "store_id": 22,
+    "real": {
+     "rating": 2.8763856151257383,
+     "stock": 33
+    },
+    "sim": {
+     "rating": 2.8763856151257383,
+     "stock": 33,
+     "sold": 105,
+     "price": 42
+    },
+    "exact": true
+   },
+   {
+    "tick": 12,
+    "store_id": 23,
+    "real": {
+     "rating": 2.957516488396927,
+     "stock": 5
+    },
+    "sim": {
+     "rating": 2.957516488396927,
+     "stock": 5,
+     "sold": 51,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 13,
+    "store_id": 1,
+    "real": {
+     "rating": 2.964,
+     "stock": 2
+    },
+    "sim": {
+     "rating": 2.964,
+     "stock": 2,
+     "sold": 19,
+     "price": 60
+    },
+    "exact": true
+   },
+   {
+    "tick": 13,
+    "store_id": 4,
+    "real": {
+     "rating": 2.964,
+     "stock": 2
+    },
+    "sim": {
+     "rating": 2.964,
+     "stock": 2,
+     "sold": 19,
+     "price": 60
+    },
+    "exact": true
+   },
+   {
+    "tick": 13,
+    "store_id": 7,
+    "real": {
+     "rating": 2.964,
+     "stock": 16
+    },
+    "sim": {
+     "rating": 2.964,
+     "stock": 16,
+     "sold": 156,
+     "price": 42
+    },
+    "exact": true
+   },
+   {
+    "tick": 13,
+    "store_id": 13,
+    "real": {
+     "rating": 2.961516488396927,
+     "stock": 5
+    },
+    "sim": {
+     "rating": 2.961516488396927,
+     "stock": 5,
+     "sold": 51,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 13,
+    "store_id": 17,
+    "real": {
+     "rating": 2.9122780421998953,
+     "stock": 11
+    },
+    "sim": {
+     "rating": 2.9122780421998953,
+     "stock": 11,
+     "sold": 106,
+     "price": 42
+    },
+    "exact": true
+   },
+   {
+    "tick": 13,
+    "store_id": 19,
+    "real": {
+     "rating": 2.876296468226562,
+     "stock": 16
+    },
+    "sim": {
+     "rating": 2.876296468226562,
+     "stock": 16,
+     "sold": 163,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 13,
+    "store_id": 22,
+    "real": {
+     "rating": 2.8803856151257383,
+     "stock": 34
+    },
+    "sim": {
+     "rating": 2.8803856151257383,
+     "stock": 34,
+     "sold": 105,
+     "price": 42
+    },
+    "exact": true
+   },
+   {
+    "tick": 13,
+    "store_id": 23,
+    "real": {
+     "rating": 2.961516488396927,
+     "stock": 5
+    },
+    "sim": {
+     "rating": 2.961516488396927,
+     "stock": 5,
+     "sold": 51,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 14,
+    "store_id": 1,
+    "real": {
+     "rating": 2.968,
+     "stock": 9
+    },
+    "sim": {
+     "rating": 2.968,
+     "stock": 9,
+     "sold": 72,
+     "price": 44
+    },
+    "exact": true
+   },
+   {
+    "tick": 14,
+    "store_id": 4,
+    "real": {
+     "rating": 2.968,
+     "stock": 9
+    },
+    "sim": {
+     "rating": 2.968,
+     "stock": 9,
+     "sold": 72,
+     "price": 44
+    },
+    "exact": true
+   },
+   {
+    "tick": 14,
+    "store_id": 7,
+    "real": {
+     "rating": 2.968,
+     "stock": 22
+    },
+    "sim": {
+     "rating": 2.968,
+     "stock": 22,
+     "sold": 150,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 14,
+    "store_id": 13,
+    "real": {
+     "rating": 2.965516488396927,
+     "stock": 5
+    },
+    "sim": {
+     "rating": 2.965516488396927,
+     "stock": 5,
+     "sold": 51,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 14,
+    "store_id": 17,
+    "real": {
+     "rating": 2.9162780421998953,
+     "stock": 11
+    },
+    "sim": {
+     "rating": 2.9162780421998953,
+     "stock": 11,
+     "sold": 106,
+     "price": 42
+    },
+    "exact": true
+   },
+   {
+    "tick": 14,
+    "store_id": 19,
+    "real": {
+     "rating": 2.880296468226562,
+     "stock": 16
+    },
+    "sim": {
+     "rating": 2.880296468226562,
+     "stock": 16,
+     "sold": 163,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 14,
+    "store_id": 22,
+    "real": {
+     "rating": 2.8843856151257383,
+     "stock": 11
+    },
+    "sim": {
+     "rating": 2.8843856151257383,
+     "stock": 11,
+     "sold": 105,
+     "price": 42
+    },
+    "exact": true
+   },
+   {
+    "tick": 14,
+    "store_id": 23,
+    "real": {
+     "rating": 2.965516488396927,
+     "stock": 5
+    },
+    "sim": {
+     "rating": 2.965516488396927,
+     "stock": 5,
+     "sold": 51,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 15,
+    "store_id": 1,
+    "real": {
+     "rating": 2.972,
+     "stock": 7
+    },
+    "sim": {
+     "rating": 2.972,
+     "stock": 7,
+     "sold": 72,
+     "price": 44
+    },
+    "exact": true
+   },
+   {
+    "tick": 15,
+    "store_id": 4,
+    "real": {
+     "rating": 2.972,
+     "stock": 7
+    },
+    "sim": {
+     "rating": 2.972,
+     "stock": 7,
+     "sold": 72,
+     "price": 44
+    },
+    "exact": true
+   },
+   {
+    "tick": 15,
+    "store_id": 7,
+    "real": {
+     "rating": 2.972,
+     "stock": 15
+    },
+    "sim": {
+     "rating": 2.972,
+     "stock": 15,
+     "sold": 150,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 15,
+    "store_id": 13,
+    "real": {
+     "rating": 2.969516488396927,
+     "stock": 5
+    },
+    "sim": {
+     "rating": 2.969516488396927,
+     "stock": 5,
+     "sold": 51,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 15,
+    "store_id": 17,
+    "real": {
+     "rating": 2.9202780421998953,
+     "stock": 11
+    },
+    "sim": {
+     "rating": 2.9202780421998953,
+     "stock": 11,
+     "sold": 106,
+     "price": 42
+    },
+    "exact": true
+   },
+   {
+    "tick": 15,
+    "store_id": 19,
+    "real": {
+     "rating": 2.884296468226562,
+     "stock": 16
+    },
+    "sim": {
+     "rating": 2.884296468226562,
+     "stock": 16,
+     "sold": 163,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 15,
+    "store_id": 22,
+    "real": {
+     "rating": 2.8883856151257383,
+     "stock": 10
+    },
+    "sim": {
+     "rating": 2.8883856151257383,
+     "stock": 10,
+     "sold": 105,
+     "price": 42
+    },
+    "exact": true
+   },
+   {
+    "tick": 15,
+    "store_id": 23,
+    "real": {
+     "rating": 2.969516488396927,
+     "stock": 5
+    },
+    "sim": {
+     "rating": 2.969516488396927,
+     "stock": 5,
+     "sold": 51,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 16,
+    "store_id": 1,
+    "real": {
+     "rating": 2.976,
+     "stock": 5
+    },
+    "sim": {
+     "rating": 2.976,
+     "stock": 5,
+     "sold": 72,
+     "price": 44
+    },
+    "exact": true
+   },
+   {
+    "tick": 16,
+    "store_id": 4,
+    "real": {
+     "rating": 2.976,
+     "stock": 5
+    },
+    "sim": {
+     "rating": 2.976,
+     "stock": 5,
+     "sold": 72,
+     "price": 44
+    },
+    "exact": true
+   },
+   {
+    "tick": 16,
+    "store_id": 7,
+    "real": {
+     "rating": 2.976,
+     "stock": 15
+    },
+    "sim": {
+     "rating": 2.976,
+     "stock": 15,
+     "sold": 150,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 16,
+    "store_id": 13,
+    "real": {
+     "rating": 2.973516488396927,
+     "stock": 5
+    },
+    "sim": {
+     "rating": 2.973516488396927,
+     "stock": 5,
+     "sold": 51,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 16,
+    "store_id": 17,
+    "real": {
+     "rating": 2.9242780421998953,
+     "stock": 11
+    },
+    "sim": {
+     "rating": 2.9242780421998953,
+     "stock": 11,
+     "sold": 106,
+     "price": 42
+    },
+    "exact": true
+   },
+   {
+    "tick": 16,
+    "store_id": 19,
+    "real": {
+     "rating": 2.888296468226562,
+     "stock": 16
+    },
+    "sim": {
+     "rating": 2.888296468226562,
+     "stock": 16,
+     "sold": 163,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 16,
+    "store_id": 22,
+    "real": {
+     "rating": 2.8923856151257383,
+     "stock": 9
+    },
+    "sim": {
+     "rating": 2.8923856151257383,
+     "stock": 9,
+     "sold": 105,
+     "price": 42
+    },
+    "exact": true
+   },
+   {
+    "tick": 16,
+    "store_id": 23,
+    "real": {
+     "rating": 2.973516488396927,
+     "stock": 5
+    },
+    "sim": {
+     "rating": 2.973516488396927,
+     "stock": 5,
+     "sold": 51,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 17,
+    "store_id": 1,
+    "real": {
+     "rating": 2.98,
+     "stock": 7
+    },
+    "sim": {
+     "rating": 2.98,
+     "stock": 7,
+     "sold": 72,
+     "price": 44
+    },
+    "exact": true
+   },
+   {
+    "tick": 17,
+    "store_id": 4,
+    "real": {
+     "rating": 2.98,
+     "stock": 7
+    },
+    "sim": {
+     "rating": 2.98,
+     "stock": 7,
+     "sold": 72,
+     "price": 44
+    },
+    "exact": true
+   },
+   {
+    "tick": 17,
+    "store_id": 7,
+    "real": {
+     "rating": 2.98,
+     "stock": 15
+    },
+    "sim": {
+     "rating": 2.98,
+     "stock": 15,
+     "sold": 150,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 17,
+    "store_id": 13,
+    "real": {
+     "rating": 2.977516488396927,
+     "stock": 5
+    },
+    "sim": {
+     "rating": 2.977516488396927,
+     "stock": 5,
+     "sold": 51,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 17,
+    "store_id": 17,
+    "real": {
+     "rating": 2.916943360703434,
+     "stock": 0
+    },
+    "sim": {
+     "rating": 2.916943360703434,
+     "stock": 0,
+     "sold": 42,
+     "price": 56
+    },
+    "exact": true
+   },
+   {
+    "tick": 17,
+    "store_id": 19,
+    "real": {
+     "rating": 2.892296468226562,
+     "stock": 16
+    },
+    "sim": {
+     "rating": 2.892296468226562,
+     "stock": 16,
+     "sold": 163,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 17,
+    "store_id": 22,
+    "real": {
+     "rating": 2.900733441212695,
+     "stock": 8
+    },
+    "sim": {
+     "rating": 2.900733441212695,
+     "stock": 8,
+     "sold": 105,
+     "price": 42
+    },
+    "exact": true
+   },
+   {
+    "tick": 17,
+    "store_id": 23,
+    "real": {
+     "rating": 2.977516488396927,
+     "stock": 5
+    },
+    "sim": {
+     "rating": 2.977516488396927,
+     "stock": 5,
+     "sold": 51,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 18,
+    "store_id": 1,
+    "real": {
+     "rating": 2.984,
+     "stock": 7
+    },
+    "sim": {
+     "rating": 2.984,
+     "stock": 7,
+     "sold": 72,
+     "price": 44
+    },
+    "exact": true
+   },
+   {
+    "tick": 18,
+    "store_id": 4,
+    "real": {
+     "rating": 2.984,
+     "stock": 7
+    },
+    "sim": {
+     "rating": 2.984,
+     "stock": 7,
+     "sold": 72,
+     "price": 44
+    },
+    "exact": true
+   },
+   {
+    "tick": 18,
+    "store_id": 7,
+    "real": {
+     "rating": 2.984,
+     "stock": 15
+    },
+    "sim": {
+     "rating": 2.984,
+     "stock": 15,
+     "sold": 150,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 18,
+    "store_id": 13,
+    "real": {
+     "rating": 2.981516488396927,
+     "stock": 5
+    },
+    "sim": {
+     "rating": 2.981516488396927,
+     "stock": 5,
+     "sold": 51,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 18,
+    "store_id": 17,
+    "real": {
+     "rating": 2.924436147339729,
+     "stock": 11
+    },
+    "sim": {
+     "rating": 2.924436147339729,
+     "stock": 11,
+     "sold": 106,
+     "price": 42
+    },
+    "exact": true
+   },
+   {
+    "tick": 18,
+    "store_id": 19,
+    "real": {
+     "rating": 2.896296468226562,
+     "stock": 16
+    },
+    "sim": {
+     "rating": 2.896296468226562,
+     "stock": 16,
+     "sold": 163,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 18,
+    "store_id": 22,
+    "real": {
+     "rating": 2.8993677110178075,
+     "stock": 0
+    },
+    "sim": {
+     "rating": 2.8993677110178075,
+     "stock": 0,
+     "sold": 69,
+     "price": 50
+    },
+    "exact": true
+   },
+   {
+    "tick": 18,
+    "store_id": 23,
+    "real": {
+     "rating": 2.981516488396927,
+     "stock": 5
+    },
+    "sim": {
+     "rating": 2.981516488396927,
+     "stock": 5,
+     "sold": 51,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 19,
+    "store_id": 1,
+    "real": {
+     "rating": 2.988,
+     "stock": 7
+    },
+    "sim": {
+     "rating": 2.988,
+     "stock": 7,
+     "sold": 72,
+     "price": 44
+    },
+    "exact": true
+   },
+   {
+    "tick": 19,
+    "store_id": 4,
+    "real": {
+     "rating": 2.988,
+     "stock": 7
+    },
+    "sim": {
+     "rating": 2.988,
+     "stock": 7,
+     "sold": 72,
+     "price": 44
+    },
+    "exact": true
+   },
+   {
+    "tick": 19,
+    "store_id": 7,
+    "real": {
+     "rating": 2.988,
+     "stock": 15
+    },
+    "sim": {
+     "rating": 2.988,
+     "stock": 15,
+     "sold": 150,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 19,
+    "store_id": 13,
+    "real": {
+     "rating": 2.985516488396927,
+     "stock": 5
+    },
+    "sim": {
+     "rating": 2.985516488396927,
+     "stock": 5,
+     "sold": 51,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 19,
+    "store_id": 17,
+    "real": {
+     "rating": 2.9319289339760237,
+     "stock": 22
+    },
+    "sim": {
+     "rating": 2.9319289339760237,
+     "stock": 22,
+     "sold": 106,
+     "price": 42
+    },
+    "exact": true
+   },
+   {
+    "tick": 19,
+    "store_id": 19,
+    "real": {
+     "rating": 2.900296468226562,
+     "stock": 16
+    },
+    "sim": {
+     "rating": 2.900296468226562,
+     "stock": 16,
+     "sold": 163,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 19,
+    "store_id": 22,
+    "real": {
+     "rating": 2.89800198082292,
+     "stock": 0
+    },
+    "sim": {
+     "rating": 2.89800198082292,
+     "stock": 0,
+     "sold": 69,
+     "price": 50
+    },
+    "exact": true
+   },
+   {
+    "tick": 19,
+    "store_id": 23,
+    "real": {
+     "rating": 2.985516488396927,
+     "stock": 5
+    },
+    "sim": {
+     "rating": 2.985516488396927,
+     "stock": 5,
+     "sold": 51,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 20,
+    "store_id": 1,
+    "real": {
+     "rating": 2.992,
+     "stock": 7
+    },
+    "sim": {
+     "rating": 2.992,
+     "stock": 7,
+     "sold": 72,
+     "price": 44
+    },
+    "exact": true
+   },
+   {
+    "tick": 20,
+    "store_id": 4,
+    "real": {
+     "rating": 2.992,
+     "stock": 7
+    },
+    "sim": {
+     "rating": 2.992,
+     "stock": 7,
+     "sold": 72,
+     "price": 44
+    },
+    "exact": true
+   },
+   {
+    "tick": 20,
+    "store_id": 7,
+    "real": {
+     "rating": 2.992,
+     "stock": 15
+    },
+    "sim": {
+     "rating": 2.992,
+     "stock": 15,
+     "sold": 150,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 20,
+    "store_id": 13,
+    "real": {
+     "rating": 2.989516488396927,
+     "stock": 5
+    },
+    "sim": {
+     "rating": 2.989516488396927,
+     "stock": 5,
+     "sold": 51,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 20,
+    "store_id": 17,
+    "real": {
+     "rating": 2.9359289339760237,
+     "stock": 12
+    },
+    "sim": {
+     "rating": 2.9359289339760237,
+     "stock": 12,
+     "sold": 106,
+     "price": 42
+    },
+    "exact": true
+   },
+   {
+    "tick": 20,
+    "store_id": 19,
+    "real": {
+     "rating": 2.904296468226562,
+     "stock": 16
+    },
+    "sim": {
+     "rating": 2.904296468226562,
+     "stock": 16,
+     "sold": 163,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 20,
+    "store_id": 22,
+    "real": {
+     "rating": 2.90200198082292,
+     "stock": 11
+    },
+    "sim": {
+     "rating": 2.90200198082292,
+     "stock": 11,
+     "sold": 105,
+     "price": 42
+    },
+    "exact": true
+   },
+   {
+    "tick": 20,
+    "store_id": 23,
+    "real": {
+     "rating": 2.989516488396927,
+     "stock": 5
+    },
+    "sim": {
+     "rating": 2.989516488396927,
+     "stock": 5,
+     "sold": 51,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 21,
+    "store_id": 1,
+    "real": {
+     "rating": 2.996,
+     "stock": 7
+    },
+    "sim": {
+     "rating": 2.996,
+     "stock": 7,
+     "sold": 72,
+     "price": 44
+    },
+    "exact": true
+   },
+   {
+    "tick": 21,
+    "store_id": 4,
+    "real": {
+     "rating": 2.996,
+     "stock": 7
+    },
+    "sim": {
+     "rating": 2.996,
+     "stock": 7,
+     "sold": 72,
+     "price": 44
+    },
+    "exact": true
+   },
+   {
+    "tick": 21,
+    "store_id": 7,
+    "real": {
+     "rating": 2.996,
+     "stock": 15
+    },
+    "sim": {
+     "rating": 2.996,
+     "stock": 15,
+     "sold": 150,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 21,
+    "store_id": 13,
+    "real": {
+     "rating": 2.993516488396927,
+     "stock": 5
+    },
+    "sim": {
+     "rating": 2.993516488396927,
+     "stock": 5,
+     "sold": 51,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 21,
+    "store_id": 17,
+    "real": {
+     "rating": 2.9399289339760237,
+     "stock": 11
+    },
+    "sim": {
+     "rating": 2.9399289339760237,
+     "stock": 11,
+     "sold": 106,
+     "price": 42
+    },
+    "exact": true
+   },
+   {
+    "tick": 21,
+    "store_id": 19,
+    "real": {
+     "rating": 2.908296468226562,
+     "stock": 16
+    },
+    "sim": {
+     "rating": 2.908296468226562,
+     "stock": 16,
+     "sold": 163,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 21,
+    "store_id": 22,
+    "real": {
+     "rating": 2.90600198082292,
+     "stock": 22
+    },
+    "sim": {
+     "rating": 2.90600198082292,
+     "stock": 22,
+     "sold": 105,
+     "price": 42
+    },
+    "exact": true
+   },
+   {
+    "tick": 21,
+    "store_id": 23,
+    "real": {
+     "rating": 2.993516488396927,
+     "stock": 5
+    },
+    "sim": {
+     "rating": 2.993516488396927,
+     "stock": 5,
+     "sold": 51,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 22,
+    "store_id": 1,
+    "real": {
+     "rating": 3.0,
+     "stock": 7
+    },
+    "sim": {
+     "rating": 3.0,
+     "stock": 7,
+     "sold": 72,
+     "price": 44
+    },
+    "exact": true
+   },
+   {
+    "tick": 22,
+    "store_id": 4,
+    "real": {
+     "rating": 3.0,
+     "stock": 7
+    },
+    "sim": {
+     "rating": 3.0,
+     "stock": 7,
+     "sold": 72,
+     "price": 44
+    },
+    "exact": true
+   },
+   {
+    "tick": 22,
+    "store_id": 7,
+    "real": {
+     "rating": 3.0,
+     "stock": 15
+    },
+    "sim": {
+     "rating": 3.0,
+     "stock": 15,
+     "sold": 150,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 22,
+    "store_id": 13,
+    "real": {
+     "rating": 2.9978806036742744,
+     "stock": 5
+    },
+    "sim": {
+     "rating": 2.9978806036742744,
+     "stock": 5,
+     "sold": 51,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 22,
+    "store_id": 17,
+    "real": {
+     "rating": 2.9439289339760237,
+     "stock": 11
+    },
+    "sim": {
+     "rating": 2.9439289339760237,
+     "stock": 11,
+     "sold": 106,
+     "price": 42
+    },
+    "exact": true
+   },
+   {
+    "tick": 22,
+    "store_id": 19,
+    "real": {
+     "rating": 2.9120583928529116,
+     "stock": 5
+    },
+    "sim": {
+     "rating": 2.9120583928529116,
+     "stock": 5,
+     "sold": 156,
+     "price": 44
+    },
+    "exact": true
+   },
+   {
+    "tick": 22,
+    "store_id": 22,
+    "real": {
+     "rating": 2.91000198082292,
+     "stock": 11
+    },
+    "sim": {
+     "rating": 2.91000198082292,
+     "stock": 11,
+     "sold": 105,
+     "price": 42
+    },
+    "exact": true
+   },
+   {
+    "tick": 22,
+    "store_id": 23,
+    "real": {
+     "rating": 2.9978806036742744,
+     "stock": 5
+    },
+    "sim": {
+     "rating": 2.9978806036742744,
+     "stock": 5,
+     "sold": 51,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 23,
+    "store_id": 1,
+    "real": {
+     "rating": 3.004,
+     "stock": 7
+    },
+    "sim": {
+     "rating": 3.004,
+     "stock": 7,
+     "sold": 72,
+     "price": 44
+    },
+    "exact": true
+   },
+   {
+    "tick": 23,
+    "store_id": 4,
+    "real": {
+     "rating": 3.004,
+     "stock": 7
+    },
+    "sim": {
+     "rating": 3.004,
+     "stock": 7,
+     "sold": 72,
+     "price": 44
+    },
+    "exact": true
+   },
+   {
+    "tick": 23,
+    "store_id": 7,
+    "real": {
+     "rating": 3.004,
+     "stock": 15
+    },
+    "sim": {
+     "rating": 3.004,
+     "stock": 15,
+     "sold": 150,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 23,
+    "store_id": 13,
+    "real": {
+     "rating": 3.0018806036742745,
+     "stock": 5
+    },
+    "sim": {
+     "rating": 3.0018806036742745,
+     "stock": 5,
+     "sold": 51,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 23,
+    "store_id": 17,
+    "real": {
+     "rating": 2.9479289339760237,
+     "stock": 11
+    },
+    "sim": {
+     "rating": 2.9479289339760237,
+     "stock": 11,
+     "sold": 106,
+     "price": 42
+    },
+    "exact": true
+   },
+   {
+    "tick": 23,
+    "store_id": 19,
+    "real": {
+     "rating": 2.9160583928529116,
+     "stock": 16
+    },
+    "sim": {
+     "rating": 2.9160583928529116,
+     "stock": 16,
+     "sold": 163,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 23,
+    "store_id": 22,
+    "real": {
+     "rating": 2.91400198082292,
+     "stock": 10
+    },
+    "sim": {
+     "rating": 2.91400198082292,
+     "stock": 10,
+     "sold": 105,
+     "price": 42
+    },
+    "exact": true
+   },
+   {
+    "tick": 23,
+    "store_id": 23,
+    "real": {
+     "rating": 3.0018806036742745,
+     "stock": 5
+    },
+    "sim": {
+     "rating": 3.0018806036742745,
+     "stock": 5,
+     "sold": 51,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 24,
+    "store_id": 1,
+    "real": {
+     "rating": 3.008,
+     "stock": 7
+    },
+    "sim": {
+     "rating": 3.008,
+     "stock": 7,
+     "sold": 72,
+     "price": 44
+    },
+    "exact": true
+   },
+   {
+    "tick": 24,
+    "store_id": 4,
+    "real": {
+     "rating": 3.008,
+     "stock": 7
+    },
+    "sim": {
+     "rating": 3.008,
+     "stock": 7,
+     "sold": 72,
+     "price": 44
+    },
+    "exact": true
+   },
+   {
+    "tick": 24,
+    "store_id": 7,
+    "real": {
+     "rating": 3.008,
+     "stock": 15
+    },
+    "sim": {
+     "rating": 3.008,
+     "stock": 15,
+     "sold": 150,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 24,
+    "store_id": 13,
+    "real": {
+     "rating": 3.0058806036742745,
+     "stock": 5
+    },
+    "sim": {
+     "rating": 3.0058806036742745,
+     "stock": 5,
+     "sold": 51,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 24,
+    "store_id": 17,
+    "real": {
+     "rating": 2.9519289339760237,
+     "stock": 11
+    },
+    "sim": {
+     "rating": 2.9519289339760237,
+     "stock": 11,
+     "sold": 106,
+     "price": 42
+    },
+    "exact": true
+   },
+   {
+    "tick": 24,
+    "store_id": 19,
+    "real": {
+     "rating": 2.9200583928529116,
+     "stock": 27
+    },
+    "sim": {
+     "rating": 2.9200583928529116,
+     "stock": 27,
+     "sold": 163,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 24,
+    "store_id": 22,
+    "real": {
+     "rating": 2.91800198082292,
+     "stock": 11
+    },
+    "sim": {
+     "rating": 2.91800198082292,
+     "stock": 11,
+     "sold": 105,
+     "price": 42
+    },
+    "exact": true
+   },
+   {
+    "tick": 24,
+    "store_id": 23,
+    "real": {
+     "rating": 3.0058806036742745,
+     "stock": 5
+    },
+    "sim": {
+     "rating": 3.0058806036742745,
+     "stock": 5,
+     "sold": 51,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 25,
+    "store_id": 1,
+    "real": {
+     "rating": 3.012,
+     "stock": 7
+    },
+    "sim": {
+     "rating": 3.012,
+     "stock": 7,
+     "sold": 72,
+     "price": 44
+    },
+    "exact": true
+   },
+   {
+    "tick": 25,
+    "store_id": 4,
+    "real": {
+     "rating": 3.012,
+     "stock": 7
+    },
+    "sim": {
+     "rating": 3.012,
+     "stock": 7,
+     "sold": 72,
+     "price": 44
+    },
+    "exact": true
+   },
+   {
+    "tick": 25,
+    "store_id": 7,
+    "real": {
+     "rating": 3.012,
+     "stock": 15
+    },
+    "sim": {
+     "rating": 3.012,
+     "stock": 15,
+     "sold": 150,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 25,
+    "store_id": 13,
+    "real": {
+     "rating": 3.0098806036742745,
+     "stock": 5
+    },
+    "sim": {
+     "rating": 3.0098806036742745,
+     "stock": 5,
+     "sold": 51,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 25,
+    "store_id": 17,
+    "real": {
+     "rating": 2.9559289339760237,
+     "stock": 11
+    },
+    "sim": {
+     "rating": 2.9559289339760237,
+     "stock": 11,
+     "sold": 106,
+     "price": 42
+    },
+    "exact": true
+   },
+   {
+    "tick": 25,
+    "store_id": 19,
+    "real": {
+     "rating": 2.9240583928529116,
+     "stock": 16
+    },
+    "sim": {
+     "rating": 2.9240583928529116,
+     "stock": 16,
+     "sold": 163,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 25,
+    "store_id": 22,
+    "real": {
+     "rating": 2.92200198082292,
+     "stock": 12
+    },
+    "sim": {
+     "rating": 2.92200198082292,
+     "stock": 12,
+     "sold": 105,
+     "price": 42
+    },
+    "exact": true
+   },
+   {
+    "tick": 25,
+    "store_id": 23,
+    "real": {
+     "rating": 3.0098806036742745,
+     "stock": 5
+    },
+    "sim": {
+     "rating": 3.0098806036742745,
+     "stock": 5,
+     "sold": 51,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 26,
+    "store_id": 1,
+    "real": {
+     "rating": 3.016,
+     "stock": 7
+    },
+    "sim": {
+     "rating": 3.016,
+     "stock": 7,
+     "sold": 72,
+     "price": 44
+    },
+    "exact": true
+   },
+   {
+    "tick": 26,
+    "store_id": 4,
+    "real": {
+     "rating": 3.016,
+     "stock": 7
+    },
+    "sim": {
+     "rating": 3.016,
+     "stock": 7,
+     "sold": 72,
+     "price": 44
+    },
+    "exact": true
+   },
+   {
+    "tick": 26,
+    "store_id": 7,
+    "real": {
+     "rating": 3.016,
+     "stock": 15
+    },
+    "sim": {
+     "rating": 3.016,
+     "stock": 15,
+     "sold": 150,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 26,
+    "store_id": 13,
+    "real": {
+     "rating": 3.0138806036742745,
+     "stock": 5
+    },
+    "sim": {
+     "rating": 3.0138806036742745,
+     "stock": 5,
+     "sold": 51,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 26,
+    "store_id": 17,
+    "real": {
+     "rating": 2.9599289339760237,
+     "stock": 11
+    },
+    "sim": {
+     "rating": 2.9599289339760237,
+     "stock": 11,
+     "sold": 106,
+     "price": 42
+    },
+    "exact": true
+   },
+   {
+    "tick": 26,
+    "store_id": 19,
+    "real": {
+     "rating": 2.9280583928529116,
+     "stock": 16
+    },
+    "sim": {
+     "rating": 2.9280583928529116,
+     "stock": 16,
+     "sold": 163,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 26,
+    "store_id": 22,
+    "real": {
+     "rating": 2.92600198082292,
+     "stock": 11
+    },
+    "sim": {
+     "rating": 2.92600198082292,
+     "stock": 11,
+     "sold": 105,
+     "price": 42
+    },
+    "exact": true
+   },
+   {
+    "tick": 26,
+    "store_id": 23,
+    "real": {
+     "rating": 3.0138806036742745,
+     "stock": 5
+    },
+    "sim": {
+     "rating": 3.0138806036742745,
+     "stock": 5,
+     "sold": 51,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 27,
+    "store_id": 1,
+    "real": {
+     "rating": 3.02,
+     "stock": 7
+    },
+    "sim": {
+     "rating": 3.02,
+     "stock": 7,
+     "sold": 72,
+     "price": 44
+    },
+    "exact": true
+   },
+   {
+    "tick": 27,
+    "store_id": 4,
+    "real": {
+     "rating": 3.02,
+     "stock": 7
+    },
+    "sim": {
+     "rating": 3.02,
+     "stock": 7,
+     "sold": 72,
+     "price": 44
+    },
+    "exact": true
+   },
+   {
+    "tick": 27,
+    "store_id": 7,
+    "real": {
+     "rating": 3.02,
+     "stock": 15
+    },
+    "sim": {
+     "rating": 3.02,
+     "stock": 15,
+     "sold": 150,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 27,
+    "store_id": 13,
+    "real": {
+     "rating": 3.0178806036742745,
+     "stock": 5
+    },
+    "sim": {
+     "rating": 3.0178806036742745,
+     "stock": 5,
+     "sold": 51,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 27,
+    "store_id": 17,
+    "real": {
+     "rating": 2.9639289339760237,
+     "stock": 11
+    },
+    "sim": {
+     "rating": 2.9639289339760237,
+     "stock": 11,
+     "sold": 106,
+     "price": 42
+    },
+    "exact": true
+   },
+   {
+    "tick": 27,
+    "store_id": 19,
+    "real": {
+     "rating": 2.9320583928529116,
+     "stock": 16
+    },
+    "sim": {
+     "rating": 2.9320583928529116,
+     "stock": 16,
+     "sold": 163,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 27,
+    "store_id": 22,
+    "real": {
+     "rating": 2.93000198082292,
+     "stock": 10
+    },
+    "sim": {
+     "rating": 2.93000198082292,
+     "stock": 10,
+     "sold": 105,
+     "price": 42
+    },
+    "exact": true
+   },
+   {
+    "tick": 27,
+    "store_id": 23,
+    "real": {
+     "rating": 3.0178806036742745,
+     "stock": 5
+    },
+    "sim": {
+     "rating": 3.0178806036742745,
+     "stock": 5,
+     "sold": 51,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 28,
+    "store_id": 1,
+    "real": {
+     "rating": 3.024,
+     "stock": 7
+    },
+    "sim": {
+     "rating": 3.024,
+     "stock": 7,
+     "sold": 72,
+     "price": 44
+    },
+    "exact": true
+   },
+   {
+    "tick": 28,
+    "store_id": 4,
+    "real": {
+     "rating": 3.024,
+     "stock": 7
+    },
+    "sim": {
+     "rating": 3.024,
+     "stock": 7,
+     "sold": 72,
+     "price": 44
+    },
+    "exact": true
+   },
+   {
+    "tick": 28,
+    "store_id": 7,
+    "real": {
+     "rating": 3.024,
+     "stock": 15
+    },
+    "sim": {
+     "rating": 3.024,
+     "stock": 15,
+     "sold": 150,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 28,
+    "store_id": 13,
+    "real": {
+     "rating": 3.0218806036742745,
+     "stock": 5
+    },
+    "sim": {
+     "rating": 3.0218806036742745,
+     "stock": 5,
+     "sold": 51,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 28,
+    "store_id": 17,
+    "real": {
+     "rating": 2.9679289339760238,
+     "stock": 11
+    },
+    "sim": {
+     "rating": 2.9679289339760238,
+     "stock": 11,
+     "sold": 106,
+     "price": 42
+    },
+    "exact": true
+   },
+   {
+    "tick": 28,
+    "store_id": 19,
+    "real": {
+     "rating": 2.9360583928529116,
+     "stock": 16
+    },
+    "sim": {
+     "rating": 2.9360583928529116,
+     "stock": 16,
+     "sold": 163,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 28,
+    "store_id": 22,
+    "real": {
+     "rating": 2.93400198082292,
+     "stock": 11
+    },
+    "sim": {
+     "rating": 2.93400198082292,
+     "stock": 11,
+     "sold": 105,
+     "price": 42
+    },
+    "exact": true
+   },
+   {
+    "tick": 28,
+    "store_id": 23,
+    "real": {
+     "rating": 3.0218806036742745,
+     "stock": 5
+    },
+    "sim": {
+     "rating": 3.0218806036742745,
+     "stock": 5,
+     "sold": 51,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 29,
+    "store_id": 1,
+    "real": {
+     "rating": 3.028,
+     "stock": 7
+    },
+    "sim": {
+     "rating": 3.028,
+     "stock": 7,
+     "sold": 72,
+     "price": 44
+    },
+    "exact": true
+   },
+   {
+    "tick": 29,
+    "store_id": 4,
+    "real": {
+     "rating": 3.028,
+     "stock": 7
+    },
+    "sim": {
+     "rating": 3.028,
+     "stock": 7,
+     "sold": 72,
+     "price": 44
+    },
+    "exact": true
+   },
+   {
+    "tick": 29,
+    "store_id": 7,
+    "real": {
+     "rating": 3.028,
+     "stock": 15
+    },
+    "sim": {
+     "rating": 3.028,
+     "stock": 15,
+     "sold": 150,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 29,
+    "store_id": 13,
+    "real": {
+     "rating": 3.0258806036742745,
+     "stock": 5
+    },
+    "sim": {
+     "rating": 3.0258806036742745,
+     "stock": 5,
+     "sold": 51,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 29,
+    "store_id": 17,
+    "real": {
+     "rating": 2.9719289339760238,
+     "stock": 11
+    },
+    "sim": {
+     "rating": 2.9719289339760238,
+     "stock": 11,
+     "sold": 106,
+     "price": 42
+    },
+    "exact": true
+   },
+   {
+    "tick": 29,
+    "store_id": 19,
+    "real": {
+     "rating": 2.9400583928529116,
+     "stock": 16
+    },
+    "sim": {
+     "rating": 2.9400583928529116,
+     "stock": 16,
+     "sold": 163,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 29,
+    "store_id": 22,
+    "real": {
+     "rating": 2.93800198082292,
+     "stock": 12
+    },
+    "sim": {
+     "rating": 2.93800198082292,
+     "stock": 12,
+     "sold": 105,
+     "price": 42
+    },
+    "exact": true
+   },
+   {
+    "tick": 29,
+    "store_id": 23,
+    "real": {
+     "rating": 3.0258806036742745,
+     "stock": 5
+    },
+    "sim": {
+     "rating": 3.0258806036742745,
+     "stock": 5,
+     "sold": 51,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 30,
+    "store_id": 1,
+    "real": {
+     "rating": 3.032,
+     "stock": 7
+    },
+    "sim": {
+     "rating": 3.032,
+     "stock": 7,
+     "sold": 72,
+     "price": 44
+    },
+    "exact": true
+   },
+   {
+    "tick": 30,
+    "store_id": 4,
+    "real": {
+     "rating": 3.032,
+     "stock": 7
+    },
+    "sim": {
+     "rating": 3.032,
+     "stock": 7,
+     "sold": 72,
+     "price": 44
+    },
+    "exact": true
+   },
+   {
+    "tick": 30,
+    "store_id": 7,
+    "real": {
+     "rating": 3.032,
+     "stock": 15
+    },
+    "sim": {
+     "rating": 3.032,
+     "stock": 15,
+     "sold": 150,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 30,
+    "store_id": 13,
+    "real": {
+     "rating": 3.0298806036742745,
+     "stock": 5
+    },
+    "sim": {
+     "rating": 3.0298806036742745,
+     "stock": 5,
+     "sold": 51,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 30,
+    "store_id": 17,
+    "real": {
+     "rating": 2.9759289339760238,
+     "stock": 11
+    },
+    "sim": {
+     "rating": 2.9759289339760238,
+     "stock": 11,
+     "sold": 106,
+     "price": 42
+    },
+    "exact": true
+   },
+   {
+    "tick": 30,
+    "store_id": 19,
+    "real": {
+     "rating": 2.9440583928529116,
+     "stock": 16
+    },
+    "sim": {
+     "rating": 2.9440583928529116,
+     "stock": 16,
+     "sold": 163,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 30,
+    "store_id": 22,
+    "real": {
+     "rating": 2.94200198082292,
+     "stock": 11
+    },
+    "sim": {
+     "rating": 2.94200198082292,
+     "stock": 11,
+     "sold": 105,
+     "price": 42
+    },
+    "exact": true
+   },
+   {
+    "tick": 30,
+    "store_id": 23,
+    "real": {
+     "rating": 3.0298806036742745,
+     "stock": 5
+    },
+    "sim": {
+     "rating": 3.0298806036742745,
+     "stock": 5,
+     "sold": 51,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 31,
+    "store_id": 1,
+    "real": {
+     "rating": 3.036,
+     "stock": 7
+    },
+    "sim": {
+     "rating": 3.036,
+     "stock": 7,
+     "sold": 72,
+     "price": 44
+    },
+    "exact": true
+   },
+   {
+    "tick": 31,
+    "store_id": 4,
+    "real": {
+     "rating": 3.036,
+     "stock": 7
+    },
+    "sim": {
+     "rating": 3.036,
+     "stock": 7,
+     "sold": 72,
+     "price": 44
+    },
+    "exact": true
+   },
+   {
+    "tick": 31,
+    "store_id": 7,
+    "real": {
+     "rating": 3.036,
+     "stock": 15
+    },
+    "sim": {
+     "rating": 3.036,
+     "stock": 15,
+     "sold": 150,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 31,
+    "store_id": 13,
+    "real": {
+     "rating": 3.0338806036742745,
+     "stock": 5
+    },
+    "sim": {
+     "rating": 3.0338806036742745,
+     "stock": 5,
+     "sold": 51,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 31,
+    "store_id": 17,
+    "real": {
+     "rating": 2.9799289339760238,
+     "stock": 11
+    },
+    "sim": {
+     "rating": 2.9799289339760238,
+     "stock": 11,
+     "sold": 106,
+     "price": 42
+    },
+    "exact": true
+   },
+   {
+    "tick": 31,
+    "store_id": 19,
+    "real": {
+     "rating": 2.9480583928529116,
+     "stock": 16
+    },
+    "sim": {
+     "rating": 2.9480583928529116,
+     "stock": 16,
+     "sold": 163,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 31,
+    "store_id": 22,
+    "real": {
+     "rating": 2.94600198082292,
+     "stock": 10
+    },
+    "sim": {
+     "rating": 2.94600198082292,
+     "stock": 10,
+     "sold": 105,
+     "price": 42
+    },
+    "exact": true
+   },
+   {
+    "tick": 31,
+    "store_id": 23,
+    "real": {
+     "rating": 3.0338806036742745,
+     "stock": 5
+    },
+    "sim": {
+     "rating": 3.0338806036742745,
+     "stock": 5,
+     "sold": 51,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 32,
+    "store_id": 1,
+    "real": {
+     "rating": 3.04,
+     "stock": 7
+    },
+    "sim": {
+     "rating": 3.04,
+     "stock": 7,
+     "sold": 72,
+     "price": 44
+    },
+    "exact": true
+   },
+   {
+    "tick": 32,
+    "store_id": 4,
+    "real": {
+     "rating": 3.04,
+     "stock": 7
+    },
+    "sim": {
+     "rating": 3.04,
+     "stock": 7,
+     "sold": 72,
+     "price": 44
+    },
+    "exact": true
+   },
+   {
+    "tick": 32,
+    "store_id": 7,
+    "real": {
+     "rating": 3.04,
+     "stock": 15
+    },
+    "sim": {
+     "rating": 3.04,
+     "stock": 15,
+     "sold": 150,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 32,
+    "store_id": 13,
+    "real": {
+     "rating": 3.0378806036742745,
+     "stock": 5
+    },
+    "sim": {
+     "rating": 3.0378806036742745,
+     "stock": 5,
+     "sold": 51,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 32,
+    "store_id": 17,
+    "real": {
+     "rating": 2.9839289339760238,
+     "stock": 11
+    },
+    "sim": {
+     "rating": 2.9839289339760238,
+     "stock": 11,
+     "sold": 106,
+     "price": 42
+    },
+    "exact": true
+   },
+   {
+    "tick": 32,
+    "store_id": 19,
+    "real": {
+     "rating": 2.9520583928529116,
+     "stock": 16
+    },
+    "sim": {
+     "rating": 2.9520583928529116,
+     "stock": 16,
+     "sold": 163,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 32,
+    "store_id": 22,
+    "real": {
+     "rating": 2.95000198082292,
+     "stock": 11
+    },
+    "sim": {
+     "rating": 2.95000198082292,
+     "stock": 11,
+     "sold": 105,
+     "price": 42
+    },
+    "exact": true
+   },
+   {
+    "tick": 32,
+    "store_id": 23,
+    "real": {
+     "rating": 3.0378806036742745,
+     "stock": 5
+    },
+    "sim": {
+     "rating": 3.0378806036742745,
+     "stock": 5,
+     "sold": 51,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 33,
+    "store_id": 1,
+    "real": {
+     "rating": 3.044,
+     "stock": 7
+    },
+    "sim": {
+     "rating": 3.044,
+     "stock": 7,
+     "sold": 72,
+     "price": 44
+    },
+    "exact": true
+   },
+   {
+    "tick": 33,
+    "store_id": 4,
+    "real": {
+     "rating": 3.044,
+     "stock": 7
+    },
+    "sim": {
+     "rating": 3.044,
+     "stock": 7,
+     "sold": 72,
+     "price": 44
+    },
+    "exact": true
+   },
+   {
+    "tick": 33,
+    "store_id": 7,
+    "real": {
+     "rating": 3.044,
+     "stock": 15
+    },
+    "sim": {
+     "rating": 3.044,
+     "stock": 15,
+     "sold": 150,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 33,
+    "store_id": 13,
+    "real": {
+     "rating": 3.0442540213957936,
+     "stock": 5
+    },
+    "sim": {
+     "rating": 3.0442540213957936,
+     "stock": 5,
+     "sold": 51,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 33,
+    "store_id": 17,
+    "real": {
+     "rating": 2.9879289339760238,
+     "stock": 11
+    },
+    "sim": {
+     "rating": 2.9879289339760238,
+     "stock": 11,
+     "sold": 106,
+     "price": 42
+    },
+    "exact": true
+   },
+   {
+    "tick": 33,
+    "store_id": 19,
+    "real": {
+     "rating": 2.951656781805731,
+     "stock": 1
+    },
+    "sim": {
+     "rating": 2.951656781805731,
+     "stock": 1,
+     "sold": 55,
+     "price": 58
+    },
+    "exact": true
+   },
+   {
+    "tick": 33,
+    "store_id": 22,
+    "real": {
+     "rating": 2.95400198082292,
+     "stock": 12
+    },
+    "sim": {
+     "rating": 2.95400198082292,
+     "stock": 12,
+     "sold": 105,
+     "price": 42
+    },
+    "exact": true
+   },
+   {
+    "tick": 33,
+    "store_id": 23,
+    "real": {
+     "rating": 3.0442540213957936,
+     "stock": 5
+    },
+    "sim": {
+     "rating": 3.0442540213957936,
+     "stock": 5,
+     "sold": 51,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 34,
+    "store_id": 1,
+    "real": {
+     "rating": 3.048,
+     "stock": 7
+    },
+    "sim": {
+     "rating": 3.048,
+     "stock": 7,
+     "sold": 72,
+     "price": 44
+    },
+    "exact": true
+   },
+   {
+    "tick": 34,
+    "store_id": 4,
+    "real": {
+     "rating": 3.048,
+     "stock": 7
+    },
+    "sim": {
+     "rating": 3.048,
+     "stock": 7,
+     "sold": 72,
+     "price": 44
+    },
+    "exact": true
+   },
+   {
+    "tick": 34,
+    "store_id": 7,
+    "real": {
+     "rating": 3.048,
+     "stock": 15
+    },
+    "sim": {
+     "rating": 3.048,
+     "stock": 15,
+     "sold": 150,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 34,
+    "store_id": 13,
+    "real": {
+     "rating": 3.0482540213957936,
+     "stock": 5
+    },
+    "sim": {
+     "rating": 3.0482540213957936,
+     "stock": 5,
+     "sold": 51,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 34,
+    "store_id": 17,
+    "real": {
+     "rating": 2.9919289339760238,
+     "stock": 11
+    },
+    "sim": {
+     "rating": 2.9919289339760238,
+     "stock": 11,
+     "sold": 106,
+     "price": 42
+    },
+    "exact": true
+   },
+   {
+    "tick": 34,
+    "store_id": 19,
+    "real": {
+     "rating": 2.955656781805731,
+     "stock": 17
+    },
+    "sim": {
+     "rating": 2.955656781805731,
+     "stock": 17,
+     "sold": 163,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 34,
+    "store_id": 22,
+    "real": {
+     "rating": 2.95800198082292,
+     "stock": 11
+    },
+    "sim": {
+     "rating": 2.95800198082292,
+     "stock": 11,
+     "sold": 105,
+     "price": 42
+    },
+    "exact": true
+   },
+   {
+    "tick": 34,
+    "store_id": 23,
+    "real": {
+     "rating": 3.0482540213957936,
+     "stock": 5
+    },
+    "sim": {
+     "rating": 3.0482540213957936,
+     "stock": 5,
+     "sold": 51,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 35,
+    "store_id": 1,
+    "real": {
+     "rating": 3.052,
+     "stock": 7
+    },
+    "sim": {
+     "rating": 3.052,
+     "stock": 7,
+     "sold": 72,
+     "price": 44
+    },
+    "exact": true
+   },
+   {
+    "tick": 35,
+    "store_id": 4,
+    "real": {
+     "rating": 3.052,
+     "stock": 7
+    },
+    "sim": {
+     "rating": 3.052,
+     "stock": 7,
+     "sold": 72,
+     "price": 44
+    },
+    "exact": true
+   },
+   {
+    "tick": 35,
+    "store_id": 7,
+    "real": {
+     "rating": 3.052,
+     "stock": 15
+    },
+    "sim": {
+     "rating": 3.052,
+     "stock": 15,
+     "sold": 150,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 35,
+    "store_id": 13,
+    "real": {
+     "rating": 3.0522540213957936,
+     "stock": 5
+    },
+    "sim": {
+     "rating": 3.0522540213957936,
+     "stock": 5,
+     "sold": 51,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 35,
+    "store_id": 17,
+    "real": {
+     "rating": 2.995928933976024,
+     "stock": 11
+    },
+    "sim": {
+     "rating": 2.995928933976024,
+     "stock": 11,
+     "sold": 106,
+     "price": 42
+    },
+    "exact": true
+   },
+   {
+    "tick": 35,
+    "store_id": 19,
+    "real": {
+     "rating": 2.959656781805731,
+     "stock": 22
+    },
+    "sim": {
+     "rating": 2.959656781805731,
+     "stock": 22,
+     "sold": 163,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 35,
+    "store_id": 22,
+    "real": {
+     "rating": 2.96200198082292,
+     "stock": 10
+    },
+    "sim": {
+     "rating": 2.96200198082292,
+     "stock": 10,
+     "sold": 105,
+     "price": 42
+    },
+    "exact": true
+   },
+   {
+    "tick": 35,
+    "store_id": 23,
+    "real": {
+     "rating": 3.0522540213957936,
+     "stock": 5
+    },
+    "sim": {
+     "rating": 3.0522540213957936,
+     "stock": 5,
+     "sold": 51,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 36,
+    "store_id": 1,
+    "real": {
+     "rating": 3.056,
+     "stock": 7
+    },
+    "sim": {
+     "rating": 3.056,
+     "stock": 7,
+     "sold": 72,
+     "price": 44
+    },
+    "exact": true
+   },
+   {
+    "tick": 36,
+    "store_id": 4,
+    "real": {
+     "rating": 3.056,
+     "stock": 7
+    },
+    "sim": {
+     "rating": 3.056,
+     "stock": 7,
+     "sold": 72,
+     "price": 44
+    },
+    "exact": true
+   },
+   {
+    "tick": 36,
+    "store_id": 7,
+    "real": {
+     "rating": 3.056,
+     "stock": 15
+    },
+    "sim": {
+     "rating": 3.056,
+     "stock": 15,
+     "sold": 150,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 36,
+    "store_id": 13,
+    "real": {
+     "rating": 3.0562540213957936,
+     "stock": 5
+    },
+    "sim": {
+     "rating": 3.0562540213957936,
+     "stock": 5,
+     "sold": 51,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 36,
+    "store_id": 17,
+    "real": {
+     "rating": 3.0010354346675867,
+     "stock": 11
+    },
+    "sim": {
+     "rating": 3.0010354346675867,
+     "stock": 11,
+     "sold": 106,
+     "price": 42
+    },
+    "exact": true
+   },
+   {
+    "tick": 36,
+    "store_id": 19,
+    "real": {
+     "rating": 2.963656781805731,
+     "stock": 27
+    },
+    "sim": {
+     "rating": 2.963656781805731,
+     "stock": 27,
+     "sold": 163,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 36,
+    "store_id": 22,
+    "real": {
+     "rating": 2.9647802196426527,
+     "stock": 20
+    },
+    "sim": {
+     "rating": 2.9647802196426527,
+     "stock": 20,
+     "sold": 96,
+     "price": 44
+    },
+    "exact": true
+   },
+   {
+    "tick": 36,
+    "store_id": 23,
+    "real": {
+     "rating": 3.0562540213957936,
+     "stock": 5
+    },
+    "sim": {
+     "rating": 3.0562540213957936,
+     "stock": 5,
+     "sold": 51,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 37,
+    "store_id": 1,
+    "real": {
+     "rating": 3.06,
+     "stock": 7
+    },
+    "sim": {
+     "rating": 3.06,
+     "stock": 7,
+     "sold": 72,
+     "price": 44
+    },
+    "exact": true
+   },
+   {
+    "tick": 37,
+    "store_id": 4,
+    "real": {
+     "rating": 3.06,
+     "stock": 7
+    },
+    "sim": {
+     "rating": 3.06,
+     "stock": 7,
+     "sold": 72,
+     "price": 44
+    },
+    "exact": true
+   },
+   {
+    "tick": 37,
+    "store_id": 7,
+    "real": {
+     "rating": 3.06,
+     "stock": 15
+    },
+    "sim": {
+     "rating": 3.06,
+     "stock": 15,
+     "sold": 150,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 37,
+    "store_id": 13,
+    "real": {
+     "rating": 3.0602540213957936,
+     "stock": 5
+    },
+    "sim": {
+     "rating": 3.0602540213957936,
+     "stock": 5,
+     "sold": 51,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 37,
+    "store_id": 17,
+    "real": {
+     "rating": 3.0050354346675867,
+     "stock": 11
+    },
+    "sim": {
+     "rating": 3.0050354346675867,
+     "stock": 11,
+     "sold": 106,
+     "price": 42
+    },
+    "exact": true
+   },
+   {
+    "tick": 37,
+    "store_id": 19,
+    "real": {
+     "rating": 2.967656781805731,
+     "stock": 16
+    },
+    "sim": {
+     "rating": 2.967656781805731,
+     "stock": 16,
+     "sold": 163,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 37,
+    "store_id": 22,
+    "real": {
+     "rating": 2.9687802196426527,
+     "stock": 21
+    },
+    "sim": {
+     "rating": 2.9687802196426527,
+     "stock": 21,
+     "sold": 105,
+     "price": 42
+    },
+    "exact": true
+   },
+   {
+    "tick": 37,
+    "store_id": 23,
+    "real": {
+     "rating": 3.0602540213957936,
+     "stock": 5
+    },
+    "sim": {
+     "rating": 3.0602540213957936,
+     "stock": 5,
+     "sold": 51,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 38,
+    "store_id": 1,
+    "real": {
+     "rating": 3.064,
+     "stock": 1
+    },
+    "sim": {
+     "rating": 3.064,
+     "stock": 1,
+     "sold": 78,
+     "price": 42
+    },
+    "exact": true
+   },
+   {
+    "tick": 38,
+    "store_id": 4,
+    "real": {
+     "rating": 3.064,
+     "stock": 1
+    },
+    "sim": {
+     "rating": 3.064,
+     "stock": 1,
+     "sold": 78,
+     "price": 42
+    },
+    "exact": true
+   },
+   {
+    "tick": 38,
+    "store_id": 7,
+    "real": {
+     "rating": 3.064,
+     "stock": 15
+    },
+    "sim": {
+     "rating": 3.064,
+     "stock": 15,
+     "sold": 150,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 38,
+    "store_id": 13,
+    "real": {
+     "rating": 3.063867036717228,
+     "stock": 8
+    },
+    "sim": {
+     "rating": 3.063867036717228,
+     "stock": 8,
+     "sold": 48,
+     "price": 44
+    },
+    "exact": true
+   },
+   {
+    "tick": 38,
+    "store_id": 17,
+    "real": {
+     "rating": 3.0090354346675867,
+     "stock": 11
+    },
+    "sim": {
+     "rating": 3.0090354346675867,
+     "stock": 11,
+     "sold": 106,
+     "price": 42
+    },
+    "exact": true
+   },
+   {
+    "tick": 38,
+    "store_id": 19,
+    "real": {
+     "rating": 2.9718846991624326,
+     "stock": 16
+    },
+    "sim": {
+     "rating": 2.9718846991624326,
+     "stock": 16,
+     "sold": 163,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 38,
+    "store_id": 22,
+    "real": {
+     "rating": 2.9727802196426527,
+     "stock": 11
+    },
+    "sim": {
+     "rating": 2.9727802196426527,
+     "stock": 11,
+     "sold": 105,
+     "price": 42
+    },
+    "exact": true
+   },
+   {
+    "tick": 38,
+    "store_id": 23,
+    "real": {
+     "rating": 3.063867036717228,
+     "stock": 8
+    },
+    "sim": {
+     "rating": 3.063867036717228,
+     "stock": 8,
+     "sold": 48,
+     "price": 44
+    },
+    "exact": true
+   },
+   {
+    "tick": 39,
+    "store_id": 1,
+    "real": {
+     "rating": 3.068,
+     "stock": 16
+    },
+    "sim": {
+     "rating": 3.068,
+     "stock": 16,
+     "sold": 72,
+     "price": 44
+    },
+    "exact": true
+   },
+   {
+    "tick": 39,
+    "store_id": 4,
+    "real": {
+     "rating": 3.068,
+     "stock": 16
+    },
+    "sim": {
+     "rating": 3.068,
+     "stock": 16,
+     "sold": 72,
+     "price": 44
+    },
+    "exact": true
+   },
+   {
+    "tick": 39,
+    "store_id": 7,
+    "real": {
+     "rating": 3.068,
+     "stock": 15
+    },
+    "sim": {
+     "rating": 3.068,
+     "stock": 15,
+     "sold": 150,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 39,
+    "store_id": 13,
+    "real": {
+     "rating": 3.067867036717228,
+     "stock": 4
+    },
+    "sim": {
+     "rating": 3.067867036717228,
+     "stock": 4,
+     "sold": 51,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 39,
+    "store_id": 17,
+    "real": {
+     "rating": 3.0130354346675867,
+     "stock": 16
+    },
+    "sim": {
+     "rating": 3.0130354346675867,
+     "stock": 16,
+     "sold": 101,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 39,
+    "store_id": 19,
+    "real": {
+     "rating": 2.9758846991624326,
+     "stock": 16
+    },
+    "sim": {
+     "rating": 2.9758846991624326,
+     "stock": 16,
+     "sold": 163,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 39,
+    "store_id": 22,
+    "real": {
+     "rating": 2.9767802196426527,
+     "stock": 15
+    },
+    "sim": {
+     "rating": 2.9767802196426527,
+     "stock": 15,
+     "sold": 100,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 39,
+    "store_id": 23,
+    "real": {
+     "rating": 3.067867036717228,
+     "stock": 4
+    },
+    "sim": {
+     "rating": 3.067867036717228,
+     "stock": 4,
+     "sold": 51,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 40,
+    "store_id": 1,
+    "real": {
+     "rating": 3.072,
+     "stock": 31
+    },
+    "sim": {
+     "rating": 3.072,
+     "stock": 31,
+     "sold": 72,
+     "price": 44
+    },
+    "exact": true
+   },
+   {
+    "tick": 40,
+    "store_id": 4,
+    "real": {
+     "rating": 3.072,
+     "stock": 31
+    },
+    "sim": {
+     "rating": 3.072,
+     "stock": 31,
+     "sold": 72,
+     "price": 44
+    },
+    "exact": true
+   },
+   {
+    "tick": 40,
+    "store_id": 7,
+    "real": {
+     "rating": 3.072,
+     "stock": 15
+    },
+    "sim": {
+     "rating": 3.072,
+     "stock": 15,
+     "sold": 150,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 40,
+    "store_id": 13,
+    "real": {
+     "rating": 3.071867036717228,
+     "stock": 5
+    },
+    "sim": {
+     "rating": 3.071867036717228,
+     "stock": 5,
+     "sold": 51,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 40,
+    "store_id": 17,
+    "real": {
+     "rating": 3.0170354346675867,
+     "stock": 16
+    },
+    "sim": {
+     "rating": 3.0170354346675867,
+     "stock": 16,
+     "sold": 106,
+     "price": 42
+    },
+    "exact": true
+   },
+   {
+    "tick": 40,
+    "store_id": 19,
+    "real": {
+     "rating": 2.9798846991624326,
+     "stock": 16
+    },
+    "sim": {
+     "rating": 2.9798846991624326,
+     "stock": 16,
+     "sold": 163,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 40,
+    "store_id": 22,
+    "real": {
+     "rating": 2.9807802196426527,
+     "stock": 7
+    },
+    "sim": {
+     "rating": 2.9807802196426527,
+     "stock": 7,
+     "sold": 105,
+     "price": 42
+    },
+    "exact": true
+   },
+   {
+    "tick": 40,
+    "store_id": 23,
+    "real": {
+     "rating": 3.071867036717228,
+     "stock": 5
+    },
+    "sim": {
+     "rating": 3.071867036717228,
+     "stock": 5,
+     "sold": 51,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 41,
+    "store_id": 1,
+    "real": {
+     "rating": 3.076,
+     "stock": 32
+    },
+    "sim": {
+     "rating": 3.076,
+     "stock": 32,
+     "sold": 72,
+     "price": 44
+    },
+    "exact": true
+   },
+   {
+    "tick": 41,
+    "store_id": 4,
+    "real": {
+     "rating": 3.076,
+     "stock": 32
+    },
+    "sim": {
+     "rating": 3.076,
+     "stock": 32,
+     "sold": 72,
+     "price": 44
+    },
+    "exact": true
+   },
+   {
+    "tick": 41,
+    "store_id": 7,
+    "real": {
+     "rating": 3.076,
+     "stock": 15
+    },
+    "sim": {
+     "rating": 3.076,
+     "stock": 15,
+     "sold": 150,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 41,
+    "store_id": 13,
+    "real": {
+     "rating": 3.075867036717228,
+     "stock": 6
+    },
+    "sim": {
+     "rating": 3.075867036717228,
+     "stock": 6,
+     "sold": 51,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 41,
+    "store_id": 17,
+    "real": {
+     "rating": 3.0210354346675867,
+     "stock": 11
+    },
+    "sim": {
+     "rating": 3.0210354346675867,
+     "stock": 11,
+     "sold": 106,
+     "price": 42
+    },
+    "exact": true
+   },
+   {
+    "tick": 41,
+    "store_id": 19,
+    "real": {
+     "rating": 2.9838846991624326,
+     "stock": 16
+    },
+    "sim": {
+     "rating": 2.9838846991624326,
+     "stock": 16,
+     "sold": 163,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 41,
+    "store_id": 22,
+    "real": {
+     "rating": 2.9847802196426527,
+     "stock": 10
+    },
+    "sim": {
+     "rating": 2.9847802196426527,
+     "stock": 10,
+     "sold": 105,
+     "price": 42
+    },
+    "exact": true
+   },
+   {
+    "tick": 41,
+    "store_id": 23,
+    "real": {
+     "rating": 3.075867036717228,
+     "stock": 6
+    },
+    "sim": {
+     "rating": 3.075867036717228,
+     "stock": 6,
+     "sold": 51,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 42,
+    "store_id": 1,
+    "real": {
+     "rating": 3.08,
+     "stock": 7
+    },
+    "sim": {
+     "rating": 3.08,
+     "stock": 7,
+     "sold": 72,
+     "price": 44
+    },
+    "exact": true
+   },
+   {
+    "tick": 42,
+    "store_id": 4,
+    "real": {
+     "rating": 3.08,
+     "stock": 7
+    },
+    "sim": {
+     "rating": 3.08,
+     "stock": 7,
+     "sold": 72,
+     "price": 44
+    },
+    "exact": true
+   },
+   {
+    "tick": 42,
+    "store_id": 7,
+    "real": {
+     "rating": 3.08,
+     "stock": 15
+    },
+    "sim": {
+     "rating": 3.08,
+     "stock": 15,
+     "sold": 150,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 42,
+    "store_id": 13,
+    "real": {
+     "rating": 3.079867036717228,
+     "stock": 5
+    },
+    "sim": {
+     "rating": 3.079867036717228,
+     "stock": 5,
+     "sold": 51,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 42,
+    "store_id": 17,
+    "real": {
+     "rating": 3.0250354346675867,
+     "stock": 11
+    },
+    "sim": {
+     "rating": 3.0250354346675867,
+     "stock": 11,
+     "sold": 106,
+     "price": 42
+    },
+    "exact": true
+   },
+   {
+    "tick": 42,
+    "store_id": 19,
+    "real": {
+     "rating": 2.9878846991624326,
+     "stock": 16
+    },
+    "sim": {
+     "rating": 2.9878846991624326,
+     "stock": 16,
+     "sold": 163,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 42,
+    "store_id": 22,
+    "real": {
+     "rating": 2.9887802196426527,
+     "stock": 13
+    },
+    "sim": {
+     "rating": 2.9887802196426527,
+     "stock": 13,
+     "sold": 105,
+     "price": 42
+    },
+    "exact": true
+   },
+   {
+    "tick": 42,
+    "store_id": 23,
+    "real": {
+     "rating": 3.079867036717228,
+     "stock": 5
+    },
+    "sim": {
+     "rating": 3.079867036717228,
+     "stock": 5,
+     "sold": 51,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 43,
+    "store_id": 1,
+    "real": {
+     "rating": 3.084,
+     "stock": 7
+    },
+    "sim": {
+     "rating": 3.084,
+     "stock": 7,
+     "sold": 72,
+     "price": 44
+    },
+    "exact": true
+   },
+   {
+    "tick": 43,
+    "store_id": 4,
+    "real": {
+     "rating": 3.084,
+     "stock": 7
+    },
+    "sim": {
+     "rating": 3.084,
+     "stock": 7,
+     "sold": 72,
+     "price": 44
+    },
+    "exact": true
+   },
+   {
+    "tick": 43,
+    "store_id": 7,
+    "real": {
+     "rating": 3.084,
+     "stock": 15
+    },
+    "sim": {
+     "rating": 3.084,
+     "stock": 15,
+     "sold": 150,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 43,
+    "store_id": 13,
+    "real": {
+     "rating": 3.083867036717228,
+     "stock": 5
+    },
+    "sim": {
+     "rating": 3.083867036717228,
+     "stock": 5,
+     "sold": 51,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 43,
+    "store_id": 17,
+    "real": {
+     "rating": 3.0290354346675867,
+     "stock": 11
+    },
+    "sim": {
+     "rating": 3.0290354346675867,
+     "stock": 11,
+     "sold": 106,
+     "price": 42
+    },
+    "exact": true
+   },
+   {
+    "tick": 43,
+    "store_id": 19,
+    "real": {
+     "rating": 2.9918846991624326,
+     "stock": 16
+    },
+    "sim": {
+     "rating": 2.9918846991624326,
+     "stock": 16,
+     "sold": 163,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 43,
+    "store_id": 22,
+    "real": {
+     "rating": 2.9927802196426527,
+     "stock": 10
+    },
+    "sim": {
+     "rating": 2.9927802196426527,
+     "stock": 10,
+     "sold": 105,
+     "price": 42
+    },
+    "exact": true
+   },
+   {
+    "tick": 43,
+    "store_id": 23,
+    "real": {
+     "rating": 3.083867036717228,
+     "stock": 5
+    },
+    "sim": {
+     "rating": 3.083867036717228,
+     "stock": 5,
+     "sold": 51,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 44,
+    "store_id": 1,
+    "real": {
+     "rating": 3.088,
+     "stock": 7
+    },
+    "sim": {
+     "rating": 3.088,
+     "stock": 7,
+     "sold": 72,
+     "price": 44
+    },
+    "exact": true
+   },
+   {
+    "tick": 44,
+    "store_id": 4,
+    "real": {
+     "rating": 3.088,
+     "stock": 7
+    },
+    "sim": {
+     "rating": 3.088,
+     "stock": 7,
+     "sold": 72,
+     "price": 44
+    },
+    "exact": true
+   },
+   {
+    "tick": 44,
+    "store_id": 7,
+    "real": {
+     "rating": 3.088,
+     "stock": 9
+    },
+    "sim": {
+     "rating": 3.088,
+     "stock": 9,
+     "sold": 156,
+     "price": 42
+    },
+    "exact": true
+   },
+   {
+    "tick": 44,
+    "store_id": 13,
+    "real": {
+     "rating": 3.087867036717228,
+     "stock": 5
+    },
+    "sim": {
+     "rating": 3.087867036717228,
+     "stock": 5,
+     "sold": 51,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 44,
+    "store_id": 17,
+    "real": {
+     "rating": 3.0330354346675867,
+     "stock": 11
+    },
+    "sim": {
+     "rating": 3.0330354346675867,
+     "stock": 11,
+     "sold": 106,
+     "price": 42
+    },
+    "exact": true
+   },
+   {
+    "tick": 44,
+    "store_id": 19,
+    "real": {
+     "rating": 2.9958846991624326,
+     "stock": 16
+    },
+    "sim": {
+     "rating": 2.9958846991624326,
+     "stock": 16,
+     "sold": 163,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 44,
+    "store_id": 22,
+    "real": {
+     "rating": 2.9967802196426527,
+     "stock": 11
+    },
+    "sim": {
+     "rating": 2.9967802196426527,
+     "stock": 11,
+     "sold": 105,
+     "price": 42
+    },
+    "exact": true
+   },
+   {
+    "tick": 44,
+    "store_id": 23,
+    "real": {
+     "rating": 3.087867036717228,
+     "stock": 5
+    },
+    "sim": {
+     "rating": 3.087867036717228,
+     "stock": 5,
+     "sold": 51,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 45,
+    "store_id": 1,
+    "real": {
+     "rating": 3.092,
+     "stock": 7
+    },
+    "sim": {
+     "rating": 3.092,
+     "stock": 7,
+     "sold": 72,
+     "price": 44
+    },
+    "exact": true
+   },
+   {
+    "tick": 45,
+    "store_id": 4,
+    "real": {
+     "rating": 3.092,
+     "stock": 7
+    },
+    "sim": {
+     "rating": 3.092,
+     "stock": 7,
+     "sold": 72,
+     "price": 44
+    },
+    "exact": true
+   },
+   {
+    "tick": 45,
+    "store_id": 7,
+    "real": {
+     "rating": 3.092,
+     "stock": 24
+    },
+    "sim": {
+     "rating": 3.092,
+     "stock": 24,
+     "sold": 150,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 45,
+    "store_id": 13,
+    "real": {
+     "rating": 3.091867036717228,
+     "stock": 5
+    },
+    "sim": {
+     "rating": 3.091867036717228,
+     "stock": 5,
+     "sold": 51,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 45,
+    "store_id": 17,
+    "real": {
+     "rating": 3.0370354346675867,
+     "stock": 11
+    },
+    "sim": {
+     "rating": 3.0370354346675867,
+     "stock": 11,
+     "sold": 106,
+     "price": 42
+    },
+    "exact": true
+   },
+   {
+    "tick": 45,
+    "store_id": 19,
+    "real": {
+     "rating": 2.9998846991624326,
+     "stock": 16
+    },
+    "sim": {
+     "rating": 2.9998846991624326,
+     "stock": 16,
+     "sold": 163,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 45,
+    "store_id": 22,
+    "real": {
+     "rating": 3.0007802196426527,
+     "stock": 10
+    },
+    "sim": {
+     "rating": 3.0007802196426527,
+     "stock": 10,
+     "sold": 105,
+     "price": 42
+    },
+    "exact": true
+   },
+   {
+    "tick": 45,
+    "store_id": 23,
+    "real": {
+     "rating": 3.091867036717228,
+     "stock": 5
+    },
+    "sim": {
+     "rating": 3.091867036717228,
+     "stock": 5,
+     "sold": 51,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 46,
+    "store_id": 1,
+    "real": {
+     "rating": 3.096,
+     "stock": 7
+    },
+    "sim": {
+     "rating": 3.096,
+     "stock": 7,
+     "sold": 72,
+     "price": 44
+    },
+    "exact": true
+   },
+   {
+    "tick": 46,
+    "store_id": 4,
+    "real": {
+     "rating": 3.096,
+     "stock": 7
+    },
+    "sim": {
+     "rating": 3.096,
+     "stock": 7,
+     "sold": 72,
+     "price": 44
+    },
+    "exact": true
+   },
+   {
+    "tick": 46,
+    "store_id": 7,
+    "real": {
+     "rating": 3.096,
+     "stock": 39
+    },
+    "sim": {
+     "rating": 3.096,
+     "stock": 39,
+     "sold": 150,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 46,
+    "store_id": 13,
+    "real": {
+     "rating": 3.095867036717228,
+     "stock": 5
+    },
+    "sim": {
+     "rating": 3.095867036717228,
+     "stock": 5,
+     "sold": 51,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 46,
+    "store_id": 17,
+    "real": {
+     "rating": 3.0410354346675867,
+     "stock": 11
+    },
+    "sim": {
+     "rating": 3.0410354346675867,
+     "stock": 11,
+     "sold": 106,
+     "price": 42
+    },
+    "exact": true
+   },
+   {
+    "tick": 46,
+    "store_id": 19,
+    "real": {
+     "rating": 3.0038846991624326,
+     "stock": 16
+    },
+    "sim": {
+     "rating": 3.0038846991624326,
+     "stock": 16,
+     "sold": 163,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 46,
+    "store_id": 22,
+    "real": {
+     "rating": 3.0047802196426527,
+     "stock": 9
+    },
+    "sim": {
+     "rating": 3.0047802196426527,
+     "stock": 9,
+     "sold": 105,
+     "price": 42
+    },
+    "exact": true
+   },
+   {
+    "tick": 46,
+    "store_id": 23,
+    "real": {
+     "rating": 3.095867036717228,
+     "stock": 5
+    },
+    "sim": {
+     "rating": 3.095867036717228,
+     "stock": 5,
+     "sold": 51,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 47,
+    "store_id": 1,
+    "real": {
+     "rating": 3.1,
+     "stock": 7
+    },
+    "sim": {
+     "rating": 3.1,
+     "stock": 7,
+     "sold": 72,
+     "price": 44
+    },
+    "exact": true
+   },
+   {
+    "tick": 47,
+    "store_id": 4,
+    "real": {
+     "rating": 3.1,
+     "stock": 7
+    },
+    "sim": {
+     "rating": 3.1,
+     "stock": 7,
+     "sold": 72,
+     "price": 44
+    },
+    "exact": true
+   },
+   {
+    "tick": 47,
+    "store_id": 7,
+    "real": {
+     "rating": 3.1,
+     "stock": 20
+    },
+    "sim": {
+     "rating": 3.1,
+     "stock": 20,
+     "sold": 150,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 47,
+    "store_id": 13,
+    "real": {
+     "rating": 3.099867036717228,
+     "stock": 5
+    },
+    "sim": {
+     "rating": 3.099867036717228,
+     "stock": 5,
+     "sold": 51,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 47,
+    "store_id": 17,
+    "real": {
+     "rating": 3.0450354346675867,
+     "stock": 11
+    },
+    "sim": {
+     "rating": 3.0450354346675867,
+     "stock": 11,
+     "sold": 106,
+     "price": 42
+    },
+    "exact": true
+   },
+   {
+    "tick": 47,
+    "store_id": 19,
+    "real": {
+     "rating": 3.0078846991624326,
+     "stock": 16
+    },
+    "sim": {
+     "rating": 3.0078846991624326,
+     "stock": 16,
+     "sold": 163,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 47,
+    "store_id": 22,
+    "real": {
+     "rating": 3.0087802196426527,
+     "stock": 10
+    },
+    "sim": {
+     "rating": 3.0087802196426527,
+     "stock": 10,
+     "sold": 105,
+     "price": 42
+    },
+    "exact": true
+   },
+   {
+    "tick": 47,
+    "store_id": 23,
+    "real": {
+     "rating": 3.099867036717228,
+     "stock": 5
+    },
+    "sim": {
+     "rating": 3.099867036717228,
+     "stock": 5,
+     "sold": 51,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 48,
+    "store_id": 1,
+    "real": {
+     "rating": 3.104,
+     "stock": 7
+    },
+    "sim": {
+     "rating": 3.104,
+     "stock": 7,
+     "sold": 72,
+     "price": 44
+    },
+    "exact": true
+   },
+   {
+    "tick": 48,
+    "store_id": 4,
+    "real": {
+     "rating": 3.104,
+     "stock": 7
+    },
+    "sim": {
+     "rating": 3.104,
+     "stock": 7,
+     "sold": 72,
+     "price": 44
+    },
+    "exact": true
+   },
+   {
+    "tick": 48,
+    "store_id": 7,
+    "real": {
+     "rating": 3.104,
+     "stock": 15
+    },
+    "sim": {
+     "rating": 3.104,
+     "stock": 15,
+     "sold": 150,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 48,
+    "store_id": 13,
+    "real": {
+     "rating": 3.103867036717228,
+     "stock": 5
+    },
+    "sim": {
+     "rating": 3.103867036717228,
+     "stock": 5,
+     "sold": 51,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 48,
+    "store_id": 17,
+    "real": {
+     "rating": 3.0490354346675868,
+     "stock": 11
+    },
+    "sim": {
+     "rating": 3.0490354346675868,
+     "stock": 11,
+     "sold": 106,
+     "price": 42
+    },
+    "exact": true
+   },
+   {
+    "tick": 48,
+    "store_id": 19,
+    "real": {
+     "rating": 3.0118846991624326,
+     "stock": 16
+    },
+    "sim": {
+     "rating": 3.0118846991624326,
+     "stock": 16,
+     "sold": 163,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 48,
+    "store_id": 22,
+    "real": {
+     "rating": 3.0127802196426527,
+     "stock": 11
+    },
+    "sim": {
+     "rating": 3.0127802196426527,
+     "stock": 11,
+     "sold": 105,
+     "price": 42
+    },
+    "exact": true
+   },
+   {
+    "tick": 48,
+    "store_id": 23,
+    "real": {
+     "rating": 3.103867036717228,
+     "stock": 5
+    },
+    "sim": {
+     "rating": 3.103867036717228,
+     "stock": 5,
+     "sold": 51,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 49,
+    "store_id": 1,
+    "real": {
+     "rating": 3.108,
+     "stock": 7
+    },
+    "sim": {
+     "rating": 3.108,
+     "stock": 7,
+     "sold": 72,
+     "price": 44
+    },
+    "exact": true
+   },
+   {
+    "tick": 49,
+    "store_id": 4,
+    "real": {
+     "rating": 3.108,
+     "stock": 7
+    },
+    "sim": {
+     "rating": 3.108,
+     "stock": 7,
+     "sold": 72,
+     "price": 44
+    },
+    "exact": true
+   },
+   {
+    "tick": 49,
+    "store_id": 7,
+    "real": {
+     "rating": 3.108,
+     "stock": 15
+    },
+    "sim": {
+     "rating": 3.108,
+     "stock": 15,
+     "sold": 150,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 49,
+    "store_id": 13,
+    "real": {
+     "rating": 3.107867036717228,
+     "stock": 5
+    },
+    "sim": {
+     "rating": 3.107867036717228,
+     "stock": 5,
+     "sold": 51,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 49,
+    "store_id": 17,
+    "real": {
+     "rating": 3.0530354346675868,
+     "stock": 11
+    },
+    "sim": {
+     "rating": 3.0530354346675868,
+     "stock": 11,
+     "sold": 106,
+     "price": 42
+    },
+    "exact": true
+   },
+   {
+    "tick": 49,
+    "store_id": 19,
+    "real": {
+     "rating": 3.0158846991624326,
+     "stock": 16
+    },
+    "sim": {
+     "rating": 3.0158846991624326,
+     "stock": 16,
+     "sold": 163,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 49,
+    "store_id": 22,
+    "real": {
+     "rating": 3.0167802196426527,
+     "stock": 10
+    },
+    "sim": {
+     "rating": 3.0167802196426527,
+     "stock": 10,
+     "sold": 105,
+     "price": 42
+    },
+    "exact": true
+   },
+   {
+    "tick": 49,
+    "store_id": 23,
+    "real": {
+     "rating": 3.107867036717228,
+     "stock": 5
+    },
+    "sim": {
+     "rating": 3.107867036717228,
+     "stock": 5,
+     "sold": 51,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 50,
+    "store_id": 1,
+    "real": {
+     "rating": 3.112,
+     "stock": 7
+    },
+    "sim": {
+     "rating": 3.112,
+     "stock": 7,
+     "sold": 72,
+     "price": 44
+    },
+    "exact": true
+   },
+   {
+    "tick": 50,
+    "store_id": 4,
+    "real": {
+     "rating": 3.112,
+     "stock": 7
+    },
+    "sim": {
+     "rating": 3.112,
+     "stock": 7,
+     "sold": 72,
+     "price": 44
+    },
+    "exact": true
+   },
+   {
+    "tick": 50,
+    "store_id": 7,
+    "real": {
+     "rating": 3.112,
+     "stock": 15
+    },
+    "sim": {
+     "rating": 3.112,
+     "stock": 15,
+     "sold": 150,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 50,
+    "store_id": 13,
+    "real": {
+     "rating": 3.111867036717228,
+     "stock": 5
+    },
+    "sim": {
+     "rating": 3.111867036717228,
+     "stock": 5,
+     "sold": 51,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 50,
+    "store_id": 17,
+    "real": {
+     "rating": 3.0570354346675868,
+     "stock": 7
+    },
+    "sim": {
+     "rating": 3.0570354346675868,
+     "stock": 7,
+     "sold": 110,
+     "price": 41
+    },
+    "exact": true
+   },
+   {
+    "tick": 50,
+    "store_id": 19,
+    "real": {
+     "rating": 3.0198846991624326,
+     "stock": 16
+    },
+    "sim": {
+     "rating": 3.0198846991624326,
+     "stock": 16,
+     "sold": 163,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 50,
+    "store_id": 22,
+    "real": {
+     "rating": 3.0207802196426528,
+     "stock": 5
+    },
+    "sim": {
+     "rating": 3.0207802196426528,
+     "stock": 5,
+     "sold": 109,
+     "price": 41
+    },
+    "exact": true
+   },
+   {
+    "tick": 50,
+    "store_id": 23,
+    "real": {
+     "rating": 3.111867036717228,
+     "stock": 5
+    },
+    "sim": {
+     "rating": 3.111867036717228,
+     "stock": 5,
+     "sold": 51,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 51,
+    "store_id": 1,
+    "real": {
+     "rating": 3.116,
+     "stock": 7
+    },
+    "sim": {
+     "rating": 3.116,
+     "stock": 7,
+     "sold": 72,
+     "price": 44
+    },
+    "exact": true
+   },
+   {
+    "tick": 51,
+    "store_id": 4,
+    "real": {
+     "rating": 3.116,
+     "stock": 7
+    },
+    "sim": {
+     "rating": 3.116,
+     "stock": 7,
+     "sold": 72,
+     "price": 44
+    },
+    "exact": true
+   },
+   {
+    "tick": 51,
+    "store_id": 7,
+    "real": {
+     "rating": 3.116,
+     "stock": 15
+    },
+    "sim": {
+     "rating": 3.116,
+     "stock": 15,
+     "sold": 150,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 51,
+    "store_id": 13,
+    "real": {
+     "rating": 3.115867036717228,
+     "stock": 5
+    },
+    "sim": {
+     "rating": 3.115867036717228,
+     "stock": 5,
+     "sold": 51,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 51,
+    "store_id": 17,
+    "real": {
+     "rating": 3.0610354346675868,
+     "stock": 17
+    },
+    "sim": {
+     "rating": 3.0610354346675868,
+     "stock": 17,
+     "sold": 106,
+     "price": 42
+    },
+    "exact": true
+   },
+   {
+    "tick": 51,
+    "store_id": 19,
+    "real": {
+     "rating": 3.0238846991624326,
+     "stock": 16
+    },
+    "sim": {
+     "rating": 3.0238846991624326,
+     "stock": 16,
+     "sold": 163,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 51,
+    "store_id": 22,
+    "real": {
+     "rating": 3.0247802196426528,
+     "stock": 17
+    },
+    "sim": {
+     "rating": 3.0247802196426528,
+     "stock": 17,
+     "sold": 105,
+     "price": 42
+    },
+    "exact": true
+   },
+   {
+    "tick": 51,
+    "store_id": 23,
+    "real": {
+     "rating": 3.115867036717228,
+     "stock": 5
+    },
+    "sim": {
+     "rating": 3.115867036717228,
+     "stock": 5,
+     "sold": 51,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 52,
+    "store_id": 1,
+    "real": {
+     "rating": 3.12,
+     "stock": 7
+    },
+    "sim": {
+     "rating": 3.12,
+     "stock": 7,
+     "sold": 72,
+     "price": 44
+    },
+    "exact": true
+   },
+   {
+    "tick": 52,
+    "store_id": 4,
+    "real": {
+     "rating": 3.12,
+     "stock": 7
+    },
+    "sim": {
+     "rating": 3.12,
+     "stock": 7,
+     "sold": 72,
+     "price": 44
+    },
+    "exact": true
+   },
+   {
+    "tick": 52,
+    "store_id": 7,
+    "real": {
+     "rating": 3.12,
+     "stock": 15
+    },
+    "sim": {
+     "rating": 3.12,
+     "stock": 15,
+     "sold": 150,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 52,
+    "store_id": 13,
+    "real": {
+     "rating": 3.119867036717228,
+     "stock": 5
+    },
+    "sim": {
+     "rating": 3.119867036717228,
+     "stock": 5,
+     "sold": 51,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 52,
+    "store_id": 17,
+    "real": {
+     "rating": 3.0650354346675868,
+     "stock": 27
+    },
+    "sim": {
+     "rating": 3.0650354346675868,
+     "stock": 27,
+     "sold": 106,
+     "price": 42
+    },
+    "exact": true
+   },
+   {
+    "tick": 52,
+    "store_id": 19,
+    "real": {
+     "rating": 3.0278846991624326,
+     "stock": 16
+    },
+    "sim": {
+     "rating": 3.0278846991624326,
+     "stock": 16,
+     "sold": 163,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 52,
+    "store_id": 22,
+    "real": {
+     "rating": 3.0287802196426528,
+     "stock": 10
+    },
+    "sim": {
+     "rating": 3.0287802196426528,
+     "stock": 10,
+     "sold": 105,
+     "price": 42
+    },
+    "exact": true
+   },
+   {
+    "tick": 52,
+    "store_id": 23,
+    "real": {
+     "rating": 3.119867036717228,
+     "stock": 5
+    },
+    "sim": {
+     "rating": 3.119867036717228,
+     "stock": 5,
+     "sold": 51,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 53,
+    "store_id": 1,
+    "real": {
+     "rating": 3.124,
+     "stock": 7
+    },
+    "sim": {
+     "rating": 3.124,
+     "stock": 7,
+     "sold": 72,
+     "price": 44
+    },
+    "exact": true
+   },
+   {
+    "tick": 53,
+    "store_id": 4,
+    "real": {
+     "rating": 3.124,
+     "stock": 7
+    },
+    "sim": {
+     "rating": 3.124,
+     "stock": 7,
+     "sold": 72,
+     "price": 44
+    },
+    "exact": true
+   },
+   {
+    "tick": 53,
+    "store_id": 7,
+    "real": {
+     "rating": 3.124,
+     "stock": 15
+    },
+    "sim": {
+     "rating": 3.124,
+     "stock": 15,
+     "sold": 150,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 53,
+    "store_id": 13,
+    "real": {
+     "rating": 3.123867036717228,
+     "stock": 5
+    },
+    "sim": {
+     "rating": 3.123867036717228,
+     "stock": 5,
+     "sold": 51,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 53,
+    "store_id": 17,
+    "real": {
+     "rating": 3.0690354346675868,
+     "stock": 11
+    },
+    "sim": {
+     "rating": 3.0690354346675868,
+     "stock": 11,
+     "sold": 106,
+     "price": 42
+    },
+    "exact": true
+   },
+   {
+    "tick": 53,
+    "store_id": 19,
+    "real": {
+     "rating": 3.0318846991624326,
+     "stock": 16
+    },
+    "sim": {
+     "rating": 3.0318846991624326,
+     "stock": 16,
+     "sold": 163,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 53,
+    "store_id": 22,
+    "real": {
+     "rating": 3.0327802196426528,
+     "stock": 11
+    },
+    "sim": {
+     "rating": 3.0327802196426528,
+     "stock": 11,
+     "sold": 105,
+     "price": 42
+    },
+    "exact": true
+   },
+   {
+    "tick": 53,
+    "store_id": 23,
+    "real": {
+     "rating": 3.123867036717228,
+     "stock": 5
+    },
+    "sim": {
+     "rating": 3.123867036717228,
+     "stock": 5,
+     "sold": 51,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 54,
+    "store_id": 1,
+    "real": {
+     "rating": 3.128,
+     "stock": 7
+    },
+    "sim": {
+     "rating": 3.128,
+     "stock": 7,
+     "sold": 72,
+     "price": 44
+    },
+    "exact": true
+   },
+   {
+    "tick": 54,
+    "store_id": 4,
+    "real": {
+     "rating": 3.128,
+     "stock": 7
+    },
+    "sim": {
+     "rating": 3.128,
+     "stock": 7,
+     "sold": 72,
+     "price": 44
+    },
+    "exact": true
+   },
+   {
+    "tick": 54,
+    "store_id": 7,
+    "real": {
+     "rating": 3.128,
+     "stock": 15
+    },
+    "sim": {
+     "rating": 3.128,
+     "stock": 15,
+     "sold": 150,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 54,
+    "store_id": 13,
+    "real": {
+     "rating": 3.127867036717228,
+     "stock": 5
+    },
+    "sim": {
+     "rating": 3.127867036717228,
+     "stock": 5,
+     "sold": 51,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 54,
+    "store_id": 17,
+    "real": {
+     "rating": 3.0730354346675868,
+     "stock": 11
+    },
+    "sim": {
+     "rating": 3.0730354346675868,
+     "stock": 11,
+     "sold": 106,
+     "price": 42
+    },
+    "exact": true
+   },
+   {
+    "tick": 54,
+    "store_id": 19,
+    "real": {
+     "rating": 3.0358846991624326,
+     "stock": 16
+    },
+    "sim": {
+     "rating": 3.0358846991624326,
+     "stock": 16,
+     "sold": 163,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 54,
+    "store_id": 22,
+    "real": {
+     "rating": 3.0367802196426528,
+     "stock": 12
+    },
+    "sim": {
+     "rating": 3.0367802196426528,
+     "stock": 12,
+     "sold": 105,
+     "price": 42
+    },
+    "exact": true
+   },
+   {
+    "tick": 54,
+    "store_id": 23,
+    "real": {
+     "rating": 3.127867036717228,
+     "stock": 5
+    },
+    "sim": {
+     "rating": 3.127867036717228,
+     "stock": 5,
+     "sold": 51,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 55,
+    "store_id": 1,
+    "real": {
+     "rating": 3.132,
+     "stock": 7
+    },
+    "sim": {
+     "rating": 3.132,
+     "stock": 7,
+     "sold": 72,
+     "price": 44
+    },
+    "exact": true
+   },
+   {
+    "tick": 55,
+    "store_id": 4,
+    "real": {
+     "rating": 3.132,
+     "stock": 7
+    },
+    "sim": {
+     "rating": 3.132,
+     "stock": 7,
+     "sold": 72,
+     "price": 44
+    },
+    "exact": true
+   },
+   {
+    "tick": 55,
+    "store_id": 7,
+    "real": {
+     "rating": 3.132,
+     "stock": 15
+    },
+    "sim": {
+     "rating": 3.132,
+     "stock": 15,
+     "sold": 150,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 55,
+    "store_id": 13,
+    "real": {
+     "rating": 3.131867036717228,
+     "stock": 5
+    },
+    "sim": {
+     "rating": 3.131867036717228,
+     "stock": 5,
+     "sold": 51,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 55,
+    "store_id": 17,
+    "real": {
+     "rating": 3.0770354346675868,
+     "stock": 11
+    },
+    "sim": {
+     "rating": 3.0770354346675868,
+     "stock": 11,
+     "sold": 106,
+     "price": 42
+    },
+    "exact": true
+   },
+   {
+    "tick": 55,
+    "store_id": 19,
+    "real": {
+     "rating": 3.0398846991624326,
+     "stock": 16
+    },
+    "sim": {
+     "rating": 3.0398846991624326,
+     "stock": 16,
+     "sold": 163,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 55,
+    "store_id": 22,
+    "real": {
+     "rating": 3.0407802196426528,
+     "stock": 11
+    },
+    "sim": {
+     "rating": 3.0407802196426528,
+     "stock": 11,
+     "sold": 105,
+     "price": 42
+    },
+    "exact": true
+   },
+   {
+    "tick": 55,
+    "store_id": 23,
+    "real": {
+     "rating": 3.131867036717228,
+     "stock": 5
+    },
+    "sim": {
+     "rating": 3.131867036717228,
+     "stock": 5,
+     "sold": 51,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 56,
+    "store_id": 1,
+    "real": {
+     "rating": 3.136,
+     "stock": 7
+    },
+    "sim": {
+     "rating": 3.136,
+     "stock": 7,
+     "sold": 72,
+     "price": 44
+    },
+    "exact": true
+   },
+   {
+    "tick": 56,
+    "store_id": 4,
+    "real": {
+     "rating": 3.136,
+     "stock": 7
+    },
+    "sim": {
+     "rating": 3.136,
+     "stock": 7,
+     "sold": 72,
+     "price": 44
+    },
+    "exact": true
+   },
+   {
+    "tick": 56,
+    "store_id": 7,
+    "real": {
+     "rating": 3.136,
+     "stock": 15
+    },
+    "sim": {
+     "rating": 3.136,
+     "stock": 15,
+     "sold": 150,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 56,
+    "store_id": 13,
+    "real": {
+     "rating": 3.135867036717228,
+     "stock": 5
+    },
+    "sim": {
+     "rating": 3.135867036717228,
+     "stock": 5,
+     "sold": 51,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 56,
+    "store_id": 17,
+    "real": {
+     "rating": 3.081035434667587,
+     "stock": 11
+    },
+    "sim": {
+     "rating": 3.081035434667587,
+     "stock": 11,
+     "sold": 106,
+     "price": 42
+    },
+    "exact": true
+   },
+   {
+    "tick": 56,
+    "store_id": 19,
+    "real": {
+     "rating": 3.0438846991624326,
+     "stock": 16
+    },
+    "sim": {
+     "rating": 3.0438846991624326,
+     "stock": 16,
+     "sold": 163,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 56,
+    "store_id": 22,
+    "real": {
+     "rating": 3.0447802196426528,
+     "stock": 10
+    },
+    "sim": {
+     "rating": 3.0447802196426528,
+     "stock": 10,
+     "sold": 105,
+     "price": 42
+    },
+    "exact": true
+   },
+   {
+    "tick": 56,
+    "store_id": 23,
+    "real": {
+     "rating": 3.135867036717228,
+     "stock": 5
+    },
+    "sim": {
+     "rating": 3.135867036717228,
+     "stock": 5,
+     "sold": 51,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 57,
+    "store_id": 1,
+    "real": {
+     "rating": 3.14,
+     "stock": 7
+    },
+    "sim": {
+     "rating": 3.14,
+     "stock": 7,
+     "sold": 72,
+     "price": 44
+    },
+    "exact": true
+   },
+   {
+    "tick": 57,
+    "store_id": 4,
+    "real": {
+     "rating": 3.14,
+     "stock": 7
+    },
+    "sim": {
+     "rating": 3.14,
+     "stock": 7,
+     "sold": 72,
+     "price": 44
+    },
+    "exact": true
+   },
+   {
+    "tick": 57,
+    "store_id": 7,
+    "real": {
+     "rating": 3.14,
+     "stock": 15
+    },
+    "sim": {
+     "rating": 3.14,
+     "stock": 15,
+     "sold": 150,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 57,
+    "store_id": 13,
+    "real": {
+     "rating": 3.139867036717228,
+     "stock": 5
+    },
+    "sim": {
+     "rating": 3.139867036717228,
+     "stock": 5,
+     "sold": 51,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 57,
+    "store_id": 17,
+    "real": {
+     "rating": 3.085035434667587,
+     "stock": 11
+    },
+    "sim": {
+     "rating": 3.085035434667587,
+     "stock": 11,
+     "sold": 106,
+     "price": 42
+    },
+    "exact": true
+   },
+   {
+    "tick": 57,
+    "store_id": 19,
+    "real": {
+     "rating": 3.0478846991624327,
+     "stock": 16
+    },
+    "sim": {
+     "rating": 3.0478846991624327,
+     "stock": 16,
+     "sold": 163,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 57,
+    "store_id": 22,
+    "real": {
+     "rating": 3.0487802196426528,
+     "stock": 11
+    },
+    "sim": {
+     "rating": 3.0487802196426528,
+     "stock": 11,
+     "sold": 105,
+     "price": 42
+    },
+    "exact": true
+   },
+   {
+    "tick": 57,
+    "store_id": 23,
+    "real": {
+     "rating": 3.139867036717228,
+     "stock": 5
+    },
+    "sim": {
+     "rating": 3.139867036717228,
+     "stock": 5,
+     "sold": 51,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 58,
+    "store_id": 1,
+    "real": {
+     "rating": 3.144,
+     "stock": 7
+    },
+    "sim": {
+     "rating": 3.144,
+     "stock": 7,
+     "sold": 72,
+     "price": 44
+    },
+    "exact": true
+   },
+   {
+    "tick": 58,
+    "store_id": 4,
+    "real": {
+     "rating": 3.144,
+     "stock": 7
+    },
+    "sim": {
+     "rating": 3.144,
+     "stock": 7,
+     "sold": 72,
+     "price": 44
+    },
+    "exact": true
+   },
+   {
+    "tick": 58,
+    "store_id": 7,
+    "real": {
+     "rating": 3.144,
+     "stock": 15
+    },
+    "sim": {
+     "rating": 3.144,
+     "stock": 15,
+     "sold": 150,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 58,
+    "store_id": 13,
+    "real": {
+     "rating": 3.143867036717228,
+     "stock": 5
+    },
+    "sim": {
+     "rating": 3.143867036717228,
+     "stock": 5,
+     "sold": 51,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 58,
+    "store_id": 17,
+    "real": {
+     "rating": 3.089035434667587,
+     "stock": 11
+    },
+    "sim": {
+     "rating": 3.089035434667587,
+     "stock": 11,
+     "sold": 106,
+     "price": 42
+    },
+    "exact": true
+   },
+   {
+    "tick": 58,
+    "store_id": 19,
+    "real": {
+     "rating": 3.0518846991624327,
+     "stock": 16
+    },
+    "sim": {
+     "rating": 3.0518846991624327,
+     "stock": 16,
+     "sold": 163,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 58,
+    "store_id": 22,
+    "real": {
+     "rating": 3.052780219642653,
+     "stock": 12
+    },
+    "sim": {
+     "rating": 3.052780219642653,
+     "stock": 12,
+     "sold": 105,
+     "price": 42
+    },
+    "exact": true
+   },
+   {
+    "tick": 58,
+    "store_id": 23,
+    "real": {
+     "rating": 3.143867036717228,
+     "stock": 5
+    },
+    "sim": {
+     "rating": 3.143867036717228,
+     "stock": 5,
+     "sold": 51,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 59,
+    "store_id": 1,
+    "real": {
+     "rating": 3.148,
+     "stock": 7
+    },
+    "sim": {
+     "rating": 3.148,
+     "stock": 7,
+     "sold": 72,
+     "price": 44
+    },
+    "exact": true
+   },
+   {
+    "tick": 59,
+    "store_id": 4,
+    "real": {
+     "rating": 3.148,
+     "stock": 7
+    },
+    "sim": {
+     "rating": 3.148,
+     "stock": 7,
+     "sold": 72,
+     "price": 44
+    },
+    "exact": true
+   },
+   {
+    "tick": 59,
+    "store_id": 7,
+    "real": {
+     "rating": 3.148,
+     "stock": 15
+    },
+    "sim": {
+     "rating": 3.148,
+     "stock": 15,
+     "sold": 150,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 59,
+    "store_id": 13,
+    "real": {
+     "rating": 3.147867036717228,
+     "stock": 5
+    },
+    "sim": {
+     "rating": 3.147867036717228,
+     "stock": 5,
+     "sold": 51,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 59,
+    "store_id": 17,
+    "real": {
+     "rating": 3.093035434667587,
+     "stock": 11
+    },
+    "sim": {
+     "rating": 3.093035434667587,
+     "stock": 11,
+     "sold": 106,
+     "price": 42
+    },
+    "exact": true
+   },
+   {
+    "tick": 59,
+    "store_id": 19,
+    "real": {
+     "rating": 3.0558846991624327,
+     "stock": 16
+    },
+    "sim": {
+     "rating": 3.0558846991624327,
+     "stock": 16,
+     "sold": 163,
+     "price": 43
+    },
+    "exact": true
+   },
+   {
+    "tick": 59,
+    "store_id": 22,
+    "real": {
+     "rating": 3.056780219642653,
+     "stock": 13
+    },
+    "sim": {
+     "rating": 3.056780219642653,
+     "stock": 13,
+     "sold": 105,
+     "price": 42
+    },
+    "exact": true
+   },
+   {
+    "tick": 59,
+    "store_id": 23,
+    "real": {
+     "rating": 3.147867036717228,
+     "stock": 5
+    },
+    "sim": {
+     "rating": 3.147867036717228,
+     "stock": 5,
+     "sold": 51,
+     "price": 43
+    },
+    "exact": true
+   }
+  ]
+ },
+ "final": {
+  "Team Alpha": {
+   "real": 256786,
+   "sim": 256786
+  },
+  "Team Beta": {
+   "real": 256788,
+   "sim": 256788
+  },
+  "Team Gamma": {
+   "real": 341745,
+   "sim": 341745
+  },
+  "Team Delta": {
+   "real": 482780,
+   "sim": 482780
+  }
+ },
+ "store_ids": [
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15,
+  16,
+  17,
+  18,
+  19,
+  20,
+  21,
+  22,
+  23,
+  24
+ ]
+}

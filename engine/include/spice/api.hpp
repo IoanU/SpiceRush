@@ -44,6 +44,8 @@ struct GameSettings {  // hidden to players; Monte Carlo samples these (priors)
   int64_t bid_increment = 1;
   double snipe_prob = 0.0;
   int64_t min_bid = 1, max_bid = 1000000;
+  // Replay only (X5 parity): SEQUENTIAL auction order as store ids; empty = shuffled like the server.
+  std::vector<int> auction_order;
 };
 
 // ------------------------------------------------------------------ observations / actions
@@ -70,7 +72,10 @@ struct TickObs {  // what a bot legitimately sees after tick `tick` (never the h
   std::vector<int64_t> expired_ids, cancelled_ids;  // contracts that left QUEUED/ACTIVE this tick
 };
 
-struct Order { int supplier_id; int store_id; int qty_per_tick; int offered_price; int duration; };
+struct Order {
+  int supplier_id; int store_id; int qty_per_tick; int offered_price; int duration;
+  int64_t tie_key = 0;  // replay only (X5): equal-price queue order across teams (real contract id); 0 = submit order
+};
 struct PriceSet { int store_id; int price; };
 struct TickAction {
   std::vector<PriceSet> prices;           // only changes
@@ -112,6 +117,7 @@ struct StoreTickRow {
   int tick; int team; int store_index; int price; int customers; int willing; int sold;
   int stock_before; double rating_before, rating_after;
 };
+struct TeamTickRow { int tick; int team; int64_t cash, score, revenue; };  // after tick (trace only)
 struct GameResult {
   uint64_t game_seed = 0;
   std::vector<int64_t> scores;            // final net worth by team
@@ -119,6 +125,7 @@ struct GameResult {
   std::vector<int64_t> store_profit;      // realized revenue - goods cost, by store index
   std::vector<AuctionRow> auction;
   std::vector<StoreTickRow> ticks;        // only with trace = true
+  std::vector<TeamTickRow> team_ticks;    // only with trace = true: leaderboard after each tick (0 = after auction)
 };
 
 // Implemented by X in engine/src (signatures fixed):

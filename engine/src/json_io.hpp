@@ -50,7 +50,7 @@ inline GameSettings settings_from_json(const json& j) {
   SPICE_F(demand_per_customer); SPICE_F(elasticity_k); SPICE_F(cancel_penalty_pct); SPICE_F(initial_rating);
   SPICE_F(max_contract_fraction); SPICE_F(fulfillment_target); SPICE_F(reward_scale); SPICE_F(penalty_scale);
   SPICE_F(rating_delta_scale); SPICE_F(rating_floor); SPICE_F(rating_ceiling); SPICE_F(bid_increment);
-  SPICE_F(snipe_prob); SPICE_F(min_bid); SPICE_F(max_bid);
+  SPICE_F(snipe_prob); SPICE_F(min_bid); SPICE_F(max_bid); SPICE_F(auction_order);
 #undef SPICE_F
   if (j.contains("auction")) {
     auto a = j.at("auction").get<std::string>();
@@ -90,6 +90,12 @@ inline json result_to_json(const GameResult& r, const MapSpec& m) {
                             {"customers", t.customers}, {"willing", t.willing}, {"sold", t.sold},
                             {"stock_before", t.stock_before}, {"rating_before", t.rating_before},
                             {"rating_after", t.rating_after}});
+  }
+  if (!r.team_ticks.empty()) {
+    j["team_ticks"] = json::array();
+    for (const auto& t : r.team_ticks)
+      j["team_ticks"].push_back({{"tick", t.tick}, {"team", t.team}, {"cash", t.cash}, {"score", t.score},
+                                 {"revenue", t.revenue}});
   }
   return j;
 }

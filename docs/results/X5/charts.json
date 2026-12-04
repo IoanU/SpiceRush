@@ -1,0 +1,94 @@
+{
+ "explain": [
+  {
+   "t": "Record a real game",
+   "d": "Four of our bots (two Python, two C++) play on the official Java server. Every bot logs what the server streams each tick and every request it sends."
+  },
+  {
+   "t": "Replay it in our engine",
+   "d": "The same bids, prices, orders and cancels go into our C++ copy of the game, at the tick the server applied them."
+  },
+  {
+   "t": "Compare every tick",
+   "d": "Cash, score and revenue of every team, rating and stock of every store: 392/392 team-ticks and 784/784 store-ticks identical, final scores equal to the credit."
+  },
+  {
+   "t": "What the replay taught us",
+   "d": "Everyone orders from the cheapest supplier at the list price, so ties are broken by who submitted first. Replay the same actions with that order (and the auction order) shuffled and final scores move by up to 24 %: getting into the supplier queue first is worth real money."
+  }
+ ],
+ "kpis": [
+  {
+   "label": "team-ticks identical",
+   "value": 392,
+   "unit": "/392"
+  },
+  {
+   "label": "store-ticks identical",
+   "value": 784,
+   "unit": "/784"
+  },
+  {
+   "label": "live actions replayed",
+   "value": 1307
+  },
+  {
+   "label": "largest score gap",
+   "value": 0
+  }
+ ],
+ "charts": [
+  {
+   "type": "bars",
+   "title": "Final score: real server",
+   "labels": [
+    "Game A · Team Alpha",
+    "Game A · Team Beta",
+    "Game A · Team Gamma",
+    "Game A · Team Delta",
+    "Game B · Team Alpha",
+    "Game B · Team Beta",
+    "Game B · Team Gamma",
+    "Game B · Team Delta"
+   ],
+   "values": [
+    158243,
+    208106,
+    263258,
+    216868,
+    256786,
+    256788,
+    341745,
+    482780
+   ],
+   "unit": "",
+   "caption": "The engine replay gives exactly these numbers for every team."
+  },
+  {
+   "type": "bars",
+   "title": "Final score change if equal-price queue ties were shuffled (%)",
+   "labels": [
+    "Game A · Team Alpha",
+    "Game A · Team Beta",
+    "Game A · Team Gamma",
+    "Game A · Team Delta",
+    "Game B · Team Alpha",
+    "Game B · Team Beta",
+    "Game B · Team Gamma",
+    "Game B · Team Delta"
+   ],
+   "values": [
+    6.7,
+    12.9,
+    23.9,
+    4.3,
+    0.0,
+    3.3,
+    1.8,
+    1.5
+   ],
+   "unit": " %",
+   "caption": "Same actions; only the order in which equal offers reach the supplier queue (and the auction order) changes."
+  }
+ ]
+}
