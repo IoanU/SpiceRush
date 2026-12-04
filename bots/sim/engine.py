@@ -87,3 +87,22 @@ def eval_kernel(request: dict) -> dict:
     """Call one engine kernel directly (parity tests): op = refund | allocate | shop |
     max_duration | default_map | batches (see engine/src/capi.cpp)."""
     return _call_json_in(lib().spice_eval, request)
+
+
+def run_batch(config: dict, out_dir: str | Path) -> Path:
+    """N games on all cores in the C++ engine (ABI >= 3) -> out_dir/shard-*.csv + manifest.json.
+
+    Config fields: see engine/src/batch.hpp (games, seed0, shard_size, threads, map
+    {"generate_players": [...]}, sample_settings, settings, policies, seats, rotate, zoo, zoo_seats).
+    Resumable: rerunning with the same config skips finished shards. Load with ``sim.load.load_shards``.
+    """
+    lb = lib()
+    if lb.spice_abi_version() < 3:
+        raise RuntimeError("spice_run_batch needs ABI >= 3: rebuild engine/build")
+    lb.spice_run_batch.argtypes = [ctypes.c_char_p, ctypes.c_char_p]
+    lb.spice_run_batch.restype = ctypes.c_int
+    out = Path(out_dir)
+    rc = lb.spice_run_batch(json.dumps(config).encode("utf-8"), str(out).encode("utf-8"))
+    if rc != 0:
+        raise RuntimeError(f"spice_run_batch failed rc={rc} (message on stderr)")
+    return out

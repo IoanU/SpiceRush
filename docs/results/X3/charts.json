@@ -1,0 +1,87 @@
+{
+ "explain": [
+  {
+   "t": "Every core plays its own games",
+   "d": "The batch runner hands game numbers to 20 worker threads; each plays whole games in the C++ engine and the results are written in game order, so the files are identical whatever the thread count."
+  },
+  {
+   "t": "Fair comparisons (common random numbers)",
+   "d": "Game g always gets the same map, hidden settings and seed; the strategies we compare rotate through the seats, so differences come from the strategy, not from luck."
+  },
+  {
+   "t": "Resumable shards",
+   "d": "Results go to files of 1,000 games plus a manifest; an interrupted run continues where it stopped, and a different config in the same folder is refused."
+  }
+ ],
+ "kpis": [
+  {
+   "label": "final-like games/s, all cores",
+   "value": 33.8
+  },
+  {
+   "label": "speed-up vs 1 thread",
+   "value": 11.8,
+   "unit": "x"
+  },
+  {
+   "label": "short games/s, all cores",
+   "value": 832
+  },
+  {
+   "label": "hours for 100k final-like games",
+   "value": 0.8
+  }
+ ],
+ "charts": [
+  {
+   "type": "bars",
+   "title": "Final-like games per second (500 ticks, 20 teams, ~40 outposts)",
+   "labels": [
+    "1 thread",
+    "2 threads",
+    "4 threads",
+    "8 threads",
+    "12 threads",
+    "16 threads",
+    "20 threads"
+   ],
+   "values": [
+    2.9,
+    5.7,
+    11.8,
+    19.0,
+    24.4,
+    28.4,
+    33.8
+   ],
+   "unit": " games/s",
+   "highlight": "20 threads",
+   "caption": "Seats: champion / combo A / combo C rotating over 15 seats + 5 zoo opponents; hidden settings sampled per game. Measured on a shared laptop: a re-run under load gave 1.5 (1 thread) to 17 (20 threads) games/s, so absolute speed varies ~2x with load; the ~11x scaling holds."
+  },
+  {
+   "type": "bars",
+   "title": "Short games per second (Default map, 50 ticks, 8 baseline teams)",
+   "labels": [
+    "1 thread",
+    "2 threads",
+    "4 threads",
+    "8 threads",
+    "12 threads",
+    "16 threads",
+    "20 threads"
+   ],
+   "values": [
+    92,
+    200,
+    317,
+    349,
+    535,
+    650,
+    832
+   ],
+   "unit": " games/s",
+   "highlight": "20 threads",
+   "caption": "Re-run under load: 45 (1 thread) to 413 (20 threads) games/s."
+  }
+ ]
+}

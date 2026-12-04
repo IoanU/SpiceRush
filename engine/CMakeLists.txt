@@ -28,6 +28,8 @@ endforeach()
 configure_file(src/default_map_yaml.hpp.in ${CMAKE_CURRENT_BINARY_DIR}/generated/default_map_yaml.hpp @ONLY)
 
 add_library(spice_core STATIC ${ENGINE_SRC} ${POLICY_SRC})
+find_package(Threads REQUIRED)  # batch runner (X3): one std::thread per core
+target_link_libraries(spice_core PUBLIC Threads::Threads)
 target_include_directories(spice_core PUBLIC include third_party policies src
                            ${CMAKE_CURRENT_BINARY_DIR}/generated)
 

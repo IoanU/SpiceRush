@@ -3,14 +3,17 @@
 // writes JSON into caller-provided buffers (no memory crosses the boundary).
 //   -1 bad input / exception (the message is written to `out` as {"error": ...} when it fits)
 //   -2 no buffer   -3 buffer too small (retry with a bigger one)
-// ABI history: 1 = spice_abi_version, spice_policy_names; 2 = + spice_run_one, spice_eval.
+// ABI history: 1 = spice_abi_version, spice_policy_names; 2 = + spice_run_one, spice_eval;
+// 3 = + spice_run_batch.
 #include <algorithm>
+#include <cstdio>
 #include <cstring>
 #include <exception>
 #include <memory>
 #include <string>
 #include <vector>
 
+#include "batch.hpp"
 #include "econ.hpp"
 #include "engine_internal.hpp"
 #include "json.hpp"
@@ -120,7 +123,7 @@ json eval(const json& req) {
 }
 }  // namespace
 
-SPICE_EXPORT int spice_abi_version() { return 2; }
+SPICE_EXPORT int spice_abi_version() { return 3; }
 
 // {"policies": [...]} — smoke test of the binding and the registry
 SPICE_EXPORT int spice_policy_names(char* out, int cap) {
@@ -165,4 +168,16 @@ SPICE_EXPORT int spice_eval(const char* request_json, char* out, int cap) {
   }
 }
 
-// Planned (X3): spice_run_batch(config_json, out_dir).
+// X3 (ABI 3): N games on all cores -> out_dir/shard-*.csv + manifest.json (see batch.hpp).
+// Returns 0 on success, -1 on error (message on stderr). Resumes from an existing manifest.
+SPICE_EXPORT int spice_run_batch(const char* config_json, const char* out_dir) {
+  try {
+    std::string err;
+    int rc = spice::run_batch(json::parse(config_json), out_dir, &err);
+    if (rc != 0) std::fprintf(stderr, "spice_run_batch: %s\n", err.c_str());
+    return rc;
+  } catch (const std::exception& e) {
+    std::fprintf(stderr, "spice_run_batch: %s\n", e.what());
+    return -1;
+  }
+}
