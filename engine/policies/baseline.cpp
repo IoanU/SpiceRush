@@ -37,6 +37,7 @@ BaselineParams BaselineParams::from_json(const std::string& params_json) {
     SP_F(max_supplier_premium) SP_F(stock_buffer_frac) SP_F(explore_ticks) SP_F(explore_delta_frac)
     SP_F(hold_price_until_stock) SP_F(reestimate_every) SP_F(learn) SP_F(prior_playing_ticks)
     SP_F(playing_ticks) SP_F(prior_dpc) SP_F(prior_k) SP_F(prior_penalty_pct) SP_F(max_contract_fraction)
+    SP_F(max_stores_wanted) SP_F(fixed_price_frac)
     else throw std::invalid_argument("unknown baseline param: " + k);
 #undef SP_F
   }
@@ -169,6 +170,7 @@ double BaselinePolicy::store_value(const AuctionObs& o, int si) const {
 
 int64_t BaselinePolicy::single_cap(const AuctionObs& o, int si) const {
   if (o.owned >= o.max_stores_per_team) return 0;
+  if (p_.max_stores_wanted > 0 && o.owned >= p_.max_stores_wanted) return 0;
   const double value = store_value(o, si);
   const double spendable = static_cast<double>(o.cash - p_.reserve_cash);
   double cap = std::min(value, spendable);
@@ -187,7 +189,9 @@ int64_t BaselinePolicy::bid_cap(const AuctionObs& o) {
   // ZONE_PARALLEL (spicebot feed_sniper): pursue at most `free slots` rounds, best surplus first,
   // each cap limited by spendable cash. In the sim nobody leads yet (simultaneous caps).
   const int64_t spendable = o.cash - p_.reserve_cash;
-  const int free_slots = o.max_stores_per_team - o.owned;
+  const int slots = p_.max_stores_wanted > 0 ? std::min(p_.max_stores_wanted, o.max_stores_per_team)
+                                            : o.max_stores_per_team;
+  const int free_slots = slots - o.owned;
   std::vector<std::pair<int64_t, int>> ranked;  // (cap, store index), open-round order
   for (int si : o.open_rounds) ranked.push_back({std::min(single_cap(o, si), spendable), si});
   std::stable_sort(ranked.begin(), ranked.end(), [](const auto& a, const auto& b) { return a.first > b.first; });
@@ -442,7 +446,10 @@ void BaselinePolicy::on_tick(const TickObs& o, TickAction& out) {
     const double unit_value = final_tick ? static_cast<double>(min_price) : uc;
     const int ideal = choose_price(pools, 0, false, uc, aw);
     int price;
-    if (stock_next > 0) {
+    const bool fixed = p_.fixed_price_frac > 0;
+    if (fixed) {
+      price = std::max(1, static_cast<int>(p_.fixed_price_frac * reservation_price(aw, k_)));
+    } else if (stock_next > 0) {
       price = choose_price(pools, stock_next, true, unit_value, aw);
       if (!final_tick) price = explore(price);
     } else {
@@ -453,7 +460,7 @@ void BaselinePolicy::on_tick(const TickObs& o, TickAction& out) {
     pending_obs_.push_back({so.store_id, {price, stock_next, customers}});
     // --- supply for ticks >= t+2 (expected sales + buffer, minus the expected carry-over)
     if (t + 2 > T) continue;
-    const int64_t sales = willing(pools, ideal, aw);
+    const int64_t sales = willing(pools, fixed ? price : ideal, aw);
     const double buffer = p_.stock_buffer_frac * static_cast<double>(sales);
     const double carry = std::max(0.0, static_cast<double>(stock_next - willing(pools, price, aw)));
     const double want = std::max(0.0, static_cast<double>(sales) + buffer - carry);

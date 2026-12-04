@@ -4,6 +4,7 @@
 
 #include "baseline.hpp"
 #include "record.hpp"
+#include "zoo.hpp"
 
 namespace spice {
 namespace {
@@ -24,7 +25,12 @@ std::unique_ptr<Policy> make_policy(const std::string& name, const std::string& 
   if (name == "fixed") return std::make_unique<FixedPolicy>();
   if (name == "baseline") return std::make_unique<BaselinePolicy>(BaselineParams::from_json(params_json));
   if (name == "record") return make_record_policy(params_json);
+  if (auto z = make_zoo_policy(name, params_json)) return z;
   throw std::invalid_argument("unknown policy: " + name);
 }
-std::vector<std::string> policy_names() { return {"fixed", "baseline", "record"}; }
+std::vector<std::string> policy_names() {
+  std::vector<std::string> v{"fixed", "baseline", "record"};
+  for (auto& z : zoo_policy_names()) v.push_back(z);
+  return v;
+}
 }  // namespace spice

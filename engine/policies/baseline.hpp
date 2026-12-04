@@ -47,6 +47,9 @@ struct BaselineParams {
   double prior_dpc = pol::kDefaultDpc, prior_k = pol::kDefaultK;
   int prior_penalty_pct = pol::kDefaultPenaltyPct;
   double max_contract_fraction = 0.1;
+  // C++-only variants for the rival zoo (M2); the defaults keep the exact Python behaviour
+  int max_stores_wanted = 0;      // > 0: stop bidding once this many stores are owned
+  double fixed_price_frac = 0.0;  // > 0: always post max(1, floor(frac * R)); supply for that price
 
   static BaselineParams from_json(const std::string& params_json);  // unknown keys -> throw
 };

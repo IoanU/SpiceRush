@@ -12,3 +12,8 @@ Format: `HH:MM — done / next / SIGNAL ... / CLAIM B<n> / DONE B<n> <commit>`
 12:13 — SIGNAL BASELINE_PORT_READY 79783e6 make_policy("baseline", params_json) = Python BaselineParams keys (+ learn, prior_*, playing_ticks); "record" wraps any policy -> JSONL obs+decisions
 12:13 — NOTE M1 for X2: live runtime should feed AuctionObs.rounds_left = rounds still to close EXCLUDING the open one (as the engine does); policy adds 1 like spicebot. Linux: all 9 ctest suites + 68 pytest green (first local Linux build of X1/X2)
 12:13 — START M2 rival zoo
+12:16 — CLAIM B4
+12:16 — NOTE M2 zoo: zoo_aggressive (full value, escalates with 0 stores), zoo_passive (1 store at 15%), zoo_undercut (0.4 R), zoo_premium (0.85 R), zoo_go (naive.go as run in arena), zoo_random (seeded, legal); presets accept baseline params JSON
+12:16 — NOTE M2 800 mixed games (generated+Default, sampled settings): baseline mean 360k / median 269k / p10 81k, rank 2.78; zoo_passive mean 310k but p10 116k (rank 2.74) and 6.4% no-store; aggressive p10 2k (overpays); undercut ~bankrupt; go 97% no store
+12:16 — NOTE M2 lead for M7: baseline's worst decile is worse than a 1-store 15% bidder -> it overpays for the 2nd store; tune value_haircut / per-slot marginal value (never-DNQ guard kept)
+12:16 — FIG M2 docs/results/M2/zoo_scores.png net worth by policy in a mixed 8-team field, 800 games (p10-p90)

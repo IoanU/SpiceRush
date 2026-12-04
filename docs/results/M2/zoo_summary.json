@@ -1,0 +1,78 @@
+{
+ "games": 800,
+ "lineup": [
+  "baseline",
+  "baseline",
+  "zoo_aggressive",
+  "zoo_passive",
+  "zoo_undercut",
+  "zoo_premium",
+  "zoo_go",
+  "zoo_random"
+ ],
+ "summary": {
+  "zoo_passive": {
+   "n": 800,
+   "mean": 310380.75875,
+   "median": 229309,
+   "p10": 116146,
+   "mean_rank": 2.73625,
+   "zero_store_rate": 0.06375,
+   "win_rate": 0.2725
+  },
+  "baseline": {
+   "n": 1600,
+   "mean": 359632.735,
+   "median": 268941,
+   "p10": 81174,
+   "mean_rank": 2.783125,
+   "zero_store_rate": 0.0,
+   "win_rate": 0.29125
+  },
+  "zoo_undercut": {
+   "n": 800,
+   "mean": 29928.50125,
+   "median": 2160,
+   "p10": 2017,
+   "mean_rank": 7.48375,
+   "zero_store_rate": 0.0,
+   "win_rate": 0.0
+  },
+  "zoo_premium": {
+   "n": 800,
+   "mean": 234487.27625,
+   "median": 179526,
+   "p10": 69949,
+   "mean_rank": 4.12375,
+   "zero_store_rate": 0.0,
+   "win_rate": 0.0625
+  },
+  "zoo_aggressive": {
+   "n": 800,
+   "mean": 254366.9475,
+   "median": 183283,
+   "p10": 2035,
+   "mean_rank": 4.32,
+   "zero_store_rate": 0.0,
+   "win_rate": 0.07875
+  },
+  "zoo_random": {
+   "n": 800,
+   "mean": 111401.02375,
+   "median": 94595,
+   "p10": 18976,
+   "mean_rank": 6.005,
+   "zero_store_rate": 0.0,
+   "win_rate": 0.0
+  },
+  "zoo_go": {
+   "n": 800,
+   "mean": 99371.35375,
+   "median": 100000,
+   "p10": 100000,
+   "mean_rank": 5.765,
+   "zero_store_rate": 0.9675,
+   "win_rate": 0.00375
+  }
+ }
+}
