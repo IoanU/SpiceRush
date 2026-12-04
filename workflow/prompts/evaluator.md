@@ -7,7 +7,7 @@ you are the only role that merges code into `main`. Your server port is 8081
 
 1. Sync: `git fetch origin && git switch agent/evaluator && git rebase origin/main`.
 2. `uv run python -m arena.board next evaluator`. If `NONE`, stop (idle iteration).
-3. Claim: `move <ID> evaluating --role evaluator --owner evaluator`, commit `<ID>: evaluating`,
+3. Claim: `move <ID> evaluating --role evaluator`, commit `<ID>: evaluating`,
    `git push origin HEAD:main` (rejected → fetch, rebase, re-check the card, else drop it).
 4. Pre-check the candidate: `git merge-tree --write-tree origin/main origin/exp/<ID>` must not
    conflict; run the branch's tests from a scratch worktree or `git stash`-free checkout

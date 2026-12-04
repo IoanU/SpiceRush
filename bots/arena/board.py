@@ -33,16 +33,42 @@ ROLE_INPUT = {
 ALLOWED = {  # status -> statuses it may move to (and which role does it)
     "proposed": {"ready": "planner", "closed": "planner"},
     "ready": {"building": "engineer", "closed": "planner"},
-    "building": {"built": "engineer", "ready": "engineer"},
+    # planner may also reset a stale claim (machine died): building -> ready, evaluating -> built
+    "building": {"built": "engineer", "ready": "engineer|planner"},
     "built": {"evaluating": "evaluator", "ready": "evaluator"},
     "evaluating": {"accepted": "evaluator", "rejected": "evaluator", "inconclusive": "evaluator",
-                   "built": "evaluator", "ready": "evaluator"},  # ready: branch does not merge / red tests
+                   "built": "evaluator|planner", "ready": "evaluator"},  # ready: no merge / red tests
     "accepted": {"closed": "planner"},
     "rejected": {"closed": "planner", "ready": "planner"},
     "inconclusive": {"closed": "planner", "built": "planner", "ready": "planner"},
     "closed": {},
 }
 REQUIRED = ["id", "title", "status", "owner", "branch", "params", "priority"]
+STALE_HOURS = 3.0  # a building/evaluating claim older than this may be reset by the planner
+
+
+def utc_stamp() -> str:
+    """Agents run on different machines/time zones: all card times are UTC."""
+    return time.strftime("%Y-%m-%dT%H:%MZ", time.gmtime())
+
+
+def agent_id(role: str) -> str:
+    """role@machine from .agent-role (written by scripts/agent-setup.sh), else role@hostname."""
+    f = REPO / ".agent-role"
+    if f.exists():
+        return f.read_text(encoding="utf-8").strip()
+    import socket
+    return f"{role}@{socket.gethostname()}"
+
+
+def age_hours(card: "Card") -> float | None:
+    u = card.meta.get("updated", "")
+    try:
+        t = time.strptime(u, "%Y-%m-%dT%H:%MZ")
+    except ValueError:
+        return None
+    import calendar
+    return (time.time() - calendar.timegm(t)) / 3600
 
 
 @dataclass
@@ -119,6 +145,11 @@ def find(card_id: str) -> Card:
 
 def next_for(role: str) -> Card | None:
     inputs, _ = ROLE_INPUT[role]
+    if role == "planner":
+        stale = [c for c in load_all() if c.status in ("building", "evaluating")
+                 and (age_hours(c) or 0) > STALE_HOURS]
+        if stale:
+            return stale[0]
     cands = [c for c in load_all() if c.status in inputs]
     # planner: results first (they unblock new decisions), then proposals
     cands.sort(key=lambda c: (inputs.index(c.status), c.priority, c.id))
@@ -130,14 +161,16 @@ def move(card_id: str, status: str, owner: str | None, note: str, role: str | No
     allowed = ALLOWED[c.status]
     if status not in allowed:
         raise SystemExit(f"{card_id}: {c.status} -> {status} not allowed (allowed: {sorted(allowed)})")
-    if role and allowed[status] != role:
+    if role and role not in allowed[status].split("|"):
         raise SystemExit(f"{card_id}: {c.status} -> {status} belongs to the {allowed[status]}, not {role}")
-    stamp = time.strftime("%Y-%m-%d %H:%M")
+    if owner is None and role:
+        owner = agent_id(role)
+    stamp = utc_stamp()
     c.meta["status"] = status
     if owner is not None:
         c.meta["owner"] = owner
     c.meta["updated"] = stamp
-    line = f"- {stamp} {role or '?'}: {c.meta.get('status')}" + (f" — {note}" if note else "")
+    line = f"- {stamp} {owner or role or '?'}: {c.meta.get('status')}" + (f" — {note}" if note else "")
     if "## Log" not in c.body:
         c.body = c.body.rstrip() + "\n\n## Log\n"
     c.body = c.body.rstrip() + "\n" + line + "\n"
@@ -155,7 +188,7 @@ def new(title: str, params: str, priority: int) -> Card:
     m = re.match(r"^---\r?\n(.*?)\r?\n---\r?\n(.*)$", template, re.S)
     c.body = m.group(2)
     c.meta = {"id": cid, "title": title, "status": "proposed", "owner": "-", "branch": f"exp/{cid}",
-              "params": params, "priority": str(priority), "updated": time.strftime("%Y-%m-%d %H:%M")}
+              "params": params, "priority": str(priority), "updated": utc_stamp()}
     write(c)
     return c
 
@@ -168,8 +201,11 @@ def show() -> int:
         if group:
             print(f"[{st}]")
             for c in group:
+                age = age_hours(c)
+                stale = (c.status in ("building", "evaluating") and age is not None and age > STALE_HOURS)
                 print(f"  {c.id} p{c.priority} {c.meta.get('title')}  (owner {c.meta.get('owner')}, "
-                      f"branch {c.meta.get('branch')}, params {c.meta.get('params')})")
+                      f"updated {c.meta.get('updated')}, branch {c.meta.get('branch')}, params {c.meta.get('params')})"
+                      + ("  << STALE CLAIM: planner may reset" if stale else ""))
     for e in errs:
         print("INVALID:", e)
     return 1 if errs else 0

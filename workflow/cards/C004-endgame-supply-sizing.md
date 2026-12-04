@@ -6,7 +6,7 @@ owner: -
 branch: exp/C004
 params: {"endgame_sizing": true}
 priority: 3
-updated: 2026-12-04 12:00
+updated: 2026-12-04T10:00Z
 ---
 ## Hypothesis
 Near the end the baseline still keeps a 10% stock buffer and signs short contracts (d=3 → 2
@@ -25,4 +25,4 @@ Default rule; also report final inventory value and contract value (results.json
 ## Notes
 
 ## Log
-- 2026-12-04 12:00 planner: ready — seeded from the dossier
+- 2026-12-04T10:00Z planner: ready — seeded from the dossier

@@ -1,7 +1,9 @@
 # 3-agent improvement loop
 
-Three agents improve the bot continuously and in parallel, coordinated only through git
-(`origin` = the private repo) and the experiment cards in `workflow/cards/`. Every change to the
+Three agents improve the bot continuously and in parallel — **typically on three different
+machines** — and talk to each other **only through commits** on `origin` (the private repo): the
+experiment cards in `workflow/cards/`, the branches `exp/<ID>`, the reports and `champion.json`.
+There is no other channel: whatever an agent wants the others to know goes into a commit. Every change to the
 competition bot is a hypothesis that must beat the current **champion** on the real game server
 under hidden settings before it lands.
 
@@ -69,26 +71,38 @@ If `arena.board next <role>` prints `NONE`, end the iteration immediately (idle)
 4. **Defaults never change behaviour.** Every new behaviour is a param defaulting to the champion's
    behaviour; the champion is `workflow/champion.json` = `ref` + `params` (accepted params
    accumulate there). Competition runs use the champion: `scripts/run-champion.sh`.
-5. **Separate servers and working copies.** Each agent works in its own git worktree
-   (`scripts/agent-setup.sh <role>`) and its own server port: evaluator 8081, engineer 8082,
-   planner 8083 (port 8080 stays free for humans). Never run two matches on one server at once
-   (`arena.match` cancels running games).
+5. **Own clone, own toolchain, own server per agent.** One clone per agent (normally one per
+   machine; `scripts/agent-setup.sh <role>`), its own local game server on the role's port
+   (evaluator 8081, engineer 8082, planner 8083 — distinct so two roles can also share a machine;
+   8080 stays free for humans). Never run two matches on one server at once (`arena.match` cancels
+   running games). Evaluations are comparable across machines only through `arena.evaluate`
+   (candidate and champion always play in the *same* games on the *same* machine).
+9. **Identity and time.** Owners are `role@machine` (from `.agent-role`); all card times are UTC.
+   A `building`/`evaluating` claim not updated for 3 h is flagged `STALE` by `arena.board`; the
+   planner resets it (`building → ready`, `evaluating → built`) so a dead machine never blocks the
+   loop. Before starting long work, re-check after `git fetch` that the card is still yours.
 6. **No silent rule changes.** `GAME_MANUAL.md` is the authority. `game-server/`, the manual, the
    decision constants in `arena/evaluate.py` and `scenarios.json` change only through a card.
 7. **Never push to `upstream`** (organizers' repo). Only local demo keys/secrets in code.
 8. Commit messages: `<ID>: <what>` and the repo's co-author trailer.
 
-## Starting the loop
+## Starting the loop (one machine per agent)
+
+Each machine needs: git, bash (Git Bash on Windows; Linux x64 also supported by the setup), curl,
+internet, and push access to the private repo (add the other machines' GitHub accounts as
+collaborators, or sign in with an account that has access: `gh auth login` / git credentials).
+On Windows keep the clone at a short path (e.g. `C:\dev\SpiceRush`): very deep folders hit the
+260-character limit (`'$GIT_DIR' too big` on push).
 
 ```bash
-bash scripts/agent-setup.sh planner     # -> ../SpiceRush-planner   (branch agent/planner)
-bash scripts/agent-setup.sh engineer    # -> ../SpiceRush-engineer  (branch agent/engineer)
-bash scripts/agent-setup.sh evaluator   # -> ../SpiceRush-evaluator (branch agent/evaluator)
+git clone https://github.com/IoanU/SpiceRush.git && cd SpiceRush
+bash scripts/agent-setup.sh planner      # on machine 1  (engineer on machine 2, evaluator on machine 3)
+PORT=8083 bash scripts/run-server.sh &   # the role's port, printed by agent-setup
 ```
 
-Open one Claude Code session per worktree and run in each:
+Open a Claude Code session in that clone and run:
 `/loop Follow workflow/prompts/<role>.md for one iteration.` (no interval = self-paced; idle
-iterations end immediately and wake later). The `.claude/agents/spice-*.md` definitions let a
+iterations end immediately and wake later — the wake interval is the loop's "message latency"). The `.claude/agents/spice-*.md` definitions let a
 single session run the same roles as subagents instead (sequential mode, e.g. for a quick cycle).
 
 Stop: tell each session to stop its loop, or leave no `ready`/`built` cards. Before the

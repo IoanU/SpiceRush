@@ -6,7 +6,7 @@ owner: -
 branch: exp/C005
 params: {"rating_lookahead": true}
 priority: 4
-updated: 2026-12-04 12:00
+updated: 2026-12-04T10:00Z
 ---
 ## Hypothesis
 Below-average prices raise rating (+0.05 × relative gap per tick) → more customers next ticks.
@@ -23,4 +23,4 @@ Needs a long-game scenario (≥ 300 ticks) added to scenarios.json by the planne
 ## Notes
 
 ## Log
-- 2026-12-04 12:00 planner: proposed — needs design
+- 2026-12-04T10:00Z planner: proposed — needs design

@@ -25,3 +25,4 @@ __pycache__/
 *.pyc
 /bots/.venv/
 /bots/.pytest_cache/
+/.agent-role

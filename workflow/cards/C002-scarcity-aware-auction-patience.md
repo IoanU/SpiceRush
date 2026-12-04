@@ -6,7 +6,7 @@ owner: -
 branch: exp/C002
 params: {"scarcity_patience": true}
 priority: 2
-updated: 2026-12-04 12:00
+updated: 2026-12-04T10:00Z
 ---
 ## Hypothesis
 With ρ = teams × storeCap / stores < 1 there are more stores than slots: late rounds are nearly
@@ -26,4 +26,4 @@ Default rule; zero-store games must not increase (DNQ risk).
 ## Notes
 
 ## Log
-- 2026-12-04 12:00 planner: ready — seeded from the dossier
+- 2026-12-04T10:00Z planner: ready — seeded from the dossier

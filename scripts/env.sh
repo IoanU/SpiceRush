@@ -6,8 +6,11 @@
 _SR_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 export SPICERUSH_ROOT="$_SR_ROOT"
 _TR="$_SR_ROOT"
+# simulation of several machines on one host: reuse an existing toolchain
+if [ ! -d "$_TR/.tools" ] && [ -n "${SPICERUSH_TOOLS_ROOT:-}" ] && [ -d "$SPICERUSH_TOOLS_ROOT/.tools" ]; then _TR="$SPICERUSH_TOOLS_ROOT"; fi
 if [ ! -d "$_TR/.tools" ]; then
   _common="$(git -C "$_SR_ROOT" rev-parse --path-format=absolute --git-common-dir 2>/dev/null || true)"
+  [ -n "$_common" ] && command -v cygpath >/dev/null 2>&1 && _common="$(cygpath -u "$_common")"  # C:/x breaks PATH
   [ -n "$_common" ] && [ -d "$(dirname "$_common")/.tools" ] && _TR="$(dirname "$_common")"
 fi
 export SPICERUSH_TOOLS_ROOT="$_TR"

@@ -6,7 +6,7 @@ owner: -
 branch: exp/C003
 params: {"marginal_store_value": true}
 priority: 2
-updated: 2026-12-04 12:00
+updated: 2026-12-04T10:00Z
 ---
 ## Hypothesis
 Two own stores in the same zone split that zone's customers between themselves (first local run:
@@ -26,4 +26,4 @@ Default rule.
 ## Notes
 
 ## Log
-- 2026-12-04 12:00 planner: ready — seeded from the dossier
+- 2026-12-04T10:00Z planner: ready — seeded from the dossier

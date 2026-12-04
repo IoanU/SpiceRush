@@ -7,7 +7,7 @@ Work from `bots/` for Python commands. You never commit code to `main`.
 
 1. Sync: `git fetch origin && git switch agent/engineer && git rebase origin/main`.
 2. `uv run python -m arena.board next engineer`. If `NONE`, stop (idle iteration).
-3. Claim: `uv run python -m arena.board move <ID> building --role engineer --owner engineer`,
+3. Claim: `uv run python -m arena.board move <ID> building --role engineer`,
    commit `<ID>: claim`, `git push origin HEAD:main`. Rejected push → fetch + rebase; if the card is
    no longer `ready`, drop it and go back to step 2. Never force-push.
 4. Branch: `git switch -c exp/<ID> origin/main` (if `origin/exp/<ID>` exists: switch to it and
@@ -21,7 +21,7 @@ Work from `bots/` for Python commands. You never commit code to `main`.
    → no `Traceback`/` ERROR ` in `runs/<...>/*.log`, the candidate owns ≥ 1 store. Fix until clean.
 7. Commit on `exp/<ID>` (`<ID>: <what>` + co-author trailer), `git push -u origin exp/<ID>`.
 8. Back on `agent/engineer` (rebased on origin/main): add a short Notes entry to the card (what was
-   built, param names, test names), `move <ID> built --role engineer --owner engineer`, commit
+   built, param names, test names), `move <ID> built --role engineer`, commit
    `<ID>: built`, `git push origin HEAD:main`.
 9. If the card cannot be built as specified, move it back to `ready` with a note explaining why
    (the planner revises it). End with a 2-line status.

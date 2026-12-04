@@ -6,7 +6,7 @@ owner: -
 branch: exp/C001
 params: {"hold_price_until_stock": true}
 priority: 1
-updated: 2026-12-04 12:00
+updated: 2026-12-04T10:00Z
 ---
 ## Hypothesis
 The fulfilment penalty is measured against *willing* demand (GAME_MANUAL "How Ratings Work").
@@ -31,4 +31,4 @@ Default rule. Also check in one flight record that ratings at tick 2–3 are ≥
 ## Notes
 
 ## Log
-- 2026-12-04 12:00 planner: ready — seeded from the dossier
+- 2026-12-04T10:00Z planner: ready — seeded from the dossier

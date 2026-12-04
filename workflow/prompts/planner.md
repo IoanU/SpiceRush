@@ -8,14 +8,16 @@ You never edit bot code. Your server port is 8083 (analyses only). Work from `bo
    Fix any `INVALID:` line first (only in cards you own).
 2. `uv run python -m arena.board next planner`. If `NONE` and ≥ 2 cards are `ready`, stop here
    (idle iteration).
-3. If the card is `accepted` / `rejected` / `inconclusive`:
+3. If the card is `building`/`evaluating` it is a **stale claim** (its machine stopped for > 3 h):
+   reset it (`building → ready`, `evaluating → built`) with a note naming the old owner, push, done.
+   If the card is `accepted` / `rejected` / `inconclusive`:
    * read its newest report `workflow/reports/<ID>-*.md` (and the JSON if needed);
    * append a dated entry to `workflow/LEARNINGS.md`: decision, gain, what it teaches, follow-ups;
    * update the matching idea's status line in `docs/research/IDEAS_DOSSIER.md` (✅ accepted / ❌ rejected);
    * decide: `closed`, or for `inconclusive` either `built` (re-evaluate with more games: write the
      `--games` to use in the card's Acceptance) or `closed`; for `rejected` either `closed` or `ready`
      with a revised Change section (a genuinely different variant only);
-   * `uv run python -m arena.board move <ID> <status> --role planner --owner planner --note "..."`.
+   * `uv run python -m arena.board move <ID> <status> --role planner --note "..."`.
 4. Keep the pipeline full (≥ 2 `ready`): refine a `proposed` card into `ready` (concrete Change with
    param names defaulting to the champion behaviour, files, tests; Acceptance) or create a new one
    with `uv run python -m arena.board new "<title>" --params '<json>' --priority <n>` from the dossier
