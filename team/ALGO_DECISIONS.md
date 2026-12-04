@@ -70,7 +70,7 @@ Exact demand formula with the true settings: MAE 0.039 — the bot already uses 
 |---|---|
 | Games / s | X: 8.5–9 k/s native, fixed policies (1 thread); MATEI: baseline ×8 ≈ 165/s per core incl. learners; **X3 batch runner (`spicesim batch`): final-like 500 ticks × 20 teams × ~40 stores 2.9 games/s on 1 thread → 33.8 on 20 (×11.8); 50-tick Default 92 → 832 games/s** |
 | Generator (Las Vegas) / settings (Monte Carlo) | 0 rejected maps in 12 000 (2–40 players, re-checked after R3); hidden settings incl. game length 30–600 sampled per game |
-| Parity vs real server | MATEI: C++ policy = Python champion on 36 k sim decisions + 531 auction calls / 98 ticks live (0 mismatches); engine vs Java server: X5 |
+| Parity vs real server | MATEI: C++ policy = Python champion on 36 k sim decisions + 531 auction calls / 98 ticks live (0 mismatches); **engine vs Java server (X5): 2 recorded live games (40 + 60 ticks, py + cpp seats, auction_a1 incl.), 48/48 auction rounds, 392/392 team-ticks (cash/score/revenue) and 784/784 store-ticks (rating/stock) identical, max score diff 0** (re-run by X). Shuffling only queue ties + auction order: 6/156 team-ticks match, final scores move up to 24 % → supplier-queue position matters |
 | Games simulated (MATEI, total) | ≈ 60 k (tuning, comparisons, 6 000 + 1 200 dataset games) |
 
 ## 6. Recommended combos — tick one

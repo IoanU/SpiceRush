@@ -77,3 +77,6 @@ Format: `HH:MM — done / next / SIGNAL ... / CLAIM B<n> / DONE B<n> <commit>`
 20:11 — NOTE X5 live timing: 3 of 584 orders (C++ seat, game B) were stamped by the server one tick after the tick the bot had seen (endTick - duration); replay uses the server stamp
 20:11 — FIG X5 docs/results/X5/parity.png Real server vs our engine replay: 392/392 team-ticks identical in 2 games; shuffled queue ties break it (6/156)
 20:14 — DONE X5 7fd4715 (replay_parity + engine replay hooks; ctest 14/14, pytest 88 green after rebase on X3/B10)
+20:16 — NOTE X5 verified by X (re-ran sim.replay_parity on both recorded games with a fresh spicesim_c build): 156/156 + 236/236 team-ticks exact, 312/312 + 472/472 store-ticks, auctions 24/24 + 24/24
+20:16 — DONE B2 7fd4715 (= X5)
+20:16 — DONE X9 ALGO_DECISIONS §5: throughput (X3), generator/MC, parity (X5); µs/decision rows by MATEI
