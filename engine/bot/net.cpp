@@ -23,13 +23,20 @@ std::string lower(std::string s) {
   return s;
 }
 
+std::string& host_header_storage() {
+  static std::string h;
+  return h;
+}
+
 class HttplibTransport final : public Transport {
  public:
   HttplibTransport(const std::string& base, const std::string& key, double timeout_s, double connect_s)
       : cli_(base) {
     cli_.set_keep_alive(true);
     cli_.set_tcp_nodelay(true);
-    cli_.set_default_headers({{"X-Api-Key", key}, {"Accept", "application/json"}});
+    httplib::Headers h = {{"X-Api-Key", key}, {"Accept", "application/json"}};
+    if (!host_header_storage().empty()) h.emplace("Host", host_header_storage());
+    cli_.set_default_headers(h);
     set_timeout(cli_, timeout_s, connect_s);
   }
 
@@ -64,6 +71,9 @@ class HttplibTransport final : public Transport {
 };
 
 }  // namespace
+
+void set_host_header(const std::string& host) { host_header_storage() = host; }
+const std::string& host_header() { return host_header_storage(); }
 
 std::unique_ptr<Transport> make_http_transport(const std::string& base_url, const std::string& api_key,
                                                double timeout_s, double connect_timeout_s) {
@@ -112,6 +122,7 @@ void SseStream::run() {
     bool connected = false;
     SseParser parser;
     httplib::Headers hdr = {{"X-Api-Key", key_}, {"Accept", "text/event-stream"}};
+    if (!host_header().empty()) hdr.emplace("Host", host_header());
     auto res = cli.Get(
         "/stream", hdr,
         [&](const httplib::Response& r) {

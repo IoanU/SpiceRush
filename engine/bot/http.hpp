@@ -41,6 +41,12 @@ class Transport {
 };
 
 // cpp-httplib implementation (net.cpp). base_url: http://host[:port] (https needs OpenSSL: not built).
+// Host header override for every request and the SSE stream ("" = derived from the URL). Used when the bot
+// talks to a local TLS tunnel (scripts/tls_tunnel.py) for an https:// competition server: the URL is
+// http://127.0.0.1:<port>, but the real server routes by Host. Set once at startup, before any thread.
+void set_host_header(const std::string& host);
+const std::string& host_header();
+
 std::unique_ptr<Transport> make_http_transport(const std::string& base_url, const std::string& api_key,
                                                double timeout_s = 5.0, double connect_timeout_s = 3.0);
 

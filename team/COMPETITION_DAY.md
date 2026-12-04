@@ -34,6 +34,11 @@ combined standings sort by the **worst classification across rounds** first (GAM
 - [ ] `git status` clean, still on `comp-freeze`.
 - [ ] Start the bot **before** the auction starts:
       `bash scripts/run-champion.sh --server <URL> --api-key "$SPICE_API_KEY"`
+      - **https:// URL:** nothing extra to do. The C++ bot has no OpenSSL, so run-champion.sh starts
+        `scripts/tls_tunnel.py` (plain 127.0.0.1:18443 -> TLS to the server, system CA store, SNI) and passes
+        `--host-header`. Tested end to end 2026-12-05 (4-bot match, 24/36 snipes accepted, 0 errors, ~4 ms RTT
+        on kept-alive connections). If TLS inspection breaks verification: `TUNNEL_ARGS="--cafile <corp CA.pem>"`.
+      - Exit code 2 = API key rejected (supervisor stops; fix the key). Any other non-zero exit = auto-restart.
       (+ `--playing-ticks N` only if the organizers announced it). Flight record: `runs/live/`.
 - [ ] Confirm in the bot log: identified (team name), stream connected, phase LOBBY.
 

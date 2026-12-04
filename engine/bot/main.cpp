@@ -26,7 +26,8 @@ void usage() {
   std::fprintf(stderr,
                "usage: spicebot_cpp --api-key KEY [--server URL] [--policy NAME] [--params JSON]\n"
                "                    [--log-dir DIR] [--playing-ticks N] [--prior-playing-ticks N]\n"
-               "                    [--max-contract-fraction F] [--display-name NAME] [--seed S]\n");
+               "                    [--max-contract-fraction F] [--display-name NAME] [--seed S]\n"
+               "                    [--host-header HOST]  (https server: see scripts/tls_tunnel.py)\n");
 }
 }  // namespace
 
@@ -80,6 +81,7 @@ int main(int argc, char** argv) {
     else if (a == "--prior-playing-ticks") cfg.prior_playing_ticks = std::atoi(next().c_str());
     else if (a == "--max-contract-fraction") cfg.max_contract_fraction = std::atof(next().c_str());
     else if (a == "--display-name") cfg.display_name = next();
+    else if (a == "--host-header") spicebot::set_host_header(next());
     else if (a == "--seed") cfg.seed = std::strtoull(next().c_str(), nullptr, 10);
     else if (a == "-h" || a == "--help") {
       usage();
@@ -96,7 +98,11 @@ int main(int argc, char** argv) {
   }
   while (!cfg.server.empty() && cfg.server.back() == '/') cfg.server.pop_back();
   if (cfg.server.rfind("https://", 0) == 0) {
-    std::fprintf(stderr, "https is not supported by this build (cpp-httplib without OpenSSL)\n");
+    std::fprintf(stderr,
+                 "https is not supported by this build (cpp-httplib without OpenSSL): run it through the local\n"
+                 "TLS tunnel (scripts/run-champion.sh does this automatically for https:// servers):\n"
+                 "  python scripts/tls_tunnel.py https://HOST --port 18443\n"
+                 "  spicebot_cpp --server http://127.0.0.1:18443 --host-header HOST ...\n");
     return 64;
   }
   if (!nlohmann::json::accept(cfg.params)) {
@@ -125,7 +131,8 @@ int main(int argc, char** argv) {
     code = rt.run();
   } catch (const std::exception& e) {
     std::fprintf(stderr, "fatal: %s\n", e.what());
-    code = 1;
+    // a rejected API key will not fix itself: exit 2 so run-champion.sh's supervisor stops instead of retrying
+    code = std::strstr(e.what(), "HTTP 401") ? 2 : 1;
   }
   rec.close();
   return code;

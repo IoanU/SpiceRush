@@ -9,6 +9,21 @@ source "$(dirname "$0")/env.sh"
 cd "$SPICERUSH_ROOT/bots"
 read -r RUNTIME STRATEGY PARAMS < <(uv run python -c "import json;c=json.load(open('../workflow/champion.json'));print(c.get('runtime','py'), c['strategy'], json.dumps(c['params'],separators=(',',':')))")
 mkdir -p ../runs/live
+# https:// server + C++ bot (no OpenSSL in the build): start the local TLS tunnel and point the bot at it,
+# with the real host in the Host header. TUNNEL_PORT (default 18443), TUNNEL_ARGS (e.g. --cafile X).
+if [ "$RUNTIME" = "cpp" ]; then
+  ARGS=("$@"); for i in "${!ARGS[@]}"; do
+    if [ "${ARGS[$i]}" = "--server" ] && [[ "${ARGS[$((i + 1))]:-}" == https://* ]]; then
+      URL="${ARGS[$((i + 1))]}"; HOSTPART="${URL#https://}"; HOSTPART="${HOSTPART%%/*}"
+      PORT_T="${TUNNEL_PORT:-18443}"
+      uv run python ../scripts/tls_tunnel.py "$URL" --port "$PORT_T" ${TUNNEL_ARGS:-} &
+      TUNNEL_PID=$!; trap 'kill $TUNNEL_PID 2>/dev/null' EXIT; sleep 2
+      ARGS[$((i + 1))]="http://127.0.0.1:$PORT_T"; ARGS+=(--host-header "$HOSTPART")
+      echo "[run-champion] https -> TLS tunnel 127.0.0.1:$PORT_T (Host: $HOSTPART)" >&2
+    fi
+  done
+  set -- "${ARGS[@]}"
+fi
 # Supervisor (RESTART=0 to disable): restart after any abnormal exit (crash, network loss at start) —
 # the bot resyncs phase/contracts/prices on start. Clean finish (exit 0) or a bad key/usage (2, 64) stops it.
 run_bot() {
