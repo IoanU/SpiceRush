@@ -55,8 +55,9 @@
    "signal": "SHARDS",
    "ms": 2,
    "desc": "Plays hundreds of thousands of practice games across all CPU cores and saves the results for learning.",
-   "tech": "spicesim CLI + spice_run_batch C ABI; one std::jthread per core, common random numbers (same map/settings/seat per compared policy), resumable shards + manifest, loaded by bots/sim/load.py.",
-   "domain": "sim"
+   "tech": "spicesim CLI + spice_run_batch C ABI; one std::jthread per core, common random numbers (same map/settings/seat per compared policy), resumable shards + manifest, loaded by bots/sim/load.py. Measured: 33.8 final-like games/s on 20 threads (2.9 on 1), 832 short games/s; 5,000-game A vs A+ check.",
+   "domain": "sim",
+   "done": true
   },
   {
    "id": "X4",
@@ -265,16 +266,16 @@
    "title": "Finish deck + pitch numbers",
    "ms": 6,
    "desc": "Finishes the slides and the story for the judges.",
-   "tech": "Finish the animated deck with final numbers, architecture diagram, results and demo.",
+   "tech": "After LOOP2 + AWS: final numbers (referee, A+ batch, X3 throughput, X5 parity), architecture diagram, Monte Carlo / Las Vegas visuals, live /map demo.",
    "domain": "pitch"
   },
   {
    "id": "I4",
-   "owner": "IOAN_REGELE",
-   "title": "AWS phase for big batches",
+   "owner": "X",
+   "title": "AWS run: 1M final-like games tonight",
    "ms": 6,
-   "desc": "Runs the biggest batches of practice games on cloud machines.",
-   "tech": "team/AWS_SETUP.md: instance, push/pull scripts, run_batch in tmux/systemd, cost control.",
+   "desc": "Rents a big cloud machine tonight and plays a million practice games to double-check our final settings.",
+   "tech": "deploy/aws/{setup,push,run,pull}.sh (done); needs deploy/aws/server.env (HOST, KEY) from the humans; spicesim batch in tmux, resumable shards, pulled to data/aws/.",
    "domain": "infra"
   },
   {
@@ -375,6 +376,72 @@
    "desc": "Statistics that stop us from fooling ourselves with lucky results.",
    "tech": "Port _gates.py: paired t on CRN pairs, deflated gain, PBO for the self-improvement loop.",
    "domain": "research"
+  },
+  {
+   "id": "I6",
+   "owner": "IOAN_REGELE",
+   "title": "Rules R1–R3 + C++ zoo in the referee",
+   "done": true,
+   "ms": 5,
+   "domain": "algo",
+   "desc": "Made every test match look like the real final: 20 teams, 40 outposts, max 2 each, one auction at a time.",
+   "tech": "workflow/scenarios.json all SEQUENTIAL + auctionMaxStoresPerTeam 2, 20 seats on final20-s1..s4 maps; C++ zoo opponents; exit forensics in summary.json; CI fixes (PR #2)."
+  },
+  {
+   "id": "X11",
+   "owner": "X",
+   "title": "Champion = combo A (C++ bot)",
+   "done": true,
+   "ms": 5,
+   "domain": "live",
+   "desc": "Our official competition bot is now the C++ bot with the best tested settings, and it restarts itself if it crashes.",
+   "tech": "workflow/champion.json runtime cpp, auction_a1 + referee-accepted params (+12.36%); run-champion.sh supervisor (restart on abnormal exit); 64 C++ soak seats, 0 crashes."
+  },
+  {
+   "id": "X12",
+   "owner": "X",
+   "title": "Loop 1: A+ (27 ideas tested, 1 kept)",
+   "done": true,
+   "ms": 4,
+   "domain": "ml",
+   "desc": "Tried 27 ideas from other competitions; kept only the ones that still won on fresh games. Result: A+, about 13% better in long games.",
+   "tech": "bots/learn/loop_final.py; price_discount_long=4 (T>=300) + max_supplier_premium=6; 3 seed blocks; 5,000 batch games: A 1.067 vs A+ 1.198 median, p10 0.709 vs 0.788. docs/results/LOOP/."
+  },
+  {
+   "id": "X13",
+   "owner": "X",
+   "title": "Referee: A+ vs A on the real server",
+   "ms": 5,
+   "domain": "algo",
+   "desc": "The final exam for A+: real game server, 20 bots, 500-tick and 50-tick games. If it wins, A+ becomes the champion.",
+   "tech": "arena.evaluate, docs/results/referee/scenarios_final500.json (final-500, default-50), 4 games each, seats rotated."
+  },
+  {
+   "id": "X14",
+   "owner": "X",
+   "title": "Loop 2 on the batch runner",
+   "ms": 4,
+   "domain": "ml",
+   "desc": "A second, bigger round of self-improvement: thousands of games per idea, on random maps and random hidden settings.",
+   "tech": "spicesim batch, Las Vegas maps (13–14 players, 39–42 stores) + Monte Carlo settings incl. game length 30–600; tune 1k / validate 3k / stack 5k games; docs/results/LOOP2/."
+  },
+  {
+   "id": "X15",
+   "owner": "X",
+   "title": "Findings + final analysis",
+   "ms": 6,
+   "domain": "research",
+   "desc": "One document with everything we learned, with numbers, and which parts are worth showing the judges.",
+   "tech": "docs/research/FINDINGS_RESEARCH.md + LOOP summaries + referee + AWS results; ★ items for the pitch."
+  },
+  {
+   "id": "M10",
+   "owner": "MATEI",
+   "title": "Retrain on final-like data (optional)",
+   "ms": 4,
+   "domain": "ml",
+   "desc": "Optional: re-learn the prediction models on games that look like the real final (500 ticks, 20 teams).",
+   "tech": "data/x3 shards (bots/sim/load.py) or AWS shards; LightGBM store value at T=500; only if it changes a decision."
   }
  ],
  "milestones": [
