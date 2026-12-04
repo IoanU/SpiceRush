@@ -62,14 +62,18 @@ export async function refreshGame() {
 async function loadMap() {
   const m = await admin.map().catch(() => null);
   if (m?.data) { state.match.mapData = m.data; state.match.mapSource = 'server'; }
-  else if (m && m.mapId == null) {   // the Default map ships its geometry with the player console
+  else {   // the Default map has no archive; its geometry ships with the player console
     try {
       const get = p => fetch(p, { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error(p); return r.json(); });
       const [outline, zones, stores] = await Promise.all(['outline', 'zones-geo', 'stores-geo']
         .map(n => get(`/player/assets/${n}.json`)));
-      state.match.mapData = { outline, zones, stores }; state.match.mapSource = 'default';
+      const names = new Set(stores.map(s => s.name));
+      // Use it only when it really is this game's map (every store name matches); else schematic.
+      const ours = [...state.match.stores.keys()];
+      if (ours.length && ours.every(n => names.has(n))) { state.match.mapData = { outline, zones, stores }; state.match.mapSource = 'default'; }
+      else { state.match.mapData = null; state.match.mapSource = 'none'; }
     } catch { state.match.mapData = null; state.match.mapSource = 'none'; }
-  } else { state.match.mapData = null; state.match.mapSource = 'none'; }
+  }
   notify('map');
 }
 

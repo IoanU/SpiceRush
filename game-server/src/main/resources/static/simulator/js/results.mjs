@@ -40,7 +40,7 @@ function render() {
   const m = state.match, r = m.results, saved = runs();
   const standings = r?.standings ?? [];
   const cls = new Map(m.leaderboard.map(x => [x.teamName, x.classificationStatus]));
-  root.replaceChildren(
+  root.replaceChildren(...[
     m.phase !== 'FINISHED' && !r ? el('p', { class: 'muted' }, 'Results appear when the game is FINISHED.') : null,
     r ? el('p', { class: 'note' }, 'Official server results (net worth = cash + inventory value + contract refund value).') : null,
     r ? el('table', {}, [el('thead', {}, el('tr', {}, ['#', 'Team', 'Net worth', 'Cash', 'Revenue', 'Stores', 'Class'].map(h => el('th', {}, h)))),
@@ -56,7 +56,7 @@ function render() {
       el('button', { disabled: !r, onclick: saveRun }, 'Save run locally')]),
     el('h3', {}, `Saved runs (${saved.length})`),
     saved.length ? compare(saved) : el('p', { class: 'muted' }, 'Save finished runs to compare them here.'),
-  );
+  ].filter(Boolean));
 }
 
 function compare(saved) {
