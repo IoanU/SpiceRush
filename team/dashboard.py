@@ -107,7 +107,7 @@ def build(fetch: bool) -> dict:
             ci = runs[0].get("conclusion") or runs[0].get("status") or ""
     except Exception:
         pass
-    return {"members": spec.get("members", {}), "milestones": spec.get("milestones", []), "final": spec.get("final", {}),
+    return {"members": spec.get("members", {}), "domains": spec.get("domains", {}), "milestones": spec.get("milestones", []), "final": spec.get("final", {}),
             "tasks": list(tasks.values()), "signals": signals,
             "commits": commits, "ci": ci, "head": git("rev-parse", "--short", REF).strip(),
             "updated": time.strftime("%H:%M:%S")}
@@ -225,8 +225,10 @@ function renderFlow(S){
     <rect x="${p.x}" y="${p.y+H-4}" width="${NW*pct/100}" height="4" rx="2" fill="${c}"/>
     <text x="${p.x+10}" y="${p.y+18}" font-size="11.5" font-weight="700" style="fill:${c}">${esc(S.members[p.owner].label)} · ${d}/${n} done${doing?" · working":""}${all?" ✓":""}</text>`;
     ts.forEach((t,k)=>{const ry=p.y+HD+k*RH;
-      svg+=`<g class="n" data-ids="${esc(t.id)}"><title>${esc(t.id+" — "+t.title+" · "+(t.desc||"")+(t.note?" · latest: "+t.note:""))}</title>
+      const dm=(S.domains||{})[t.domain]||{color:"#888",label:""};
+      svg+=`<g class="n" data-ids="${esc(t.id)}" opacity="${window.DF&&window.DF!==t.domain?0.22:1}"><title>${esc(t.id+" — "+t.title+" · "+(t.desc||"")+(t.note?" · latest: "+t.note:""))}</title>
       <rect x="${p.x+4}" y="${ry-2}" width="${NW-8}" height="${RH-4}" rx="6" fill="${t.state==="done"?c:"transparent"}" fill-opacity=".12"/>
+      <circle cx="${p.x+NW-34}" cy="${ry+15}" r="5" fill="${dm.color}"><title>${esc(dm.label)}</title></circle>
       <text x="${p.x+10}" y="${ry+13}" font-size="12" font-weight="600"><tspan style="fill:${c}">${esc(t.id)}${FICON[t.state]?" "+FICON[t.state]:""}</tspan> ${esc(cut(t.title,Math.floor((NW-40)/6.6)))}</text>
       <text x="${p.x+10}" y="${ry+29}" font-size="11" style="fill:var(--mut)">${esc(cut(t.desc||"",Math.floor((NW-40)/5.6)))}${t.pct&&t.state!=="done"?" · "+t.pct+"%":""}</text>
       <circle cx="${p.x+NW-16}" cy="${ry+15}" r="8" fill="none" stroke="${c}"/><text x="${p.x+NW-16}" y="${ry+19}" text-anchor="middle" font-size="11" font-weight="700" style="fill:${c}">i</text></g>`});
@@ -242,7 +244,7 @@ const ICON={done:"✅",doing:"⏳",claimed:"🔖",blocked:"⛔",todo:"☐"};
 function render(s){
   const m=s.members||{};document.getElementById("meta").textContent=`origin/main ${s.head||""} · checked ${s.updated||""}`;
   document.getElementById("ci").textContent="CI: "+(s.ci||"?");
-  document.getElementById("legend").innerHTML=Object.entries(m).map(([k,v])=>`<span><i class="sw" style="background:${v.color}"></i>${esc(v.label)}</span>`).join("")+
+  document.getElementById("legend").innerHTML=`<span class="mut">Domains (click to highlight):</span>`+Object.entries(s.domains||{}).map(([k,v])=>`<span data-dom="${k}" style="cursor:pointer;${window.DF===k?"text-decoration:underline;font-weight:600":""}"><i class="sw" style="background:${v.color};border-radius:50%"></i>${esc(v.label)}</span>`).join("")+`<br style="flex-basis:100%">`+Object.entries(m).map(([k,v])=>`<span><i class="sw" style="background:${v.color}"></i>${esc(v.label)}</span>`).join("")+
     `<span class="mut">✅ done · ⏳ in progress · 🔖 claimed · ⛔ blocked · ☐ to do</span>`;
   renderFlow(s);
   document.getElementById("sig").innerHTML=(s.signals||[]).slice().reverse().map(x=>`<li><b>${esc(x.name)}</b> <span class="mut">from ${esc(x.by)}</span> ${esc(x.note)}</li>`).join("")||'<li class="mut">none yet</li>';
@@ -252,7 +254,7 @@ let S={},OPEN=null;
 function openTask(ids){ids=String(ids).split(",");const tt=(S.tasks||[]).filter(x=>ids.includes(x.id));if(!tt.length)return;OPEN=ids.join(",");const t=tt[0];const c=(S.members[t.owner]||{}).color||"#888";
   const d=document.getElementById("dlg");d.style.setProperty("--c",c);
   const lab=(S.members[t.owner]||{}).label||t.owner,dn=tt.filter(x=>x.state==="done").length;
-  d.innerHTML=`<div class="dh"><button class="close" onclick="this.closest('dialog').close()">Close</button><h3>${esc(lab)} · ${esc((S.milestones||[]).find(m=>m.id===t.ms)?.title||"")}</h3>
+  d.innerHTML=`<div class="dh"><button class="close" onclick="this.closest('dialog').close()">Close</button><h3>${esc(lab)} · ${esc((S.milestones||[]).find(m=>m.id===t.ms)?.title||"")} <span style="font-size:12px;padding:2px 8px;border-radius:99px;color:#fff;background:${((S.domains||{})[t.domain]||{}).color||"#888"}">${esc(((S.domains||{})[t.domain]||{}).label||"")}</span></h3>
    <div class="mut">${dn}/${tt.length} done</div></div><div class="db">${tt.map(t=>`
    <h4>${ICON[t.state]} ${esc(t.id)} — ${esc(t.title)} <span class="mut">· ${esc(t.state)} · ${t.pct||0}%${t.signal?" · SIGNAL "+esc(t.signal):""}</span></h4>
    <div class="bar"><i style="width:${t.pct||0}%;background:${c}"></i></div>
@@ -267,6 +269,7 @@ function openTask(ids){ids=String(ids).split(",");const tt=(S.tasks||[]).filter(
   if(!d.open)d.showModal();}
 document.addEventListener("click",e=>{const el=e.target.closest(".n[data-ids]");if(el)openTask(el.dataset.ids)});
 document.getElementById("dlg").addEventListener("close",()=>OPEN=null);
+document.addEventListener("click",e=>{const el=e.target.closest("[data-dom]");if(!el)return;window.DF=window.DF===el.dataset.dom?null:el.dataset.dom;render(S)});
 document.getElementById("dlg").addEventListener("click",e=>{if(e.target.id==="dlg")e.target.close()});
 const _render=render;render=s=>{S=s;_render(s);if(OPEN&&document.getElementById("dlg").open)openTask(OPEN)};
 let RT;addEventListener("resize",()=>{clearTimeout(RT);RT=setTimeout(()=>S.tasks&&renderFlow(S),150)});

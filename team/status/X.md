@@ -17,3 +17,6 @@ Format: `HH:MM — done / next / SIGNAL ... / CLAIM B<n> / DONE B<n> <commit>`
 13:38 — NOTE X1 left: Linux g++ build only CI-checked (no local Linux); real-server replay parity is X5; sim auction is a cap model (not the live 250ms poll); sequential order = seeded shuffle
 13:41 — PROGRESS X2 85 spicebot_cpp built: REST client (int JSON, 429/Retry-After, uncertain writes), SSE reader + resync, world state, obs mapping, sniper thread, JSONL recorder; reviewed + merged 8139055
 13:41 — NOTE X2 tests: 5 doctest suites (json, sse, rest, clock offset, obs mapping), no network; left: smoke match vs real Java server (needs scripts/setup-tools.sh), cpp: arena spec via a workflow card
+13:43 — FIG X4 docs/results/X4/maps.png Default map vs three generated maps (same generator rules as the organizers)
+13:43 — FIG X4 docs/results/X4/distributions.png 2 000 generated maps: population, zones, supply and stores-per-zone vs Default
+13:43 — FIG X1 docs/results/X1/engine.png Engine speed (up to 2,224 games/s on 1 thread via Python) and a sanity check of final scores
