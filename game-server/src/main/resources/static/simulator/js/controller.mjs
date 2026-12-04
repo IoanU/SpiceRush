@@ -1,7 +1,7 @@
 // Lifecycle + live data: the only module that mutates state.match. It also writes the game log
 // by comparing consecutive server snapshots (bids, sales, contracts, prices, stock, bot crashes).
 import { admin, adminHeaders } from './api.mjs';
-import { state, notify, resetMatch, addLog, placeName } from './state.mjs';
+import { state, notify, resetMatch, addLog, placeName, snapshotFrame } from './state.mjs';
 import { shortName } from './colors.mjs';
 import { fmt } from './dom.mjs';
 import { connectWithHeaders } from '/player/js/sse.mjs';
@@ -268,7 +268,7 @@ function onTick(ev) {
   m.tick = ev.tick;
   m.prevLeaderboard = m.leaderboard;
   m.leaderboard = ev.leaderboard ?? [];
-  void refreshState().then(() => { if (m.phase === 'PLAYING' || m.phase === 'FINISHED') recordTick(ev); });
+  void refreshState().then(() => { if (m.phase === 'PLAYING' || m.phase === 'FINISHED') { recordTick(ev); recordFrame(); } });
   notify('match', 'standings');
 }
 
@@ -288,4 +288,12 @@ function recordTick(ev) {
   const lead = [...ev.leaderboard].sort((a, b) => b.score - a.score)[0]?.teamName;
   const prevLead = Object.entries(prev).sort((a, b) => b[1].score - a[1].score)[0]?.[0];
   if (lead && prevLead && lead !== prevLead) addLog('sales', 'takes the lead', lead);
+}
+
+/** One timeline frame per observed playing tick (the server cannot rewind; the dashboard replays what it saw). */
+function recordFrame() {
+  const m = state.match, last = m.frames[m.frames.length - 1];
+  if (last && last.tick >= m.tick) return;
+  m.frames.push(snapshotFrame(m));
+  notify('view');
 }

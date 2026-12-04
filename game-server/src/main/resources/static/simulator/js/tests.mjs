@@ -4,7 +4,7 @@ import { computeLayout } from './map.mjs';
 import { series } from './charts.mjs';
 import { visibleEntries } from './log.mjs';
 import { colorOf, symbolOf, PALETTE } from './colors.mjs';
-import { state, resetMatch, addLog } from './state.mjs';
+import { state, resetMatch, addLog, current, snapshotFrame } from './state.mjs';
 import { buildExport, standingsRows, botState } from './board.mjs';
 
 const results = [];
@@ -62,6 +62,22 @@ test('auction standings rank by stores won, then by money spent', () => {
   m.rounds.set(1, { roundId: 1, winner: 'Team Beta', price: 500, bids: [] });
   const rows = standingsRows(m);
   eq(rows.map(r => [r.team, r.stores, r.spent]), [['Team Beta', 1, 500], ['Team Alpha', 0, 0]]);
+});
+
+test('timeline frames are copies; rewinding shows the recorded tick, not the live one', () => {
+  resetMatch();
+  const m = state.match;
+  m.tick = 5; m.stores.set('S1', { name: 'S1', owner: 'Team Alpha', inventory: 40 });
+  m.leaderboard = [{ teamName: 'Team Alpha', score: 100 }];
+  addLog('sales', 'tick 5 sale');
+  m.frames.push(snapshotFrame(m));
+  m.tick = 6; m.stores.get('S1').inventory = 0; m.leaderboard = [{ teamName: 'Team Alpha', score: 90 }];
+  addLog('alert', 'tick 6 stock-out');
+  eq(current().replay, false); eq(current().stores.get('S1').inventory, 0);
+  m.view = 0;
+  const cur = current();
+  eq([cur.replay, cur.tick, cur.stores.get('S1').inventory, cur.leaderboard[0].score], [true, 5, 40, 100]);
+  ok(m.log.filter(e => e.id <= cur.logId).map(e => e.text).join() === 'tick 5 sale', 'log cut at the frame');
 });
 
 function overlaps(L) {

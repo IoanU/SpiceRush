@@ -1,7 +1,7 @@
 // The map: customer zones (shaded areas, size = population) and stores (squares, color = owner).
 // Geographic when the map ships coordinates; otherwise a schematic layout where each store sits
 // next to the zones it serves. Plain SVG, rebuilt on every update (≤ 40 stores, cheap).
-import { state, subscribe, notify, placeName } from './state.mjs';
+import { state, subscribe, notify, placeName, current } from './state.mjs';
 import { colorOf, symbolOf, shortName } from './colors.mjs';
 import { el, fmt } from './dom.mjs';
 
@@ -115,7 +115,7 @@ export function mountMap() {
     const nw = Math.max(320, Math.round(w)), nh = Math.max(240, Math.round(h));
     if (Math.abs(nw - W) / W > 0.03 || Math.abs(nh - H) / H > 0.03) { W = nw; H = nh; layoutKey = ''; view = { x: 0, y: 0, w: W, h: H }; draw(); }
   }).observe(wrap);
-  subscribe('map', draw); subscribe('auction', draw); subscribe('select', draw);
+  subscribe('map', draw); subscribe('auction', draw); subscribe('select', draw); subscribe('view', draw);
 }
 
 function currentLayout() {
@@ -150,7 +150,7 @@ function draw() {
   empty.hidden = !!L;
   if (!L) { svg.replaceChildren(); return; }
 
-  const sel = state.selection, team = sel.team, auction = openAuctionStore();
+  const cur = current(), sel = state.selection, team = sel.team, auction = cur.replay ? null : openAuctionStore();
   const focusStore = hover ?? sel.store;
   const focus = focusStore ? L.stores.find(x => x.name === focusStore) : null;
   const zoneMax = Math.max(1, ...L.zones.map(z => z.population ?? 0));
@@ -168,7 +168,7 @@ function draw() {
     .map(z => s('line', { x1: focus.x, y1: focus.y, x2: z.x, y2: z.y })) : []);
 
   const storesG = s('g', { class: 'stores' }, L.stores.map(p => {
-    const st = m.stores.get(p.name) ?? {}, owner = st.owner ?? null, half = p.size / 2;
+    const st = cur.stores.get(p.name) ?? {}, owner = st.owner ?? null, half = p.size / 2;
     const dim = team && owner !== team;
     const cap = st.shelfCapacity ?? 0, inv = st.inventory;
     const frac = cap > 0 && Number.isFinite(inv) ? Math.max(0, Math.min(1, inv / cap)) : null;
@@ -193,7 +193,7 @@ function draw() {
 function applyView() { svg?.setAttribute('viewBox', `${view.x} ${view.y} ${view.w} ${view.h}`); }
 
 function tooltip(name, ev) {
-  const st = state.match.stores.get(name); if (!st) { tip.hidden = true; return; }
+  const st = current().stores.get(name); if (!st) { tip.hidden = true; return; }
   const zones = (st.zones ?? []).map(z => state.match.zones.find(x => x.name === z)).filter(Boolean);
   const cap = st.shelfCapacity, inv = st.inventory;
   const bot = state.match.bots.find(b => b.teamName === st.owner)?.label;

@@ -14,8 +14,8 @@ import java.util.concurrent.atomic.AtomicInteger;
  */
 @Component
 public class SimulationClock {
-    public static final double MIN_SPEED = 0.1, MAX_SPEED = 10;
-    static final long MIN_INTERVAL_MS = 100, PAUSED_POLL_MS = 100;
+    public static final double MIN_SPEED = 0.1, MAX_SPEED = 50;
+    static final long MIN_INTERVAL_MS = 25, PAUSED_POLL_MS = 100;   // 40x on 2 s ticks = 50 ms
 
     private volatile boolean paused;
     private volatile double speed = 1.0;
