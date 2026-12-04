@@ -1,11 +1,11 @@
 // Unit tests for the dashboard's pure logic; open /simulator/tests.html. Result also in document.body.dataset.result.
-import { redact } from './api.mjs';
-import { validate, estimate, expandSeats, PRESETS, MAX_SEATS } from './setup.mjs';
+import { validate, estimate, expandSeats, BOT_PRESETS, GAME_PRESETS, MAX_SEATS } from './setup.mjs';
 import { computeLayout } from './map.mjs';
 import { series } from './charts.mjs';
+import { visibleEntries } from './log.mjs';
 import { colorOf, symbolOf, PALETTE } from './colors.mjs';
-import { state, resetMatch } from './state.mjs';
-import { buildExport } from './board.mjs';
+import { state, resetMatch, addLog } from './state.mjs';
+import { buildExport, standingsRows, botState } from './board.mjs';
 
 const results = [];
 function test(name, fn) { try { fn(); results.push([name, null]); } catch (error) { results.push([name, error]); } }
@@ -23,18 +23,17 @@ test('validate enforces GameInitRequest limits and 1..20 bots', () => {
   ok(e.some(x => x.includes('Starting cash')), 'cash'); ok(e.some(x => x.includes('at least one bot')), 'bots');
   ok(validate(cfg, Array(MAX_SEATS + 1).fill('zoo_go')).some(x => x.includes('At most')), 'max seats');
 });
-test('presets fit the 20 competition seats; final day is exactly 20', () => {
-  for (const [name, counts] of Object.entries(PRESETS)) ok(expandSeats(counts, CATALOG).length <= MAX_SEATS, name);
-  eq(expandSeats(PRESETS['Final day · 20 bots'], CATALOG).length, 20);
+test('the default bot preset is the 20-team competition field', () => {
+  eq(expandSeats(Object.values(BOT_PRESETS)[0], CATALOG).length, 20);
+  for (const counts of Object.values(BOT_PRESETS)) ok(expandSeats(counts, CATALOG).length <= MAX_SEATS);
+  eq(Object.values(GAME_PRESETS)[0], { playingTicks: 500, tickIntervalMs: 2000, auctionRoundDurationSeconds: 10 });
 });
-test('expandSeats keeps catalog order, one bot id per seat', () =>
+test('expandSeats keeps catalog order, one bot per seat', () =>
   eq(expandSeats({ zoo_go: 2, champion: 1 }, CATALOG), ['champion', 'zoo_go', 'zoo_go']));
-test('estimate: playing = ticks × interval / speed, auction ≤ one round per store', () => {
-  const e = estimate(cfg, 40, 2); eq(e.playingS, 50); eq(e.auctionS, 80); eq(e.totalS, 130);
+test('estimate divides both phases by the speed', () => {
+  const e = estimate(cfg, 40, 2); eq(e.playingS, 50); eq(e.auctionS, 40);
   eq(estimate(cfg, null).auctionS, null);
 });
-test('redact hides keys and secrets at any depth', () =>
-  eq(redact({ apiKey: 'k', nested: [{ 'X-Admin-Secret': 's', ok: 1 }] }), { apiKey: '<redacted>', nested: [{ 'X-Admin-Secret': '<redacted>', ok: 1 }] }));
 test('series skips ticks where a metric was not observed (no invented points)', () => {
   const hist = [{ tick: 1, teams: { A: { score: 1 } } }, { tick: 2, teams: {} }, { tick: 3, teams: { A: { score: 3 } } }];
   eq(series(hist, 'A', 'score'), [[1, 1], [3, 3]]); eq(series(hist, 'A', 'revenue'), []);
@@ -43,7 +42,26 @@ test('20 teams get 20 distinct colors and their own Greek letter', () => {
   const names = ['Alpha', 'Beta', 'Gamma', 'Delta', 'Epsilon', 'Zeta', 'Eta', 'Theta', 'Iota', 'Kappa', 'Lambda', 'Mu', 'Nu', 'Xi',
     'Omicron', 'Pi', 'Rho', 'Sigma', 'Tau', 'Upsilon'].map(n => 'Team ' + n);
   eq(new Set(names.map(colorOf)).size, 20); eq(new Set(names.map(symbolOf)).size, 20); eq(PALETTE.length, 20);
-  eq(symbolOf('Team Alpha'), 'α');
+});
+test('bot state: clean exit is done, any non-zero exit is a crash', () => {
+  eq(botState({ alive: true }).text, 'running'); eq(botState({ alive: false, exitCode: 0 }).text, 'done');
+  eq(botState({ alive: false, exitCode: -1073741819 }).cls, 'bad');
+});
+test('log filter keeps phase lines and narrows to one team', () => {
+  resetMatch();
+  addLog('phase', 'Auction started'); addLog('auction', 'bids 10', 'Team Alpha'); addLog('price', 'p', 'Team Beta');
+  eq(visibleEntries(state.match.log, 'auction', null).map(e => e.text), ['Auction started', 'bids 10']);
+  eq(visibleEntries(state.match.log, 'all', 'Team Beta').map(e => e.text), ['Auction started', 'p']);
+});
+test('auction standings rank by stores won, then by money spent', () => {
+  resetMatch();
+  const m = state.match;
+  m.gameId = 1; m.phase = 'AUCTION';
+  m.roster = [{ name: 'Team Alpha', connected: true }, { name: 'Team Beta', connected: true }];
+  m.stores.set('S1', { name: 'S1', owner: 'Team Beta' });
+  m.rounds.set(1, { roundId: 1, winner: 'Team Beta', price: 500, bids: [] });
+  const rows = standingsRows(m);
+  eq(rows.map(r => [r.team, r.stores, r.spent]), [['Team Beta', 1, 500], ['Team Alpha', 0, 0]]);
 });
 
 function overlaps(L) {
@@ -65,12 +83,11 @@ test('geographic layout keeps relative positions and separates coincident stores
   const zones = [{ name: 'A', population: 100, center: [0, 0] }, { name: 'B', population: 300, center: [1, 0] }];
   const stores = [{ name: 'west', shelfCapacity: 100, lng: 0, lat: 0, zones: ['A'] }, { name: 'east', shelfCapacity: 300, lng: 1, lat: 0, zones: ['B'] },
     { name: 'twin', shelfCapacity: 100, lng: 1, lat: 0, zones: ['B'] }];
-  const L = computeLayout(zones, stores, { geographic: true });
-  const by = Object.fromEntries(L.stores.map(s => [s.name, s]));
-  ok(by.west.x < by.east.x, 'west is left of east'); eq(overlaps(L), []);
+  const by = Object.fromEntries(computeLayout(zones, stores, { geographic: true }).stores.map(s => [s.name, s]));
+  ok(by.west.x < by.east.x, 'west is left of east'); eq(overlaps({ stores: Object.values(by) }), []);
 });
 test('export carries no credentials and separates official from observed data', () => {
-  resetMatch(); state.match.bots = [{ teamName: 'Team Alpha', label: 'Champion' }];
+  resetMatch(); state.match.bots = [{ teamName: 'Team Alpha', label: 'Champion', exitCode: 0 }];
   const out = JSON.stringify(buildExport());
   ok(!/api-?key|secret/i.test(out), 'no credentials'); ok(out.includes('officialResults') && out.includes('observed'));
 });

@@ -69,13 +69,14 @@ public class SimulatorControlController {
         return ok(clock.describe());
     }
 
-    public record ClockRequest(Boolean paused, Double speed, Integer step) {}
+    public record ClockRequest(Boolean paused, Double speed, Integer step, Boolean pauseAtPlay) {}
 
     @PostMapping("/clock")
     public ResponseEntity<Map<String, Object>> setClock(@RequestBody ClockRequest body, HttpServletRequest request) {
         guard(request);
         if (body.paused() != null) clock.setPaused(body.paused());
         if (body.speed() != null) clock.setSpeed(body.speed());
+        if (body.pauseAtPlay() != null) clock.setPauseAtPlay(body.pauseAtPlay());
         if (body.step() != null) {
             try { clock.step(body.step()); }
             catch (IllegalStateException e) { throw new IllegalArgumentException(e.getMessage()); }

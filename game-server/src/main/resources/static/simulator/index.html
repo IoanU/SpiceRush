@@ -4,14 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>SpiceRush Simulator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="simulator.css">
 </head>
 <body>
-<!-- Local Simulation Dashboard. The admin secret stays in memory only (never in URLs, storage or logs). -->
 <section id="login" class="login" hidden>
   <form id="login-form" class="login-box" autocomplete="off" onsubmit="return false">
     <h1>SpiceRush Simulator</h1>
-    <p class="muted">Enter the local server's admin secret.</p>
+    <p class="muted">Admin secret of the local server</p>
     <input id="login-secret" type="password" placeholder="Admin secret" autofocus>
     <button class="primary big" type="submit">Open</button>
     <p id="login-error" class="bad"></p>
@@ -20,10 +22,10 @@
 
 <div id="app" hidden>
   <header class="top">
-    <div class="brand">SpiceRush <span>Simulator</span></div>
+    <div class="brand">SpiceRush</div>
     <div class="game">
       <div id="game-name" class="game-name">No simulation</div>
-      <span id="phase" class="pill">—</span>
+      <span id="phase" class="pill" hidden></span>
     </div>
     <div class="progress">
       <div id="tick" class="tick"></div>
@@ -33,7 +35,7 @@
       <div id="clock" class="clock"></div>
       <div id="clock-note" class="clock-note"></div>
     </div>
-    <button id="btn-new" class="primary">+ New simulation</button>
+    <button id="btn-new" class="primary">New simulation</button>
   </header>
   <div id="banner" class="banner" hidden></div>
 
@@ -43,33 +45,42 @@
         <h2>Map <small id="map-source" class="muted"></small></h2>
         <div class="tools">
           <label class="check"><input id="map-names" type="checkbox"> Store names</label>
-          <button id="map-fit" class="ghost" title="Reset zoom">Fit</button>
+          <button id="map-fit" class="ghost">Fit</button>
         </div>
       </div>
       <div id="map-wrap" class="map-wrap"></div>
-      <div id="map-empty" class="map-empty">No game on the server yet. Start one with <b>+ New simulation</b>.</div>
+      <div id="map-empty" class="map-empty">Start a game with <b>New simulation</b>.</div>
       <div class="legend">
-        <span><svg width="22" height="22"><rect x="2" y="2" width="18" height="18" rx="4" fill="#4f9dff"/><text x="11" y="15" text-anchor="middle" font-size="12" font-weight="700" fill="#0b0f14">α</text></svg> Store (color = owner)</span>
-        <span><svg width="22" height="22"><rect x="2" y="2" width="18" height="18" rx="4" fill="#1a2230" stroke="#8792a3" stroke-dasharray="3 2"/></svg> No owner yet</span>
-        <span><svg width="26" height="12"><rect x="1" y="3" width="24" height="6" rx="2" fill="#2a3341"/><rect x="1" y="3" width="15" height="6" rx="2" fill="#3fd18b"/></svg> Stock</span>
-        <span><svg width="22" height="22"><circle cx="11" cy="11" r="9" fill="#e2b25a" fill-opacity=".18" stroke="#e2b25a" stroke-opacity=".5" stroke-dasharray="4 3"/></svg> Customer zone (size = customers)</span>
-        <span><svg width="22" height="22"><circle cx="11" cy="11" r="8" fill="none" stroke="#ffd23f" stroke-width="2.5"/></svg> On auction</span>
-        <span class="muted">Bigger square = bigger shelf · hover a store · scroll to zoom</span>
+        <span><i class="lg-store"></i> Store, color = owner</span>
+        <span><i class="lg-free"></i> No owner yet</span>
+        <span><i class="lg-stock"></i> Stock on shelf</span>
+        <span><i class="lg-zone"></i> Customer zone, size = customers</span>
+        <span><i class="lg-ring"></i> On auction</span>
       </div>
     </section>
 
+    <section class="card bottom-card">
+      <div class="card-head">
+        <div id="bottom-tabs" class="tabs">
+          <button data-tab="standings" class="on">Standings</button>
+          <button data-tab="chart">Over time</button>
+        </div>
+        <div id="chart-metrics" class="seg" hidden></div>
+      </div>
+      <div id="standings" class="bottom-body"></div>
+      <div id="chart-box" class="bottom-body chart-box" hidden><canvas id="chart"></canvas></div>
+    </section>
+
     <aside class="side">
-      <section id="side-card" class="card side-card"></section>
-      <section class="card board-card">
-        <div class="card-head"><h2 id="standings-title">Standings</h2></div>
-        <div id="standings" class="board-wrap"></div>
+      <section id="phase-card" class="card phase-card"></section>
+      <section class="card log-card">
+        <div class="card-head">
+          <h2>Log</h2>
+          <select id="log-filter" aria-label="Log filter"></select>
+        </div>
+        <div id="log" class="log"></div>
       </section>
     </aside>
-
-    <section class="card chart-card">
-      <div class="card-head"><h2>Over time</h2><div id="chart-tabs" class="seg"></div></div>
-      <div class="chart-box"><canvas id="chart"></canvas></div>
-    </section>
   </main>
 </div>
 

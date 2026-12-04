@@ -7,10 +7,10 @@ import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
- * Playing-phase tick pacing. Inert by default (running, 1x): the engine then ticks exactly every
+ * Game pacing for the local Simulation Dashboard. Inert by default (running, 1x): the engine then ticks exactly every
  * {@code tickIntervalMs}, as in production. Only the local Simulation Dashboard changes it
  * (pause, single steps, speed), through the local-profile {@code SimulatorController}.
- * The auction phase is wall-clock driven and is not affected.
+ * Pause also freezes the auction (open rounds keep their remaining time); speed scales new auction rounds.
  */
 @Component
 public class SimulationClock {
@@ -19,10 +19,12 @@ public class SimulationClock {
 
     private volatile boolean paused;
     private volatile double speed = 1.0;
+    private volatile boolean pauseAtPlay;   // pause right before the first playing tick (the auction still runs)
     private final AtomicInteger pendingSteps = new AtomicInteger();
 
     /** Called by the tick task: true if this scheduled tick may advance the game. */
     public boolean admitTick() {
+        if (pauseAtPlay) { pauseAtPlay = false; paused = true; return false; }   // "step by step": stop before tick 1
         if (!paused) return true;
         return pendingSteps.getAndUpdate(n -> n > 0 ? n - 1 : 0) > 0;
     }
@@ -34,6 +36,9 @@ public class SimulationClock {
     }
 
     public void setPaused(boolean value) { paused = value; if (!value) pendingSteps.set(0); }
+
+    /** Auction round length at the current speed (slower speed = longer rounds; applies to rounds opened from now on). */
+    public long roundMs(int configuredSeconds) { return Math.max(1000, Math.round(configuredSeconds * 1000 / speed)); }
     public void setSpeed(double value) {
         if (!Double.isFinite(value)) throw new IllegalArgumentException("speed must be a number");
         speed = Math.max(MIN_SPEED, Math.min(MAX_SPEED, value));
@@ -43,7 +48,8 @@ public class SimulationClock {
         if (!paused) throw new IllegalStateException("pause the simulation before stepping");
         pendingSteps.addAndGet(Math.max(1, Math.min(100, ticks)));
     }
-    public void reset() { paused = false; speed = 1.0; pendingSteps.set(0); }
+    public void reset() { paused = false; speed = 1.0; pendingSteps.set(0); pauseAtPlay = false; }
+    public void setPauseAtPlay(boolean value) { pauseAtPlay = value; }
 
     public boolean isPaused() { return paused; }
     public double getSpeed() { return speed; }
@@ -53,6 +59,7 @@ public class SimulationClock {
         out.put("paused", paused);
         out.put("speed", speed);
         out.put("pendingSteps", pendingSteps.get());
+        out.put("pauseAtPlay", pauseAtPlay);
         return out;
     }
 }

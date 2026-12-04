@@ -333,39 +333,37 @@ mvn spring-boot:run "-Dspring-boot.run.profiles=local"
 Open **http://localhost:8080/simulator/index.html** and enter the admin secret (`changeme-local` in the local
 profile unless `ADMIN_SECRET` is set; kept in memory only, never in URLs, storage or exports).
 
-**+ New simulation**
-1. **Bots**: how many of each bot (presets *Quick test · 4*, *Champion vs zoo · 7*, *Final day · 20*). Available:
-   Champion (`workflow/champion.json`, C++ live bot), C++ baseline, Python baseline, the six C++ zoo rivals and the
-   Go reference bot. Each must be built (`cmake --build engine/build`, `scripts/build-playbot.sh`, `bots/.venv`);
-   missing ones are shown as *not built*.
-2. **Map & game**: Default or the competition-shape maps `final20-s1..s4` (40 stores; imported from
-   `workflow/maps` on first use), game length, tick length, auction round length, starting cash.
-3. **How to watch**: *Live* or *Step by step* (the game waits at the first tick), and a speed.
+**New simulation** opens with competition-day settings: 20 bots, a 40-store map (`final20-s1..s4`, imported from
+`workflow/maps`), at most 2 stores per team, sequential auction, and the organizers' estimates of 500 ticks of 2 s
+and 10 s auction rounds (*Short* = 60 ticks of 1 s, 4 s rounds). Bots: Champion (`workflow/champion.json`, C++),
+C++ baseline, Python baseline, the six C++ zoo rivals and the Go reference bot; unbuilt ones show *not built*, and a
+C++ binary older than its sources shows *⚠ old build* (`cmake --build engine/build`). *Step by step* lets the
+auction run and stops the game before tick 1.
 
-The dashboard then seats Team Alpha … Team Upsilon (creating missing teams), creates and publishes the game,
-gives each team a fresh key, starts its bot as a child process of the server (logs: `runs/simulator/<time>/<team>.log`),
-and starts the auction once every bot has connected (or after 60 s with whoever joined).
+The dashboard seats Team Alpha … Team Upsilon, creates and publishes the game, gives each team a fresh key, starts
+its bot as a child process of the server (output: `runs/simulator/<time>/<team>.log`) and starts the auction once
+every bot has connected.
 
 **Screen**
-- **Top bar**: game, phase, tick progress, **Pause / Resume**, **Step +1 / +10** (while paused) and speed
-  0.25×–4×. Pacing applies to the playing phase (the auction runs on wall-clock rounds); it can be preset before.
-- **Map**: shaded circles are customer zones (name and population; bigger = more customers); squares are stores,
-  colored by owner with the team's Greek letter (dashed grey = no owner), sized by shelf capacity, with a stock bar
-  (green → red). Gold ring = on auction now. Hover a store for owner, stock, rating, price and the zones it serves
-  (the zones light up). Maps without coordinates (the generated `final20` maps) use a labelled schematic layout:
-  zones on a grid, each store inside the zone it serves or between the zones it shares.
-- **Right column**: the current phase (waiting for bots → live auction → game overview → winner + JSON export),
-  or details of the clicked store / team (bot status, stores, contracts, bot log). Standings below.
-- **Over time**: net worth, cash or revenue per team, from the ticks this browser observed (never filled in).
+- **Top bar**: phase, tick progress, **Pause / Resume**, **Step / +10** (playing, while paused), speed 0.25×–4×.
+  Pause freezes the auction round timer too (bots may still bid); speed also scales the length of new auction rounds.
+- **Map**: shaded circles are customer zones (size = customers); squares are stores colored by owner with the team's
+  Greek letter, sized by shelf, with a stock bar; gold ring = on auction. Maps without coordinates (`final20`) use a
+  schematic grid where each store sits in the zones it serves (1 or 2 zones per store, like the organizers' map).
+- **Standings / Over time**: the full table (net worth, change in the last tick, cash, revenue, stores, stock; during
+  the auction: stores won and money spent), or net worth / cash / revenue per team with a hover tooltip.
+- **Right column**: the auction with every bid (team, amount, time) and the last round's result; the game overview;
+  details of a clicked store or team (bot status and output); and the **log**: per tick, bids and sales, contract
+  orders and cancellations, price changes, stock-outs, bot crashes — filterable, and narrowed to a selected team.
 
-Server side, all `local` profile only and behind the admin secret: `GET /admin/simulator/snapshot` (every store's
-stock/prices, zones, contracts, suppliers, clock, bots), `GET|POST /admin/simulator/clock`
-(`{paused, speed, step}`), `POST /admin/simulator/seats`, `GET /admin/simulator/bots/catalog`,
-`POST /admin/simulator/bots/launch` (fixed bot catalog only; no command text from the browser),
-`POST /admin/simulator/bots/stop`, `GET /admin/simulator/bots/{teamId}/log`, `POST /admin/simulator/maps/import`.
-The tick loop consults `SimulationClock`, which is inert (running, 1×) unless the dashboard changes it.
-Tests: `mvn test -Dtest='SimulatorDashboardTest,SimulationClockTest'` and
-`http://localhost:8080/simulator/tests.html` (dashboard logic and map layout, in the browser).
+Server side, `local` profile only and behind the admin secret: `GET /admin/simulator/snapshot` (stock, prices,
+zones, contracts, suppliers, every auction round with its bids, clock, bots), `GET|POST /admin/simulator/clock`
+(`{paused, speed, step, pauseAtPlay}`), `POST /admin/simulator/seats`, `GET /admin/simulator/bots/catalog`,
+`POST /admin/simulator/bots/launch` (fixed bot catalog only), `POST /admin/simulator/bots/stop`,
+`GET /admin/simulator/bots/{teamId}/log`, `POST /admin/simulator/maps/import`. `SimulationClock` is inert
+(running, 1×) unless the dashboard changes it. Tests:
+`mvn test -Dtest='SimulatorDashboardTest,SimulationClockTest,BotLauncherTest'` and
+`http://localhost:8080/simulator/tests.html`.
 
 ---
 

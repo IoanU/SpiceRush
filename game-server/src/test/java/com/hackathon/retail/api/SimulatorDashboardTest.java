@@ -51,7 +51,7 @@ class SimulatorDashboardTest {
         assertEquals(200, response.statusCode());
         String body = response.body();
         for (String key : new String[] {"\"phase\"", "\"stores\"", "\"zones\"", "\"contracts\"", "\"suppliers\"",
-                "\"shelfCapacity\"", "\"inventory\"", "\"population\""})
+                "\"shelfCapacity\"", "\"inventory\"", "\"population\"", "\"auctionRounds\"", "\"clock\""})
             assertTrue(body.contains(key), key);
         assertTrue(response.headers().firstValue("Cache-Control").orElse("").contains("no-store"));
     }
@@ -102,7 +102,7 @@ class SimulatorDashboardTest {
         String body = get("/admin/simulator/bots/catalog", SECRET).body();
         for (String id : new String[] {"champion", "cpp_baseline", "py_baseline", "zoo_aggressive", "zoo_random", "go_reference"})
             assertTrue(body.contains("\"id\":\"" + id + "\""), id);
-        assertTrue(!body.contains("--api-key") && !body.contains(".exe"), "no command lines are exposed");
+        assertTrue(!body.contains("--api-key") && !body.contains("--policy") && !body.contains("--server"), "no command lines are exposed");
     }
 
     @Test

@@ -38,6 +38,28 @@ class SimulationClockTest {
     }
 
     @Test
+    void pauseAtPlayStopsBeforeTheFirstTickOnly() {
+        SimulationClock clock = new SimulationClock();
+        clock.setPauseAtPlay(true);
+        assertFalse(clock.isPaused(), "the auction keeps running until play starts");
+        assertFalse(clock.admitTick());
+        assertTrue(clock.isPaused());
+        clock.step(1);
+        assertTrue(clock.admitTick());
+        assertFalse(clock.admitTick());
+    }
+
+    @Test
+    void auctionRoundsScaleWithSpeed() {
+        SimulationClock clock = new SimulationClock();
+        assertEquals(10_000, clock.roundMs(10));
+        clock.setSpeed(0.5);
+        assertEquals(20_000, clock.roundMs(10));
+        clock.setSpeed(4);
+        assertEquals(1_000, clock.roundMs(2), "never below one second");
+    }
+
+    @Test
     void speedScalesTheIntervalWithinBounds() {
         SimulationClock clock = new SimulationClock();
         clock.setSpeed(0.5);

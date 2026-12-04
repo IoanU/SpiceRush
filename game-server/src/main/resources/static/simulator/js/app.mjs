@@ -4,18 +4,33 @@ import { attach } from './controller.mjs';
 import { openSetup } from './setup.mjs';
 import { mountMap } from './map.mjs';
 import { mountBoard } from './board.mjs';
-import { mountCharts } from './charts.mjs';
+import { mountCharts, draw as drawChart } from './charts.mjs';
+import { mountLog } from './log.mjs';
 import { notify, state } from './state.mjs';
 
 const $ = id => document.getElementById(id);
 
+function mountTabs() {
+  const tabs = $('bottom-tabs');
+  tabs.addEventListener('click', e => {
+    const tab = e.target.dataset.tab; if (!tab) return;
+    tabs.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+    $('standings').hidden = tab !== 'standings';
+    $('chart-box').hidden = tab !== 'chart';
+    $('chart-metrics').hidden = tab !== 'chart';
+    if (tab === 'chart') drawChart();
+  });
+}
+
 async function start() {
   $('login').hidden = true; $('app').hidden = false;
-  mountMap(); mountBoard(); mountCharts();
+  mountMap(); mountBoard(); mountCharts(); mountLog(); mountTabs();
   $('btn-new').addEventListener('click', () => openSetup());
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && (state.selection.team || state.selection.store)) { state.selection = {}; notify('select'); } });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && (state.selection.team || state.selection.store)) { state.selection = {}; notify('select'); }
+  });
   await attach();
-  notify('match', 'roster', 'leaderboard', 'map', 'charts', 'auction', 'results', 'select');
+  notify('match', 'standings', 'map', 'charts', 'auction', 'log', 'select');
 }
 
 $('login').hidden = false;

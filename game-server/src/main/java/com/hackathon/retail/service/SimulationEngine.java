@@ -93,6 +93,7 @@ public class SimulationEngine {
 
 	@Autowired private TaskScheduler taskScheduler;
 	@Autowired private SimulationClock simulationClock;
+	private volatile long lastPausedAuctionPollMs = -1;
 	@Autowired @org.springframework.context.annotation.Lazy private SimulationEngine self;
 	private volatile ScheduledFuture<?> tickFuture;
 	private volatile ScheduledFuture<?> auctionFuture;
@@ -161,6 +162,14 @@ public class SimulationEngine {
 	public void auctionTick() {
 		if (gameStateService.getPhase() != GamePhase.AUCTION)
 			return;
+		if (simulationClock != null && simulationClock.isPaused()) {
+			// Paused by the local Simulation Dashboard: open rounds keep their remaining time and nothing closes.
+			long now = clock.millis();
+			if (lastPausedAuctionPollMs >= 0) auctionService.extendOpenRounds(now - lastPausedAuctionPollMs);
+			lastPausedAuctionPollMs = now;
+			return;
+		}
+		lastPausedAuctionPollMs = -1;
 
 		try (var ignored = DiagnosticContext.open()) {
 			MDC.put("team", "game-loop");

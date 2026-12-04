@@ -115,7 +115,7 @@ export function mountMap() {
     const nw = Math.max(320, Math.round(w)), nh = Math.max(240, Math.round(h));
     if (Math.abs(nw - W) / W > 0.03 || Math.abs(nh - H) / H > 0.03) { W = nw; H = nh; layoutKey = ''; view = { x: 0, y: 0, w: W, h: H }; draw(); }
   }).observe(wrap);
-  subscribe('map', draw); subscribe('auction', draw); subscribe('select', draw); subscribe('roster', draw);
+  subscribe('map', draw); subscribe('auction', draw); subscribe('select', draw);
 }
 
 function currentLayout() {
@@ -137,7 +137,7 @@ function currentLayout() {
 }
 
 function openAuctionStore() {
-  for (const r of state.match.auctions.values()) if (r.status === 'OPEN') return r.storeName;
+  for (const r of state.match.rounds.values()) if (r.status === 'OPEN') return r.storeName;
   return null;
 }
 
@@ -145,7 +145,7 @@ function draw() {
   if (!svg) return;
   const m = state.match, L = currentLayout();
   const src = document.getElementById('map-source');
-  src.textContent = !L ? '' : m.mapData?.stores?.length ? 'geographic' : 'schematic · no coordinates, stores sit in the zones they serve';
+  src.textContent = !L ? '' : m.mapData?.stores?.length ? '' : 'schematic: this map has no coordinates, each store sits in the zones it serves';
   const empty = document.getElementById('map-empty');
   empty.hidden = !!L;
   if (!L) { svg.replaceChildren(); return; }
@@ -160,7 +160,7 @@ function draw() {
     return s('g', { class: 'zone' + (served ? ' served' : ''), 'data-zone': z.name }, [
       s('circle', { cx: z.x, cy: z.y, r: z.r, 'fill-opacity': (0.07 + 0.16 * (z.population ?? 0) / zoneMax).toFixed(3) }),
       s('text', { x: z.x, y: z.y - z.r - 8, class: 'zone-name' }, [placeName(z.name),
-        s('tspan', { class: 'zone-pop', dx: 8 }, `👥 ${fmt.n(z.population)}`)]),
+        s('tspan', { class: 'zone-pop', dx: 6 }, `${fmt.n(z.population)} customers`)]),
     ]);
   }));
 
@@ -182,7 +182,7 @@ function draw() {
         s('rect', { x: -half, y: half + 3, width: p.size, height: 5, rx: 2, class: 'stock-bg' }),
         s('rect', { x: -half, y: half + 3, width: Math.max(0.5, p.size * frac), height: 5, rx: 2,
           class: frac < 0.15 ? 'stock-low' : frac < 0.5 ? 'stock-mid' : 'stock-ok' })]) : null,
-      showNames || isFocus || onAuction ? s('text', { class: 'store-name', y: half + 24 }, onAuction ? `ON AUCTION · ${placeName(p.name)}` : placeName(p.name)) : null,
+      showNames || isFocus || onAuction ? s('text', { class: 'store-name', y: half + 24 }, placeName(p.name)) : null,
     ]);
   }));
   const vp = s('g', { id: 'viewport' }, [zonesG, links, storesG]);
@@ -231,7 +231,7 @@ function interactions() {
   window.addEventListener('pointerup', ev => {
     if (drag && !drag.moved && svg.contains(ev.target)) {
       const name = ev.target.closest?.('[data-store]')?.dataset.store ?? null;
-      state.selection = { team: null, store: name === state.selection.store ? null : name };
+      state.selection = name && name !== state.selection.store ? { store: name } : {};
       notify('select');
     }
     drag = null;

@@ -5,10 +5,17 @@ import com.hackathon.retail.domain.ShelfInventory;
 import com.hackathon.retail.domain.Store;
 import com.hackathon.retail.domain.StorePricing;
 import com.hackathon.retail.domain.SupplierContract;
+import com.hackathon.retail.domain.AuctionBid;
+import com.hackathon.retail.domain.AuctionRound;
+import com.hackathon.retail.domain.AuctionRoundStatus;
+import com.hackathon.retail.repository.AuctionBidRepository;
+import com.hackathon.retail.repository.AuctionRoundRepository;
 import com.hackathon.retail.repository.ShelfInventoryRepository;
 import com.hackathon.retail.repository.StorePricingRepository;
 import com.hackathon.retail.service.GameScopeService;
+import com.hackathon.retail.service.BotLauncher;
 import com.hackathon.retail.service.GameStateService;
+import com.hackathon.retail.service.SimulationClock;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Profile;
@@ -27,7 +34,7 @@ import java.util.Map;
 /**
  * Read-only observability for the local Simulation Dashboard (/simulator/). One call returns what the
  * public SSE stream does not carry for every team: shelf inventory and prices of all stores, all
- * active/queued/recent contracts and supplier capacity use. It exists only in the {@code local} profile,
+ * active/queued/recent contracts, supplier capacity use and every bid of every auction round. It exists only in the {@code local} profile,
  * sits under /admin/ (AdminSecretFilter) and re-checks the admin secret, so production never exposes it.
  */
 @RestController
@@ -38,13 +45,17 @@ public class SimulatorController {
     private final ShelfInventoryRepository inventoryRepo;
     private final StorePricingRepository pricingRepo;
     private final String adminSecret;
-    private final com.hackathon.retail.service.SimulationClock clock;
-    private final com.hackathon.retail.service.BotLauncher bots;
+    private final SimulationClock clock;
+    private final BotLauncher bots;
+    private final AuctionRoundRepository roundRepo;
+    private final AuctionBidRepository bidRepo;
 
     public SimulatorController(GameScopeService scope, GameStateService gameState,
                                ShelfInventoryRepository inventoryRepo, StorePricingRepository pricingRepo,
                                @Value("${admin.secret}") String adminSecret,
-                               com.hackathon.retail.service.SimulationClock clock, com.hackathon.retail.service.BotLauncher bots) {
+                               SimulationClock clock, BotLauncher bots, AuctionRoundRepository roundRepo, AuctionBidRepository bidRepo) {
+        this.roundRepo = roundRepo;
+        this.bidRepo = bidRepo;
         this.clock = clock;
         this.bots = bots;
         this.scope = scope;
@@ -126,6 +137,32 @@ public class SimulatorController {
         result.put("suppliers", suppliers);
         result.put("clock", clock.describe());
         result.put("bots", bots.list());
+        result.put("auctionRounds", auctionRounds(ids));
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(result);
+    }
+
+    /** Open and closed rounds of the running game with every bid (team, amount, time), highest first. */
+    private List<Map<String, Object>> auctionRounds(List<Long> storeIds) {
+        if (storeIds.isEmpty()) return List.of();
+        Long gameId = scope.current().gameId();
+        List<AuctionRound> rounds = new ArrayList<>(roundRepo.findScopedRounds(AuctionRoundStatus.CLOSED, gameId, storeIds));
+        rounds.addAll(roundRepo.findScopedRounds(AuctionRoundStatus.OPEN, gameId, storeIds));
+        List<Map<String, Object>> out = new ArrayList<>();
+        for (AuctionRound r : rounds) {
+            Map<String, Object> m = new LinkedHashMap<>();
+            m.put("roundId", r.getId());
+            m.put("storeName", r.getStore().getName());
+            m.put("status", r.getStatus().name());
+            m.put("endsAt", r.getEndTime() == null ? null : r.getEndTime().toEpochMilli());
+            m.put("winner", r.getWinnerTeam() == null ? null : r.getWinnerTeam().getName());
+            m.put("price", r.getWinningBid());
+            m.put("outcome", r.getWinOutcome());
+            List<Map<String, Object>> bids = new ArrayList<>();
+            for (AuctionBid b : bidRepo.findByRoundIdOrderByAmountDescTimestampAsc(r.getId()))
+                bids.add(Map.of("team", b.getTeam().getName(), "amount", b.getAmount(), "at", b.getTimestamp().toEpochMilli()));
+            m.put("bids", bids);
+            out.add(m);
+        }
+        return out;
     }
 }
