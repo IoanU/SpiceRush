@@ -60,3 +60,6 @@ Format: `HH:MM — done / next / SIGNAL ... / CLAIM B<n> / DONE B<n> <commit>`
 20:05 — START I4 AWS scripts ready; waiting for deploy/aws/server.env
 20:05 — DONE X11 277c826
 20:05 — DONE X12 ae10192
+20:08 — DONE X6 277c826 (candidates reach the referee as cpp@ specs from champion.runtime; batch runner takes any registered policy + params, labelled seats; combos A/C/A+ went through it)
+20:08 — START X5 fork running: replay a real-server match in the engine from flight records, per-tick diff
+20:08 — PROGRESS X9 60 ALGO_DECISIONS §5: X3 throughput + generator/MC rows; parity row waits for X5
