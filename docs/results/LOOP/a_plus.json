@@ -1,0 +1,38 @@
+{
+  "policy": "auction_a1",
+  "params": {
+    "a1_haircut": 0.1931735499366078,
+    "a1_wc_cycles": 0.47666851302986446,
+    "s2_min_margin": -0.046585569155815076,
+    "stock_buffer_frac": 0.29971277193888446,
+    "must_win_cap_frac": 0.5907087906861901,
+    "must_win_rounds_left": 6,
+    "reserve_cash": 36474,
+    "cash_shrink_qty": true,
+    "s2_frontload": true,
+    "must_win_spread": true,
+    "price_discount_long": 4,
+    "max_supplier_premium": 6
+  },
+  "note": "A+ = combo A (M7) + price_discount_long=4 (long_game_ticks default 300) + max_supplier_premium=6. Validated OFF=90000, 300 games, final-like field (bots/learn/loop_final.py).",
+  "validation_off90000": {
+    "500": {
+      "median": 1.2084,
+      "p10": 0.7735,
+      "A_median": 1.0466,
+      "A_p10": 0.6914
+    },
+    "150": {
+      "median": 1.1514,
+      "p10": 0.8333,
+      "A_median": 1.1465,
+      "A_p10": 0.8252
+    },
+    "50": {
+      "median": 1.3337,
+      "p10": 1.096,
+      "A_median": 1.3254,
+      "A_p10": 1.0748
+    }
+  }
+}
