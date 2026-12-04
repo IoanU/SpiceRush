@@ -116,7 +116,10 @@ they do not drive you.
 
 ## Status file protocol (`team/status/MATEI.md`)
 Append-only, newest at the bottom, one line per event:
-`HH:MM — done: … / next: …` and on their own lines the tokens `SIGNAL …`, `CLAIM B<n>`, `DONE B<n> <commit>`.
+`HH:MM — done: … / next: …` and on their own lines the tokens (task ids from `team/tasks.json`):
+`START <id>`, `PROGRESS <id> <pct> <what was achieved>`, `NOTE <id> <technical detail: numbers, design, results>`,
+`DONE <id> <commit>`, `BLOCKED <id> <why>`, `CLAIM B<n>`, `SIGNAL <name> …`. Prefix commits with `<id>: …`.
+The live dashboard (`python team/dashboard.py`, http://127.0.0.1:8090) reads exactly these lines — keep them short.
 Read the other person's file after **every** pull. Write only your own file.
 
 ## Wrap-up (when the human says the session ends)
