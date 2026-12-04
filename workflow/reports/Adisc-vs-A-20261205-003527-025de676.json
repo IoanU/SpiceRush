@@ -1,0 +1,417 @@
+{
+  "candidate": "cpp@c0630c8a4d30c676143721d5a93f26acb5ab5a43:auction_a1:{\"a1_haircut\":0.1931735499366078,\"a1_wc_cycles\":0.47666851302986446,\"cash_shrink_qty\":true,\"hold_price_until_stock\":true,\"long_game_ticks\":250,\"must_win_cap_frac\":0.5907087906861901,\"must_win_rounds_left\":6,\"must_win_spread\":true,\"price_discount_long\":5,\"reserve_cash\":36474,\"s2_frontload\":true,\"s2_min_margin\":-0.046585569155815076,\"stock_buffer_frac\":0.29971277193888446}",
+  "champion": "cpp@c0630c8a4d30c676143721d5a93f26acb5ab5a43:auction_a1:{\"a1_haircut\":0.1931735499366078,\"a1_wc_cycles\":0.47666851302986446,\"cash_shrink_qty\":true,\"hold_price_until_stock\":true,\"must_win_cap_frac\":0.5907087906861901,\"must_win_rounds_left\":6,\"must_win_spread\":true,\"reserve_cash\":36474,\"s2_frontload\":true,\"s2_min_margin\":-0.046585569155815076,\"stock_buffer_frac\":0.29971277193888446}",
+  "zoo": [],
+  "games_per_scenario": 4,
+  "gain": 0.1555194179850936,
+  "decision": "REJECT",
+  "reasons": [
+    "scenario default-50: median ratio 0.940"
+  ],
+  "scenarios": {
+    "final-500": {
+      "cand": [
+        4379397,
+        3075948,
+        1797180,
+        1780700,
+        3269733,
+        3119281,
+        3951819,
+        2439564
+      ],
+      "champ": [
+        3360952,
+        1866610,
+        1939244,
+        1736235,
+        3327932,
+        2090893,
+        5166833,
+        2429388
+      ],
+      "cand_zero": 0,
+      "champ_zero": 0,
+      "cand_err": 0,
+      "champ_err": 0,
+      "runs": [
+        "C:\\Users\\alexandru.mirea\\PycharmProjects\\SpiceRush\\runs\\20261205-000144-Adisc-vs-A-final-500-g0",
+        "C:\\Users\\alexandru.mirea\\PycharmProjects\\SpiceRush\\runs\\20261205-000828-Adisc-vs-A-final-500-g1",
+        "C:\\Users\\alexandru.mirea\\PycharmProjects\\SpiceRush\\runs\\20261205-001427-Adisc-vs-A-final-500-g2",
+        "C:\\Users\\alexandru.mirea\\PycharmProjects\\SpiceRush\\runs\\20261205-002028-Adisc-vs-A-final-500-g3"
+      ],
+      "panel_stats": {
+        "cand": {
+          "scores": [
+            4379397,
+            3075948,
+            1797180,
+            1780700,
+            3269733,
+            3119281,
+            3951819,
+            2439564
+          ],
+          "zero": 0,
+          "errors": 0
+        },
+        "opponent:py@043b96d4085f1e50b3b6c2630549302f95564e74:baseline:{\"hold_price_until_stock\":true,\"reserve_cash\":35000,\"value_haircut\":0.28}": {
+          "scores": [
+            4092497,
+            1328467,
+            1236529,
+            1139633
+          ],
+          "zero": 0,
+          "errors": 0
+        },
+        "champ": {
+          "scores": [
+            3360952,
+            1866610,
+            1939244,
+            1736235,
+            3327932,
+            2090893,
+            5166833,
+            2429388
+          ],
+          "zero": 0,
+          "errors": 0
+        },
+        "opponent:cpp@7afbe490702ef8d9d14bc9e45d5bd9a15093fe6b:zoo_aggressive": {
+          "scores": [
+            2734496,
+            1437210,
+            2698926,
+            1407236,
+            3506036,
+            2232892,
+            1880193,
+            1866779
+          ],
+          "zero": 0,
+          "errors": 0
+        },
+        "opponent:cpp@7afbe490702ef8d9d14bc9e45d5bd9a15093fe6b:zoo_premium": {
+          "scores": [
+            2048833,
+            1031305,
+            742097,
+            461006,
+            872245,
+            784801,
+            1098739,
+            877905
+          ],
+          "zero": 0,
+          "errors": 0
+        },
+        "opponent:py@043b96d4085f1e50b3b6c2630549302f95564e74:baseline:{\"hold_price_until_stock\":true,\"price_discount\":4}": {
+          "scores": [
+            1587922,
+            1612284,
+            1685494,
+            1799475
+          ],
+          "zero": 0,
+          "errors": 0
+        },
+        "opponent:py@043b96d4085f1e50b3b6c2630549302f95564e74:baseline:{\"hold_price_until_stock\":true,\"must_win_cap_frac\":0.8,\"must_win_rounds_left\":6}": {
+          "scores": [
+            1543857,
+            1781561,
+            2143598,
+            1649790
+          ],
+          "zero": 0,
+          "errors": 0
+        },
+        "opponent:cpp@7afbe490702ef8d9d14bc9e45d5bd9a15093fe6b:zoo_passive": {
+          "scores": [
+            1285367,
+            469783,
+            1944305,
+            1693156,
+            2570434,
+            1223274,
+            1745158,
+            789698
+          ],
+          "zero": 0,
+          "errors": 0
+        },
+        "opponent:cpp@7afbe490702ef8d9d14bc9e45d5bd9a15093fe6b:zoo_undercut": {
+          "scores": [
+            1099954,
+            2180,
+            2030971,
+            1487444,
+            2229209,
+            1085596,
+            1877934,
+            2168
+          ],
+          "zero": 0,
+          "errors": 0
+        },
+        "opponent:py@043b96d4085f1e50b3b6c2630549302f95564e74:baseline:{\"hold_price_until_stock\":true,\"max_supplier_premium\":7,\"stock_buffer_frac\":0.35}": {
+          "scores": [
+            1057207,
+            4493119,
+            2059350,
+            1889521
+          ],
+          "zero": 0,
+          "errors": 0
+        },
+        "opponent:cpp@7afbe490702ef8d9d14bc9e45d5bd9a15093fe6b:zoo_random": {
+          "scores": [
+            441943,
+            55154,
+            930953,
+            387826,
+            111317,
+            40299,
+            36864,
+            35276
+          ],
+          "zero": 0,
+          "errors": 0
+        },
+        "opponent:cpp@7afbe490702ef8d9d14bc9e45d5bd9a15093fe6b:zoo_go": {
+          "scores": [
+            100000,
+            100000,
+            100000,
+            100000,
+            100000,
+            100000,
+            100000,
+            100000
+          ],
+          "zero": 8,
+          "errors": 0
+        }
+      },
+      "starting_balance": 100000,
+      "ratio": 1.3705406809886376
+    },
+    "default-50": {
+      "cand": [
+        251108,
+        218044,
+        393215,
+        297383,
+        336011,
+        230399,
+        340380,
+        237817
+      ],
+      "champ": [
+        283895,
+        283103,
+        311652,
+        276007,
+        299297,
+        218477,
+        397550,
+        310680
+      ],
+      "cand_zero": 0,
+      "champ_zero": 0,
+      "cand_err": 0,
+      "champ_err": 0,
+      "runs": [
+        "C:\\Users\\alexandru.mirea\\PycharmProjects\\SpiceRush\\runs\\20261205-002628-Adisc-vs-A-default-50-g0",
+        "C:\\Users\\alexandru.mirea\\PycharmProjects\\SpiceRush\\runs\\20261205-002842-Adisc-vs-A-default-50-g1",
+        "C:\\Users\\alexandru.mirea\\PycharmProjects\\SpiceRush\\runs\\20261205-003057-Adisc-vs-A-default-50-g2",
+        "C:\\Users\\alexandru.mirea\\PycharmProjects\\SpiceRush\\runs\\20261205-003312-Adisc-vs-A-default-50-g3"
+      ],
+      "panel_stats": {
+        "opponent:cpp@7afbe490702ef8d9d14bc9e45d5bd9a15093fe6b:zoo_aggressive": {
+          "scores": [
+            355355,
+            345182,
+            237080,
+            222760,
+            249933,
+            232769,
+            328522,
+            238677
+          ],
+          "zero": 0,
+          "errors": 0
+        },
+        "opponent:py@043b96d4085f1e50b3b6c2630549302f95564e74:baseline:{\"hold_price_until_stock\":true,\"must_win_cap_frac\":0.8,\"must_win_rounds_left\":6}": {
+          "scores": [
+            316962,
+            289553,
+            222124,
+            209846
+          ],
+          "zero": 0,
+          "errors": 0
+        },
+        "opponent:cpp@7afbe490702ef8d9d14bc9e45d5bd9a15093fe6b:zoo_premium": {
+          "scores": [
+            314876,
+            177468,
+            237954,
+            190318,
+            252394,
+            233000,
+            213546,
+            187050
+          ],
+          "zero": 0,
+          "errors": 0
+        },
+        "champ": {
+          "scores": [
+            283895,
+            283103,
+            311652,
+            276007,
+            299297,
+            218477,
+            397550,
+            310680
+          ],
+          "zero": 0,
+          "errors": 0
+        },
+        "cand": {
+          "scores": [
+            251108,
+            218044,
+            393215,
+            297383,
+            336011,
+            230399,
+            340380,
+            237817
+          ],
+          "zero": 0,
+          "errors": 0
+        },
+        "opponent:py@043b96d4085f1e50b3b6c2630549302f95564e74:baseline:{\"hold_price_until_stock\":true,\"reserve_cash\":35000,\"value_haircut\":0.28}": {
+          "scores": [
+            238010,
+            248357,
+            222154,
+            343247
+          ],
+          "zero": 0,
+          "errors": 0
+        },
+        "opponent:py@043b96d4085f1e50b3b6c2630549302f95564e74:baseline:{\"hold_price_until_stock\":true,\"max_supplier_premium\":7,\"stock_buffer_frac\":0.35}": {
+          "scores": [
+            237240,
+            370251,
+            275497,
+            244441
+          ],
+          "zero": 0,
+          "errors": 0
+        },
+        "opponent:py@043b96d4085f1e50b3b6c2630549302f95564e74:baseline:{\"hold_price_until_stock\":true,\"price_discount\":4}": {
+          "scores": [
+            228393,
+            344797,
+            225387,
+            237314
+          ],
+          "zero": 0,
+          "errors": 0
+        },
+        "opponent:cpp@7afbe490702ef8d9d14bc9e45d5bd9a15093fe6b:zoo_passive": {
+          "scores": [
+            185833,
+            168545,
+            197263,
+            170683,
+            161772,
+            161035,
+            263498,
+            156909
+          ],
+          "zero": 0,
+          "errors": 0
+        },
+        "opponent:cpp@7afbe490702ef8d9d14bc9e45d5bd9a15093fe6b:zoo_random": {
+          "scores": [
+            123885,
+            108049,
+            126842,
+            115535,
+            113545,
+            95901,
+            129446,
+            110863
+          ],
+          "zero": 0,
+          "errors": 0
+        },
+        "opponent:cpp@7afbe490702ef8d9d14bc9e45d5bd9a15093fe6b:zoo_undercut": {
+          "scores": [
+            110207,
+            108026,
+            129204,
+            120213,
+            128192,
+            113489,
+            124720,
+            104526
+          ],
+          "zero": 0,
+          "errors": 0
+        },
+        "opponent:cpp@7afbe490702ef8d9d14bc9e45d5bd9a15093fe6b:zoo_go": {
+          "scores": [
+            100000,
+            100000,
+            100000,
+            100000,
+            100000,
+            100000,
+            100000,
+            100000
+          ],
+          "zero": 8,
+          "errors": 0
+        }
+      },
+      "starting_balance": 100000,
+      "ratio": 0.9404981549815498
+    }
+  },
+  "rule": {
+    "MIN_GAIN": 0.02,
+    "MAX_SCENARIO_REGRESSION": 0.03,
+    "MAX_WORST_DROP": 0.1
+  },
+  "opponent_pool": {
+    "research": [
+      "py@043b96d4085f1e50b3b6c2630549302f95564e74:baseline:{\"hold_price_until_stock\":true,\"reserve_cash\":35000,\"value_haircut\":0.28}",
+      "py@043b96d4085f1e50b3b6c2630549302f95564e74:baseline:{\"hold_price_until_stock\":true,\"price_discount\":4}",
+      "py@043b96d4085f1e50b3b6c2630549302f95564e74:baseline:{\"hold_price_until_stock\":true,\"max_supplier_premium\":7,\"stock_buffer_frac\":0.35}",
+      "py@043b96d4085f1e50b3b6c2630549302f95564e74:baseline:{\"hold_price_until_stock\":true,\"must_win_cap_frac\":0.8,\"must_win_rounds_left\":6}"
+    ],
+    "elite": [
+      "py@043b96d4085f1e50b3b6c2630549302f95564e74:baseline:{\"hold_price_until_stock\":true,\"max_supplier_premium\":7,\"stock_buffer_frac\":0.35}",
+      "py@043b96d4085f1e50b3b6c2630549302f95564e74:baseline:{\"hold_price_until_stock\":true,\"must_win_cap_frac\":0.8,\"must_win_rounds_left\":6}"
+    ],
+    "extra": [],
+    "zoo": [
+      "cpp@7afbe490702ef8d9d14bc9e45d5bd9a15093fe6b:zoo_aggressive",
+      "cpp@7afbe490702ef8d9d14bc9e45d5bd9a15093fe6b:zoo_passive",
+      "cpp@7afbe490702ef8d9d14bc9e45d5bd9a15093fe6b:zoo_undercut",
+      "cpp@7afbe490702ef8d9d14bc9e45d5bd9a15093fe6b:zoo_premium",
+      "cpp@7afbe490702ef8d9d14bc9e45d5bd9a15093fe6b:zoo_go",
+      "cpp@7afbe490702ef8d9d14bc9e45d5bd9a15093fe6b:zoo_random"
+    ]
+  },
+  "candidate_sha": "c0630c8a4d30c676143721d5a93f26acb5ab5a43",
+  "champion_sha": "c0630c8a4d30c676143721d5a93f26acb5ab5a43"
+}
