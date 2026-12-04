@@ -1,0 +1,9 @@
+{"note": "paired CRN, held-out 120 games per field (400-game runs), max-bid auction regime; A3 = exported LightGBM (150 trees x 15 leaves) profit/tick x (T-2) x haircut + working-capital cap",
+ "export": {"max_relative_error_vs_lightgbm": 0.0, "latency_us_per_call": 0.79, "nodes_per_model": 4350, "profit_per_tick_r2": 0.301, "price_q50_coverage": 0.504, "price_q90_coverage": 0.898},
+ "scenarios": {
+  "A3 vs baseline": {"zoo": {"median": 1.089, "p10": 0.767, "mean": 1.160}, "self": {"median": 1.213, "p10": 0.859, "mean": 3.609}},
+  "A3 vs A1 (defaults)": {"zoo": {"median": 0.992, "p10": 0.799, "mean": 0.996}, "self": {"median": 0.995, "p10": 0.750, "mean": 1.052}},
+  "A3 haircut 0.5 + tuned params vs tuned A1": {"zoo": {"median": 0.878, "p10": 0.650, "mean": 0.868}, "self": {"median": 0.917, "p10": 0.704, "mean": 0.954}},
+  "A3 haircut 0.3 + tuned params vs tuned A1": {"zoo": {"median": 0.946, "p10": 0.766, "mean": 0.937}, "self": {"median": 0.978, "p10": 0.848, "mean": 1.005}},
+  "A3 haircut 0.2 + tuned params vs tuned A1": {"zoo": {"median": 0.991, "p10": 0.802, "mean": 0.970}, "self": {"median": 1.000, "p10": 0.916, "mean": 1.030}}},
+ "finding": "exact export (0 error, 0.8 us/call); the learned valuation ties A1 at equal bid level — valuation accuracy is not what moves the score, the bid level is."}

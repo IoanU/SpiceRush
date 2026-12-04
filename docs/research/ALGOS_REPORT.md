@@ -13,6 +13,7 @@ game seed % 10 ≥ 7. Ratios are candidate ÷ base per game.
 | Auction | A1 analytic + portfolio + scarcity + working capital (M3a) | **1.12 / 1.18** vs baseline | candidate; tails fail the 0.97 bar |
 | Auction | A1, haircut 0.35 | **1.18 / 1.33** | tune in M7 |
 | Auction | A2 Monte Carlo rollouts (M3b) | 1.157 / 1.405 vs baseline; **0.973 / 1.011 vs tuned A1** | tie with the tuned A1 at ~100× cost |
+| Auction | A3 learned (GBDT → C++, M5) | 1.089 / 1.213 vs baseline; 0.99 / 1.00 vs tuned A1 (haircut 0.2) | tie; exact export, 0.8 µs/call |
 | Pricing | P2 MPC with rating dynamics (M3c) | 1.000 / 1.001 vs P1 | neutral (default constants) |
 | Pricing | P2 with 5× rating sensitivity, scale known | 1.004 / 1.035 | pays only if strong + known |
 | Pricing | P3 RLS + RST fill controller (M3d), best variant | 1.000 / 0.989 vs P1 | neutral / slightly worse |

@@ -1,0 +1,52 @@
+{
+ "features": [
+  "shelf",
+  "n_zones",
+  "zone_pop_sum",
+  "zone_pop_max",
+  "members_mean",
+  "members_max",
+  "pop_per_store",
+  "shelf_over_share",
+  "n_stores",
+  "n_zone_stores",
+  "n_zones_map",
+  "total_pop",
+  "n_teams",
+  "max_stores_per_team",
+  "scarcity",
+  "avg_w",
+  "min_w",
+  "supply_per_pop",
+  "zone_parallel",
+  "order_frac"
+ ],
+ "params": {
+  "n_estimators": 150,
+  "learning_rate": 0.08,
+  "num_leaves": 15,
+  "min_child_samples": 40,
+  "subsample": 0.8,
+  "subsample_freq": 1,
+  "colsample_bytree": 0.8,
+  "verbose": -1,
+  "random_state": 7
+ },
+ "models": {
+  "profit_per_tick": {
+   "trees": 150,
+   "nodes": 4350,
+   "r2": 0.3014146665523414
+  },
+  "price_q50": {
+   "trees": 150,
+   "nodes": 4350,
+   "coverage": 0.5044410282688531
+  },
+  "price_q90": {
+   "trees": 150,
+   "nodes": 4350,
+   "coverage": 0.8977282432317021
+  }
+ }
+}

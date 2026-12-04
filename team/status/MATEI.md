@@ -83,3 +83,7 @@ Format: `HH:MM — done / next / SIGNAL ... / CLAIM B<n> / DONE B<n> <commit>`
 14:10 — DONE M3b 3ad3d1a
 14:10 — SIGNAL POLICY_READY auction_a2 3ad3d1a
 14:10 — START M5 GBDT -> C++ (A3)
+14:13 — CLAIM B9
+14:13 — NOTE M5 exporter bots/learn/export_gbdt.py: LightGBM JSON dump -> flat C++ arrays (engine/policies/gbdt_models.cpp, generated, no runtime dep, no m2cgen/treelite needed); compact 150x15 trees (R2 0.30 > 0.25 of the big model); doctest vs LightGBM: max rel error 0, 0.79 us/call
+14:13 — NOTE M5 A3 (auction_a3) = GBDT profit/tick x (T-2) x haircut + wc cap, A1 fallback without topology. Held-out: vs baseline 1.089/1.213; vs A1 0.992/0.995; vs tuned A1 with tuned params best 0.991/1.000 (haircut 0.2) -> ties: bid level, not valuation accuracy, moves the score
+14:13 — FIG M5 docs/results/M5/a3.png A3 vs baseline / A1 / tuned A1 at three haircuts
