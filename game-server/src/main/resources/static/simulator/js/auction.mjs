@@ -18,7 +18,7 @@ function render() {
   const open = rounds.filter(r => r.status === 'OPEN'), closed = rounds.filter(r => r.status !== 'OPEN');
   const g = state.match.game;
   root.replaceChildren(
-    el('p', { class: 'note' }, g ? `Strategy ${g.auctionStrategy ?? '—'} · round ${g.auctionRoundDurationSeconds} s · max ${g.auctionMaxStoresPerTeam} stores/team · bids ${fmt.n(g.auctionMinBid)}–${fmt.n(g.auctionMaxBid)}`
+    el('p', { class: 'note' }, g ? `Round ${g.auctionRoundDurationSeconds} s · max ${g.auctionMaxStoresPerTeam} stores/team · bids ${fmt.n(g.auctionMinBid)}–${fmt.n(g.auctionMaxBid)}`
       : 'No game.'),
     el('p', { class: 'note' }, 'Bid history = changes of the highest bid observed by this dashboard (the server does not stream every bid).'),
     el('h3', {}, `Open rounds (${open.length})`),

@@ -48,6 +48,8 @@ function ensureRenderer() {
   let raw = m.mapData, source = m.mapSource;
   if (!raw) { raw = schematic(); source = raw ? 'schematic' : source; }
   const empty = document.getElementById('map-empty');
+  document.getElementById('map-source').textContent = { server: 'geometry: uploaded map', default: 'geometry: Default map',
+    schematic: 'schematic layout — this map has no geometry; positions are not geographic' }[source] ?? '';
   if (!raw) {
     empty.hidden = false;
     empty.textContent = m.gameId ? 'Waiting for zone data from the server…' : 'No game selected. Create one in Setup.';
@@ -55,8 +57,6 @@ function ensureRenderer() {
   }
   empty.hidden = true;
   const key = source + ':' + (source === 'schematic' ? m.zones.length + '/' + m.stores.size : (m.game?.mapId ?? 'default'));
-  document.getElementById('map-source').textContent = { server: 'geometry: uploaded map', default: 'geometry: Default map',
-    schematic: 'schematic layout — this map has no geometry; positions are not geographic' }[source] ?? '';
   if (key === dataKey && renderer) return true;
   interactions?.destroy?.(); renderer?.destroy?.();
   const data = normalizeMapData(raw);

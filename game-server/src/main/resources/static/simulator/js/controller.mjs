@@ -103,6 +103,12 @@ export async function refreshState() {
           m.stores.set(st.name, { ...prev, id: st.id, owner: st.owner, rating: st.rating,
             shelfCapacity: st.shelfCapacity, inventory: st.inventory, prices: st.prices });
         }
+        if (snap.zones?.length && !m.zones.length) {   // before the first zone-stats event
+          m.zones = snap.zones.map(z => ({ id: z.id, name: z.name, population: z.population, stores: z.stores }));
+          for (const z of snap.zones) for (const name of z.stores) {
+            const st = m.stores.get(name); if (st) st.zones = [...new Set([...(st.zones ?? []), z.name])];
+          }
+        }
         trackContracts(m.contracts, snap.contracts);
         m.contracts = snap.contracts; m.suppliers = snap.suppliers;
       } catch (error) {

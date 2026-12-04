@@ -101,8 +101,18 @@ public class SimulatorController {
             m.put("usedCapacity", s.getUsedCapacity());
             return m;
         }).toList();
+        // Zone membership is public map data (zone-stats carries it too), needed before the first tick.
+        List<Map<String, Object>> zones = scope.zones().stream().map(z -> {
+            Map<String, Object> m = new LinkedHashMap<>();
+            m.put("id", z.getId());
+            m.put("name", z.getName());
+            m.put("population", z.getPopulation());
+            m.put("stores", z.getStores().stream().map(Store::getName).toList());
+            return m;
+        }).toList();
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("gameId", scope.current().gameId());
+        result.put("zones", zones);
         result.put("phase", gameState.getPhase());
         result.put("tick", gameState.getCurrentTick());
         result.put("completedTick", gameState.getCompletedTick());
