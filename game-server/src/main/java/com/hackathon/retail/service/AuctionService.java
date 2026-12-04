@@ -31,6 +31,10 @@ public class AuctionService {
     private final Clock clock;
     private final SseService sseService;
     private final ZoneRepository zoneRepo;
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private SimulationClock simulationClock;   // local dashboard pacing; inert (1x) unless changed
+
+    private long roundMs(int seconds) { return simulationClock != null ? simulationClock.roundMs(seconds) : seconds * 1000L; }
 
     public AuctionService(AuctionRoundRepository roundRepo, AuctionBidRepository bidRepo,
                           TeamRepository teamRepo, StoreRepository storeRepo,
@@ -76,7 +80,7 @@ public class AuctionService {
             // Open all rounds in that batch simultaneously
             int duration = g.getAuctionRoundDurationSeconds();
             Instant start = clock.instant();
-            Instant end = start.plusSeconds(duration);
+            Instant end = start.plusMillis(roundMs(duration));
             for (AuctionRound r : pending) {
                 if (Objects.equals(r.getBatchIndex(), nextBatch)) {
                     r.setStatus(AuctionRoundStatus.OPEN);
@@ -94,7 +98,7 @@ public class AuctionService {
                 Instant start = clock.instant();
                 round.setStatus(AuctionRoundStatus.OPEN);
                 round.setStartTime(start);
-                round.setEndTime(start.plusSeconds(duration));
+                round.setEndTime(start.plusMillis(roundMs(duration)));
                 round.setRestricted(false);
                 roundRepo.save(round);
             });
@@ -232,6 +236,17 @@ public class AuctionService {
 
     public List<AuctionRound> getOpenRounds() {
         return scopedRounds(AuctionRoundStatus.OPEN);
+    }
+
+    /** Local Simulation Dashboard pause: push the deadline of every open round back by {@code ms}. */
+    @GameMutation
+    @Transactional
+    public void extendOpenRounds(long ms) {
+        for (AuctionRound r : getOpenRounds()) {
+            if (r.getEndTime() == null) continue;
+            r.setEndTime(r.getEndTime().plusMillis(ms));
+            roundRepo.save(r);
+        }
     }
 
     private List<Store> ownedStores(Team team) {

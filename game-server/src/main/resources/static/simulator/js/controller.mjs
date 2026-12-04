@@ -1,256 +1,291 @@
-// Lifecycle + live data: the only module that mutates state.match.
-import { admin, adminHeaders, onHttp } from './api.mjs';
-import { state, notify, logEvent, resetMatch } from './state.mjs';
+// Lifecycle + live data: the only module that mutates state.match. It also writes the game log
+// by comparing consecutive server snapshots (bids, sales, contracts, prices, stock, bot crashes).
+import { admin, adminHeaders } from './api.mjs';
+import { state, notify, resetMatch, addLog, placeName } from './state.mjs';
+import { shortName } from './colors.mjs';
+import { fmt } from './dom.mjs';
 import { connectWithHeaders } from '/player/js/sse.mjs';
 
-let stopStream = null, lobbyTimer = null, refreshing = false, refreshQueued = false;
-const seen = new Set();          // dedupe keys of SSE events (reconnects replay the snapshot)
-
-onHttp(entry => { if (!entry.quiet || entry.status >= 400 || entry.status === 0)
-  logEvent({ kind: entry.status >= 400 || entry.status === 0 ? 'error' : 'http', name: `${entry.method} ${entry.path}`,
-             detail: entry }); });
+const AUTO_START_TIMEOUT_MS = 60_000;
+let stopStream = null, pollTimer = null, refreshing = false, refreshQueued = false, logging = false;
+const seen = new Set();   // SSE frames already handled (a reconnect replays the snapshot)
 
 export async function attach() {
-  // Pick up whatever game is active (a page reload must not lose a running match).
-  const s = await admin.state().catch(() => null);
-  const games = await admin.games().catch(() => []);
-  const active = [...games].reverse().find(g => ['CREATED', 'AUCTION', 'PLAYING'].includes(g.status))
-    ?? [...games].reverse().find(g => g.status === 'FINISHED');
-  if (active) await follow(active.gameId ?? active.id, { quietReset: true });
-  else if (s) { state.match.phase = s.phase; notify('match'); }
+  const games = [...await admin.games().catch(() => [])].sort((a, b) => b.gameId - a.gameId);   // newest first
+  const game = games.find(g => ['CREATED', 'AUCTION', 'PLAYING'].includes(g.status)) ?? games[0];
+  if (game) await follow(game.gameId);
   startStream();
+  startPolling();
 }
 
-export async function follow(gameId, { quietReset = false } = {}) {
-  if (!quietReset || state.match.gameId !== gameId) resetMatch();
+async function follow(gameId) {
+  resetMatch();
   seen.clear();
+  logging = false;
   state.match.gameId = gameId;
   await refreshGame();
   await refreshState();
   await loadMap();
-  if (state.match.game?.status === 'FINISHED') await loadResults();
-  startLobbyWatch();
+  if (['FINISHED', 'CANCELLED'].includes(state.match.game?.status)) await loadResults();
+  logging = true;   // only changes from here on are logged
 }
 
-export async function createAndPublish(body) {
-  const { gameId } = await admin.init(body);
-  logEvent({ kind: 'phase', name: `game ${gameId} created (draft)` });
+// ---------------------------------------------------------------- one-click simulation
+
+const progress = text => { state.match.progress = text; notify('match'); };
+
+/** Seats → game (draft → published lobby) → bots started → auction starts once every bot joined. */
+export async function runSimulation({ config, seats, startPaused, speed }) {
+  if (state.match.gameId && ['CREATED', 'AUCTION', 'PLAYING'].includes(state.match.game?.status)) {
+    progress('Cancelling the previous game…');
+    await admin.cancel(state.match.gameId).catch(() => {});
+  }
+  progress('Stopping previous bots…');
+  await admin.stopBots().catch(() => {});
+  progress(`Preparing ${seats.length} teams…`);
+  const teams = await admin.seats(seats.length);
+  progress('Creating the game…');
+  const { gameId } = await admin.init({ ...config, participatingTeamIds: teams.map(t => t.id) });
   await admin.publish(gameId);
-  logEvent({ kind: 'phase', name: `game ${gameId} published → LOBBY` });
+  await admin.clock({ paused: false, speed, pauseAtPlay: !!startPaused });
   await follow(gameId);
   startStream(true);
-  return gameId;
+  progress(`Starting ${seats.length} bots…`);
+  state.match.bots = await admin.launch(teams.map((t, i) => ({ teamId: t.id, bot: seats[i] })));
+  state.match.auctionTarget = { count: seats.length, deadline: Date.now() + AUTO_START_TIMEOUT_MS };
+  addLog('phase', `Game created: ${seats.length} bots on ${state.match.game?.mapName ?? 'the map'}`);
 }
+
 export async function startAuction() {
+  state.match.auctionTarget = null;
+  state.match.progress = null;
   await admin.startAuction(state.match.gameId);
-  logEvent({ kind: 'phase', name: 'auction started' });
-  await refreshGame(); await refreshState();
+  await refreshGame();
+  await refreshState();
 }
+
 export async function cancelGame() {
   await admin.cancel(state.match.gameId);
-  logEvent({ kind: 'phase', name: `game ${state.match.gameId} cancelled` });
+  state.match.auctionTarget = null;
+  state.match.progress = null;
+  await admin.stopBots().catch(() => {});
+  addLog('phase', 'Game cancelled');
   await refreshGame();
+  await refreshState();
 }
-export function prepareNew() { resetMatch(); seen.clear(); startLobbyWatch(); }
 
-export async function refreshGame() {
+export async function setClock(body) {
+  const before = state.match.clock;
+  state.match.clock = await admin.clock(body);
+  if (body.paused === true && !before?.paused) addLog('phase', 'Paused');
+  if (body.paused === false && before?.paused) addLog('phase', 'Resumed');
+  if (body.speed !== undefined && body.speed !== before?.speed) addLog('phase', `Speed ${body.speed}×`);
+  notify('match');
+}
+
+// ---------------------------------------------------------------- polling (lobby readiness, auction bids, bots)
+
+function startPolling() {
+  clearInterval(pollTimer);
+  let n = 0;
+  pollTimer = setInterval(async () => {
+    const m = state.match;
+    n++;
+    try {
+      if (m.phase === 'LOBBY') await pollLobby();
+      else if (m.phase === 'AUCTION') await refreshState();                                   // bids are not streamed
+      else if (m.phase === 'PLAYING' && (m.clock?.paused || n % 4 === 0)) await refreshState(); // ticks drive the rest
+    } catch { /* the next poll retries */ }
+  }, 700);
+}
+
+async function pollLobby() {
+  const m = state.match;
+  const lobby = await admin.lobby();
+  const names = new Set((m.game?.participatingTeams ?? []).map(t => t.name));
+  m.roster = (lobby.teams ?? []).filter(t => names.has(t.name));
+  if (lobby.phase !== 'LOBBY') { await refreshGame(); await refreshState(); return; }
+  await refreshState();
+  const target = m.auctionTarget;
+  if (target) {
+    const joined = m.roster.filter(t => t.connected).length;
+    m.progress = `Waiting for bots to connect (${joined}/${target.count})…`;
+    if (joined >= target.count || (joined > 0 && Date.now() > target.deadline)) {
+      m.progress = 'Starting the auction…';
+      await startAuction();
+    }
+  }
+  notify('match', 'standings');
+}
+
+// ---------------------------------------------------------------- refresh + change log
+
+async function refreshGame() {
   if (!state.match.gameId) return;
   state.match.game = await admin.gameStatus(state.match.gameId);
-  notify('match', 'roster');
+  notify('match', 'standings');
 }
 
 async function loadMap() {
   const m = await admin.map().catch(() => null);
-  if (m?.data) { state.match.mapData = m.data; state.match.mapSource = 'server'; }
-  else {   // the Default map has no archive; its geometry ships with the player console
-    try {
-      const get = p => fetch(p, { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error(p); return r.json(); });
-      const [outline, zones, stores] = await Promise.all(['outline', 'zones-geo', 'stores-geo']
-        .map(n => get(`/player/assets/${n}.json`)));
-      const names = new Set(stores.map(s => s.name));
-      // Use it only when it really is this game's map (every store name matches); else schematic.
-      const ours = [...state.match.stores.keys()];
-      if (ours.length && ours.every(n => names.has(n))) { state.match.mapData = { outline, zones, stores }; state.match.mapSource = 'default'; }
-      else { state.match.mapData = null; state.match.mapSource = 'none'; }
-    } catch { state.match.mapData = null; state.match.mapSource = 'none'; }
-  }
+  if (m?.data?.stores?.length) { state.match.mapData = m.data; notify('map'); return; }
+  // The Default map ships its geometry with the player console; use it only if every store name matches.
+  try {
+    const get = p => fetch(p, { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error(p); return r.json(); });
+    const [zones, stores] = await Promise.all([get('/player/assets/zones-geo.json'), get('/player/assets/stores-geo.json')]);
+    const names = new Set(stores.map(s => s.name)), ours = [...state.match.stores.keys()];
+    state.match.mapData = ours.length && ours.every(n => names.has(n)) ? { zones, stores } : null;
+  } catch { state.match.mapData = null; }
   notify('map');
 }
 
-/** One REST refresh: public state (owners, ratings, prices) + the local-only snapshot (inventory, contracts). */
-export async function refreshState() {
+async function refreshState() {
+  if (!state.match.gameId) return;
   if (refreshing) { refreshQueued = true; return; }
   refreshing = true;
   try {
-    const s = await admin.state();
+    const [pub, snap] = await Promise.all([admin.state(), admin.snapshot()]);
     const m = state.match;
-    if (s.phase && s.phase !== m.phase) phaseChange(s.phase);
-    m.tick = Math.max(m.tick, s.tick ?? 0);
-    m.displayNames = s.teamDisplayNames ?? m.displayNames;
-    for (const st of s.stores ?? []) {
-      const prev = m.stores.get(st.name) ?? { name: st.name };
-      trackOwner(prev, st.owner);
-      m.stores.set(st.name, { ...prev, id: st.id, owner: st.owner, rating: st.rating,
-        pricing: st.pricing, financials: st.financials });
-    }
-    if (m.snapshotAvailable !== false) {
-      try {
-        const snap = await admin.snapshot();
-        m.snapshotAvailable = true;
-        for (const st of snap.stores) {
-          const prev = m.stores.get(st.name) ?? { name: st.name };
-          trackOwner(prev, st.owner);
-          m.stores.set(st.name, { ...prev, id: st.id, owner: st.owner, rating: st.rating,
-            shelfCapacity: st.shelfCapacity, inventory: st.inventory, prices: st.prices });
-        }
-        if (snap.zones?.length && !m.zones.length) {   // before the first zone-stats event
-          m.zones = snap.zones.map(z => ({ id: z.id, name: z.name, population: z.population, stores: z.stores }));
-          for (const z of snap.zones) for (const name of z.stores) {
-            const st = m.stores.get(name); if (st) st.zones = [...new Set([...(st.zones ?? []), z.name])];
-          }
-        }
-        trackContracts(m.contracts, snap.contracts);
-        m.contracts = snap.contracts; m.suppliers = snap.suppliers;
-      } catch (error) {
-        if (error.status === 404) m.snapshotAvailable = false;   // server without the local profile
+    if (pub.phase && pub.phase !== m.phase) phaseChange(pub.phase);
+    m.tick = Math.max(m.tick, pub.tick ?? 0);
+    applyStores(snap.stores);
+    if (snap.zones?.length) {
+      m.zones = snap.zones;
+      for (const z of snap.zones) for (const name of z.stores) {
+        const st = m.stores.get(name); if (st) st.zones = [...new Set([...(st.zones ?? []), z.name])];
       }
     }
-    if (m.snapshotAvailable === false) m.suppliers = await admin.suppliers().catch(() => m.suppliers);
-    notify('map', 'market', 'leaderboard');
+    applyContracts(snap.contracts);
+    applyRounds(snap.auctionRounds ?? []);
+    applyBots(snap.bots ?? []);
+    m.clock = snap.clock ?? m.clock;
+    notify('map', 'standings', 'match', 'auction');
   } finally {
     refreshing = false;
     if (refreshQueued) { refreshQueued = false; void refreshState(); }
   }
 }
 
-function trackOwner(prev, owner) {
-  if (prev.owner === undefined || prev.owner === owner) return;
-  const change = { at: Date.now(), tick: state.match.tick, store: prev.name, from: prev.owner, to: owner };
-  state.match.ownershipChanges.push(change);
-  logEvent({ kind: 'ownership', name: `${prev.name}: ${prev.owner ?? 'unowned'} → ${owner ?? 'unowned'}`,
-             store: prev.name, team: owner, detail: change });
-}
-function trackContracts(before, after) {
-  const old = new Map(before.map(c => [c.id, c.status]));
-  for (const c of after) if (old.get(c.id) !== c.status)
-    logEvent({ kind: 'contract', name: `contract ${c.id} ${old.has(c.id) ? old.get(c.id) + ' → ' : ''}${c.status}`,
-               team: c.team, store: c.storeName, detail: c });
+function applyStores(rows) {
+  const m = state.match;
+  for (const s of rows) {
+    const prev = m.stores.get(s.name);
+    if (logging && prev && s.owner && prev.owner === s.owner) {
+      const before = prev.prices?.[0], now = s.prices?.[0];
+      if (before !== undefined && now !== undefined && before !== now)
+        addLog('price', `${placeName(s.name)} price ${before} → ${now}`, s.owner);
+      if (prev.inventory > 0 && s.inventory === 0) addLog('alert', `${placeName(s.name)} ran out of stock`, s.owner);
+    }
+    m.stores.set(s.name, { ...prev, ...s });
+  }
 }
 
+function applyContracts(rows) {
+  const m = state.match;
+  const before = new Map(m.contracts.map(c => [c.id, c.status]));
+  if (logging) for (const c of rows) {
+    const was = before.get(c.id), store = placeName(c.storeName);
+    if (was === undefined)
+      addLog('contract', `orders ${fmt.n(c.quantityPerTick)}/tick × ${c.durationTicks} ticks at ${c.offeredPrice} for ${store} (${placeName(c.supplierName)})`, c.team);
+    else if (was !== c.status && c.status === 'CANCELLED') addLog('contract', `cancels the ${placeName(c.supplierName)} contract for ${store}`, c.team);
+  }
+  m.contracts = rows;
+}
+
+function applyRounds(rows) {
+  const m = state.match;
+  for (const r of rows) {
+    const prev = m.rounds.get(r.roundId);
+    if (logging) {
+      const store = placeName(r.storeName), shelf = m.stores.get(r.storeName)?.shelfCapacity;
+      if (!prev && r.status === 'OPEN') addLog('auction', `${store} is up for auction${shelf ? ` (shelf ${fmt.n(shelf)})` : ''}`);
+      const old = new Set((prev?.bids ?? []).map(b => `${b.team}|${b.amount}|${b.at}`));
+      for (const b of [...r.bids].sort((a, c) => a.at - c.at))
+        if (!old.has(`${b.team}|${b.amount}|${b.at}`)) addLog('auction', `bids ${fmt.n(b.amount)} for ${store}`, b.team);
+      if (r.status === 'CLOSED' && prev?.status !== 'CLOSED') {
+        const bidders = new Set(r.bids.map(b => b.team)).size;
+        addLog('auction', r.winner ? `${store} sold to ${shortName(r.winner)} for ${fmt.n(r.price)} (${bidders} bidder${bidders === 1 ? '' : 's'})`
+          : `${store}: no sale`, r.winner);
+      }
+    }
+    m.rounds.set(r.roundId, r);
+  }
+}
+
+function applyBots(rows) {
+  const m = state.match;
+  const before = new Map(m.bots.map(b => [b.teamName, b]));
+  if (logging) for (const b of rows) {
+    const was = before.get(b.teamName);
+    if (was?.alive && !b.alive && b.exitCode !== 0) addLog('alert', `${b.label} bot crashed (exit ${b.exitCode})`, b.teamName);
+  }
+  m.bots = rows;
+}
+
+const PHASE_TEXT = { AUCTION: 'Auction started', PLAYING: 'Auction over, playing starts' };
 function phaseChange(phase) {
-  const from = state.match.phase;
-  state.match.phase = phase;
-  logEvent({ kind: 'phase', name: `phase ${from ?? '—'} → ${phase}` });
+  const m = state.match;
+  m.phase = phase;
+  if (phase !== 'LOBBY') { m.auctionTarget = null; m.progress = null; }
+  if (logging && PHASE_TEXT[phase]) addLog('phase', PHASE_TEXT[phase]);
   if (phase === 'FINISHED') void loadResults();
-  if (phase !== 'LOBBY') stopLobbyWatch(); else startLobbyWatch();
   notify('match');
 }
 
-export async function loadResults() {
-  if (!state.match.gameId) return;
+async function loadResults() {
+  const m = state.match;
   try {
-    state.match.results = await admin.results(state.match.gameId);
+    m.results = await admin.results(m.gameId);
     await refreshGame();
-    notify('results');
-  } catch (error) { logEvent({ kind: 'error', name: 'results unavailable', detail: String(error) }); }
+    const winner = m.results?.standings?.find(s => s.rank === 1);
+    if (logging && winner) addLog('phase', `Game over: ${shortName(winner.teamName)} wins with ${fmt.n(winner.finalScore)}`, winner.teamName);
+    notify('standings', 'match');
+  } catch { /* results appear once the server archived them */ }
 }
 
-// Lobby readiness has no SSE event: poll /admin/lobby only while the lobby/auction is open.
-function startLobbyWatch() {
-  stopLobbyWatch();
-  const tick = async () => {
-    try {
-      const lobby = await admin.lobby();
-      state.match.roster = lobby.teams ?? [];
-      notify('roster', 'leaderboard');
-    } catch { /* surfaced by the HTTP log */ }
-  };
-  void tick();
-  lobbyTimer = setInterval(tick, 2000);
-}
-function stopLobbyWatch() { clearInterval(lobbyTimer); lobbyTimer = null; void admin.lobby().then(l => {
-  state.match.roster = l.teams ?? []; notify('roster'); }).catch(() => {}); }
+// ---------------------------------------------------------------- live stream
 
 function startStream(restart = false) {
   if (stopStream && !restart) return;
   stopStream?.();
   stopStream = connectWithHeaders(adminHeaders(), onEvent, status => {
-    state.match.connection = status;
-    logEvent({ kind: 'connection', name: `stream ${status}` });
-    if (status === 'connected') void refreshState();   // resync after (re)connect
-    notify('match');
+    if (status === 'connected') void refreshState();
   });
 }
-export function stopAll() { stopStream?.(); stopStream = null; stopLobbyWatch(); }
 
 function onEvent({ type, data }) {
-  if (!data) return;
+  if (!data || !state.match.gameId) return;
   const key = type + JSON.stringify(data);
-  if (seen.has(key)) return;                           // duplicate frames after reconnect
+  if (seen.has(key)) return;
   seen.add(key); if (seen.size > 5000) seen.clear();
-  logEvent({ kind: 'sse', name: type, detail: data, team: data.currentLeader, store: data.storeName });
   if (type === 'tick') onTick(data);
-  else if (type === 'auction') onAuction(data);
-  else if (type === 'zone-stats') onZoneStats(data);
+  else if (type === 'auction' || type === 'zone-stats') void refreshState();
 }
 
 function onTick(ev) {
   const m = state.match;
   if (ev.phase && ev.phase !== m.phase) phaseChange(ev.phase);
   m.tick = ev.tick;
+  m.prevLeaderboard = m.leaderboard;
   m.leaderboard = ev.leaderboard ?? [];
-  if (m.phase === 'PLAYING' || m.phase === 'FINISHED') void refreshState().then(() => recordHistory(ev));
-  else void refreshState();
-  notify('match', 'leaderboard');
+  void refreshState().then(() => { if (m.phase === 'PLAYING' || m.phase === 'FINISHED') recordTick(ev); });
+  notify('match', 'standings');
 }
 
-function recordHistory(ev) {
+function recordTick(ev) {
   const m = state.match;
-  if (m.history.length && m.history[m.history.length - 1].tick >= ev.tick) return; // never rewrite observed ticks
-  const ranked = [...ev.leaderboard].sort((a, b) => b.score - a.score);
+  if (m.history.length && m.history[m.history.length - 1].tick >= ev.tick) return;   // never rewrite observed ticks
   const teams = {};
-  ranked.forEach((row, i) => {
-    const own = [...m.stores.values()].filter(s => s.owner === row.teamName);
-    const ratings = own.map(s => s.rating).filter(Number.isFinite);
-    const inv = own.every(s => Number.isFinite(s.inventory)) ? own.reduce((a, s) => a + s.inventory, 0) : null;
-    const cap = own.reduce((a, s) => a + (s.shelfCapacity ?? 0), 0);
-    teams[row.teamName] = { score: row.score, balance: row.balance, revenue: row.totalRevenue, rank: i + 1,
-      stores: own.length, avgRating: ratings.length ? ratings.reduce((a, b) => a + b, 0) / ratings.length : null,
-      inventory: inv, shelfUtil: inv != null && cap > 0 ? inv / cap : null };
-  });
+  for (const row of ev.leaderboard) teams[row.teamName] = { score: row.score, balance: row.balance, revenue: row.totalRevenue };
+  const prev = m.history[m.history.length - 1]?.teams;
   m.history.push({ tick: ev.tick, teams });
   notify('charts');
-}
-
-function onAuction(ev) {
-  const m = state.match;
-  if (m.phase !== 'AUCTION' && ev.status === 'OPEN') phaseChange('AUCTION');
-  const round = m.auctions.get(ev.roundId) ?? { roundId: ev.roundId, bids: [], openedAt: Date.now() };
-  const last = round.bids[round.bids.length - 1];
-  if (ev.currentLeader && (!last || last.amount !== ev.currentHighBid || last.team !== ev.currentLeader))
-    round.bids.push({ at: Date.now(), amount: ev.currentHighBid, team: ev.currentLeader });
-  Object.assign(round, { storeName: ev.storeName, shelfCapacity: ev.shelfCapacity, status: ev.status,
-    high: ev.currentHighBid, leader: ev.currentLeader, endsAt: ev.endsAtEpochMs, zoneNames: ev.zoneNames,
-    restricted: ev.restricted, outcome: ev.winOutcome ?? round.outcome });
-  m.auctions.set(ev.roundId, round);
-  if (ev.status === 'CLOSED') {
-    logEvent({ kind: 'auction', name: `round ${ev.roundId} closed: ${ev.storeName} (${ev.winOutcome})`, store: ev.storeName });
-    void refreshState().then(() => {   // the actual owner can differ from the highest bidder (FALLBACK)
-      round.winner = m.stores.get(ev.storeName)?.owner ?? null; notify('auction', 'map');
-    });
-  }
-  notify('auction', 'map');
-}
-
-function onZoneStats(ev) {
-  const m = state.match;
-  m.zones = ev.zones.map(z => ({ id: z.zoneId, name: z.zoneName, population: z.population,
-    stores: z.stores.map(s => s.storeName) }));
-  for (const z of ev.zones) for (const s of z.stores) {
-    const prev = m.stores.get(s.storeName) ?? { name: s.storeName };
-    trackOwner(prev, s.ownerTeam);
-    m.stores.set(s.storeName, { ...prev, id: s.storeId, owner: s.ownerTeam, rating: s.rating,
-      zones: [...new Set([...(prev.zones ?? []), z.zoneName])] });
-  }
-  notify('map', 'market');
+  if (!prev) return;   // first observed tick: no per-tick change to report
+  const sales = Object.entries(teams).map(([t, v]) => [t, v.revenue - (prev[t]?.revenue ?? 0)]).filter(([, d]) => d > 0)
+    .sort((a, b) => b[1] - a[1]);
+  if (sales.length) addLog('sales', `Sales: ${sales.slice(0, 6).map(([t, d]) => `${shortName(t)} ${fmt.n(d)}`).join(' · ')}`
+    + (sales.length > 6 ? ` · ${sales.length - 6} more` : ''));
+  const lead = [...ev.leaderboard].sort((a, b) => b.score - a.score)[0]?.teamName;
+  const prevLead = Object.entries(prev).sort((a, b) => b[1].score - a[1].score)[0]?.[0];
+  if (lead && prevLead && lead !== prevLead) addLog('sales', 'takes the lead', lead);
 }

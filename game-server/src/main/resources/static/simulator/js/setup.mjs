@@ -1,171 +1,165 @@
-// Simulation setup: GameInitRequest fields (same names, limits and defaults as the admin configuration).
+// "New simulation" dialog. Defaults = competition day: 20 bots, a 40-store map, 2 stores per team,
+// sequential auction; tick length, game length and round length are the organizers' estimates.
 import { admin } from './api.mjs';
-import { state } from './state.mjs';
-import { createAndPublish } from './controller.mjs';
+import { runSimulation } from './controller.mjs';
 import { el, fmt, toast } from './dom.mjs';
 
-const PRESETS_KEY = 'spice-sim.presets';   // configuration only; never credentials
-const base = () => ({ ...(globalThis.GameConfiguration?.defaults ?? {}) });
-// [key, label, type, {min,max,step}] — limits from dto/GameInitRequest.java
-const FIELDS = [
-  ['name', 'Game name', 'text', {}], ['competitionLabel', 'Competition label (optional)', 'text', {}],
-  ['startingBalance', 'Starting balance', 'number', { min: 1, max: 10_000_000 }],
-  ['playingTicks', 'Playing ticks', 'number', { min: 1, max: 100_000 }],
-  ['tickIntervalMs', 'Tick interval (ms)', 'number', { min: 500, max: 60_000 }],
-  ['auctionRoundDurationSeconds', 'Auction round (s)', 'number', { min: 1, max: 600 }],
-  ['auctionStrategy', 'Auction strategy', 'select', { options: ['SEQUENTIAL', 'ZONE_PARALLEL'] }],
-  ['auctionMaxStoresPerTeam', 'Max stores / team', 'number', { min: 1 }],
-  ['auctionMinBid', 'Min bid', 'number', { min: 1 }], ['auctionMaxBid', 'Max bid', 'number', { min: 1 }],
-  ['auctionPollIntervalMs', 'Auction poll (ms)', 'number', { min: 1 }], ['auctionBidCooldownMs', 'Bid cooldown (ms)', 'number', { min: 0 }],
-  ['contractCancelPenaltyPercent', 'Cancel penalty %', 'number', { min: 0, max: 100 }],
-  ['maxContractDurationFraction', 'Max contract duration (fraction)', 'number', { min: 0, max: 1, step: 0.01 }],
-  ['demandPerCustomer', 'Demand per customer', 'number', { min: 0, step: 0.01 }],
-  ['demandElasticityK', 'Demand elasticity k', 'number', { min: 0, step: 0.01 }],
-  ['initialRating', 'Initial rating', 'number', { min: 0, step: 0.1 }], ['minRating', 'Min rating', 'number', { min: 0, step: 0.1 }],
-  ['maxRating', 'Max rating', 'number', { min: 0, step: 0.1 }], ['fulfillmentTarget', 'Fulfillment target', 'number', { min: 0, max: 1, step: 0.01 }],
-  ['fulfillmentRewardScale', 'Fulfillment reward', 'number', { min: 0, step: 0.001 }],
-  ['stockoutPenaltyScale', 'Stockout penalty', 'number', { min: 0, step: 0.001 }],
-  ['ratingDeltaScale', 'Rating delta scale', 'number', { min: 0, step: 0.001 }],
-  ['publicStoreVisibility', 'Public store visibility', 'bool', {}], ['exposeQueuedDemand', 'Expose queued demand', 'bool', {}],
-  ['spectatorPriceVisibility', 'Spectator sees prices', 'bool', {}], ['playerStoreRevenueVisibility', 'Players see store revenue', 'bool', {}],
-  ['playerStoreRevenueSummaryVisibility', 'Players see revenue summary', 'bool', {}],
-  ['playerSupplierAssociationsVisibility', 'Players see supplier links', 'bool', {}],
-];
-const BASIC = new Set(['name', 'competitionLabel', 'startingBalance', 'playingTicks', 'tickIntervalMs',
-  'auctionRoundDurationSeconds', 'auctionStrategy', 'auctionMaxStoresPerTeam']);
+export const MAX_SEATS = 20;
+export const BOT_PRESETS = {
+  'Competition field · 20': { champion: 2, cpp_baseline: 2, py_baseline: 2, go_reference: 2, zoo_aggressive: 2, zoo_passive: 2,
+    zoo_undercut: 2, zoo_premium: 2, zoo_go: 2, zoo_random: 2 },
+  'Champion vs zoo · 7': { champion: 1, zoo_aggressive: 1, zoo_passive: 1, zoo_undercut: 1, zoo_premium: 1, zoo_go: 1, zoo_random: 1 },
+  'Quick test · 4': { champion: 1, zoo_aggressive: 1, zoo_undercut: 1, go_reference: 1 },
+};
+export const GAME_PRESETS = {
+  'Competition day': { playingTicks: 500, tickIntervalMs: 2000, auctionRoundDurationSeconds: 10 },
+  'Short': { playingTicks: 60, tickIntervalMs: 1000, auctionRoundDurationSeconds: 4 },
+};
+const SPEEDS = [0.25, 0.5, 1, 2, 4];
+const LIMITS = { playingTicks: [1, 100_000], tickIntervalMs: [500, 60_000], auctionRoundDurationSeconds: [1, 600], startingBalance: [1, 10_000_000] };
+const LABELS = { playingTicks: 'Game length (ticks)', tickIntervalMs: 'Tick length (ms)',
+  auctionRoundDurationSeconds: 'Auction round (s)', startingBalance: 'Starting cash' };
 
-let maps = [], teams = [], root;
-
-export async function mountSetup(container) {
-  root = container;
-  [maps, teams] = await Promise.all([admin.maps().catch(() => []), admin.teams().catch(() => [])]);
-  render(base());
-}
-
-function input([key, label, type, opt], value) {
-  let field;
-  if (type === 'select') field = el('select', { name: key }, opt.options.map(o => el('option', { value: o, selected: o === value }, o)));
-  else if (type === 'bool') return el('label', {}, [el('input', { type: 'checkbox', name: key, checked: !!value }), ' ' + label]);
-  else field = el('input', { name: key, type, value: value ?? '', min: opt.min, max: opt.max, step: opt.step ?? (type === 'number' ? 1 : undefined) });
-  return el('label', { class: key === 'name' ? 'wide' : '' }, [label, field]);
-}
-
-function render(config) {
-  const selected = new Set(config.participatingTeamIds ?? []);
-  const players = teams.filter(t => t.name !== 'Spectator');
-  root.replaceChildren(
-    el('div', { class: 'row' }, [
-      el('button', { onclick: () => render(base()) }, 'Load practice defaults'),
-      presetPicker(), el('button', { onclick: savePreset }, 'Save preset'),
-    ]),
-    el('form', { id: 'setup-form', onsubmit: submit, oninput: updateEstimate }, [
-      el('div', { class: 'form-grid' }, [
-        ...FIELDS.filter(f => BASIC.has(f[0])).map(f => input(f, config[f[0]])),
-        el('label', { class: 'wide' }, ['Map', el('select', { name: 'mapId', onchange: onMapChange }, [
-          el('option', { value: '' }, 'Default map (server)'),
-          ...maps.map(m => el('option', { value: m.id, selected: String(m.id) === String(config.mapId) },
-            `${m.name} — ${m.storeCount} stores, ${m.zoneCount} zones`))])]),
-      ]),
-      el('details', {}, [el('summary', {}, 'Demand, rating, contract and visibility parameters'),
-        el('div', { class: 'form-grid' }, FIELDS.filter(f => !BASIC.has(f[0])).map(f => input(f, config[f[0]])))]),
-      el('h3', {}, `Participating teams (${players.length})`),
-      el('div', { class: 'row' }, [
-        el('button', { type: 'button', onclick: () => checkAll(true) }, 'All'),
-        el('button', { type: 'button', onclick: () => checkAll(false) }, 'None'),
-        el('button', { type: 'button', onclick: reloadTeams }, 'Reload'),
-      ]),
-      el('div', { class: 'form-grid' }, players.map(t => el('label', {}, [
-        el('input', { type: 'checkbox', class: 'team-pick', value: t.id, checked: selected.size ? selected.has(t.id) : true }),
-        ` ${t.displayName || t.name} `, el('span', { class: 'muted' }, `#${t.id}`)]))),
-      el('p', { id: 'estimate', class: 'note' }),
-      el('p', { class: 'note' }, 'Lifecycle: Create → draft + publish (LOBBY) → bots connect → Start auction → PLAYING starts automatically after the last round → FINISHED.'),
-      el('div', { class: 'row' }, [el('button', { type: 'submit', class: 'primary', id: 'btn-create' }, 'Create & publish'),
-        el('span', { id: 'setup-error', class: 'error' })]),
-    ]));
-  updateEstimate();
-}
-
-function form() { return root.querySelector('#setup-form'); }
-function checkAll(on) { root.querySelectorAll('.team-pick').forEach(c => { c.checked = on; }); updateEstimate(); }
-async function reloadTeams() { teams = await admin.teams(); render(read()); }
-async function onMapChange(e) {
-  const id = e.target.value; if (!id) return;
-  try {   // maps generated by the organizers' tool carry their own game configuration
-    const cfg = await admin.mapConfiguration(id);
-    render({ ...read(), ...cfg, mapId: Number(id) });
-    toast('Loaded the map\'s saved game configuration');
-  } catch { /* maps without a saved configuration keep the current values */ }
-}
-
-export function read() {
-  const f = form(), out = {};
-  for (const [key, , type] of FIELDS) {
-    const node = f.elements[key];
-    if (type === 'bool') out[key] = node.checked;
-    else if (type === 'number') out[key] = node.value === '' ? null : Number(node.value);
-    else out[key] = node.value.trim() || null;
-  }
-  out.mapId = f.elements.mapId.value ? Number(f.elements.mapId.value) : null;
-  out.participatingTeamIds = [...root.querySelectorAll('.team-pick:checked')].map(c => Number(c.value));
+/** One bot type per seat, in catalog order (seat 1 = Team Alpha, …). */
+export function expandSeats(counts, catalog) {
+  const out = [];
+  for (const b of catalog) for (let i = 0; i < (counts[b.id] ?? 0); i++) out.push(b.id);
   return out;
 }
 
-export function validate(c) {
+export function validate(cfg, seats) {
   const errors = [];
-  if (!c.name) errors.push('name is required');
-  for (const [key, label, type, opt] of FIELDS) {
-    if (type !== 'number' || c[key] == null) continue;
-    if (!Number.isFinite(c[key])) errors.push(`${label}: not a number`);
-    if (opt.min != null && c[key] < opt.min) errors.push(`${label} ≥ ${opt.min}`);
-    if (opt.max != null && c[key] > opt.max) errors.push(`${label} ≤ ${opt.max}`);
+  if (!seats.length) errors.push('Add at least one bot.');
+  if (seats.length > MAX_SEATS) errors.push(`At most ${MAX_SEATS} bots.`);
+  for (const [k, [lo, hi]] of Object.entries(LIMITS)) {
+    const v = Number(cfg[k]);
+    if (!Number.isInteger(v) || v < lo || v > hi) errors.push(`${LABELS[k]}: a whole number from ${fmt.n(lo)} to ${fmt.n(hi)}.`);
   }
-  for (const k of ['startingBalance', 'playingTicks', 'tickIntervalMs', 'auctionRoundDurationSeconds'])
-    if (c[k] == null) errors.push(`${k} is required`);
-  if (!c.participatingTeamIds.length) errors.push('select at least one team');
   return errors;
 }
 
-/** Upper bound of the auction phase: sequential = one round per store; parallel = one round per zone batch (≥ 1 store each). */
-export function estimate(c, storeCount) {
-  const rounds = storeCount ?? null;
-  const auctionS = rounds == null ? null : rounds * (c.auctionRoundDurationSeconds + 0.5);
-  const playingS = c.playingTicks * c.tickIntervalMs / 1000;
-  return { auctionS, playingS, totalS: auctionS == null ? null : auctionS + playingS };
-}
-function updateEstimate() {
-  const c = read(), node = root.querySelector('#estimate');
-  const map = maps.find(m => m.id === c.mapId);
-  const e = estimate(c, map?.storeCount ?? (c.mapId == null ? 24 : null));
-  node.textContent = `Estimated duration: playing ${fmt.duration(e.playingS)}` +
-    (e.auctionS == null ? '' : ` + auction ≤ ${fmt.duration(e.auctionS)} (${c.auctionStrategy === 'ZONE_PARALLEL' ? 'parallel rounds are shorter' : 'one round per store'})` +
-      ` ≈ ${fmt.duration(e.totalS)} total`);
+/** Seconds: auction ≤ one round per store; playing = ticks × tick length; both divided by the speed. */
+export function estimate(cfg, storeCount, speed = 1) {
+  const playingS = Number(cfg.playingTicks) * Number(cfg.tickIntervalMs) / 1000 / speed;
+  const auctionS = storeCount ? storeCount * Number(cfg.auctionRoundDurationSeconds) / speed : null;
+  return { playingS, auctionS };
 }
 
-async function submit(event) {
-  event.preventDefault();
-  const c = read(), errors = validate(c), out = root.querySelector('#setup-error');
-  out.textContent = errors.join('; ');
-  if (errors.length) return;
-  const body = Object.fromEntries(Object.entries(c).filter(([, v]) => v !== null && v !== ''));
-  root.querySelector('#btn-create').disabled = true;
+let dialog, catalog = [], maps = [];
+const form = {
+  counts: { ...BOT_PRESETS['Competition field · 20'] }, mapId: null,
+  ...GAME_PRESETS['Competition day'], startingBalance: null, mode: 'live', speed: 1,
+};
+
+export async function openSetup() {
+  dialog ??= document.getElementById('setup');
+  dialog.replaceChildren(el('div', { class: 'dlg-body' }, el('p', { class: 'muted' }, 'Loading bots and maps…')));
+  if (!dialog.open) dialog.showModal();
   try {
-    const id = await createAndPublish(body);
-    toast(`Game ${id} published — waiting for bots in the lobby`);
-    document.querySelector('[data-tab="roster"]').click();
-  } catch (error) { out.textContent = error.message; }
-  finally { root.querySelector('#btn-create').disabled = false; }
+    await admin.importMaps().catch(() => null);
+    [catalog, maps] = await Promise.all([admin.catalog(), admin.maps()]);
+  } catch (error) { toast(error.message); dialog.close(); return; }
+  form.mapId ??= maps.find(m => m.storeCount === 40)?.id ?? maps[0]?.id ?? null;
+  form.startingBalance ??= globalThis.GameConfiguration?.defaults?.startingBalance ?? 100_000;
+  render();
 }
 
-function presets() { try { return JSON.parse(localStorage.getItem(PRESETS_KEY) || '{}'); } catch { return {}; } }
-function presetPicker() {
-  const all = presets();
-  return el('select', { onchange: e => { const p = presets()[e.target.value]; if (p) render(p); e.target.value = ''; } },
-    [el('option', { value: '' }, `Presets (${Object.keys(all).length})`), ...Object.keys(all).map(n => el('option', { value: n }, n))]);
+const seats = () => expandSeats(form.counts, catalog.filter(b => b.available));
+
+function render() {
+  const s = seats();
+  const num = key => el('label', { class: 'field' }, [el('span', {}, LABELS[key]),
+    el('input', { type: 'number', value: form[key], min: LIMITS[key][0], max: LIMITS[key][1],
+      oninput: e => { form[key] = e.target.value === '' ? '' : Number(e.target.value); summary(); } })]);
+  const groups = [...new Set(catalog.map(b => b.group))];
+
+  dialog.replaceChildren(el('form', { class: 'dlg-body', onsubmit: e => e.preventDefault() }, [
+    el('header', { class: 'dlg-head' }, [el('h2', {}, 'New simulation'),
+      el('button', { type: 'button', class: 'icon', 'aria-label': 'Close', onclick: () => dialog.close() }, '✕')]),
+    el('p', { class: 'muted small' }, 'Defaults follow competition day: 20 teams, 40 stores, at most 2 stores per team, sequential auction. '
+      + 'Tick length, game length and auction round length are the organizers\' estimates.'),
+
+    el('section', {}, [
+      el('h3', {}, ['Bots ', el('span', { class: 'count' + (s.length > MAX_SEATS ? ' bad' : '') }, `${s.length} / ${MAX_SEATS}`)]),
+      el('div', { class: 'presets' }, [...Object.keys(BOT_PRESETS).map(name => el('button', { type: 'button',
+        onclick: () => { form.counts = { ...BOT_PRESETS[name] }; render(); } }, name)),
+        el('button', { type: 'button', class: 'ghost', onclick: () => { form.counts = {}; render(); } }, 'Clear')]),
+      el('div', { class: 'bot-grid' }, groups.map(g => el('div', {}, [
+        el('h4', {}, g),
+        ...catalog.filter(b => b.group === g).map(b => el('div', { class: 'bot-row' + (b.available ? '' : ' off'), title: b.description }, [
+          el('span', {}, [b.label, b.warning ? el('span', { class: 'stale', title: b.warning }, ' ⚠ old build') : null]),
+          b.available ? stepper(b.id) : el('small', { class: 'muted', title: b.missing }, 'not built'),
+        ])),
+      ]))),
+    ]),
+
+    el('section', {}, [
+      el('h3', {}, 'Map & game'),
+      el('div', { class: 'presets' }, Object.entries(GAME_PRESETS).map(([name, p]) => el('button', { type: 'button',
+        class: Object.entries(p).every(([k, v]) => form[k] === v) ? 'on' : '',
+        onclick: () => { Object.assign(form, p); render(); } }, name))),
+      el('div', { class: 'fields' }, [
+        el('label', { class: 'field wide' }, [el('span', {}, 'Map'),
+          el('select', { onchange: e => { form.mapId = Number(e.target.value); summary(); } },
+            maps.map(m => el('option', { value: m.id, selected: m.id === Number(form.mapId) },
+              `${m.name} · ${m.storeCount} stores · ${m.zoneCount} zones`)))]),
+        num('playingTicks'), num('tickIntervalMs'), num('auctionRoundDurationSeconds'), num('startingBalance'),
+      ]),
+    ]),
+
+    el('section', {}, [
+      el('h3', {}, 'Watching'),
+      el('div', { class: 'modes' }, [
+        mode('live', 'Live', 'Runs on its own at the chosen speed.'),
+        mode('step', 'Step by step', 'The auction runs, then the game waits at tick 1; advance with Step.'),
+      ]),
+      el('div', { class: 'speed-row' }, [el('span', {}, 'Speed'),
+        el('div', { class: 'seg' }, SPEEDS.map(v => el('button', { type: 'button', class: v === form.speed ? 'on' : '',
+          onclick: () => { form.speed = v; render(); } }, `${v}×`)))]),
+      el('p', { class: 'muted small' }, 'Pause and speed also apply to the auction; both can be changed from the top bar at any time.'),
+    ]),
+
+    el('footer', { class: 'dlg-foot' }, [el('div', { id: 'setup-summary' }),
+      el('button', { type: 'button', class: 'primary big', id: 'setup-go', onclick: go }, 'Start simulation')]),
+  ]));
+  summary();
+
+  function mode(id, label, help) {
+    return el('label', { class: 'mode' + (form.mode === id ? ' on' : '') }, [
+      el('input', { type: 'radio', name: 'mode', checked: form.mode === id, onchange: () => { form.mode = id; render(); } }),
+      el('b', {}, label), el('small', {}, help)]);
+  }
 }
-function savePreset() {
-  const name = prompt('Preset name'); if (!name) return;
-  const all = presets(); all[name] = read();
-  try { localStorage.setItem(PRESETS_KEY, JSON.stringify(all)); } catch { toast('Browser storage unavailable'); }
-  render(read());
+
+function summary() {
+  const s = seats(), errors = validate(form, s), map = maps.find(m => m.id === Number(form.mapId));
+  const e = estimate(form, map?.storeCount, form.speed);
+  dialog.querySelector('#setup-summary')?.replaceChildren(errors.length
+    ? el('div', { class: 'errors' }, errors.map(x => el('div', {}, x)))
+    : el('div', { class: 'muted' }, `Auction up to ${fmt.duration(e.auctionS)} · playing ${fmt.duration(e.playingS)}`));
+  const go = dialog.querySelector('#setup-go'); if (go) go.disabled = errors.length > 0;
 }
-export { state };
+
+function stepper(id) {
+  const n = form.counts[id] ?? 0;
+  const set = v => { form.counts[id] = Math.max(0, Math.min(MAX_SEATS, v)); render(); };
+  return el('div', { class: 'stepper' }, [
+    el('button', { type: 'button', disabled: n === 0, onclick: () => set(n - 1), 'aria-label': 'fewer' }, '−'),
+    el('span', { class: n ? 'n' : 'n zero' }, String(n)),
+    el('button', { type: 'button', onclick: () => set(n + 1), 'aria-label': 'more' }, '+'),
+  ]);
+}
+
+async function go() {
+  const s = seats();
+  if (validate(form, s).length) return;
+  const map = maps.find(m => m.id === Number(form.mapId));
+  const config = { ...(globalThis.GameConfiguration?.defaults ?? {}),
+    name: `${s.length} bots · ${map?.name ?? 'map'} · ${new Date().toLocaleTimeString()}`,
+    mapId: map?.id ?? null, playingTicks: form.playingTicks, tickIntervalMs: form.tickIntervalMs,
+    auctionRoundDurationSeconds: form.auctionRoundDurationSeconds, startingBalance: form.startingBalance,
+    auctionStrategy: 'SEQUENTIAL', auctionMaxStoresPerTeam: 2 };
+  dialog.close();
+  try { await runSimulation({ config, seats: s, startPaused: form.mode === 'step', speed: form.speed }); }
+  catch (error) { toast(error.message); }
+}

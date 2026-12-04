@@ -1,43 +1,36 @@
-// Central state of the dashboard. Every view renders from here; only the controller mutates it.
-// "official" data comes from the server (REST/SSE); "observed" history is what this browser saw per tick.
-export const PHASES = ['LOBBY', 'AUCTION', 'PLAYING', 'FINISHED'];
-const MAX_EVENTS = 2000;
-let eventSeq = 0;
+// Dashboard state. Views render from here; only the controller mutates `state.match`.
+const MAX_LOG = 5000;
 
 export function emptyMatch() {
   return {
-    gameId: null, game: null, phase: null, tick: 0, connection: 'disconnected',
-    roster: [],                 // /admin/lobby teams: id, name, displayName, connected, active, stores, classification
-    displayNames: {},
-    leaderboard: [],            // latest tick event leaderboard (official)
-    stores: new Map(),          // name -> {id, name, owner, rating, shelfCapacity, inventory, prices, zones, pricing, financials}
-    zones: [],                  // [{id, name, population, stores:[names]}]
-    suppliers: [],              // snapshot suppliers (price, capacity, used)
-    contracts: [],              // snapshot contracts (all teams; local-only endpoint)
-    auctions: new Map(),        // roundId -> {roundId, storeName, shelfCapacity, status, high, leader, endsAt, zoneNames, winner, bids:[]}
-    history: [],                // [{tick, teams:{name:{score,balance,revenue,rank,stores,avgRating,inventory,shelfUsed,shelfCapacity}}}]
-    ownershipChanges: [],       // [{at, tick, store, from, to}]
-    results: null,              // /admin/game/{id}/results (official)
-    snapshotAvailable: null,    // false when the local-only snapshot endpoint is missing
-    mapData: null, mapSource: null,
+    gameId: null, game: null, phase: null, tick: 0,
+    roster: [],             // lobby teams of this game: name, connected
+    leaderboard: [],        // latest tick leaderboard (official)
+    prevLeaderboard: [],    // the one before, for per-tick deltas
+    stores: new Map(),      // name -> {id, name, owner, rating, shelfCapacity, inventory, prices, zones}
+    zones: [],              // [{id, name, population, stores:[names]}]
+    contracts: [],          // all contracts of all teams (local snapshot)
+    rounds: new Map(),      // roundId -> {roundId, storeName, status, endsAt, winner, price, outcome, bids:[{team, amount, at}]}
+    history: [],            // [{tick, teams:{name:{score, balance, revenue}}}] as observed by this browser
+    log: [],                // [{id, tick, kind, team, text}]
+    results: null,          // official final results
+    mapData: null,          // geometry when the map has coordinates
+    bots: [],               // bots started by the server: teamName, label, alive, exitCode
+    clock: null,            // {paused, speed, pendingSteps}
+    progress: null,         // setup progress text
+    auctionTarget: null,    // bots the auction auto-start waits for
   };
 }
 
-export const state = {
-  match: emptyMatch(),
-  events: [],                   // bounded inspector log
-  selection: { team: null, store: null, zone: null },
-  visibleTeams: null,           // Set of team names shown in charts (null = all)
-};
+export const state = { match: emptyMatch(), selection: {} };
 
-const subscribers = new Map();  // topic -> Set(fn)
+const subscribers = new Map();
 export function subscribe(topic, fn) {
   if (!subscribers.has(topic)) subscribers.set(topic, new Set());
   subscribers.get(topic).add(fn);
-  return () => subscribers.get(topic).delete(fn);
 }
 let pending = new Set(), scheduled = false;
-/** Coalesce notifications into one animation frame so long games stay cheap. */
+/** Notifications are coalesced into one animation frame. */
 export function notify(...topics) {
   for (const t of topics) pending.add(t);
   if (scheduled) return;
@@ -52,19 +45,20 @@ export function notify(...topics) {
 
 export function resetMatch() {
   state.match = emptyMatch();
-  state.selection = { team: null, store: null, zone: null };
-  notify('match', 'map', 'leaderboard', 'charts', 'auction', 'market', 'results', 'roster');
+  state.selection = {};
+  notify('match', 'map', 'standings', 'charts', 'auction', 'log', 'select');
 }
 
-export function logEvent(entry) {
-  state.events.push({ id: ++eventSeq, at: Date.now(), tick: state.match.tick, ...entry });
-  if (state.events.length > MAX_EVENTS) state.events.splice(0, state.events.length - MAX_EVENTS);
-  notify('events');
+let logSeq = 0;
+export function addLog(kind, text, team = null) {
+  const log = state.match.log;
+  log.push({ id: ++logSeq, tick: state.match.tick, phase: state.match.phase, kind, team, text });
+  if (log.length > MAX_LOG) log.splice(0, log.length - MAX_LOG);
+  notify('log');
 }
 
-export function teamNames() {
-  const names = new Set(state.match.roster.map(t => t.name));
-  for (const row of state.match.leaderboard) names.add(row.teamName);
-  return [...names].filter(n => n && n !== 'Spectator').sort();
+/** Generated maps prefix every zone/store with the map name ("final20-s1 Store 18"); show "Store 18". */
+export function placeName(name) {
+  const prefix = state.match.game?.mapName ? state.match.game.mapName + ' ' : null;
+  return prefix && name?.startsWith(prefix) ? name.slice(prefix.length) : name;
 }
-export function displayName(team) { return state.match.displayNames[team] || team; }

@@ -92,6 +92,8 @@ public class SimulationEngine {
 	private volatile Map<Long, AuctionEvent> lastAuctionBroadcast;
 
 	@Autowired private TaskScheduler taskScheduler;
+	@Autowired private SimulationClock simulationClock;
+	private volatile long lastPausedAuctionPollMs = -1;
 	@Autowired @org.springframework.context.annotation.Lazy private SimulationEngine self;
 	private volatile ScheduledFuture<?> tickFuture;
 	private volatile ScheduledFuture<?> auctionFuture;
@@ -125,6 +127,8 @@ public class SimulationEngine {
 	public void tick() {
 		if (gameStateService.getPhase() != GamePhase.PLAYING)
 			return;
+		if (simulationClock != null && !simulationClock.admitTick())
+			return; // paused by the local Simulation Dashboard (never in production: the clock is inert)
 
 		try (var ignored = DiagnosticContext.open()) {
 			long tick = gameStateService.incrementTick();
@@ -158,6 +162,14 @@ public class SimulationEngine {
 	public void auctionTick() {
 		if (gameStateService.getPhase() != GamePhase.AUCTION)
 			return;
+		if (simulationClock != null && simulationClock.isPaused()) {
+			// Paused by the local Simulation Dashboard: open rounds keep their remaining time and nothing closes.
+			long now = clock.millis();
+			if (lastPausedAuctionPollMs >= 0) auctionService.extendOpenRounds(now - lastPausedAuctionPollMs);
+			lastPausedAuctionPollMs = now;
+			return;
+		}
+		lastPausedAuctionPollMs = -1;
 
 		try (var ignored = DiagnosticContext.open()) {
 			MDC.put("team", "game-loop");
@@ -247,6 +259,7 @@ public class SimulationEngine {
 			Instant prev = ctx.lastScheduledExecution();
 			Game g = gameStateService.getActiveGame();
 			long ms = g != null ? g.getTickIntervalMs() : defaults.getTickIntervalMs();
+			if (simulationClock != null) ms = simulationClock.intervalMs(ms);
 			return (prev != null ? prev : Instant.now()).plusMillis(ms);
 		});
 		auctionFuture = taskScheduler.schedule(self::auctionTick, ctx -> {

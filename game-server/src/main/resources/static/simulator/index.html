@@ -3,117 +3,89 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Spice Rush Simulator</title>
-  <link rel="stylesheet" href="/map-renderer/map.css">
+  <title>SpiceRush Simulator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="simulator.css">
 </head>
 <body>
-<div id="login" class="login" hidden>
-  <form id="login-form" class="login-card" onsubmit="return false">
-    <h1>Spice Rush / Simulator</h1>
-    <p>Local control center. Enter the admin secret of this server (local profile: <code>changeme-local</code> unless <code>ADMIN_SECRET</code> is set). It is kept in memory only.</p>
-    <input id="login-secret" type="password" autocomplete="off" placeholder="Admin secret" required>
-    <button type="submit">Open</button>
-    <p id="login-error" class="error" role="alert"></p>
+<section id="login" class="login" hidden>
+  <form id="login-form" class="login-box" autocomplete="off" onsubmit="return false">
+    <h1>SpiceRush Simulator</h1>
+    <p class="muted">Admin secret of the local server</p>
+    <input id="login-secret" type="password" placeholder="Admin secret" autofocus>
+    <button class="primary big" type="submit">Open</button>
+    <p id="login-error" class="bad"></p>
   </form>
-</div>
+</section>
 
-<div id="app" class="app" hidden>
-  <header class="topbar">
-    <div class="brand">SPICE RUSH <span>/ SIMULATOR</span></div>
-    <div class="status">
-      <span id="phase" class="phase" data-phase="">—</span>
-      <span id="tick">Tick —</span>
-      <div class="progress" title="Playing progress"><div id="progress-bar"></div></div>
-      <span id="conn" class="conn">stream: —</span>
-      <span id="game-name" class="muted"></span>
+<div id="app" hidden>
+  <header class="top">
+    <div class="brand">SpiceRush</div>
+    <div class="game">
+      <div id="game-name" class="game-name">No simulation</div>
+      <span id="phase" class="pill" hidden></span>
     </div>
-    <div class="controls">
-      <button id="btn-start-auction" disabled>Start auction</button>
-      <button id="btn-cancel" class="danger" disabled>Cancel game</button>
-      <button id="btn-new">New simulation</button>
-      <span class="unsupported" title="The server has no pause, step or speed control; tick interval is fixed per game.">pause / step / speed: not supported by server</span>
+    <div class="progress">
+      <div id="tick" class="tick"></div>
+      <div class="track"><i id="tick-bar"></i></div>
     </div>
+    <div class="clock-box">
+      <div id="clock" class="clock"></div>
+      <div id="clock-note" class="clock-note"></div>
+    </div>
+    <button id="btn-new" class="primary">New simulation</button>
   </header>
-
-  <section class="kpis" id="kpis"></section>
+  <div id="banner" class="banner" hidden></div>
 
   <main class="layout">
-    <aside class="side left" id="side-left">
-      <nav class="tabs" role="tablist">
-        <button data-tab="setup" class="active">Setup</button>
-        <button data-tab="roster">Teams</button>
-        <button data-tab="auction">Auction</button>
-        <button data-tab="market">Market</button>
-        <button data-tab="player">Player</button>
-        <button data-tab="results">Results</button>
-      </nav>
-      <div class="tab-body">
-        <section data-panel="setup" class="panel active" id="panel-setup"></section>
-        <section data-panel="roster" class="panel" id="panel-roster"></section>
-        <section data-panel="auction" class="panel" id="panel-auction"></section>
-        <section data-panel="market" class="panel" id="panel-market"></section>
-        <section data-panel="player" class="panel" id="panel-player"></section>
-        <section data-panel="results" class="panel" id="panel-results"></section>
+    <section class="card map-card">
+      <div class="card-head">
+        <h2>Map <small id="map-source" class="muted"></small></h2>
+        <div class="tools">
+          <label class="check"><input id="map-names" type="checkbox"> Store names</label>
+          <button id="map-fit" class="ghost">Fit</button>
+        </div>
       </div>
-      <button class="collapse" data-collapse="side-left" title="Collapse panel">⟨</button>
-    </aside>
-
-    <section class="center">
-      <div class="map-card">
-        <div class="card-head">
-          <h2 id="map-title">Map</h2>
-          <div class="map-tools">
-            <label>Team filter <select id="map-team-filter"><option value="">All teams</option></select></label>
-            <span id="map-source" class="muted"></span>
-          </div>
-        </div>
-        <div id="map-controls" class="map-controls"></div>
-        <div class="map-wrap" id="map-wrap">
-          <canvas id="map-canvas" aria-label="Game map"></canvas>
-
-          <div id="map-empty" class="map-empty" hidden></div>
-        </div>
-        <div id="map-legend" class="legend"></div>
-      </div>
-      <div class="lower">
-        <div class="card chart-card">
-          <div class="card-head"><h2>History <small class="muted">(observed in this browser, one point per tick)</small></h2>
-            <select id="chart-metric">
-              <option value="score">Net worth (score)</option>
-              <option value="balance">Cash balance</option>
-              <option value="revenue">Total revenue</option>
-              <option value="rank">Rank</option>
-              <option value="avgRating">Avg store rating</option>
-              <option value="inventory">Inventory (units)</option>
-              <option value="shelfUtil">Shelf utilization</option>
-            </select>
-          </div>
-          <canvas id="chart" height="220"></canvas>
-          <div id="chart-teams" class="chips"></div>
-        </div>
-        <div class="card events-card">
-          <div class="card-head"><h2>Event inspector</h2>
-            <div class="event-tools">
-              <select id="ev-kind"><option value="">all kinds</option><option>sse</option><option>http</option><option>phase</option><option>auction</option><option>ownership</option><option>contract</option><option>connection</option><option>error</option></select>
-              <input id="ev-search" placeholder="search team/store/text">
-              <label><input type="checkbox" id="ev-follow" checked> auto-scroll</label>
-              <button id="ev-clear">Clear</button>
-            </div>
-          </div>
-          <div id="events" class="events"></div>
-        </div>
+      <div id="map-wrap" class="map-wrap"></div>
+      <div id="map-empty" class="map-empty">Start a game with <b>New simulation</b>.</div>
+      <div class="legend">
+        <span><i class="lg-store"></i> Store, color = owner</span>
+        <span><i class="lg-free"></i> No owner yet</span>
+        <span><i class="lg-stock"></i> Stock on shelf</span>
+        <span><i class="lg-zone"></i> Customer zone, size = customers</span>
+        <span><i class="lg-ring"></i> On auction</span>
       </div>
     </section>
 
-    <aside class="side right" id="side-right">
-      <div class="card-head"><h2>Live leaderboard</h2></div>
-      <div id="leaderboard"></div>
-      <div id="inspector" class="inspector"></div>
-      <button class="collapse" data-collapse="side-right" title="Collapse panel">⟩</button>
+    <section class="card bottom-card">
+      <div class="card-head">
+        <div id="bottom-tabs" class="tabs">
+          <button data-tab="standings" class="on">Standings</button>
+          <button data-tab="chart">Over time</button>
+        </div>
+        <div id="chart-metrics" class="seg" hidden></div>
+      </div>
+      <div id="standings" class="bottom-body"></div>
+      <div id="chart-box" class="bottom-body chart-box" hidden><canvas id="chart"></canvas></div>
+    </section>
+
+    <aside class="side">
+      <section id="phase-card" class="card phase-card"></section>
+      <section class="card log-card">
+        <div class="card-head">
+          <h2>Log</h2>
+          <select id="log-filter" aria-label="Log filter"></select>
+        </div>
+        <div id="log" class="log"></div>
+      </section>
     </aside>
   </main>
 </div>
+
+<dialog id="setup" class="setup"></dialog>
+
 <script src="/admin/game-configuration.js"></script>
 <script type="module" src="js/app.mjs"></script>
 </body>
