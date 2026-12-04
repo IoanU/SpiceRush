@@ -20,3 +20,6 @@ Format: `HH:MM — done / next / SIGNAL ... / CLAIM B<n> / DONE B<n> <commit>`
 12:17 — DONE M2 47fe71d
 12:17 — SIGNAL POLICY_READY zoo_aggressive,zoo_passive,zoo_undercut,zoo_premium,zoo_go,zoo_random 47fe71d
 12:17 — START M3a auction A1 analytic + portfolio + scarcity
+12:27 — NOTE M1 LIVE (X2 runtime + real Java server): first run cpp vs py decisions differed on 42-48/49 ticks -> bug in my port: map cache keyed by pointer, but the runtime rebuilds the SAME MapSpec in place as zones arrive -> stale empty topology. Fixed (content hash) + regression doctest
+12:27 — NOTE M1 LIVE after fix: cpp:record(baseline) x2 vs py:baseline x2: 531 auction calls + 98 ticks, 0 mismatches vs the Python strategy on the live obs; learned dpc 1.502/1.507 k 2.999/2.994 (truth 1.5/3.0); scores cpp 375k/355k, py 282k/225k (1 game)
+12:27 — NOTE for X: record policy now re-writes the map whenever it changes; "cpp:record:{inner,path}" seat = live obs capture usable for X5 parity

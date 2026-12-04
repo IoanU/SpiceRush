@@ -2,7 +2,7 @@
 // decision it makes to a JSONL file. Used to replay engine games through the Python strategy
 // (bots/tests/test_pol_baseline_parity.py) and to debug policies. Params:
 //   {"inner": "<policy name>", "inner_params": {...}, "path": "<file.jsonl>"}
-// Line 1: {"type":"map", ...MapSpec}; then {"type":"auction", obs..., "cap"} and
+// {"type":"map", ...MapSpec} first and again whenever the map changes; then {"type":"auction", obs..., "cap"} and
 // {"type":"tick", obs..., "action": {prices, orders, cancel_ids}, "explain": {...}}.
 #include <fstream>
 #include <memory>
@@ -94,9 +94,15 @@ class RecordPolicy final : public Policy {
   void explain(std::vector<std::pair<std::string, double>>& out) const override { inner_->explain(out); }
 
  private:
+  // The live runtime fills store -> zone membership in place as auction events arrive, so the
+  // map is re-written whenever it changes (replays always see what the policy saw).
   void write_map(const MapSpec* m) {
-    if (map_written_ || !m) return;
-    line(map_json(*m));
+    if (!m) return;
+    json j = map_json(*m);
+    std::string sig = j.dump();
+    if (map_written_ && sig == last_map_) return;
+    line(j);
+    last_map_ = std::move(sig);
     map_written_ = true;
   }
   void line(const json& j) {
@@ -108,6 +114,7 @@ class RecordPolicy final : public Policy {
   std::string path_;
   std::unique_ptr<std::ofstream> out_;
   bool map_written_ = false;
+  std::string last_map_;
 };
 }  // namespace
 

@@ -70,9 +70,31 @@ void BaselinePolicy::reset(uint64_t, int team_index) {
   map_ = nullptr;
 }
 
+// Content hash: the live runtime rebuilds the SAME MapSpec object in place as store -> zone
+// membership arrives (auction events, zone-stats), so the pointer alone is not a valid cache key.
+static uint64_t map_signature(const MapSpec* m) {
+  uint64_t h = 1469598103934665603ULL;
+  auto mix = [&h](uint64_t v) { h = (h ^ v) * 1099511628211ULL; };
+  mix(m->zones.size());
+  for (const auto& z : m->zones) {
+    mix(static_cast<uint64_t>(z.id));
+    mix(static_cast<uint64_t>(z.population));
+  }
+  mix(m->stores.size());
+  for (const auto& s : m->stores) {
+    mix(static_cast<uint64_t>(s.id));
+    mix(static_cast<uint64_t>(s.shelf_capacity));
+    mix(s.zones.size());
+    for (int z : s.zones) mix(static_cast<uint64_t>(z));
+  }
+  return h;
+}
+
 void BaselinePolicy::index_map(const MapSpec* m) {
-  if (m == map_) return;
+  const uint64_t sig = m ? map_signature(m) : 0;
+  if (m == map_ && sig == map_sig_) return;
   map_ = m;
+  map_sig_ = sig;
   store_idx_.clear();
   zone_pop_.clear();
   zone_id_rank_.clear();

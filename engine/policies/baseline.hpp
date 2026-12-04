@@ -123,6 +123,7 @@ class BaselinePolicy : public Policy {
   // map lookups (rebuilt when the map changes)
   void index_map(const MapSpec* m);
   const MapSpec* map_ = nullptr;
+  uint64_t map_sig_ = 0;
   std::map<int, int> store_idx_, zone_pop_, zone_id_rank_;
   std::map<int, std::vector<int>> zone_members_;  // zone id -> store indices (store id order)
   bool topology_complete_ = false;

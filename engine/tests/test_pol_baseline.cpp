@@ -173,3 +173,35 @@ TEST_CASE("baseline params: JSON round trip and unknown keys rejected") {
   CHECK_THROWS(BaselineParams::from_json(R"({"no_such_param": 1})"));
   CHECK_THROWS(make_policy("baseline", R"({"value_haircut": "x"})"));
 }
+
+TEST_CASE("baseline re-indexes a map mutated in place (live runtime fills zones as they arrive)") {
+  MapSpec m = tiny_map();
+  for (auto& s : m.stores) s.zones.clear();  // Default map before any auction event: no topology
+  BaselinePolicy p;
+  p.reset(1, 0);
+  (void)p.bid_cap(auction_obs(m, 0, 100000, 0, 10));  // caches the empty topology
+  m = tiny_map();                                     // same object, zones now known
+  TickObs o{};
+  o.tick = 0;
+  o.cash = 60000;
+  o.my_team = 0;
+  o.max_contract_duration = 5;
+  o.map = &m;
+  o.store_owner = {0, 1, -1, -1};
+  o.store_rating = {3.0, 3.0, 3.0, 3.0};
+  o.supplier_used = {0, 0, 0};
+  o.team_score = {60000, 70000};
+  o.team_revenue = {0, 0};
+  o.team_balance = {60000, 70000};
+  o.my_stores = {{11, 3.0, 0, 200, -1}};
+  TickAction stale;
+  p.on_tick(o, stale);
+  BaselinePolicy fresh;
+  fresh.reset(1, 0);
+  TickAction want;
+  fresh.on_tick(o, want);
+  REQUIRE(stale.orders.size() == want.orders.size());
+  for (size_t i = 0; i < want.orders.size(); ++i) CHECK(stale.orders[i].qty_per_tick == want.orders[i].qty_per_tick);
+  REQUIRE(stale.prices.size() == want.prices.size());
+  CHECK(stale.prices[0].price == want.prices[0].price);
+}

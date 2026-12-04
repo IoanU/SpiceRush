@@ -1,0 +1,39 @@
+{
+ "server": "local Java server (game-server, local profile), Default map, 50 ticks @ 500 ms, 4 teams",
+ "runs": {
+  "live-m1 (before fix)": {
+   "cpp_vs_py_tick_mismatches": "42/49 and 48/49",
+   "cause": "map cache keyed by pointer; live runtime mutates the map in place"
+  },
+  "live-m1-fixed": {
+   "auction_calls": 531,
+   "auction_mismatches": 0,
+   "ticks": 98,
+   "tick_mismatches": 0,
+   "learned": {
+    "dpc": [
+     1.502,
+     1.5072
+    ],
+    "k": [
+     2.9991,
+     2.9938
+    ]
+   },
+   "truth": {
+    "dpc": 1.5,
+    "k": 3.0
+   },
+   "scores": {
+    "cpp:baseline": [
+     374648,
+     354902
+    ],
+    "py:baseline": [
+     281855,
+     225406
+    ]
+   }
+  }
+ }
+}
