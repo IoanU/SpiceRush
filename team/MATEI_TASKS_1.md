@@ -6,7 +6,7 @@
 > dependencies are **signals** in `team/status/*.md`.
 
 ## 0. Start
-**Gate:** `team/WORKFLOW_DECISIONS.md` must be ticked by the humans (and pushed) before you implement anything; if it is not, read the docs, prepare, and ask.
+**Gate passed:** `team/WORKFLOW_DECISIONS.md` is ticked (2026-12-04) — read it, it is binding (max 2 forks at a time; everyone integrates).
 0. Tools on your machine (once): Claude Code with the skills **graphify** (graphify install: see
    its README; `/graphify` must work), **find-skills**, **dataviz**, **deep-research**; `git`, `gh`
    (`gh auth login` with an account that has access to the private repo), `uv`, MinGW-w64 + CMake.
@@ -27,7 +27,8 @@
 **Never edit:** `engine/src/**`, `engine/CMakeLists.txt`, `bots/sim/**` (X), `bots/spicebot/**`
 (only via workflow cards), `workflow/**`, `pyproject.toml`/`uv.lock` (post `SIGNAL NEED <dep>`;
 meanwhile `uv pip install <dep>` locally). Policies are created only via `make_policy(name, json)`
-in `registry.cpp`. Commit small, `git pull --rebase` before every push, never `--force`/`upstream`.
+in `registry.cpp`. Commit small, `git pull --rebase` before every push, never `--force`/`upstream`. You integrate as much
+as X: run `pytest` + `ctest` after every pull, fix breaks you find (or `SIGNAL NEED fix …`).
 
 **Why you never wait for X:** policies are pure functions of `TickObs`/`AuctionObs` → write and
 doctest them against hand-made observations with no engine. Until `SIGNAL SHARDS` appears, build
@@ -83,7 +84,12 @@ the learning pipeline on data generated with `spicebot.econ.shop_tick` (exact) i
    (`timespans` for irregular ticks); SNN (snntorch LIF) on bid event trains → final price /
    P(contested); ESN + ridge and GRU baselines. Results (accuracy, latency per decision,
    adopt/reject) in `docs/research/NN_RESULTS.md`.
-9. Then any free backlog item (PLAN §6).
+9. **Algorithm decision report** `team/ALGO_DECISIONS.md` (WORKFLOW_DECISIONS §15) once A1–A3, P1–P3,
+   S1–S2, the meta-model and the NN arm have results: per decision a table (median score ratio vs
+   champion on held-out maps, worst decile, zero-store rate, latency per decision in µs), behaviour
+   charts (**dataviz**), and **3 recommended combos**: (A) best score, (B) fastest, (C) balanced —
+   for the humans to tick. Fill sections as results arrive; don't wait for all of them.
+10. Then any free backlog item (PLAN §6).
 
 ## Autonomy — how you work without the humans (read this twice)
 
@@ -95,8 +101,8 @@ they do not drive you.
   Never end your turn while unblocked work exists; never sit idle waiting for a signal.
 * **Run long things in the background** (builds, 100k batches, Optuna studies, training) and keep
   working meanwhile; you are notified when they finish.
-* **Parallelize inside your session:** independent items (e.g. a C++ module + its tests + a
-  report) go to forks / sub-agents in one message; keep each fork's scope to files you own.
+* **Parallelize inside your session:** independent items go to forks / sub-agents — **at most 2
+  at a time** (token budget); keep each fork's scope to files you own.
 * **Ask the humans only for:** big pushes (summary first, PLAN §5), installing a third-party skill or
   tool, changing a decision in `team/ADR.md`, anything touching `workflow/` or the champion. For
   those use clickable multiple-choice questions (allow multi-select where several answers can be

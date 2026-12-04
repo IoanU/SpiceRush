@@ -6,7 +6,7 @@
 > dependencies are **signals** in `team/status/*.md`.
 
 ## 0. Start
-**Gate:** `team/WORKFLOW_DECISIONS.md` must be ticked by the humans (and pushed) before you implement anything; if it is not, read the docs, prepare, and ask.
+**Gate passed:** `team/WORKFLOW_DECISIONS.md` is ticked (2026-12-04) — read it, it is binding (max 2 forks at a time; everyone integrates).
 1. Read `team/PLAN.md` (all of it: language §1b, approaches §3, ownership §4, push rules §5,
    signals + backlog §6), `HANDOFF.md`, `docs/GAME_MANUAL.md` (authority), and the contract
    `engine/include/spice/api.hpp`. Run `/graphify .` once (code + docs) and query the graph
@@ -81,8 +81,10 @@ already there). Downloads behind the corporate proxy: `curl --ssl-no-revoke`.
    8–10 slides; every number read from `docs/research/*` at build time. **pptx** + **diagram-design** skills.
 9. Then any free backlog item (PLAN §6).
 
-## Integrator duties (between items, every pull)
-* `git pull --rebase`, read `team/status/MATEI.md` for `SIGNAL NEED …`, run `pytest` + `ctest`.
+## Integration duties (shared equally with MATEI; between items, every pull)
+* `git pull --rebase`, read `team/status/MATEI.md` for `SIGNAL NEED …`, run `pytest` + `ctest`;
+  fix integration breaks you find (or `SIGNAL NEED fix …` if they are in MATEI's files).
+* Feed `team/ALGO_DECISIONS.md` with engine throughput and per-decision latency (C++ timers).
 * Small green commits: push without asking. **Big pushes** (new subsystem, deps, anything in
   `workflow/` or the champion): show the humans a summary (what, tests, numbers), run
   `/code-review` on the diff, then push. Never `--force`, never push to `upstream`.
@@ -99,8 +101,8 @@ they do not drive you.
   Never end your turn while unblocked work exists; never sit idle waiting for a signal.
 * **Run long things in the background** (builds, 100k batches, Optuna studies, training) and keep
   working meanwhile; you are notified when they finish.
-* **Parallelize inside your session:** independent items (e.g. a C++ module + its tests + a
-  report) go to forks / sub-agents in one message; keep each fork's scope to files you own.
+* **Parallelize inside your session:** independent items go to forks / sub-agents — **at most 2
+  at a time** (token budget); keep each fork's scope to files you own.
 * **Ask the humans only for:** big pushes (summary first, PLAN §5), installing a third-party skill or
   tool, changing a decision in `team/ADR.md`, anything touching `workflow/` or the champion. For
   those use clickable multiple-choice questions (allow multi-select where several answers can be

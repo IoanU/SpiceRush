@@ -3,7 +3,8 @@
 Read `HANDOFF.md` (project state) and `docs/GAME_MANUAL.md` (the authority on rules) first.
 This file is the plan both Claude sessions share. Tasks live in `team/<NAME>_TASKS_<n>.md`.
 Status/communication lives in `team/status/<NAME>.md` (each person writes only their own file).
-Decisions live in `team/ADR.md` (checkboxes).
+Decisions live in `team/ADR.md` and `team/WORKFLOW_DECISIONS.md` (ticked); the algorithm choice
+after testing goes in `team/ALGO_DECISIONS.md`. Max **2 forks at a time** per session.
 
 People: **X** and **MATEI** work in parallel; when the human ends the session (wrap-up trigger, §6),
 X writes `IOAN_REGELE.md` and `team/IOAN_REGELE_TASKS_1.md` for the third account.
@@ -155,7 +156,7 @@ paths a rebase never conflicts. Never `--force`. Never push to `upstream`.
 | Python glue: ctypes wrapper, parity tests vs `econ.py`, dataset loader | **X** | `bots/sim/**` (except `api.py`), `bots/tests/test_sim_*.py`, `data/` (git-ignored) |
 | Reuse copies, sim report | **X** | `docs/research/reuse/**`, `docs/research/SIM_REPORT.md` |
 | Visualization (map + decisions), animated deck | **X** | `bots/viz/**`, `deck/**` |
-| Coordination, merges, pushes, handoff, deps | **X** | `team/PLAN.md`, `team/AWS_SETUP.md`, `IOAN_REGELE.md`, `team/IOAN_REGELE_TASKS_*.md`, `bots/pyproject.toml`, `bots/uv.lock` |
+| Coordination docs, handoff, deps (both push and integrate) | **X** | `team/PLAN.md`, `team/AWS_SETUP.md`, `IOAN_REGELE.md`, `team/IOAN_REGELE_TASKS_*.md`, `bots/pyproject.toml`, `bots/uv.lock` |
 | Policies in C++ (baseline port, rival zoo, A1–A3, P1–P3, S1–S2, RST/Kalman controller) | **MATEI** | `engine/policies/**`, `engine/tests/test_pol_*.cpp` |
 | GBDT surrogates + stacking (Python training → C++ inference), Optuna/self-improvement loop | **MATEI** | `bots/learn/**`, `team/goal.json`, `team/hypotheses.jsonl`, `docs/research/ALGOS_REPORT.md` |
 | NN research arm (CfC/LTC, SNN, ESN, GRU) | **MATEI** | `bots/nn/**`, `docs/research/NN_RESULTS.md` |
@@ -192,8 +193,9 @@ C++ batches: `spicesim --threads <cores−2>`; Python jobs (LightGBM `n_jobs`, O
 
 ## 5. Merges and pushes
 
-* X's Claude is the integrator: it pulls, runs `uv run pytest -q` **and** `ctest` (engine/build),
-  merges, pushes; CI (`.github/workflows/ci.yml`) must stay green on Linux + Windows.
+* **Everyone integrates (equal effort):** each session pulls, runs `uv run pytest -q` **and** `ctest`
+  (engine/build), pushes; a break in the other's files → `SIGNAL NEED fix …`. CI
+  (`.github/workflows/ci.yml`) must stay green on Linux + Windows.
 * Small commits (one module or test at a time) need no human approval if tests are green.
 * **Before a big push** (new subsystem, deps, anything touching `workflow/` or the champion):
   post a summary to the humans first (what changes, test results, numbers) and push after a
