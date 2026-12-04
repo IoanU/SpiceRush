@@ -76,3 +76,4 @@ Format: `HH:MM — done / next / SIGNAL ... / CLAIM B<n> / DONE B<n> <commit>`
 20:11 — NOTE X5 finding: shuffling only the equal-price queue ties (+ auction order) moves final scores by up to 24 % (game A: 6/156 team-ticks exact, max gap 62,892) — everyone orders the cheapest supplier at list price, so queue position decides who gets stock (supports max_supplier_premium / submitting orders early in the tick)
 20:11 — NOTE X5 live timing: 3 of 584 orders (C++ seat, game B) were stamped by the server one tick after the tick the bot had seen (endTick - duration); replay uses the server stamp
 20:11 — FIG X5 docs/results/X5/parity.png Real server vs our engine replay: 392/392 team-ticks identical in 2 games; shuffled queue ties break it (6/156)
+20:14 — DONE X5 7fd4715 (replay_parity + engine replay hooks; ctest 14/14, pytest 88 green after rebase on X3/B10)
