@@ -54,3 +54,4 @@ Format: `HH:MM — done / next / SIGNAL ... / CLAIM B<n> / DONE B<n> <commit>`
 19:39 — FIG docs/results/X3/throughput.png
 19:39 — NOTE X3 data/x3/final-5k (git-ignored, local): 5,000 final-like games, 100k rows, 28 games/s; per-game median score / champion(baseline) median: A 1.083, C 1.001; zoo_aggressive 0.93, passive 0.54, premium 0.35, go 0.07, random 0.03, undercut 0.00
 19:39 — SIGNAL SHARDS data/x3/final-5k (regenerate anywhere: cd bots && uv run --group ml python -m viz.figures_x3 dataset); config spec in engine/src/batch.hpp; load with sim.load.load_shards
+20:02 — NOTE X3 batch check (spicesim batch, 5,000 final-like games, seeds 700001+, 500 ticks, 20 teams, 39-42 stores, 15 rotating seats + 5 zoo): median vs baseline A 1.067 / A+ 1.198, p10 0.709 / 0.788; 0 zero-store games for ours (zoo_go 3,783). data/x3/aplus-5k
