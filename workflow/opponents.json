@@ -1,0 +1,44 @@
+{
+  "research_ref": "043b96d4085f1e50b3b6c2630549302f95564e74",
+  "research": [
+    {
+      "name": "cash_guard",
+      "source": "IDEAS_DOSSIER \u00a7\u00a71,8: leave working capital after the auction",
+      "params": {
+        "hold_price_until_stock": true,
+        "value_haircut": 0.28,
+        "reserve_cash": 35000
+      }
+    },
+    {
+      "name": "rating_investor",
+      "source": "IDEAS_DOSSIER \u00a7\u00a74\u20135: sacrifice current margin to build rating",
+      "params": {
+        "hold_price_until_stock": true,
+        "price_discount": 4
+      }
+    },
+    {
+      "name": "supply_pressure",
+      "source": "IDEAS_DOSSIER \u00a7\u00a72\u20133: carry inventory and compete for scarce supplier capacity",
+      "params": {
+        "hold_price_until_stock": true,
+        "stock_buffer_frac": 0.35,
+        "max_supplier_premium": 7
+      }
+    },
+    {
+      "name": "last_call",
+      "source": "IDEAS_DOSSIER \u00a71: escalate earlier when still without a store near auction close",
+      "params": {
+        "hold_price_until_stock": true,
+        "must_win_rounds_left": 6,
+        "must_win_cap_frac": 0.8
+      }
+    }
+  ],
+  "initial_elite": [
+    "py@7db9c79cfcef5a92f322feb01a7f43196d872d49:baseline:{\"hold_price_until_stock\":true}",
+    "py@e555e02aba0b462a35260946cb32b4a5d3176fcd:baseline"
+  ]
+}

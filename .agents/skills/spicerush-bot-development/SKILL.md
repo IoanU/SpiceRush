@@ -64,3 +64,20 @@ Pentru un card existent, folosește `--card Cxxx --candidate cpp:<politica>`. F�
 ## Dovezi și reluare
 
 Evaluatorul scrie Markdown și JSON în `workflow/reports/`. Verifică existența raportului și verdictul. Codurile 0, 1 și 2 însoțesc respectiv ACCEPT, REJECT și INCONCLUSIVE când există un raport complet. O eroare de pornire poate de asemenea întoarce codul 1. Verifică numărul de jocuri terminate, scorurile mediane pe scenariu, locurile fără magazine, erorile și logurile de final. La reluare caută rapoartele și instanțele active înainte de a porni alt job. Pentru proiect, actualizează statusul rolului și salvează rezultatele reutilizabile în `docs/results/<id>/`. Distinge între un runtime care duce meciul la capăt și o strategie care câștigă la scor.
+
+## Lotul de adversari pentru boți noi
+
+Pentru a compara un bot nou cu campionul, rulează `arena.evaluate` din `bots/`. Arena încarcă automat lotul comun. Cele opt locuri standard sunt două pentru candidat, două pentru campion, două pentru profiluri de cercetare care se rotesc și două pentru adversarii clasați cel mai bine. Dacă ai clonat repo-ul cu `--depth`, descarcă istoricul Git înainte de evaluare (`git fetch --unshallow origin`).
+
+```powershell
+& $python -m arena.opponents
+$rival = & $python -m arena.opponents --bot rating_investor
+& $python -m arena.match --server $url --bots cpp:baseline $rival --label ioan-rating
+& $python -m arena.evaluate --candidate 'cpp@HEAD:baseline:{"hold_price_until_stock":true}' --server $url --label ioan-baseline
+```
+
+`workflow/opponents.json` descrie variantele de strategie Python și mecanicile din `docs/research/IDEAS_DOSSIER.md` care au motivat parametrii. `cash_guard` protejează numerarul la licitație, `rating_investor` reduce prețul, `supply_pressure` mărește stocul tampon și prima maximă oferită furnizorului, iar `last_call` escaladează mai devreme când încă nu are magazin.
+
+După o evaluare completă cu campionul configurat, toate scenariile standard, cel puțin patru jocuri per scenariu și fără adversari suplimentari, evaluatorul clasifică boții versionați după media rapoartelor dintre scorurile mediane proprii și cele ale campionului pe scenariu. Verifică toate scenariile, erorile și participările fără magazin. Următoarea evaluare preia automat cele două versiuni selectate din rapoartele JSON. Dacă sunt prea puține versiuni eligibile, păstrează ocupanți existenți pentru completare. Un test scurt lasă lotul intact. Promovarea în lot și promovarea drept campion au criterii separate.
+
+Păstrează raportul JSON împreună cu Markdown în `workflow/reports/` când publici rezultatele. Pentru un adversar selectat de pe o ramură experimentală, păstrează commit-ul accesibil echipei printr-o ramură, un tag sau istoricul de pe main. Comanda `arena.opponents` arată lotul pe care checkout-ul îl poate reproduce. `py@<ref>` și `cpp@<ref>` rulează sursele din commit. Binarele C++ compilate se reutilizează în `runs/.cpp-snapshots/`.

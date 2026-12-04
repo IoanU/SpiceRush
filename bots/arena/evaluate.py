@@ -7,7 +7,7 @@
 With --card: candidate = `py@origin/<card.branch>:<champion strategy>:<champion params + card params>`,
 champion = workflow/champion.json. Scenarios = workflow/scenarios.json (several hidden-setting
 games, both auction strategies). Each game fills the 8 seeded seats with cand/champ alternating
-(+ the champion's sparring zoo), seats rotated game to game. Bots are told nothing about settings.
+(plus the research opponents and defending elite), seats rotated game to game. Bots are told nothing about settings.
 
 Decision (constants below; change them only through a planner card):
   REJECT        candidate errors/tracebacks, more zero-store games than the champion, its worst
@@ -23,9 +23,12 @@ from __future__ import annotations
 import argparse
 import json
 import statistics
+import uuid
 import time
 from pathlib import Path
 
+from arena import opponents
+from arena.admin import LOCAL_TEAM_KEYS
 from arena.board import find
 from arena.match import REPO, resolve_ref, run_match
 from spicebot.paths import longpath
@@ -44,37 +47,60 @@ def spec_of(ref: str, strategy: str, params: dict) -> str:
     return f"py@{ref}:{strategy}" + (f":{json.dumps(params, separators=(',', ':'))}" if params else "")
 
 
-def count_errors(run_dir: str, teams: list[str]) -> int:
+def count_errors(run_dir: str, teams: list[str], require_finish: bool = False) -> int:
     n = 0
     for t in teams:
         p = longpath(Path(run_dir) / f"{t.replace(' ', '_')}.log")
         if p.exists():
             txt = p.read_text(encoding="utf-8", errors="replace")
-            n += txt.count("Traceback") + txt.count(" ERROR ")
+            n += txt.count("Traceback") + txt.count(" ERROR ") + txt.count("fatal:")
+            if require_finish and "FINISHED" not in txt:
+                n += 1
+        elif require_finish:
+            n += 1
     return n
 
 
 def evaluate(cand: str, champ: str, zoo: list[str], scenarios: list[dict], games: int,
-             server: str, label: str) -> dict:
+             server: str, label: str, *, research=None, elite=None) -> dict:
     per = {}  # scenario -> {"cand": [...], "champ": [...], ...}
     for sc in scenarios:
         rec = {"cand": [], "champ": [], "cand_zero": 0, "champ_zero": 0, "cand_err": 0, "champ_err": 0,
                "runs": []}
-        # fill the 8 seeded seats: alternating cand/champ (crowded like the competition), then the zoo
-        pairs = max(1, (8 - len(zoo)) // 2)
-        base = [cand, champ] * pairs + list(zoo)
+        rec["panel_stats"] = {}
         for g in range(games):
-            k = g % len(base)
-            seats = base[k:] + base[:k]
-            s = run_match(seats, server=server, ticks=sc["ticks"], tick_ms=sc.get("tick_ms", 500),
-                          round_s=sc.get("round_s", 2), auction_strategy=sc.get("auction_strategy", "SEQUENTIAL"),
+            panel = opponents.field(research, elite, zoo, g) if research else list(zoo)
+            # Track roles through rotation: the same spec can legitimately occupy
+            # champion, candidate and historical seats in the same game.
+            slots = [("cand", cand), ("champ", champ)] * ((8 - len(panel)) // 2)
+            slots.extend((f"opponent:{spec}", spec) for spec in panel)
+            if len(slots) < 8 and panel:
+                slots.append((f"opponent:{panel[g % len(panel)]}", panel[g % len(panel)]))
+            # In four standard games both candidate seats together visit all eight teams.
+            k = (0, 1, 4, 5, 2, 3, 6, 7)[g % 8]
+            slots = slots[k:] + slots[:k]
+            teams = dict(zip(LOCAL_TEAM_KEYS, slots))
+            s = run_match([spec for _, spec in slots], server=server, ticks=sc["ticks"],
+                          tick_ms=sc.get("tick_ms", 500), round_s=sc.get("round_s", 2),
+                          auction_strategy=sc.get("auction_strategy", "SEQUENTIAL"),
                           game_overrides=sc.get("game", {}), label=f"{label}-{sc['name']}-g{g}", quiet=True)
+            if s["status"] != "FINISHED" or sorted(r["team"] for r in s["standings"]) != sorted(teams):
+                raise RuntimeError(f"Incomplete standings: {s['out']}")
             rec["runs"].append(s["out"])
-            for who, spec in (("cand", cand), ("champ", champ)):
-                rows = [r for r in s["standings"] if r["bot"] == spec]
-                rec[who] += [r["score"] for r in rows]
-                rec[f"{who}_zero"] += sum(1 for r in rows if r["stores"] == 0)
-                rec[f"{who}_err"] += count_errors(s["out"], [r["team"] for r in rows])
+            for row in s["standings"]:
+                role, spec = teams[row["team"]]
+                if row["bot"] != spec:
+                    raise RuntimeError(f"Unexpected seat assignment: {s['out']}")
+                stats = rec["panel_stats"].setdefault(role, {"scores": [], "zero": 0, "errors": 0})
+                runtime = spec.partition(":")[0].partition("@")[0]
+                errors = count_errors(s["out"], [row["team"]], runtime in ("py", "cpp"))
+                stats["scores"].append(row["score"])
+                stats["zero"] += row["stores"] == 0
+                stats["errors"] += errors
+                if role in ("cand", "champ"):
+                    rec[role].append(row["score"])
+                    rec[role + "_zero"] += row["stores"] == 0
+                    rec[role + "_err"] += errors
             print(f"  {sc['name']} g{g + 1}/{games}: cand={rec['cand'][-2:]} champ={rec['champ'][-2:]}", flush=True)
         rec["ratio"] = statistics.median(rec["cand"]) / max(1, statistics.median(rec["champ"]))
         per[sc["name"]] = rec
@@ -105,6 +131,14 @@ def report_md(res: dict, label: str) -> str:
              f"- candidate: `{res['candidate']}` ({res.get('candidate_sha', '?')[:12]})",
              f"- champion: `{res['champion']}` ({res.get('champion_sha', '?')[:12]})",
              f"- zoo: {res['zoo'] or '-'}; games per scenario: {res['games_per_scenario']}", ""]
+    if panel := res.get("opponent_pool"):
+        lines += ["Research rotation: " + ", ".join(f"`{bot}`" for bot in panel["research"]),
+                  "", "Defending elite: " + ", ".join(f"`{bot}`" for bot in panel["elite"]), ""]
+    if update := res.get("opponent_update"):
+        lines += ["| Eligible opponent | Mean scenario score ratio |", "|---|---:|"]
+        for spec, score in sorted(update["scores"].items(), key=lambda item: -item[1]):
+            lines.append(f"| `{spec}` | {score:.3f} |")
+        lines += ["", "Next elite: " + ", ".join(f"`{bot}`" for bot in update["after"]), ""]
     if res["reasons"]:
         lines += ["Reasons:"] + [f"- {r}" for r in res["reasons"]] + [""]
     lines += ["| scenario | cand median | champ median | ratio | cand min | champ min | zero-store c/h | errors c/h |",
@@ -146,21 +180,38 @@ def main(argv=None) -> None:
         if not a.candidate:
             raise SystemExit("--card or --candidate is required")
         cand_spec, label = a.candidate, a.label or "manual"
+    research, elite = opponents.pool()
+    cand_spec, champ_spec = opponents.freeze(cand_spec), opponents.freeze(champ_spec)
     scenarios = json.loads(Path(a.scenarios).read_text(encoding="utf-8"))
     if a.only:
         scenarios = [s for s in scenarios if s["name"] in a.only]
+    if not scenarios or a.games < 1:
+        ap.error("select at least one scenario and one game")
+    extras = [opponents.freeze(spec) for spec in ch.get("zoo", [])]
     print(f"candidate {cand_spec}\nchampion  {champ_spec}\nscenarios {[s['name'] for s in scenarios]}", flush=True)
-    res = evaluate(cand_spec, champ_spec, ch.get("zoo", []), scenarios, a.games, a.server, label)
+    res = evaluate(cand_spec, champ_spec, extras, scenarios, a.games, a.server, label,
+                   research=research, elite=elite)
+    res["opponent_pool"] = {"research": research, "elite": elite, "extra": extras}
+    standard = json.loads((WORKFLOW / "scenarios.json").read_text(encoding="utf-8"))
+    if scenarios == standard and a.games >= 4 and not a.champion and not extras:
+        roles = {"cand": cand_spec, "champ": champ_spec}
+        roles.update({f"opponent:{bot}": bot for bot in [*research, *elite]})
+        after, scores = opponents.rank_elite(res["scenarios"], roles, elite)
+        res["opponent_update"] = {"before": elite, "after": after, "research": research,
+                                  "scores": scores, "finished_ns": time.time_ns()}
+
     for k, spec in (("candidate_sha", cand_spec), ("champion_sha", champ_spec)):  # reproducibility
         head = spec.split(":", 1)[0]
-        res[k] = resolve_ref(head[3:]) if head.startswith("py@") else "working-tree"
+        res[k] = resolve_ref(head.split("@", 1)[1]) if head.startswith(("py@", "cpp@")) else "working-tree"
 
-    ts = time.strftime("%Y%m%d-%H%M%S")
+    ts = time.strftime("%Y%m%d-%H%M%S") + "-" + uuid.uuid4().hex[:8]
     out = WORKFLOW / "reports"
     out.mkdir(parents=True, exist_ok=True)
     md = out / f"{label}-{ts}.md"
     md.write_text(report_md(res, label), encoding="utf-8")
-    (out / f"{label}-{ts}.json").write_text(json.dumps(res, indent=2), encoding="utf-8")
+    tmp = out / f"{label}-{ts}.tmp"
+    tmp.write_text(json.dumps(res, indent=2), encoding="utf-8")
+    tmp.replace(tmp.with_suffix(".json"))
     print(report_md(res, label))
     print(f"report -> {md.relative_to(REPO).as_posix()}")
     raise SystemExit({"ACCEPT": 0, "REJECT": 1, "INCONCLUSIVE": 2}[res["decision"]])

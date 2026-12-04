@@ -1,0 +1,407 @@
+{
+  "candidate": "cpp@043b96d4085f1e50b3b6c2630549302f95564e74:baseline:{\"hold_price_until_stock\":true}",
+  "champion": "py@043b96d4085f1e50b3b6c2630549302f95564e74:baseline:{\"hold_price_until_stock\":true}",
+  "zoo": [],
+  "games_per_scenario": 4,
+  "gain": -0.02438007279439247,
+  "decision": "REJECT",
+  "reasons": [
+    "candidate logged errors/tracebacks",
+    "worst score 99989 < 90% of champion worst 147818",
+    "scenario parallel-60: median ratio 0.833",
+    "mean median gain -2.44%"
+  ],
+  "scenarios": {
+    "default-50": {
+      "cand": [
+        238392,
+        191590,
+        265334,
+        204489,
+        343678,
+        201886,
+        205675,
+        201513
+      ],
+      "champ": [
+        201804,
+        187950,
+        243578,
+        178907,
+        226057,
+        197076,
+        241429,
+        196465
+      ],
+      "cand_zero": 0,
+      "champ_zero": 0,
+      "cand_err": 0,
+      "champ_err": 0,
+      "runs": [
+        "C:\\Users\\ioan\\Documents\\Codex\\SpiceRush\\runs\\20261204-144459-league-baseline-default-50-g0",
+        "C:\\Users\\ioan\\Documents\\Codex\\SpiceRush\\runs\\20261204-144628-league-baseline-default-50-g1",
+        "C:\\Users\\ioan\\Documents\\Codex\\SpiceRush\\runs\\20261204-144756-league-baseline-default-50-g2",
+        "C:\\Users\\ioan\\Documents\\Codex\\SpiceRush\\runs\\20261204-144925-league-baseline-default-50-g3"
+      ],
+      "panel_stats": {
+        "opponent:py@e555e02aba0b462a35260946cb32b4a5d3176fcd:baseline": {
+          "scores": [
+            300570,
+            177599,
+            192013,
+            241732
+          ],
+          "zero": 0,
+          "errors": 0
+        },
+        "cand": {
+          "scores": [
+            238392,
+            191590,
+            265334,
+            204489,
+            343678,
+            201886,
+            205675,
+            201513
+          ],
+          "zero": 0,
+          "errors": 0
+        },
+        "opponent:py@043b96d4085f1e50b3b6c2630549302f95564e74:baseline:{\"hold_price_until_stock\":true,\"reserve_cash\":35000,\"value_haircut\":0.28}": {
+          "scores": [
+            201860,
+            226023
+          ],
+          "zero": 0,
+          "errors": 0
+        },
+        "champ": {
+          "scores": [
+            201804,
+            187950,
+            243578,
+            178907,
+            226057,
+            197076,
+            241429,
+            196465
+          ],
+          "zero": 0,
+          "errors": 0
+        },
+        "opponent:py@043b96d4085f1e50b3b6c2630549302f95564e74:baseline:{\"hold_price_until_stock\":true,\"price_discount\":4}": {
+          "scores": [
+            194706,
+            180873
+          ],
+          "zero": 0,
+          "errors": 0
+        },
+        "opponent:py@7db9c79cfcef5a92f322feb01a7f43196d872d49:baseline:{\"hold_price_until_stock\":true}": {
+          "scores": [
+            185782,
+            208281,
+            201408,
+            235191
+          ],
+          "zero": 0,
+          "errors": 0
+        },
+        "opponent:py@043b96d4085f1e50b3b6c2630549302f95564e74:baseline:{\"hold_price_until_stock\":true,\"max_supplier_premium\":7,\"stock_buffer_frac\":0.35}": {
+          "scores": [
+            229801,
+            218874
+          ],
+          "zero": 0,
+          "errors": 0
+        },
+        "opponent:py@043b96d4085f1e50b3b6c2630549302f95564e74:baseline:{\"hold_price_until_stock\":true,\"must_win_cap_frac\":0.8,\"must_win_rounds_left\":6}": {
+          "scores": [
+            187731,
+            178327
+          ],
+          "zero": 0,
+          "errors": 0
+        }
+      },
+      "ratio": 1.0282892097874048
+    },
+    "hidden-70": {
+      "cand": [
+        284113,
+        228237,
+        252213,
+        99996,
+        270659,
+        214809,
+        272727,
+        235687
+      ],
+      "champ": [
+        245220,
+        228093,
+        296882,
+        269059,
+        229810,
+        147818,
+        211342,
+        196519
+      ],
+      "cand_zero": 0,
+      "champ_zero": 0,
+      "cand_err": 1,
+      "champ_err": 0,
+      "runs": [
+        "C:\\Users\\ioan\\Documents\\Codex\\SpiceRush\\runs\\20261204-145054-league-baseline-hidden-70-g0",
+        "C:\\Users\\ioan\\Documents\\Codex\\SpiceRush\\runs\\20261204-145233-league-baseline-hidden-70-g1",
+        "C:\\Users\\ioan\\Documents\\Codex\\SpiceRush\\runs\\20261204-145411-league-baseline-hidden-70-g2",
+        "C:\\Users\\ioan\\Documents\\Codex\\SpiceRush\\runs\\20261204-145549-league-baseline-hidden-70-g3"
+      ],
+      "panel_stats": {
+        "cand": {
+          "scores": [
+            284113,
+            228237,
+            252213,
+            99996,
+            270659,
+            214809,
+            272727,
+            235687
+          ],
+          "zero": 0,
+          "errors": 1
+        },
+        "opponent:py@e555e02aba0b462a35260946cb32b4a5d3176fcd:baseline": {
+          "scores": [
+            246420,
+            246032,
+            181659,
+            213664
+          ],
+          "zero": 0,
+          "errors": 0
+        },
+        "champ": {
+          "scores": [
+            245220,
+            228093,
+            296882,
+            269059,
+            229810,
+            147818,
+            211342,
+            196519
+          ],
+          "zero": 0,
+          "errors": 0
+        },
+        "opponent:py@043b96d4085f1e50b3b6c2630549302f95564e74:baseline:{\"hold_price_until_stock\":true,\"reserve_cash\":35000,\"value_haircut\":0.28}": {
+          "scores": [
+            220340,
+            219103
+          ],
+          "zero": 0,
+          "errors": 0
+        },
+        "opponent:py@7db9c79cfcef5a92f322feb01a7f43196d872d49:baseline:{\"hold_price_until_stock\":true}": {
+          "scores": [
+            184867,
+            161956,
+            236889,
+            210291
+          ],
+          "zero": 0,
+          "errors": 0
+        },
+        "opponent:py@043b96d4085f1e50b3b6c2630549302f95564e74:baseline:{\"hold_price_until_stock\":true,\"price_discount\":4}": {
+          "scores": [
+            165564,
+            190695
+          ],
+          "zero": 0,
+          "errors": 0
+        },
+        "opponent:py@043b96d4085f1e50b3b6c2630549302f95564e74:baseline:{\"hold_price_until_stock\":true,\"max_supplier_premium\":7,\"stock_buffer_frac\":0.35}": {
+          "scores": [
+            243512,
+            218416
+          ],
+          "zero": 0,
+          "errors": 0
+        },
+        "opponent:py@043b96d4085f1e50b3b6c2630549302f95564e74:baseline:{\"hold_price_until_stock\":true,\"must_win_cap_frac\":0.8,\"must_win_rounds_left\":6}": {
+          "scores": [
+            243570,
+            211395
+          ],
+          "zero": 0,
+          "errors": 0
+        }
+      },
+      "ratio": 1.0655095074721066
+    },
+    "parallel-60": {
+      "cand": [
+        289402,
+        284630,
+        366268,
+        99989,
+        233479,
+        230496,
+        390893,
+        224648
+      ],
+      "champ": [
+        335066,
+        334166,
+        294433,
+        234886,
+        312005,
+        309929,
+        332688,
+        277133
+      ],
+      "cand_zero": 0,
+      "champ_zero": 0,
+      "cand_err": 1,
+      "champ_err": 0,
+      "runs": [
+        "C:\\Users\\ioan\\Documents\\Codex\\SpiceRush\\runs\\20261204-145727-league-baseline-parallel-60-g0",
+        "C:\\Users\\ioan\\Documents\\Codex\\SpiceRush\\runs\\20261204-145833-league-baseline-parallel-60-g1",
+        "C:\\Users\\ioan\\Documents\\Codex\\SpiceRush\\runs\\20261204-145939-league-baseline-parallel-60-g2",
+        "C:\\Users\\ioan\\Documents\\Codex\\SpiceRush\\runs\\20261204-150044-league-baseline-parallel-60-g3"
+      ],
+      "panel_stats": {
+        "opponent:py@043b96d4085f1e50b3b6c2630549302f95564e74:baseline:{\"hold_price_until_stock\":true,\"reserve_cash\":35000,\"value_haircut\":0.28}": {
+          "scores": [
+            347799,
+            358055
+          ],
+          "zero": 0,
+          "errors": 0
+        },
+        "champ": {
+          "scores": [
+            335066,
+            334166,
+            294433,
+            234886,
+            312005,
+            309929,
+            332688,
+            277133
+          ],
+          "zero": 0,
+          "errors": 0
+        },
+        "opponent:py@043b96d4085f1e50b3b6c2630549302f95564e74:baseline:{\"hold_price_until_stock\":true,\"price_discount\":4}": {
+          "scores": [
+            304698,
+            230417
+          ],
+          "zero": 0,
+          "errors": 0
+        },
+        "cand": {
+          "scores": [
+            289402,
+            284630,
+            366268,
+            99989,
+            233479,
+            230496,
+            390893,
+            224648
+          ],
+          "zero": 0,
+          "errors": 1
+        },
+        "opponent:py@7db9c79cfcef5a92f322feb01a7f43196d872d49:baseline:{\"hold_price_until_stock\":true}": {
+          "scores": [
+            261406,
+            278196,
+            371800,
+            265144
+          ],
+          "zero": 0,
+          "errors": 0
+        },
+        "opponent:py@e555e02aba0b462a35260946cb32b4a5d3176fcd:baseline": {
+          "scores": [
+            261213,
+            264709,
+            264797,
+            258588
+          ],
+          "zero": 0,
+          "errors": 0
+        },
+        "opponent:py@043b96d4085f1e50b3b6c2630549302f95564e74:baseline:{\"hold_price_until_stock\":true,\"max_supplier_premium\":7,\"stock_buffer_frac\":0.35}": {
+          "scores": [
+            455351,
+            335157
+          ],
+          "zero": 0,
+          "errors": 0
+        },
+        "opponent:py@043b96d4085f1e50b3b6c2630549302f95564e74:baseline:{\"hold_price_until_stock\":true,\"must_win_cap_frac\":0.8,\"must_win_rounds_left\":6}": {
+          "scores": [
+            365493,
+            337165
+          ],
+          "zero": 0,
+          "errors": 0
+        }
+      },
+      "ratio": 0.8330610643573112
+    }
+  },
+  "rule": {
+    "MIN_GAIN": 0.02,
+    "MAX_SCENARIO_REGRESSION": 0.03,
+    "MAX_WORST_DROP": 0.1
+  },
+  "opponent_pool": {
+    "research": [
+      "py@043b96d4085f1e50b3b6c2630549302f95564e74:baseline:{\"hold_price_until_stock\":true,\"reserve_cash\":35000,\"value_haircut\":0.28}",
+      "py@043b96d4085f1e50b3b6c2630549302f95564e74:baseline:{\"hold_price_until_stock\":true,\"price_discount\":4}",
+      "py@043b96d4085f1e50b3b6c2630549302f95564e74:baseline:{\"hold_price_until_stock\":true,\"max_supplier_premium\":7,\"stock_buffer_frac\":0.35}",
+      "py@043b96d4085f1e50b3b6c2630549302f95564e74:baseline:{\"hold_price_until_stock\":true,\"must_win_cap_frac\":0.8,\"must_win_rounds_left\":6}"
+    ],
+    "elite": [
+      "py@7db9c79cfcef5a92f322feb01a7f43196d872d49:baseline:{\"hold_price_until_stock\":true}",
+      "py@e555e02aba0b462a35260946cb32b4a5d3176fcd:baseline"
+    ],
+    "extra": []
+  },
+  "opponent_update": {
+    "before": [
+      "py@7db9c79cfcef5a92f322feb01a7f43196d872d49:baseline:{\"hold_price_until_stock\":true}",
+      "py@e555e02aba0b462a35260946cb32b4a5d3176fcd:baseline"
+    ],
+    "after": [
+      "py@043b96d4085f1e50b3b6c2630549302f95564e74:baseline:{\"hold_price_until_stock\":true,\"max_supplier_premium\":7,\"stock_buffer_frac\":0.35}",
+      "py@043b96d4085f1e50b3b6c2630549302f95564e74:baseline:{\"hold_price_until_stock\":true,\"reserve_cash\":35000,\"value_haircut\":0.28}"
+    ],
+    "research": [
+      "py@043b96d4085f1e50b3b6c2630549302f95564e74:baseline:{\"hold_price_until_stock\":true,\"reserve_cash\":35000,\"value_haircut\":0.28}",
+      "py@043b96d4085f1e50b3b6c2630549302f95564e74:baseline:{\"hold_price_until_stock\":true,\"price_discount\":4}",
+      "py@043b96d4085f1e50b3b6c2630549302f95564e74:baseline:{\"hold_price_until_stock\":true,\"max_supplier_premium\":7,\"stock_buffer_frac\":0.35}",
+      "py@043b96d4085f1e50b3b6c2630549302f95564e74:baseline:{\"hold_price_until_stock\":true,\"must_win_cap_frac\":0.8,\"must_win_rounds_left\":6}"
+    ],
+    "scores": {
+      "py@043b96d4085f1e50b3b6c2630549302f95564e74:baseline:{\"hold_price_until_stock\":true}": 1.0,
+      "py@043b96d4085f1e50b3b6c2630549302f95564e74:baseline:{\"hold_price_until_stock\":true,\"reserve_cash\":35000,\"value_haircut\":0.28}": 1.0557769359773088,
+      "py@043b96d4085f1e50b3b6c2630549302f95564e74:baseline:{\"hold_price_until_stock\":true,\"price_discount\":4}": 0.8600038643942943,
+      "py@043b96d4085f1e50b3b6c2630549302f95564e74:baseline:{\"hold_price_until_stock\":true,\"max_supplier_premium\":7,\"stock_buffer_frac\":0.35}": 1.1348917227708246,
+      "py@043b96d4085f1e50b3b6c2630549302f95564e74:baseline:{\"hold_price_until_stock\":true,\"must_win_cap_frac\":0.8,\"must_win_rounds_left\":6}": 1.0136978392617553,
+      "py@7db9c79cfcef5a92f322feb01a7f43196d872d49:baseline:{\"hold_price_until_stock\":true}": 0.9212337385455843,
+      "py@e555e02aba0b462a35260946cb32b4a5d3176fcd:baseline": 0.978982135777486
+    },
+    "finished_ns": 1796389308549629100
+  },
+  "candidate_sha": "043b96d4085f1e50b3b6c2630549302f95564e74",
+  "champion_sha": "043b96d4085f1e50b3b6c2630549302f95564e74"
+}
