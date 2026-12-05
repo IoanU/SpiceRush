@@ -65,6 +65,13 @@ struct BaselineParams {
   // with >= 1 store owned and <= second_fallback_rounds rounds left (incl. the open one), any store is wanted
   // (selection and bid-model targets no longer filter); 0 = off
   int second_fallback_rounds = 0;
+  // dynamic version (UI sim 15:10: 15 mid stores went unsold while every clone waited for the same top stores):
+  // also want any store once the not-yet-auctioned stores <= second_fallback_ratio x the free slots of ALL
+  // teams (waiting is pointless when every remaining store will be contested); 0 = off
+  double second_fallback_ratio = 0;
+  // a store nobody is bidding on (high bid 0) that selection / the model would skip: still take it for
+  // opportunistic_cap credits if a slot is free (it would otherwise go unsold); 0 = off
+  int64_t opportunistic_cap = 0;
   // C++-only BID MODELS (MATEI 2026-12-05, default 0 = off). Rivals are not modelled: the CAP is what WE think the
   // store is worth (rank_value = A1 value before the cash clamp, on the known horizon). The live auction is
   // ascending (re-bids allowed): the runtime climbs by increments up to the cap and its last shot bids
@@ -87,6 +94,7 @@ struct BaselineParams {
   //   final_frac_target : a store we chose (bid-model target, selected 2nd store, second-slot fallback)
   // 0 = off (plain jump). UI sim 14:55: two M4 bots DNQ'd with an 80k cap because their last shot was high + 2k.
   double final_frac_mustwin = 0, final_frac_target = 0;
+  double final_floor_cash_frac = 0;  // > 0: the floor never exceeds this share of our cash (stock money)
   int bid_model = 0;
   double stock_reserve_mult = 1.5;
   int bid_model_minus = 0;  // optional: subtract this from every model cap
@@ -250,7 +258,7 @@ class BaselinePolicy : public Policy {
   mutable std::vector<int> lobby_rank_;
   mutable double floor_frac_ = 0;   // floor class of the last bid_cap decision (0 / target / must-win)
   mutable int floor_store_ = -1;
-  mutable int64_t floor_cap_ = 0;
+  mutable int64_t floor_cap_ = 0, floor_cash_ = 0;
   mutable uint64_t lobby_rank_sig_ = 0;  // per-store discount guard result for the store being priced (on_tick)
   bool discount_allowed(const TickObs& o, int si, double rating) const;
   bool topology_complete_ = false;

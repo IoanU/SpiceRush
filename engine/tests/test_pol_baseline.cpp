@@ -702,3 +702,38 @@ TEST_CASE("final_floor: must-win -> final_frac_mustwin x cap; chosen stores -> f
   CHECK(pol->final_floor(auction_obs(m, (best + 1) % 4, 100000, 0, 10)) == 0);
   CHECK(BaselineParams::from_json(R"({"final_frac_mustwin": 1.0, "final_frac_target": 0.5})").final_frac_target == doctest::Approx(0.5));
 }
+
+TEST_CASE("opportunistic_cap / second_fallback_ratio / final_floor_cash_frac") {
+  const MapSpec m = tiny_map();
+  auto cap_of = [&](const char* params, int store, int64_t high, std::vector<int> closed, int n_teams = 4) {
+    auto pol = make_policy("auction_a1", params);
+    pol->reset(1, 0);
+    AuctionObs o = auction_obs(m, store, 100000, 1, 10);
+    o.high_bid = high;
+    o.n_teams = n_teams;
+    for (size_t i = 0; i < closed.size(); ++i) o.closed_winner[i] = closed[i];
+    return pol->bid_cap(o);
+  };
+  const std::vector<int> own13 = {-2, -2, 0, -2};  // we own store 13 (zone 2)
+  int skipped = -1;
+  for (int s : {0, 1, 3})
+    if (cap_of(R"({"playing_ticks": 500, "select_top_mult": 1})", s, 0, own13) == 0 &&
+        cap_of(R"({"playing_ticks": 500})", s, 0, own13) > 0)
+      skipped = s;
+  REQUIRE(skipped >= 0);
+  // uncontested (high 0): the skipped store is taken for the opportunistic cap; contested: not
+  CHECK(cap_of(R"({"playing_ticks": 500, "select_top_mult": 1, "opportunistic_cap": 200})", skipped, 0, own13) == 200);
+  CHECK(cap_of(R"({"playing_ticks": 500, "select_top_mult": 1, "opportunistic_cap": 200})", skipped, 5, own13) == 0);
+  // dynamic fallback: 3 open stores vs free slots of all teams (4 teams x 2 - 1 = 7): 3 <= 0.5 x 7 -> any store
+  CHECK(cap_of(R"({"playing_ticks": 500, "select_top_mult": 1, "second_fallback_ratio": 0.5})", skipped, 0, own13) > 0);
+  CHECK(cap_of(R"({"playing_ticks": 500, "select_top_mult": 1, "second_fallback_ratio": 0.4})", skipped, 0, own13) == 0);
+  // floor capped by a share of cash
+  auto pol = make_policy("auction_a1", R"({"playing_ticks": 500, "must_win_rounds_left": 6, "final_frac_mustwin": 1.0,
+                                           "final_floor_cash_frac": 0.25})");
+  pol->reset(1, 0);
+  AuctionObs o = auction_obs(m, 0, 100000, 0, 1);
+  const int64_t cap = pol->bid_cap(o);
+  REQUIRE(cap > 25000);
+  CHECK(pol->final_floor(o) == 25000);
+  CHECK(BaselineParams::from_json(R"({"opportunistic_cap": 200, "second_fallback_ratio": 1.5, "final_floor_cash_frac": 0.25})").opportunistic_cap == 200);
+}

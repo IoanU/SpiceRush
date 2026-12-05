@@ -9,18 +9,21 @@
     "disc_max_rating": 4.5,
     "disc_min_rivals": 2,
     "est_censored_lb": true,
-    "final_frac_mustwin": 1.0,
-    "final_frac_target": 0.5,
+    "final_floor_cash_frac": 0.25,
+    "final_frac_mustwin": 0.5,
+    "final_frac_target": 0.2,
     "hold_price_until_stock": true,
     "long_game_ticks": 250,
     "must_win_cap_frac": 0.5907087906861901,
     "must_win_rounds_left": 6,
     "must_win_spread": true,
+    "opportunistic_cap": 200,
     "playing_ticks": 500,
     "price_discount_long": 5,
     "reserve_cash": 36474,
     "s2_frontload": true,
     "s2_min_margin": -0.046585569155815076,
+    "second_fallback_ratio": 1.5,
     "second_fallback_rounds": 8,
     "select_min_owned": 1,
     "select_top_mult": 1.5,
@@ -81,6 +84,13 @@
       "gain": "not measured (bug fix)",
       "report": "docs/results/bidding/BENCHMARK.md#6",
       "note": "final word decides an ascending round (no answer fits in the 500 ms cooldown): one shot per round (snipe_attempts 1: a pre-final lead would block the final raise, the leader cannot raise) whose amount is min(cap, max(high + J, floor)), floor = final_frac_target 0.5 x cap on the selected 2nd store / fallback, final_frac_mustwin 1.0 x cap under the never-DNQ guard. UI sim 14:55 (4x): two M4 bots DNQ'd with an 80k cap because their last shot was high + 2k."
+    },
+    {
+      "date": "2026-12-05",
+      "card": null,
+      "gain": "not measured yet (manual UI benchmark pending)",
+      "report": "docs/results/bidding/BENCHMARK.md#7",
+      "note": "branch matei: UI sim 15:10 (4x, 18 of 20 seats our own variants): 15 mid stores went unsold while every clone waited for the same top stores, then must-win floors of 1.0 x cap paid 72-90k per store and every champion kept ONE store. Fixes: opportunistic_cap 200 (uncontested store, high bid 0, taken cheap), second_fallback_ratio 1.5 (stop waiting once remaining stores <= 1.5 x free slots of all teams), lower floors (target 0.2, must-win 0.5) capped at final_floor_cash_frac 0.25 of cash"
     }
   ],
   "runtime": "cpp"

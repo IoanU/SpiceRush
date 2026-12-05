@@ -58,8 +58,11 @@ BaselineParams BaselineParams::from_json(const std::string& params_json) {
     set("select_top_mult", p.select_top_mult);
     set("select_min_owned", p.select_min_owned);
     set("second_fallback_rounds", p.second_fallback_rounds);
+    set("second_fallback_ratio", p.second_fallback_ratio);
+    set("opportunistic_cap", p.opportunistic_cap);
     set("final_frac_mustwin", p.final_frac_mustwin);
     set("final_frac_target", p.final_frac_target);
+    set("final_floor_cash_frac", p.final_floor_cash_frac);
     set("bid_model", p.bid_model);
     set("stock_reserve_mult", p.stock_reserve_mult);
     set("bid_model_minus", p.bid_model_minus);
@@ -253,6 +256,7 @@ int64_t BaselinePolicy::single_cap(const AuctionObs& o, int si) const {
   if (p_.max_stores_wanted > 0 && o.owned >= p_.max_stores_wanted) return 0;
   if (p_.bid_model > 0) return model_bid(o, si);
   double value = store_value(o, si);
+  const double raw_value = value;
   const double spendable = static_cast<double>(o.cash - p_.reserve_cash);
   if (p_.select_top_mult > 0 && value > 0 && o.owned >= p_.select_min_owned && !second_fallback(o) &&
       !o.closed_winner.empty()) {
@@ -271,6 +275,8 @@ int64_t BaselinePolicy::single_cap(const AuctionObs& o, int si) const {
     else floor_frac_ = p_.final_frac_target;  // a store we chose for this slot
   }
   if (second_fallback(o) && value > 0) floor_frac_ = p_.final_frac_target;
+  if (value <= 0 && raw_value > 0 && p_.opportunistic_cap > 0 && o.high_bid == 0)  // uncontested: take it cheap
+    return std::max<int64_t>(0, std::min<int64_t>(p_.opportunistic_cap, static_cast<int64_t>(spendable)));
   double cap = std::min(value, spendable);
   int rounds_left = o.rounds_left + 1;  // spicebot counts the open round too
   if (p_.must_win_batch_aware && o.open_rounds.size() > 1)  // rounds after this batch, + this one
@@ -423,6 +429,10 @@ int64_t BaselinePolicy::model_bid(const AuctionObs& o, int si) const {
     }
   }
   bid -= p_.bid_model_minus;
+  if (bid < 1 && V > 0 && p_.opportunistic_cap > 0 && o.high_bid == 0) {  // uncontested store: take it cheap
+    vb_bid_ = static_cast<double>(std::min<int64_t>(p_.opportunistic_cap, static_cast<int64_t>(B)));
+    return vb_bid_ >= 1 ? static_cast<int64_t>(vb_bid_) : 0;
+  }
   if (bid >= 1) floor_frac_ = must_win ? p_.final_frac_mustwin : p_.final_frac_target;  // every model bid is a choice
   vb_share_ = B > 0 ? bid / B : 0;
   vb_bid_ = bid;
@@ -430,10 +440,23 @@ int64_t BaselinePolicy::model_bid(const AuctionObs& o, int si) const {
 }
 
 bool BaselinePolicy::second_fallback(const AuctionObs& o) const {
-  if (p_.second_fallback_rounds <= 0 || o.owned < 1) return false;
+  if ((p_.second_fallback_rounds <= 0 && p_.second_fallback_ratio <= 0) || o.owned < 1) return false;
   const int slots = p_.max_stores_wanted > 0 ? std::min(p_.max_stores_wanted, o.max_stores_per_team)
                                             : o.max_stores_per_team;
-  return o.owned < slots && o.rounds_left + 1 <= p_.second_fallback_rounds;
+  if (o.owned >= slots) return false;
+  if (o.rounds_left + 1 <= p_.second_fallback_rounds) return true;
+  if (p_.second_fallback_ratio > 0) {
+    std::vector<int> owned_by(std::max(1, o.n_teams), 0);
+    int remaining = 0;
+    for (int w : o.closed_winner) {
+      if (w >= 0 && w < static_cast<int>(owned_by.size())) ++owned_by[w];
+      if (w == -2) ++remaining;
+    }
+    int free_all = 0;
+    for (int c : owned_by) free_all += std::max(0, o.max_stores_per_team - c);
+    if (remaining <= p_.second_fallback_ratio * free_all) return true;
+  }
+  return false;
 }
 
 int64_t BaselinePolicy::bid_cap(const AuctionObs& o) {
@@ -443,6 +466,7 @@ int64_t BaselinePolicy::bid_cap(const AuctionObs& o) {
     last_cap_ = static_cast<double>(cap);
     floor_store_ = o.store_index;
     floor_cap_ = cap;
+    floor_cash_ = o.cash;
     return cap;
   }
   floor_store_ = -1;  // ZONE_PARALLEL: no final floor
@@ -473,7 +497,9 @@ int64_t BaselinePolicy::bid_cap(const AuctionObs& o) {
 
 int64_t BaselinePolicy::final_floor(const AuctionObs& o) {
   if (o.store_index != floor_store_ || floor_cap_ <= 0 || floor_frac_ <= 0) return 0;
-  return static_cast<int64_t>(std::floor(std::min(1.0, floor_frac_) * static_cast<double>(floor_cap_)));
+  double f = std::min(1.0, floor_frac_) * static_cast<double>(floor_cap_);
+  if (p_.final_floor_cash_frac > 0) f = std::min(f, p_.final_floor_cash_frac * static_cast<double>(floor_cash_));
+  return static_cast<int64_t>(std::floor(f));
 }
 
 // ------------------------------------------------------------------ PLAYING
