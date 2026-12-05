@@ -112,9 +112,14 @@ struct SniperConfig {
   // final-word jump (issue #10): J ~ U[jump_min, jump_max] per round; the last shot of a round bids
   // min(cap, high + J) so a rival's last-moment +1 cannot overtake us (it has no cooldown slot left)
   int64_t jump_min = 0, jump_max = 0;
+  // J is a pure function of (jump_seed, round id): the same seed replays the same jumps, rivals without the seed
+  // still cannot predict them (round ids differ every game). The runtime derives it from --seed and the team.
+  uint64_t jump_seed = 1;
   int attempts = 2;  // shots per round in the final window (snipe_attempts): 1 final snipe, 5 bidding war
   bool jumping() const { return jump_min > 0 || jump_max > 0; }
 };
+// splitmix64 of (seed, round id) -> J in [jump_min, jump_max]
+int64_t round_jump(const SniperConfig& c, int64_t round_id);
 
 class Sniper {
  public:
@@ -149,7 +154,6 @@ class Sniper {
   std::condition_variable wake_;
   bool woken_ = false;
   std::map<int64_t, std::unique_ptr<Target>> targets_;
-  uint64_t rng_state_ = 0x9E3779B97F4A7C15ULL;  // splitmix64 for the per-round jump
   ClockSync clock_;
   std::deque<double> rtts_;  // maxlen 30
   double last_attempt_ms_ = 0, blocked_until_ms_ = 0, last_ping_ms_ = 0, ping_plan_ms_ = 0;

@@ -122,6 +122,8 @@ struct StoreTickRow {
   int stock_before; double rating_before, rating_after;
 };
 struct TeamTickRow { int tick; int team; int64_t cash, score, revenue; };  // after tick (trace only)
+struct BidRow { int order; int store_index; int team; int64_t amount; };  // trace only: every bid of a round
+                                                                           // (losers at their cap, the winner at its price)
 struct GameResult {
   uint64_t game_seed = 0;
   std::vector<int64_t> scores;            // final net worth by team
@@ -130,6 +132,7 @@ struct GameResult {
   std::vector<AuctionRow> auction;
   std::vector<StoreTickRow> ticks;        // only with trace = true
   std::vector<TeamTickRow> team_ticks;    // only with trace = true: leaderboard after each tick (0 = after auction)
+  std::vector<BidRow> bids;               // only with trace = true: the bids of every auction round
 };
 
 // Implemented by X in engine/src (signatures fixed):

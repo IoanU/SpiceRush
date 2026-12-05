@@ -57,6 +57,26 @@ TEST_CASE("apply_sniper_params: snipe_* and jump keys from --params, defaults ot
   CHECK(inv.jump_max == 2000);  // max >= min
 }
 
+TEST_CASE("round_jump: deterministic per (seed, round), inside [jump_min, jump_max], varies across rounds") {
+  SniperConfig a, b;
+  apply_sniper_params(a, R"({"snipe_jump_min": 1500, "snipe_jump_max": 3000})");
+  apply_sniper_params(b, R"({"snipe_jump_min": 1500, "snipe_jump_max": 3000})");
+  a.jump_seed = b.jump_seed = 42;
+  std::set<int64_t> seen;
+  for (int64_t r = 1; r <= 40; ++r) {
+    const int64_t j = round_jump(a, r);
+    CHECK(j == round_jump(b, r));  // same seed, same round -> same jump (replayable)
+    CHECK(j >= 1500);
+    CHECK(j <= 3000);
+    seen.insert(j);
+  }
+  CHECK(seen.size() > 30);  // still varies round to round
+  b.jump_seed = 43;
+  int same = 0;
+  for (int64_t r = 1; r <= 40; ++r) same += round_jump(a, r) == round_jump(b, r);
+  CHECK(same < 5);  // another seed (team / --seed) -> other jumps
+}
+
 TEST_CASE("snipe_attempts from --params; bid models only give the cap (no exact bid any more)") {
   SniperConfig a;
   apply_sniper_params(a, R"({"bid_model": 2, "snipe_attempts": 5, "snipe_jump_min": 1500, "snipe_jump_max": 3000})");

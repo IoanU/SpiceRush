@@ -1,6 +1,5 @@
 #include "sniper.hpp"
 
-#include <random>
 
 #include <algorithm>
 #include <regex>
@@ -27,6 +26,15 @@ double ClockSync::estimate(double poll_ms, double rtt_ms) const {
 int64_t next_amount(int64_t high, int64_t min_bid, double inc_frac) {
   int64_t inc = std::max<int64_t>(1, static_cast<int64_t>(std::ceil(static_cast<double>(high) * inc_frac)));
   return std::max(min_bid, high + inc);
+}
+
+int64_t round_jump(const SniperConfig& c, int64_t round_id) {
+  uint64_t z = c.jump_seed ^ (static_cast<uint64_t>(round_id) * 0x9E3779B97F4A7C15ULL);
+  z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9ULL;
+  z = (z ^ (z >> 27)) * 0x94D049BB133111EBULL;
+  z ^= z >> 31;
+  const int64_t lo = std::max<int64_t>(0, c.jump_min), hi = std::max(lo, c.jump_max);
+  return lo + static_cast<int64_t>(z % static_cast<uint64_t>(hi - lo + 1));
 }
 
 int64_t shot_amount(int64_t high, int64_t min_bid, double inc_frac, int64_t jump, int64_t cap, int64_t floor) {
@@ -96,7 +104,6 @@ std::optional<int> parse_duration_cap(const std::string& msg) {
 Sniper::Sniper(std::unique_ptr<Transport> t, SniperConfig cfg, OnRecord on_record)
     : http_(std::move(t)), cfg_(cfg), on_record_(std::move(on_record)) {
   if (!on_record_) on_record_ = [](const json&) {};
-  rng_state_ ^= static_cast<uint64_t>(std::random_device{}()) << 32 ^ static_cast<uint64_t>(now_ms());
 }
 
 Sniper::~Sniper() { stop(); }
@@ -126,14 +133,7 @@ void Sniper::update(int64_t round_id, int64_t ends_at_ms, int64_t high, bool lea
       slot->ends_at_ms = ends_at_ms;
       slot->high = high;
       slot->leading = leading;
-      if (cfg_.jumping()) {  // splitmix64 -> uniform in [jump_min, jump_max]
-        uint64_t z = (rng_state_ += 0x9E3779B97F4A7C15ULL);
-        z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9ULL;
-        z = (z ^ (z >> 27)) * 0x94D049BB133111EBULL;
-        z ^= z >> 31;
-        const int64_t lo = std::max<int64_t>(0, cfg_.jump_min), hi = std::max(lo, cfg_.jump_max);
-        slot->jump = lo + static_cast<int64_t>(z % static_cast<uint64_t>(hi - lo + 1));
-      }
+      if (cfg_.jumping()) slot->jump = round_jump(cfg_, round_id);  // deterministic per (seed, round)
     } else {
       slot->ends_at_ms = ends_at_ms;
       if (high >= slot->high) {  // SSE can be staler than our own responses

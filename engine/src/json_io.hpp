@@ -91,6 +91,11 @@ inline json result_to_json(const GameResult& r, const MapSpec& m) {
                             {"stock_before", t.stock_before}, {"rating_before", t.rating_before},
                             {"rating_after", t.rating_after}});
   }
+  if (!r.bids.empty()) {
+    j["bids"] = json::array();
+    for (const auto& b : r.bids)
+      j["bids"].push_back({{"order", b.order}, {"store_id", m.stores[b.store_index].id}, {"team", b.team}, {"amount", b.amount}});
+  }
   if (!r.team_ticks.empty()) {
     j["team_ticks"] = json::array();
     for (const auto& t : r.team_ticks)

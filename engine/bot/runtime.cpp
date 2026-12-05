@@ -466,6 +466,7 @@ int Runtime::run() {
     sc.broadcast_delay_ms = static_cast<double>(get_i64(s_.auction_settings, "pollIntervalMs", 250));
     sc.cooldown_ms = static_cast<double>(get_i64(s_.auction_settings, "bidCooldownMs", 500));
     apply_sniper_params(sc, cfg_.params);  // issue #11: snipe_* + jump keys from --params
+    sc.jump_seed = cfg_.seed * 0x9E3779B97F4A7C15ULL ^ std::hash<std::string>{}(s_.team_name);  // replayable jumps
     rec_.note("sniper_config", {{"min_margin_ms", sc.min_margin_ms}, {"max_margin_ms", sc.max_margin_ms},
                                 {"safety_ms", sc.safety_ms}, {"inc_frac", sc.inc_frac},
                                 {"jump_min", sc.jump_min}, {"jump_max", sc.jump_max}, {"attempts", sc.attempts}});
