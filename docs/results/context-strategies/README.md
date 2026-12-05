@@ -96,3 +96,67 @@ cd bots
 python ../docs/results/context-strategies/screen.py 400 400
 python ../docs/results/context-strategies/confirm.py 600 300
 ```
+
+---
+
+## Analiza log-urilor din trial (jocurile 1–5) și VB-09
+
+### Ce arată log-urile
+
+Script: `trial_analysis.py`, care citește exporturile DB ale jocurilor; arhivele nu sunt în repo. Calitatea unui
+magazin e măsurată ca potențial de clienți: populația fiecărei zone împărțită la numărul de magazine din zonă,
+adunată pe zonele magazinului.
+
+| Joc | corelație scor echipă ↔ potențialul magazinelor deținute | venit magazin ↔ potențial | preț ↔ potențial |
+|---|---|---|---|
+| 2 (20/40) | +0,88 | +0,81 | +0,67 |
+| 3 (20/40) | +0,81 | +0,82 | +0,46 |
+| 4 (12/24, rularea cu VB+) | +0,77 (cel mai bun magazin: +0,86) | +0,80 | +0,73 |
+| 5 (13/26) | +0,71 | +0,86 | +0,89 |
+
+În jocul 1 (300 de tick-uri, harta implicită, 7 echipe fără niciun magazin) corelația nu apare.
+
+**Câștigătorii plătesc 80–92k din cei 100k de start pentru magazine.** Botul nostru (VB+, „ioan 1", jocul 4, locul
+8 din 12) a plătit 11k în total:
+
+| Magazinul | Preț câștigător | Oferta noastră maximă |
+|---|---|---|
+| #1 | 66k | 44k |
+| #3 | 82k | 34k |
+| #6 | 64k | 14k |
+| #12 și #8 (cumpărate de noi) | 7k și 4k | |
+
+Cu sloturile umplute devreme, magazinele #7 și #9, care au venit mai târziu, au rămas nevândute.
+
+### De ce strategiile de portofoliu au eșuat în primul test
+
+- Simulatorul prețuiește magazinele de top la fel ca jocurile reale: mediană 52–64k, p90 80k.
+- Benzile „premium" spuneau botului **ce** magazine să vrea, dar limita lui rămânea ≤ cash − 36k rezervă − capital
+  de lucru, adică ~55–64k. Deci pierdea tocmai magazinele de top și rămânea cu ce mai era.
+- Problema nu era ideea, ci faptul că botul **nu-și putea permite** magazinele bune.
+
+### Remediul: o rezervă mai mică (`afford.py`, `afford_confirm.py`, seed-uri noi, față de VB-07)
+
+| Scenariu | VB-08 (rezervă 36k) | rezervă 25k | rezervă 20k | **20k + capital de lucru 1 tick (VB-09)** | rezervă 15k |
+|---|---|---|---|---|---|
+| 20/40, 500 tick-uri (600) | ×1,018 | ×1,083 | ×1,097 | **×1,101** [1,089; 1,112], 80% mai bun, p10 0,965 | ×1,079 |
+| 12/24, 500 tick-uri (600) | ×1,020 | ×1,100 | ×1,095 | **×1,099**, 71%, p10 0,922 | ×1,102 |
+| 250 tick-uri (300) | ×1,020 | ×1,065 | ×1,071 | **×1,075** | ×1,052 |
+| 1 000 tick-uri (300) | ×1,012 | ×1,089 | ×1,105 | **×1,110** | ×1,115 |
+| cash de start 40k (300) | ×1,006, 195 locuri fără magazin | ×2,55, 0 | ×2,66, 0 | **×2,80, 0 locuri fără magazin** | ×2,63 |
+| self-play, 8 copii (300) | ×1,006 | ×1,019 | ×1,027 | **×1,031**, p10 0,876 | ×1,019 |
+| câmp ieftin (300) | ×1,012 | ×0,999 | ×0,999 | **×1,002** (neutru) | ×0,975 |
+
+Benzile premium, puse peste rezerva de 20k, rămân mai slabe: în self-play apar 9 locuri fără niciun magazin. Le-am
+respins.
+
+Rezervă de 5k (doar screening): ×0,96 / ×0,99, p10 ~0,7–0,8. Botul plătește prea mult și nu-i mai rămân bani de
+marfă.
+
+**VB-09 „Value bidder ++ startup, affordable"** (`workflow/candidates/value_bidder_afford.json`) = VB-08 + rezervă
+20k + capital de lucru 1 tick. Repară două probleme dintr-odată:
+- botul plătește destul pentru magazinele bune;
+- nu mai rămâne fără magazine când cash-ul de start e mic.
+
+Câștigul scade când și rivalii plătesc mult (self-play ×1,03, cu coada mai grea) și dispare în câmpurile de boți
+ieftini. N-a jucat meciuri live.
