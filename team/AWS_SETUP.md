@@ -165,3 +165,18 @@ bash deploy/aws/pull.sh final-1m              # shards + manifest -> data/aws/fi
 ```
 Batch config format: `engine/src/batch.hpp` (example: `bots/viz/figures_x3.py final_like`). Shards are
 deterministic per game number, so a run killed mid-way resumes with the same command.
+
+
+## 7. Run on the existing instance (user decision 2026-12-05) — step by step
+1. Laptop on the **phone hotspot** (office blocks SSH). Find its public IP: `curl -s https://api.ipify.org`.
+2. AWS console → EC2 → Instances → the neuromorphic-gestures instance → *Security* tab → its security group →
+   *Edit inbound rules* → *Add rule*: SSH, TCP 22, Source **My IP** → Save. (Re-do when the hotspot IP changes.)
+3. Test: `bash deploy/aws/status.sh` → prints load, memory and the paper services (must stay `active`).
+4. Once: `bash deploy/aws/setup.sh` (g++, cmake, tmux) → `bash deploy/aws/push.sh` (sources + Release build).
+5. Jobs (configs are generated from workflow/champion.json): `python deploy/aws/make_jobs.py`, then e.g.
+   `bash deploy/aws/run.sh deploy/aws/jobs/x19-paired-500.json x19-paired-500`
+   (nice 19 + idle I/O, threads = CPUs − 1, so the traders keep priority; `THREADS=1` to be gentler).
+6. Watch: `bash deploy/aws/status.sh x19-paired-500`. Results: `bash deploy/aws/pull.sh x19-paired-500` →
+   `cd bots && uv run python -m learn.gates ../data/aws/x19-paired-500 A_disc A --base baseline`.
+7. A 2-vCPU t4g.small does ~3 games/s on 1 thread → 100k games ≈ 9 h. For hours instead of nights: *Stop* →
+   *Change instance type* (e.g. c7g.4xlarge) → *Start* (traders are down only while stopped), or a 2nd instance.

@@ -1,0 +1,91 @@
+{
+ "seed0": 20000001,
+ "games": 100000,
+ "shard_size": 1000,
+ "threads": 1,
+ "map": {
+  "generate_players": [
+   13,
+   14
+  ]
+ },
+ "sample_settings": true,
+ "seats": 15,
+ "rotate": true,
+ "zoo": [
+  "zoo_aggressive",
+  "zoo_passive",
+  "zoo_undercut",
+  "zoo_premium",
+  "zoo_go",
+  "zoo_random"
+ ],
+ "zoo_seats": 5,
+ "policies": [
+  {
+   "label": "baseline",
+   "name": "baseline"
+  },
+  {
+   "label": "A",
+   "name": "auction_a1",
+   "params": {
+    "a1_haircut": 0.1931735499366078,
+    "a1_wc_cycles": 0.47666851302986446,
+    "cash_shrink_qty": true,
+    "hold_price_until_stock": true,
+    "must_win_cap_frac": 0.5907087906861901,
+    "must_win_rounds_left": 6,
+    "must_win_spread": true,
+    "reserve_cash": 36474,
+    "s2_frontload": true,
+    "s2_min_margin": -0.046585569155815076,
+    "stock_buffer_frac": 0.29971277193888446
+   }
+  },
+  {
+   "label": "A_disc",
+   "name": "auction_a1",
+   "params": {
+    "a1_haircut": 0.1931735499366078,
+    "a1_wc_cycles": 0.47666851302986446,
+    "cash_shrink_qty": true,
+    "hold_price_until_stock": true,
+    "must_win_cap_frac": 0.5907087906861901,
+    "must_win_rounds_left": 6,
+    "must_win_spread": true,
+    "reserve_cash": 36474,
+    "s2_frontload": true,
+    "s2_min_margin": -0.046585569155815076,
+    "stock_buffer_frac": 0.29971277193888446,
+    "price_discount_long": 5,
+    "long_game_ticks": 250
+   }
+  },
+  {
+   "label": "A_plus2",
+   "name": "auction_a1",
+   "params": {
+    "a1_haircut": 0.1931735499366078,
+    "a1_wc_cycles": 0.47666851302986446,
+    "cash_shrink_qty": true,
+    "hold_price_until_stock": true,
+    "must_win_cap_frac": 0.5907087906861901,
+    "must_win_rounds_left": 6,
+    "must_win_spread": true,
+    "reserve_cash": 36474,
+    "s2_frontload": true,
+    "s2_min_margin": -0.046585569155815076,
+    "stock_buffer_frac": 0.29971277193888446,
+    "price_discount_long": 5,
+    "long_game_ticks": 250,
+    "max_supplier_premium": 6
+   }
+  }
+ ],
+ "settings": {
+  "max_stores_per_team": 2,
+  "auction": "SEQUENTIAL",
+  "playing_ticks": 500
+ }
+}
