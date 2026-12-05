@@ -1,0 +1,9 @@
+{
+  "label": "Length-robust champion (X24)",
+  "description": "Champion, but it does not assume the game is exactly 500 ticks: it values outposts at the auction as if the game were 200 ticks long, then reads the real length from the server's contract limit when play starts. Simulator (X24, 300 paired games per length): beats the champion at every length from 100 to 1000 ticks (x1.13-1.26 for 200-550, x1.42 at 600). Real-server check pending.",
+  "base": "champion",
+  "params": {
+    "playing_ticks": 0,
+    "prior_playing_ticks": 200
+  }
+}
