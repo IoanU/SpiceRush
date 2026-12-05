@@ -1,0 +1,42 @@
+candidate cpp@4973474dab13a975eb36b4d858dcfebf139c5d10:auction_a1:{"a1_haircut":0.1931735499366078,"a1_wc_cycles":0.47666851302986446,"cash_shrink_qty":true,"disc_fill_guard":1.0,"disc_max_rating":4.5,"disc_min_rivals":2,"est_censored_lb":true,"final_frac_mustwin":1.0,"final_frac_target":0.5,"hold_price_until_stock":true,"long_game_ticks":250,"must_win_cap_frac":0.5907087906861901,"must_win_rounds_left":6,"must_win_spread":true,"playing_ticks":0,"price_discount_long":5,"prior_playing_ticks":200,"reserve_cash":36474,"rr_lambda":1.0,"s2_frontload":true,"s2_min_margin":-0.046585569155815076,"second_fallback_rounds":8,"select_min_owned":1,"select_top_mult":1.5,"snipe_attempts":1,"snipe_jump_max":3000,"snipe_jump_min":1500,"stock_buffer_frac":0.02}
+champion  cpp@4973474dab13a975eb36b4d858dcfebf139c5d10:auction_a1:{"a1_haircut":0.1931735499366078,"a1_wc_cycles":0.47666851302986446,"cash_shrink_qty":true,"disc_fill_guard":1.0,"disc_max_rating":4.5,"disc_min_rivals":2,"est_censored_lb":true,"final_frac_mustwin":1.0,"final_frac_target":0.5,"hold_price_until_stock":true,"long_game_ticks":250,"must_win_cap_frac":0.5907087906861901,"must_win_rounds_left":6,"must_win_spread":true,"playing_ticks":0,"price_discount_long":5,"prior_playing_ticks":200,"reserve_cash":36474,"s2_frontload":true,"s2_min_margin":-0.046585569155815076,"second_fallback_rounds":8,"select_min_owned":1,"select_top_mult":1.5,"snipe_attempts":1,"snipe_jump_max":3000,"snipe_jump_min":1500,"stock_buffer_frac":0.29971277193888446}
+scenarios ['final-500']
+-- The CXX compiler identification is GNU 16.2.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: C:/Users/alexandru.mirea/AppData/Local/Microsoft/WinGet/Packages/BrechtSanders.WinLibs.POSIX.UCRT_Microsoft.Winget.Source_8wekyb3d8bbwe/mingw64/bin/c++.exe - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE
+-- Configuring done (8.6s)
+-- Generating done (2.8s)
+-- Build files have been written to: C:/Users/alexandru.mirea/PycharmProjects/SpiceRush/runs/.cpp-snapshots/tmpa_nxyx9e/build
+[  3%] Building CXX object CMakeFiles/spice_core.dir/src/batch.cpp.obj
+[  6%] Building CXX object CMakeFiles/spice_core.dir/src/maps.cpp.obj
+[ 10%] Building CXX object CMakeFiles/spice_core.dir/src/engine.cpp.obj
+[ 13%] Building CXX object CMakeFiles/spice_core.dir/src/mapgen.cpp.obj
+[ 17%] Building CXX object CMakeFiles/spice_core.dir/policies/auction_analytic.cpp.obj
+[ 20%] Building CXX object CMakeFiles/spice_core.dir/policies/auction_learned.cpp.obj
+[ 24%] Building CXX object CMakeFiles/spice_core.dir/policies/auction_mc.cpp.obj
+[ 27%] Building CXX object CMakeFiles/spice_core.dir/policies/baseline.cpp.obj
+[ 31%] Building CXX object CMakeFiles/spice_core.dir/policies/control_rst.cpp.obj
+[ 34%] Building CXX object CMakeFiles/spice_core.dir/policies/gbdt_features.cpp.obj
+[ 37%] Building CXX object CMakeFiles/spice_core.dir/policies/gbdt_models.cpp.obj
+[ 41%] Building CXX object CMakeFiles/spice_core.dir/policies/pricing_mpc.cpp.obj
+[ 44%] Building CXX object CMakeFiles/spice_core.dir/policies/record.cpp.obj
+[ 48%] Building CXX object CMakeFiles/spice_core.dir/policies/registry.cpp.obj
+[ 51%] Building CXX object CMakeFiles/spice_core.dir/policies/sniper_wrap.cpp.obj
+[ 55%] Building CXX object CMakeFiles/spice_core.dir/policies/valuation_probe.cpp.obj
+[ 58%] Building CXX object CMakeFiles/spice_core.dir/policies/zoo.cpp.obj
+[ 62%] Linking CXX static library libspice_core.a
+[ 62%] Built target spice_core
+[ 65%] Building CXX object CMakeFiles/spice_bot.dir/bot/http.cpp.obj
+[ 68%] Building CXX object CMakeFiles/spice_bot.dir/bot/net.cpp.obj
+[ 72%] Building CXX object CMakeFiles/spice_bot.dir/bot/obs.cpp.obj
+[ 75%] Building CXX object CMakeFiles/spice_bot.dir/bot/runtime.cpp.obj
+[ 79%] Building CXX object CMakeFiles/spice_bot.dir/bot/sniper.cpp.obj
+[ 82%] Building CXX object CMakeFiles/spice_bot.dir/bot/sse.cpp.obj
+[ 86%] Building CXX object CMakeFiles/spice_bot.dir/bot/state.cpp.obj
+[ 89%] Building CXX object CMakeFiles/spice_bot.dir/bot/util.cpp.obj

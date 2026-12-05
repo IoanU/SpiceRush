@@ -1,0 +1,12 @@
+[{"name":"buf0.05","over":{"stock_buffer_frac":0.05}},
+ {"name":"buf0.10","over":{"stock_buffer_frac":0.10}},
+ {"name":"buf0.20","over":{"stock_buffer_frac":0.20}},
+ {"name":"rr0.5_d8","over":{"rr_lambda":0.5}},
+ {"name":"rr0.75_d8","over":{"rr_lambda":0.75}},
+ {"name":"rr1_d8","over":{"rr_lambda":1.0}},
+ {"name":"rr1.5_d8","over":{"rr_lambda":1.5}},
+ {"name":"rr1_d12","over":{"rr_lambda":1.0,"rr_max_disc":12}},
+ {"name":"rr1_d6","over":{"rr_lambda":1.0,"rr_max_disc":6}},
+ {"name":"rr1_h80","over":{"rr_lambda":1.0,"rr_horizon":80}},
+ {"name":"rr1_h300","over":{"rr_lambda":1.0,"rr_horizon":300}},
+ {"name":"rr1_buf0.15","over":{"rr_lambda":1.0,"stock_buffer_frac":0.15}}]
