@@ -113,8 +113,23 @@ int main(int argc, char** argv) {
   timeBeginPeriod(1);  // 1 ms sleeps for the sniper (default timer granularity is 15.6 ms)
 #endif
   std::unique_ptr<spice::Policy> policy;
+  // An announced game length must reach the policy too (its auction valuation uses it; before, the flag only
+  // set the runtime's contract cap): --playing-ticks overrides "playing_ticks" in --params. Policies that do
+  // not take the key (zoo_go, random, ...) keep their params unchanged.
+  if (cfg.playing_ticks > 0) {
+    auto p = nlohmann::json::parse(cfg.params);
+    if (p.is_object()) {
+      p["playing_ticks"] = cfg.playing_ticks;
+      try {
+        policy = spice::make_policy(cfg.policy, p.dump());
+        cfg.params = p.dump();
+      } catch (const std::exception&) {
+        policy.reset();
+      }
+    }
+  }
   try {
-    policy = spice::make_policy(cfg.policy, cfg.params);
+    if (!policy) policy = spice::make_policy(cfg.policy, cfg.params);
   } catch (const std::exception& e) {
     std::fprintf(stderr, "cannot create policy %s: %s\n", cfg.policy.c_str(), e.what());
     return 64;

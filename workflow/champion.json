@@ -14,6 +14,7 @@
     "must_win_cap_frac": 0.5907087906861901,
     "must_win_rounds_left": 6,
     "must_win_spread": true,
+    "playing_ticks": 500,
     "price_discount_long": 5,
     "reserve_cash": 36474,
     "s2_frontload": true,
@@ -57,6 +58,11 @@
       "gain": "sim, playingTicks known, sniper/mixed regimes, fresh seeds, 1500 paired games each: median x1.048 [1.025, 1.071] / x1.058 [1.033, 1.085]; p10 ~0.61; x0.81 when all rivals also select + jump",
       "report": "docs/results/playing-research/README.md#2b",
       "note": "MATEI bidding-v1 (team decision, tail risk accepted): store selection (select_top_mult 1.5, never-DNQ guard select_min_owned 1) + one last-second jump bid high + U[1500, 3000] (snipe_jump_min/max, live runtime). NOT the value bid (value_bid loses with playingTicks known). Sim harness: the jump is emulated by the sniper wrapper (jump/jump_max), not read from these params"
+    },
+    {
+      "date": "2026-12-05",
+      "card": null,
+      "note": "playing_ticks 500 (organizers' announced length): the policy values stores with it at auction time (before, it used the 50-tick prior: --playing-ticks never reached the policy, only the runtime's contract cap). spicebot_cpp now also passes --playing-ticks into the policy params, overriding this value when the announced length differs"
     }
   ],
   "runtime": "cpp"
