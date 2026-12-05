@@ -1,0 +1,1 @@
+{"name":"spicerush-deck","private":true,"type":"commonjs","scripts":{"build":"node build_deck.js"},"dependencies":{"pptxgenjs":"^3.12.0"}}
