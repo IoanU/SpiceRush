@@ -55,6 +55,17 @@ struct BaselineParams {
   // customers it can serve from a discount, and fulfilment below the target costs rating. With f > 0 the
   // discount shrinks until stock >= f x willing demand at the discounted price.
   double disc_fill_guard = 0;
+  // C++-only "volume" levers (MATEI 2026-12-05, default off). Colleagues' games: the best teams reinvest every credit
+  // in stock (cash ~8k at tick 10 vs our 28-42k), price under the zone average (rating +2..+7e-3/tick) and sell
+  // more; we sized supply for the myopic price, rationed the short stock by raising the price (40-44) and lost
+  // rating (-1..-4e-3/tick).
+  //   supply_at_set_price: size supply for the price actually set (discount / guard included), not the myopic one
+  //   rating_guard_*: a store whose rating fell over the last window ticks while it never ran out of stock is
+  //     priced above its zones' average -> lower its price by step credits (up to max); rising again -> back off
+  //   ration_cap_frac > 0: the stock-rationing price never exceeds (1 + frac) x the unconstrained optimum
+  bool supply_at_set_price = false;
+  int rating_guard_step = 0, rating_guard_max = 0, rating_guard_window = 5;
+  double ration_cap_frac = 0;
   // C++-only store selection (MATEI bidding system, default off). Live rounds clear at a few credits
   // (last-second +1 races), so WHICH stores we pursue matters more than the bid level: want the store
   // on sale only if fewer than ceil(free slots x select_top_mult) not-yet-auctioned stores are worth more
@@ -254,6 +265,8 @@ class BaselinePolicy : public Policy {
   int explore_count_ = 0;
   // supply state
   std::map<int, int> supplier_premium_;
+  struct GuardState { std::vector<double> ratings; std::vector<int> stocked; int offset = 0; };
+  std::map<int, GuardState> guard_;  // per store id: rating-guard history and current price offset
   std::set<int64_t> cancelled_;
   std::vector<LiveC> live_;
   std::vector<Pending> pending_;

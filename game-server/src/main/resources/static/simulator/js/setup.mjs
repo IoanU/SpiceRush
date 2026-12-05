@@ -6,6 +6,7 @@ import { el, fmt, toast } from './dom.mjs';
 
 export const MAX_SEATS = 20;
 export const BOT_PRESETS = {
+  'Volume vs champion · 20': { volume: 4, champion: 4, value_bidder: 4, zoo_aggressive: 4, cpp_baseline: 4 },
   'Value bidder vs champions · 20': { value_bidder: 4, champion: 4, champion_main: 4, cpp_baseline: 3,
     zoo_aggressive: 2, go_reference: 3 },
   'Champion A/B (matei vs main) · 20': { champion: 4, champion_main: 4, cpp_baseline: 4, py_baseline: 2,

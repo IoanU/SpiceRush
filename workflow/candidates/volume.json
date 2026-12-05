@@ -1,0 +1,12 @@
+{
+  "label": "Volume (stock + rating guard)",
+  "base": "champion",
+  "description": "Champion + volume levers from the colleagues' games: supply sized for the price actually set, a rating guard (rating falling for 5 ticks with stock on the shelf -> price -1 credit per step, up to -8; rising again -> back off), and no rationing more than 5 % above the unconstrained optimum",
+  "params": {
+    "supply_at_set_price": true,
+    "rating_guard_step": 1,
+    "rating_guard_max": 8,
+    "rating_guard_window": 5,
+    "ration_cap_frac": 0.05
+  }
+}
