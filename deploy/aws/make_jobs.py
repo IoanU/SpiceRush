@@ -35,7 +35,7 @@ def base(seed0: int, games: int, settings: dict) -> dict:
 JOBS = {
     # X19 / AWS job 2: the large paired champion test (organizers: "around 500 ticks, may differ per match")
     "x19-paired-500": base(20_000_001, 100_000, {"playing_ticks": 500}),
-    "x19-paired-mc": base(21_000_001, 100_000, {}),  # Monte Carlo game length 30-600
+    "x19-paired-mc": base(21_000_001, 100_000, {}),  # Monte Carlo game length (mapgen: normal around 500, 450-550)
     # AWS job 8: game-length robustness around the organizers' ~500 (and the 250-tick discount switch)
     **{f"len-{t}": base(22_000_001 + t * 1000, 20_000, {"playing_ticks": t})
        for t in (200, 240, 260, 300, 400, 450, 550, 600)},
