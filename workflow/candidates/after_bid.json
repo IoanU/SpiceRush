@@ -1,0 +1,11 @@
+{
+  "label": "After-bid: rating race + lean stock (X25)",
+  "description": "Length-robust champion with a smarter playing phase: in zones shared with rivals it prices a little below the usual price while its rating can still grow, because a higher rating wins a bigger share of the zone's customers (never more than 8 below, never under cost, normal price once at 5.0 or when alone in a zone). It also keeps less spare stock (2 % buffer instead of 30 %). Simulator: 2000 paired games per field, same auction in every pair, x1.047-1.080 median vs length_robust. Needs a spicebot_cpp built from the X25 commit. (on our branch: base = main's champion + these params)",
+  "base": "champion",
+  "params": {
+    "playing_ticks": 0,
+    "prior_playing_ticks": 200,
+    "rr_lambda": 1.0,
+    "stock_buffer_frac": 0.02
+  }
+}

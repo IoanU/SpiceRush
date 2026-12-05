@@ -116,6 +116,9 @@ class Game {
     obs.leader = -1;
     obs.closed_winner.assign(ns_, -2);
     obs.closed_price.assign(ns_, 0);
+    obs.team_failed.assign(nt_, 0);
+    obs.min_bid = g_.min_bid;
+    obs.max_bid = g_.max_bid;
     std::uniform_real_distribution<double> uni(0.0, 1.0);
     int round_id = 0, order = 0, closed = 0, n_rounds = 0;
     for (const auto& b : batches) n_rounds += static_cast<int>(b.size());
@@ -130,6 +133,7 @@ class Game {
         obs.store_index = batch[r];
         obs.high_bid = 0;
         obs.rounds_left = n_rounds - closed - 1;
+        obs.team_balance.assign(cash_.begin(), cash_.end());  // public leaderboard balances
         for (int t = 0; t < nt_; ++t) {
           if (owned_count_[t] >= g_.max_stores_per_team) continue;  // STORE_LIMIT_REACHED
           obs.my_team = t;
@@ -168,8 +172,10 @@ class Game {
         auto& b = bids[r];
         std::stable_sort(b.begin(), b.end(), [](const Bid& x, const Bid& y) { return x.amount > y.amount; });
         for (const auto& x : b) {  // highest first; fallback to the next eligible bidder who can pay
-          if (owned_count_[x.team] >= g_.max_stores_per_team) continue;
-          if (cash_[x.team] < x.amount) continue;
+          if (owned_count_[x.team] >= g_.max_stores_per_team || cash_[x.team] < x.amount) {
+            obs.team_failed[x.team] = 1;  // top bid that could not be honoured (fallback award)
+            continue;
+          }
           winner = x.team;
           paid = x.amount;
           break;
@@ -181,6 +187,8 @@ class Game {
         }
         obs.closed_winner[s] = winner;
         obs.closed_price[s] = paid;
+        if (trace_)
+          for (const auto& x : b) res_.bids.push_back({order, s, x.team, x.team == winner ? paid : x.amount});
         res_.auction.push_back({s, winner, paid, order++});
         ++closed;
       }

@@ -6,6 +6,7 @@ import { visibleEntries } from './log.mjs';
 import { colorOf, symbolOf, PALETTE } from './colors.mjs';
 import { state, resetMatch, addLog, current, snapshotFrame } from './state.mjs';
 import { buildExport, standingsRows, botState } from './board.mjs';
+import { importGame } from './controller.mjs';
 
 const results = [];
 function test(name, fn) { try { fn(); results.push([name, null]); } catch (error) { results.push([name, error]); } }
@@ -13,7 +14,7 @@ function eq(a, b, msg = '') { if (JSON.stringify(a) !== JSON.stringify(b)) throw
 function ok(v, msg = 'expected truthy') { if (!v) throw new Error(msg); }
 
 const cfg = { playingTicks: 100, tickIntervalMs: 1000, auctionRoundDurationSeconds: 2, startingBalance: 100000 };
-const CATALOG = ['champion', 'bid_uniform', 'bid_global', 'bid_top2', 'bid_live3', 'bid_live3_snipe', 'cpp_baseline', 'py_baseline', 'zoo_aggressive', 'zoo_passive', 'zoo_undercut', 'zoo_premium',
+const CATALOG = ['champion', 'volume', 'value_bidder', 'champion_matei', 'bid_uniform', 'bid_global', 'bid_top2', 'bid_live3', 'bid_live3_snipe', 'cpp_baseline', 'py_baseline', 'zoo_aggressive', 'zoo_passive', 'zoo_undercut', 'zoo_premium',
   'zoo_go', 'zoo_random', 'go_reference'].map(id => ({ id }));
 
 test('validate accepts a normal setup', () => eq(validate(cfg, ['champion', 'zoo_go']), []));
@@ -106,6 +107,31 @@ test('export carries no credentials and separates official from observed data', 
   resetMatch(); state.match.bots = [{ teamName: 'Team Alpha', label: 'Champion', exitCode: 0 }];
   const out = JSON.stringify(buildExport());
   ok(!/api-?key|secret/i.test(out), 'no credentials'); ok(out.includes('officialResults') && out.includes('observed'));
+});
+test('import: a game file becomes a replay (frames, stores, log position), and an export imports back the same', () => {
+  const lb = s => [{ teamName: 'Team Alpha', score: s, balance: s, totalRevenue: s }];
+  const file = {
+    gameId: 'sim-1', configuration: { gameName: 'Sim game 1', playingTicks: 2, status: 'FINISHED' },
+    officialResults: { standings: [{ rank: 1, teamName: 'Team Alpha', finalScore: 7 }],
+      stores: [{ storeName: 'S1', ownerTeamName: 'Team Alpha', rating: 3.2, inventory: 4, prices: [11] }] },
+    bots: [{ team: 'Team Alpha', bot: 'Champion', exitCode: 0 }],
+    observed: { history: [{ tick: 1, teams: {} }, { tick: 2, teams: {} }],
+      auctionRounds: [{ roundId: 1, storeName: 'S1', status: 'CLOSED', winner: 'Team Alpha', price: 5, bids: [] }],
+      log: [{ id: 1, tick: 0, phase: 'AUCTION', kind: 'auction', text: 'sold' }, { id: 2, tick: 1, phase: 'PLAYING', kind: 'price', text: 'p' },
+        { id: 3, tick: 2, phase: 'PLAYING', kind: 'price', text: 'q' }] },
+    replay: { zones: [{ id: 1, name: 'Z1', population: 100, stores: ['S1'] }], stores: [{ id: 1, name: 'S1', shelfCapacity: 50, zones: ['Z1'] }],
+      frames: [{ tick: 1, stores: { S1: { owner: 'Team Alpha', rating: 3.1, inventory: 9, prices: [10] } }, leaderboard: lb(5) },
+        { tick: 2, stores: { S1: { owner: 'Team Alpha', rating: 3.2, inventory: 4, prices: [11] } }, leaderboard: lb(7) }] } };
+  importGame(file);
+  const m = state.match;
+  ok(m.imported, 'imported'); eq(m.frames.length, 2); eq(m.frames.map(f => f.logId), [2, 3]);
+  eq(m.frames[0].stores.get('S1').rating, 3.1); eq(m.frames[0].stores.get('S1').shelfCapacity, 50);
+  eq(current().tick, 2); eq(m.stores.get('S1').inventory, 4); eq(m.rounds.get(1).winner, 'Team Alpha');
+  eq(m.frames[1].prevLeaderboard, lb(5));
+  const again = JSON.parse(JSON.stringify(buildExport()));
+  importGame(again);
+  eq(state.match.frames.length, 2); eq(state.match.frames[1].stores.get('S1').prices, [11]); eq(state.match.zones[0].name, 'Z1');
+  resetMatch();
 });
 
 const failed = results.filter(([, e]) => e);

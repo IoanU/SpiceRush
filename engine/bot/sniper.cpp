@@ -1,6 +1,5 @@
 #include "sniper.hpp"
 
-#include <random>
 
 #include <algorithm>
 #include <regex>
@@ -29,10 +28,29 @@ int64_t next_amount(int64_t high, int64_t min_bid, double inc_frac) {
   return std::max(min_bid, high + inc);
 }
 
-int64_t shot_amount(int64_t high, int64_t min_bid, double inc_frac, int64_t jump, int64_t cap, int64_t floor) {
+int64_t round_jump(const SniperConfig& c, int64_t round_id) {
+  uint64_t z = c.jump_seed ^ (static_cast<uint64_t>(round_id) * 0x9E3779B97F4A7C15ULL);
+  z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9ULL;
+  z = (z ^ (z >> 27)) * 0x94D049BB133111EBULL;
+  z ^= z >> 31;
+  const int64_t lo = std::max<int64_t>(0, c.jump_min), hi = std::max(lo, c.jump_max);
+  return lo + static_cast<int64_t>(z % static_cast<uint64_t>(hi - lo + 1));
+}
+
+int64_t final_jump(const SniperConfig& c, int64_t drawn, int64_t high, int64_t cap) {
+  const double room = static_cast<double>(std::max<int64_t>(0, cap - high));
+  return std::max(drawn, static_cast<int64_t>(c.jump_headroom * room));
+}
+
+int64_t shot_amount(int64_t high, int64_t min_bid, double inc_frac, int64_t jump, int64_t cap, int64_t floor,
+                    int64_t shot) {
   int64_t a = next_amount(high, min_bid, inc_frac);
-  if (jump > 0) a = std::max(a, high + jump);
-  a = std::max(a, floor);
+  if (shot >= 0) {
+    a = std::max(a, shot);  // X23: the policy set the amount from the rivals (no jump, no floor)
+  } else {
+    if (jump > 0) a = std::max(a, high + jump);
+    a = std::max(a, floor);
+  }
   a = std::min(a, cap);
   return (a > high && a >= min_bid) ? a : 0;
 }
@@ -96,7 +114,6 @@ std::optional<int> parse_duration_cap(const std::string& msg) {
 Sniper::Sniper(std::unique_ptr<Transport> t, SniperConfig cfg, OnRecord on_record)
     : http_(std::move(t)), cfg_(cfg), on_record_(std::move(on_record)) {
   if (!on_record_) on_record_ = [](const json&) {};
-  rng_state_ ^= static_cast<uint64_t>(std::random_device{}()) << 32 ^ static_cast<uint64_t>(now_ms());
 }
 
 Sniper::~Sniper() { stop(); }
@@ -116,7 +133,7 @@ void Sniper::stop() {
 }
 
 void Sniper::update(int64_t round_id, int64_t ends_at_ms, int64_t high, bool leading, int64_t cap,
-                    int64_t min_bid, double priority, int64_t floor) {
+                    int64_t min_bid, double priority, int64_t floor, int64_t shot) {
   {
     std::lock_guard<std::mutex> lk(mu_);
     auto& slot = targets_[round_id];
@@ -126,14 +143,7 @@ void Sniper::update(int64_t round_id, int64_t ends_at_ms, int64_t high, bool lea
       slot->ends_at_ms = ends_at_ms;
       slot->high = high;
       slot->leading = leading;
-      if (cfg_.jumping()) {  // splitmix64 -> uniform in [jump_min, jump_max]
-        uint64_t z = (rng_state_ += 0x9E3779B97F4A7C15ULL);
-        z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9ULL;
-        z = (z ^ (z >> 27)) * 0x94D049BB133111EBULL;
-        z ^= z >> 31;
-        const int64_t lo = std::max<int64_t>(0, cfg_.jump_min), hi = std::max(lo, cfg_.jump_max);
-        slot->jump = lo + static_cast<int64_t>(z % static_cast<uint64_t>(hi - lo + 1));
-      }
+      if (cfg_.jumping()) slot->jump = round_jump(cfg_, round_id);  // deterministic per (seed, round)
     } else {
       slot->ends_at_ms = ends_at_ms;
       if (high >= slot->high) {  // SSE can be staler than our own responses
@@ -145,6 +155,7 @@ void Sniper::update(int64_t round_id, int64_t ends_at_ms, int64_t high, bool lea
     slot->floor = floor;
     slot->min_bid = min_bid;
     slot->priority = priority;
+    slot->shot = shot;
     woken_ = true;
   }
   wake_.notify_all();
@@ -227,23 +238,26 @@ void Sniper::ping() {
 }
 
 void Sniper::fire(int64_t rid, double offset) {
-  int64_t round_id, amount, ends_at, jump = 0, floor = 0;
+  int64_t round_id, amount, ends_at, jump = 0, floor = 0, shot = -1;
   {
     std::lock_guard<std::mutex> lk(mu_);
     auto it = targets_.find(rid);
     if (it == targets_.end()) return;
     Target& t = *it->second;
     if (t.dead || t.leading) return;
-    // the last shot of the round (no further attempt fits before the close) carries the jump
+    // the last shot of the round (no further attempt fits before the close) carries the jump, or the
+    // policy's rival-aware amount (X23 bid_shot: +1 when nobody can follow, a wallet-guaranteed price, ...)
     const bool last = static_cast<double>(t.ends_at_ms) - offset - now_ms() < cfg_.cooldown_ms;
-    amount = shot_amount(t.high, t.min_bid, cfg_.inc_frac, last ? t.jump : 0, t.cap, last ? t.floor : 0);
+    const int64_t j = last ? final_jump(cfg_, t.jump, t.high, t.cap) : 0;
+    amount = shot_amount(t.high, t.min_bid, cfg_.inc_frac, j, t.cap, last ? t.floor : 0, last ? t.shot : -1);
     if (amount <= 0) return;
     t.attempts += 1;
     if (static_cast<double>(t.ends_at_ms) - offset - now_ms() < cfg_.min_send_before_ms) return;
     round_id = t.round_id;
     ends_at = t.ends_at_ms;
-    jump = t.jump;
+    jump = j;
     floor = last ? t.floor : 0;
+    shot = last ? t.shot : -1;
   }
   double sent = now_ms();
   double t0 = mono_ms();
@@ -251,6 +265,7 @@ void Sniper::fire(int64_t rid, double offset) {
               {"to_deadline_ms", r1(static_cast<double>(ends_at) - offset - sent)}, {"offset_ms", r1(offset)}};
   if (jump > 0) rec["jump"] = jump;
   if (floor > 0) rec["floor"] = floor;
+  if (shot >= 0) rec["shot"] = shot;
   std::string body = json{{"roundId", round_id}, {"amount", amount}}.dump();
   HttpResponse r = http_->send("POST", "/auction/bid", &body);
   if (r.transport_error()) {

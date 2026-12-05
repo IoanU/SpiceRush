@@ -1,0 +1,222 @@
+{
+ "note": "GA stopped after generation 16 (converged: same leader gen 11-16). top = the leader of each generation, most recent first; x_value_bidder / games as of the last generation it led",
+ "top": [
+  {
+   "x_value_bidder": 1.1521,
+   "games": 1800,
+   "led_generations": [
+    11,
+    12,
+    13,
+    14,
+    15,
+    16
+   ],
+   "genome": {
+    "valuation": "baseline",
+    "haircut": "0.19",
+    "selection": "top x1.5",
+    "cap": "relative g1.5",
+    "never_dnq": "early 10 rounds",
+    "second_store_fallback": "last 8 rounds",
+    "first_pick": "top 8 by customers (matei)",
+    "opportunistic_cap": "off",
+    "rival_aware_selection": "wait + re-rank",
+    "game_length": "robust: prior 200, real length at tick 1 (X24 / matei)",
+    "working_capital": "per store (champion)",
+    "pricing": "P3 RST",
+    "hold_price_until_stock": "on",
+    "demand_estimate": "censored lower bound",
+    "stock_buffer": "0.3",
+    "cash_rescue": "off",
+    "supply_S2": "margin 10% + front-load"
+   }
+  },
+  {
+   "x_value_bidder": 1.1401,
+   "games": 300,
+   "led_generations": [
+    10
+   ],
+   "genome": {
+    "valuation": "A1",
+    "haircut": "0.19",
+    "selection": "top x1.5",
+    "cap": "relative g1.5",
+    "never_dnq": "early 10 rounds",
+    "second_store_fallback": "last 8 rounds",
+    "first_pick": "top 8 by customers (matei)",
+    "opportunistic_cap": "off",
+    "rival_aware_selection": "wait + re-rank",
+    "game_length": "robust: prior 200, real length at tick 1 (X24 / matei)",
+    "working_capital": "per store (champion)",
+    "pricing": "P3 RST",
+    "hold_price_until_stock": "on",
+    "demand_estimate": "censored lower bound",
+    "stock_buffer": "0.3",
+    "cash_rescue": "off",
+    "supply_S2": "margin 10% + front-load"
+   }
+  },
+  {
+   "x_value_bidder": 1.1248,
+   "games": 600,
+   "led_generations": [
+    8,
+    9
+   ],
+   "genome": {
+    "valuation": "baseline",
+    "haircut": "0.19",
+    "selection": "top x6",
+    "cap": "relative g1.5",
+    "never_dnq": "champion 6 rounds",
+    "second_store_fallback": "last 8 rounds",
+    "first_pick": "top 8 by customers (matei)",
+    "opportunistic_cap": "off",
+    "rival_aware_selection": "re-rank (X23 #3)",
+    "game_length": "robust: prior 200, real length at tick 1 (X24 / matei)",
+    "working_capital": "average store (colleagues)",
+    "pricing": "P3 RST",
+    "hold_price_until_stock": "on",
+    "demand_estimate": "censored lower bound",
+    "stock_buffer": "0.3",
+    "cash_rescue": "off",
+    "supply_S2": "margin 10% + front-load"
+   }
+  },
+  {
+   "x_value_bidder": 1.1146,
+   "games": 300,
+   "led_generations": [
+    7
+   ],
+   "genome": {
+    "valuation": "A1+learnedP",
+    "haircut": "0.3",
+    "selection": "top x6",
+    "cap": "relative g3",
+    "never_dnq": "champion 6 rounds",
+    "second_store_fallback": "off",
+    "first_pick": "top 6 by customers (colleagues)",
+    "opportunistic_cap": "off",
+    "rival_aware_selection": "re-rank (X23 #3)",
+    "game_length": "robust: prior 200, real length at tick 1 (X24 / matei)",
+    "working_capital": "per store (champion)",
+    "pricing": "guarded discount (champion)",
+    "hold_price_until_stock": "on",
+    "demand_estimate": "censored lower bound",
+    "stock_buffer": "0.1",
+    "cash_rescue": "off",
+    "supply_S2": "margin 10% + front-load"
+   }
+  },
+  {
+   "x_value_bidder": 1.0883,
+   "games": 600,
+   "led_generations": [
+    5,
+    6
+   ],
+   "genome": {
+    "valuation": "A1",
+    "haircut": "0.19",
+    "selection": "top x1.5",
+    "cap": "relative g1.5",
+    "never_dnq": "early 10 rounds",
+    "second_store_fallback": "last 8 rounds",
+    "first_pick": "top 6 by customers (colleagues)",
+    "opportunistic_cap": "off",
+    "rival_aware_selection": "re-rank (X23 #3)",
+    "game_length": "robust: prior 200, real length at tick 1 (X24 / matei)",
+    "working_capital": "average store (colleagues)",
+    "pricing": "guarded discount (champion)",
+    "hold_price_until_stock": "on",
+    "demand_estimate": "plain",
+    "stock_buffer": "0.3",
+    "cash_rescue": "off",
+    "supply_S2": "margin 10% + front-load"
+   }
+  },
+  {
+   "x_value_bidder": 1.0739,
+   "games": 600,
+   "led_generations": [
+    3,
+    4
+   ],
+   "genome": {
+    "valuation": "A1",
+    "haircut": "0.19",
+    "selection": "top x6",
+    "cap": "relative g3",
+    "never_dnq": "champion 6 rounds",
+    "second_store_fallback": "last 8 rounds",
+    "first_pick": "top 8 by customers (matei)",
+    "opportunistic_cap": "off",
+    "rival_aware_selection": "re-rank (X23 #3)",
+    "game_length": "robust: prior 200, real length at tick 1 (X24 / matei)",
+    "working_capital": "per store (champion)",
+    "pricing": "guarded discount (champion)",
+    "hold_price_until_stock": "on",
+    "demand_estimate": "censored lower bound",
+    "stock_buffer": "0.3",
+    "cash_rescue": "on",
+    "supply_S2": "front-load (champion)"
+   }
+  },
+  {
+   "x_value_bidder": 1.0438,
+   "games": 300,
+   "led_generations": [
+    2
+   ],
+   "genome": {
+    "valuation": "A1",
+    "haircut": "0.19",
+    "selection": "top x6",
+    "cap": "relative g1.5",
+    "never_dnq": "early 10 rounds",
+    "second_store_fallback": "last 8 rounds",
+    "first_pick": "top 8 by customers (matei)",
+    "opportunistic_cap": "off",
+    "rival_aware_selection": "off",
+    "game_length": "robust: prior 200, real length at tick 1 (X24 / matei)",
+    "working_capital": "per store (champion)",
+    "pricing": "guarded discount (champion)",
+    "hold_price_until_stock": "on",
+    "demand_estimate": "censored lower bound",
+    "stock_buffer": "0.5",
+    "cash_rescue": "on",
+    "supply_S2": "front-load (champion)"
+   }
+  },
+  {
+   "x_value_bidder": 1.0436,
+   "games": 600,
+   "led_generations": [
+    0,
+    1
+   ],
+   "genome": {
+    "valuation": "A1",
+    "haircut": "0.3",
+    "selection": "top x6",
+    "cap": "relative g3",
+    "never_dnq": "early 10 rounds",
+    "second_store_fallback": "last 8 rounds",
+    "first_pick": "off",
+    "opportunistic_cap": "off",
+    "rival_aware_selection": "off",
+    "game_length": "robust: prior 200, real length at tick 1 (X24 / matei)",
+    "working_capital": "per store (champion)",
+    "pricing": "guarded discount (champion)",
+    "hold_price_until_stock": "on",
+    "demand_estimate": "plain",
+    "stock_buffer": "0.3",
+    "cash_rescue": "on",
+    "supply_S2": "front-load (champion)"
+   }
+  }
+ ]
+}

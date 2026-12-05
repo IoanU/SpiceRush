@@ -84,3 +84,15 @@ DNQ'd with an 80k must-win cap (their last shots were 1.8-2.9k). Fix:
   the second-slot fallback); `final_frac_mustwin` 1.0: the whole cap under the never-DNQ guard;
 * `snipe_attempts` 1 for the champion and M1-M3 + M4 snipe: an earlier lead blocks the final raise (the leader
   cannot raise) and only reveals interest; M4 war keeps 2 shots for comparison.
+
+## 7. Branch matei: clone wars (UI sim 15:10, 4x, 18 of 20 seats our own variants)
+15 mid-auction stores went unsold while every clone waited for the same top stores; the end became a
+sealed-bid war (must-win floors 1.0 x cap paid 72-90k per store, two DNQs) and every champion kept ONE store.
+Champion on `matei` (main unchanged; `workflow/candidates/champion_main.json` = main's champion for A/B):
+* `opportunistic_cap` 200: a store nobody bids on (high 0) that selection would skip is taken for <= 200;
+* `second_fallback_ratio` 1.5: stop waiting once remaining stores <= 1.5 x the free slots of all teams
+  (plus `second_fallback_rounds` 8);
+* lower floors: `final_frac_target` 0.2, `final_frac_mustwin` 0.5, each capped at `final_floor_cash_frac`
+  0.25 of cash (keep money for stock).
+UI preset "Champion A/B (matei vs main) · 20": 4 + 4 champions, 4 C++ baseline, 2 Python baseline,
+3 zoo aggressive, 3 Go reference.

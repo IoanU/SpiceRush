@@ -11,11 +11,64 @@ let stopStream = null, pollTimer = null, refreshing = false, refreshQueued = fal
 const seen = new Set();   // SSE frames already handled (a reconnect replays the snapshot)
 
 export async function attach() {
+  await followLatest();
+  startStream();
+  startPolling();
+}
+
+async function followLatest() {
   const games = [...await admin.games().catch(() => [])].sort((a, b) => b.gameId - a.gameId);   // newest first
   const game = games.find(g => ['CREATED', 'AUCTION', 'PLAYING'].includes(g.status)) ?? games[0];
   if (game) await follow(game.gameId);
-  startStream();
-  startPolling();
+  else resetMatch();
+}
+
+// ---------------------------------------------------------------- imported games (Import game)
+
+/**
+ * Show a game from a file: a dashboard export (Export JSON) or a sim game written by bots/learn/replay.py.
+ * The file's "replay" section (zones, stores, one frame per tick) drives the map and the timeline; without it the
+ * standings, rounds, chart and log are still shown. Live polling and the event stream leave it alone.
+ */
+export function importGame(data) {
+  if (!data?.configuration || !data?.observed) throw new Error('Not a game file (no configuration / observed data)');
+  resetMatch();
+  const m = state.match, rep = data.replay ?? {};
+  m.imported = true;
+  m.gameId = data.gameId ?? data.configuration.gameId ?? 'imported';
+  m.game = { ...data.configuration, status: data.configuration.status ?? 'FINISHED' };
+  m.phase = 'FINISHED';
+  m.results = data.officialResults ?? null;
+  m.bots = (data.bots ?? []).map(b => ({ teamName: b.team, label: b.bot, alive: false, exitCode: b.exitCode ?? 0 }));
+  m.history = data.observed.history ?? [];
+  m.log = data.observed.log ?? [];
+  for (const r of data.observed.auctionRounds ?? []) m.rounds.set(r.roundId, r);
+  m.zones = rep.zones ?? [];
+  const finalStores = new Map((m.results?.stores ?? []).map(s => [s.storeName, s]));
+  for (const s of rep.stores ?? [...finalStores.values()].map(f => ({ name: f.storeName, id: f.storeId }))) {
+    const f = finalStores.get(s.name);
+    m.stores.set(s.name, { ...s, owner: f?.ownerTeamName ?? null, rating: f?.rating,
+      inventory: Array.isArray(f?.inventory) ? f.inventory.reduce((a, x) => a + (x.quantity ?? x ?? 0), 0) : f?.inventory,
+      prices: (f?.prices ?? []).map(p => (typeof p === 'object' ? p.price : p)) });
+  }
+  const logUpTo = tick => { let id = 0; for (const e of m.log) if (e.tick <= tick) id = e.id; return id; };
+  let prev = [];
+  for (const f of rep.frames ?? []) {
+    const stores = new Map([...m.stores].map(([name, s]) => [name, { ...s, ...(f.stores?.[name] ?? {}) }]));
+    m.frames.push({ tick: f.tick, at: 0, logId: logUpTo(f.tick), stores, leaderboard: f.leaderboard ?? [],
+      prevLeaderboard: prev, contracts: [] });
+    prev = f.leaderboard ?? [];
+  }
+  const last = m.frames[m.frames.length - 1];
+  m.tick = last?.tick ?? m.game.playingTicks ?? 0;
+  if (last) { m.stores = new Map(last.stores); m.leaderboard = last.leaderboard; m.prevLeaderboard = last.prevLeaderboard; }
+  notify('match', 'standings', 'map', 'charts', 'auction', 'log', 'select', 'view');
+}
+
+/** Leave an imported game and follow the server's newest game again. */
+export async function exitImport() {
+  await followLatest();
+  notify('match', 'standings', 'map', 'charts', 'auction', 'log', 'select', 'view');
 }
 
 async function follow(gameId) {
@@ -91,6 +144,7 @@ function startPolling() {
   pollTimer = setInterval(async () => {
     const m = state.match;
     n++;
+    if (m.imported) return;
     try {
       if (m.phase === 'LOBBY') await pollLobby();
       else if (m.phase === 'AUCTION') await refreshState();                                   // bids are not streamed
@@ -121,7 +175,7 @@ async function pollLobby() {
 // ---------------------------------------------------------------- refresh + change log
 
 async function refreshGame() {
-  if (!state.match.gameId) return;
+  if (!state.match.gameId || state.match.imported) return;
   state.match.game = await admin.gameStatus(state.match.gameId);
   notify('match', 'standings');
 }
@@ -140,7 +194,7 @@ async function loadMap() {
 }
 
 async function refreshState() {
-  if (!state.match.gameId) return;
+  if (!state.match.gameId || state.match.imported) return;
   if (refreshing) { refreshQueued = true; return; }
   refreshing = true;
   try {
@@ -254,7 +308,7 @@ function startStream(restart = false) {
 }
 
 function onEvent({ type, data }) {
-  if (!data || !state.match.gameId) return;
+  if (!data || !state.match.gameId || state.match.imported) return;
   const key = type + JSON.stringify(data);
   if (seen.has(key)) return;
   seen.add(key); if (seen.size > 5000) seen.clear();

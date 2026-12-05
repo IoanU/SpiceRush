@@ -23,6 +23,7 @@ export function emptyMatch() {
     auctionTarget: null,    // bots the auction auto-start waits for
     frames: [],             // one recorded frame per observed playing tick (timeline)
     view: null,             // index into frames while rewound; null = live
+    imported: false,        // a game loaded from a file (Import game): the live server never touches it
   };
 }
 

@@ -1,0 +1,48 @@
+== T=500 (1000 games, 619s)
+   G1                                                                       vs VB x1.098 [1.088, 1.110] better 74% 0-store 0
+   G1 - valuation (baseline -> A1)                                          vs VB x1.099 [1.088, 1.110] better 74% 0-store 0  gene adds in G1 x0.999
+   G1 - selection (top x1.5 -> top x6)                                      vs VB x1.081 [1.072, 1.091] better 72% 0-store 0  gene adds in G1 x1.016
+   G1 - cap (relative g1.5 -> relative g3)                                  vs VB x1.073 [1.063, 1.083] better 68% 0-store 0  gene adds in G1 x1.024
+   G1 - never_dnq (early 10 rounds -> champion 6 rounds)                    vs VB x1.099 [1.088, 1.111] better 74% 0-store 0  gene adds in G1 x0.999
+   G1 - first_pick (top 8 by customers (matei) -> off)                      vs VB x1.067 [1.057, 1.077] better 67% 0-store 0  gene adds in G1 x1.030
+   G1 - rival_aware_selection (wait + re-rank -> off)                       vs VB x1.098 [1.087, 1.109] better 74% 0-store 0  gene adds in G1 x1.001
+   G1 - game_length (robust: prior 200, real length at tick 1 (X24 / matei) -> fixed 500 (champion)) vs VB x1.099 [1.088, 1.110] better 74% 0-store 0  gene adds in G1 x1.000
+   G1 - pricing (P3 RST -> guarded discount (champion))                     vs VB x1.085 [1.075, 1.096] better 73% 0-store 0  gene adds in G1 x1.012
+   G1 - cash_rescue (off -> on)                                             vs VB x1.048 [1.038, 1.058] better 64% 0-store 0  gene adds in G1 x1.048
+   G1 - supply_S2 (margin 10% + front-load -> front-load (champion))        vs VB x1.077 [1.066, 1.089] better 70% 0-store 0  gene adds in G1 x1.020
+   VB + valuation (baseline)                                                vs VB x0.994 [0.989, 0.999] better 42% 0-store 0
+   VB + selection (top x1.5)                                                vs VB x1.011 [1.005, 1.018] better 54% 0-store 0
+   VB + cap (relative g1.5)                                                 vs VB x0.991 [0.985, 0.999] better 44% 0-store 0
+   VB + never_dnq (early 10 rounds)                                         vs VB x1.000 [1.000, 1.000] better 0% 0-store 0
+   VB + first_pick (top 8 by customers (matei))                             vs VB x1.024 [1.016, 1.033] better 59% 0-store 0
+   VB + rival_aware_selection (wait + re-rank)                              vs VB x0.997 [0.993, 1.000] better 28% 0-store 0
+   VB + game_length (robust: prior 200, real length at tick 1 (X24 / matei)) vs VB x1.000 [1.000, 1.000] better 1% 0-store 0
+   VB + pricing (P3 RST)                                                    vs VB x1.006 [1.003, 1.009] better 60% 0-store 0
+   VB + cash_rescue (off)                                                   vs VB x0.981 [0.972, 0.989] better 66% 0-store 0
+   VB + supply_S2 (margin 10% + front-load)                                 vs VB x0.999 [0.998, 1.001] better 48% 0-store 0
+   G1 + matei playing (guard, buffer 0.05)                                  vs VB x1.039 [1.027, 1.049] better 59% 0-store 0
+   VB + matei playing (guard, buffer 0.05)                                  vs VB x1.022 [1.020, 1.024] better 84% 0-store 0
+== length mix 450-600 (1000 games, 666s)
+   G1                                                                       vs VB x1.165 [1.152, 1.177] better 82% 0-store 0
+   G1 - valuation (baseline -> A1)                                          vs VB x1.163 [1.151, 1.175] better 82% 0-store 0  gene adds in G1 x1.002
+   G1 - selection (top x1.5 -> top x6)                                      vs VB x1.145 [1.133, 1.156] better 80% 0-store 0  gene adds in G1 x1.017
+   G1 - cap (relative g1.5 -> relative g3)                                  vs VB x1.135 [1.123, 1.147] better 78% 0-store 0  gene adds in G1 x1.027
+   G1 - never_dnq (early 10 rounds -> champion 6 rounds)                    vs VB x1.166 [1.153, 1.179] better 82% 0-store 0  gene adds in G1 x0.999
+   G1 - first_pick (top 8 by customers (matei) -> off)                      vs VB x1.130 [1.119, 1.142] better 79% 0-store 0  gene adds in G1 x1.030
+   G1 - rival_aware_selection (wait + re-rank -> off)                       vs VB x1.162 [1.150, 1.175] better 82% 0-store 0  gene adds in G1 x1.002
+   G1 - game_length (robust: prior 200, real length at tick 1 (X24 / matei) -> fixed 500 (champion)) vs VB x1.100 [1.089, 1.111] better 74% 0-store 0  gene adds in G1 x1.059
+   G1 - pricing (P3 RST -> guarded discount (champion))                     vs VB x1.150 [1.137, 1.162] better 81% 0-store 0  gene adds in G1 x1.013
+   G1 - cash_rescue (off -> on)                                             vs VB x1.111 [1.099, 1.123] better 76% 0-store 0  gene adds in G1 x1.048
+   G1 - supply_S2 (margin 10% + front-load -> front-load (champion))        vs VB x1.143 [1.130, 1.157] better 79% 0-store 0  gene adds in G1 x1.019
+   VB + valuation (baseline)                                                vs VB x0.993 [0.988, 0.998] better 43% 0-store 0
+   VB + selection (top x1.5)                                                vs VB x1.011 [1.005, 1.018] better 56% 0-store 0
+   VB + cap (relative g1.5)                                                 vs VB x0.991 [0.985, 0.999] better 44% 0-store 0
+   VB + never_dnq (early 10 rounds)                                         vs VB x1.000 [1.000, 1.000] better 0% 0-store 0
+   VB + first_pick (top 8 by customers (matei))                             vs VB x1.023 [1.015, 1.032] better 59% 0-store 0
+   VB + rival_aware_selection (wait + re-rank)                              vs VB x0.997 [0.994, 1.000] better 29% 0-store 0
+   VB + game_length (robust: prior 200, real length at tick 1 (X24 / matei)) vs VB x1.059 [1.054, 1.063] better 59% 0-store 0
+   VB + pricing (P3 RST)                                                    vs VB x1.005 [1.002, 1.008] better 60% 0-store 0
+   VB + cash_rescue (off)                                                   vs VB x0.984 [0.975, 0.992] better 67% 0-store 0
+   VB + supply_S2 (margin 10% + front-load)                                 vs VB x0.999 [0.998, 1.001] better 48% 0-store 0
+   G1 + matei playing (guard, buffer 0.05)                                  vs VB x1.101 [1.088, 1.113] better 71% 0-store 0
+   VB + matei playing (guard, buffer 0.05)                                  vs VB x1.022 [1.020, 1.024] better 83% 0-store 0

@@ -1,6 +1,7 @@
 // Entry point: admin login (secret kept in memory only), then one screen.
 import { setAdminSecret, admin } from './api.mjs';
-import { attach } from './controller.mjs';
+import { attach, importGame } from './controller.mjs';
+import { toast } from './dom.mjs';
 import { openSetup } from './setup.mjs';
 import { mountMap } from './map.mjs';
 import { mountBoard } from './board.mjs';
@@ -27,6 +28,14 @@ async function start() {
   $('login').hidden = true; $('app').hidden = false;
   mountMap(); mountBoard(); mountCharts(); mountLog(); mountTimeline(); mountTabs();
   $('btn-new').addEventListener('click', () => openSetup());
+  $('btn-import').addEventListener('click', () => $('import-file').click());
+  $('import-file').addEventListener('change', async e => {
+    const file = e.target.files?.[0];
+    e.target.value = '';   // the same file can be picked again
+    if (!file) return;
+    try { importGame(JSON.parse(await file.text())); }
+    catch (error) { toast(`Cannot import ${file.name}: ${error.message}`); }
+  });
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape' && (state.selection.team || state.selection.store)) { state.selection = {}; notify('select'); }
   });

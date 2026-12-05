@@ -1,0 +1,11 @@
+{
+  "label": "Value bidder + jump",
+  "description": "Value bidder (cap_rel_gamma 3, select_top_mult 6) + last-shot jump proportional to our headroom: J = max(U[1500, 3000], 0.5 x (cap - high)), so a rival that learns our past jumps cannot copy them (docs/results/jump-rule). Live-only change: in the sim it plays exactly like the value bidder",
+  "base": "champion",
+  "derived_from": "value_bidder",
+  "params": {
+    "cap_rel_gamma": 3,
+    "select_top_mult": 6,
+    "snipe_jump_headroom": 0.5
+  }
+}

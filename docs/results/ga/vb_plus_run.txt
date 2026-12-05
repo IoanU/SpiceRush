@@ -1,0 +1,10 @@
+== T=500 (1000 games, 138s)
+   VB + (guard, buffer 0.05)                     vs VB x1.020 [1.019, 1.022] better 84% 0-store 0
+   VB + + X25 (rr_lambda 1)                      vs VB x1.046 [1.042, 1.049] better 85% 0-store 0
+   VB + X25 as X (rr_lambda 1, buffer 0.02)      vs VB x1.051 [1.048, 1.054] better 91% 0-store 0
+   VB + guard + X25, buffer 0.02                 vs VB x1.050 [1.047, 1.052] better 90% 0-store 0
+== length mix 450-600 (1000 games, 143s)
+   VB + (guard, buffer 0.05)                     vs VB x1.022 [1.020, 1.024] better 83% 0-store 0
+   VB + + X25 (rr_lambda 1)                      vs VB x1.043 [1.040, 1.046] better 83% 0-store 0
+   VB + X25 as X (rr_lambda 1, buffer 0.02)      vs VB x1.049 [1.046, 1.052] better 89% 0-store 0
+   VB + guard + X25, buffer 0.02                 vs VB x1.048 [1.044, 1.050] better 88% 0-store 0

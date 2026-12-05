@@ -1,0 +1,519 @@
+{
+ "G1": {
+  "valuation": "baseline",
+  "haircut": "0.19",
+  "selection": "top x1.5",
+  "cap": "relative g1.5",
+  "never_dnq": "early 10 rounds",
+  "second_store_fallback": "last 8 rounds",
+  "first_pick": "top 8 by customers (matei)",
+  "opportunistic_cap": "off",
+  "rival_aware_selection": "wait + re-rank",
+  "game_length": "robust: prior 200, real length at tick 1 (X24 / matei)",
+  "working_capital": "per store (champion)",
+  "pricing": "P3 RST",
+  "hold_price_until_stock": "on",
+  "demand_estimate": "censored lower bound",
+  "stock_buffer": "0.3",
+  "cash_rescue": "off",
+  "supply_S2": "margin 10% + front-load"
+ },
+ "diffs_vs_value_bidder": [
+  "valuation",
+  "selection",
+  "cap",
+  "never_dnq",
+  "first_pick",
+  "rival_aware_selection",
+  "game_length",
+  "pricing",
+  "cash_rescue",
+  "supply_S2"
+ ],
+ "scenarios": {
+  "T=500": {
+   "G1": {
+    "x": 1.0984,
+    "ci95": [
+     1.0877,
+     1.11
+    ],
+    "better": 0.741,
+    "zero_store_seats": 0,
+    "ref_zero_store_seats": 0
+   },
+   "G1 - valuation (baseline -> A1)": {
+    "x": 1.0991,
+    "ci95": [
+     1.0878,
+     1.1099
+    ],
+    "better": 0.736,
+    "zero_store_seats": 0,
+    "ref_zero_store_seats": 0,
+    "gene_adds_in_G1": 0.9994
+   },
+   "G1 - selection (top x1.5 -> top x6)": {
+    "x": 1.0815,
+    "ci95": [
+     1.0717,
+     1.0915
+    ],
+    "better": 0.723,
+    "zero_store_seats": 0,
+    "ref_zero_store_seats": 0,
+    "gene_adds_in_G1": 1.0157
+   },
+   "G1 - cap (relative g1.5 -> relative g3)": {
+    "x": 1.0729,
+    "ci95": [
+     1.0627,
+     1.0835
+    ],
+    "better": 0.681,
+    "zero_store_seats": 0,
+    "ref_zero_store_seats": 0,
+    "gene_adds_in_G1": 1.0238
+   },
+   "G1 - never_dnq (early 10 rounds -> champion 6 rounds)": {
+    "x": 1.0991,
+    "ci95": [
+     1.0881,
+     1.1109
+    ],
+    "better": 0.741,
+    "zero_store_seats": 0,
+    "ref_zero_store_seats": 0,
+    "gene_adds_in_G1": 0.9993
+   },
+   "G1 - first_pick (top 8 by customers (matei) -> off)": {
+    "x": 1.0666,
+    "ci95": [
+     1.0568,
+     1.0766
+    ],
+    "better": 0.674,
+    "zero_store_seats": 0,
+    "ref_zero_store_seats": 0,
+    "gene_adds_in_G1": 1.0298
+   },
+   "G1 - rival_aware_selection (wait + re-rank -> off)": {
+    "x": 1.0977,
+    "ci95": [
+     1.0868,
+     1.1092
+    ],
+    "better": 0.74,
+    "zero_store_seats": 0,
+    "ref_zero_store_seats": 0,
+    "gene_adds_in_G1": 1.0006
+   },
+   "G1 - game_length (robust: prior 200, real length at tick 1 (X24 / matei) -> fixed 500 (champion))": {
+    "x": 1.0985,
+    "ci95": [
+     1.0879,
+     1.1101
+    ],
+    "better": 0.741,
+    "zero_store_seats": 0,
+    "ref_zero_store_seats": 0,
+    "gene_adds_in_G1": 0.9999
+   },
+   "G1 - pricing (P3 RST -> guarded discount (champion))": {
+    "x": 1.085,
+    "ci95": [
+     1.0746,
+     1.0957
+    ],
+    "better": 0.732,
+    "zero_store_seats": 0,
+    "ref_zero_store_seats": 0,
+    "gene_adds_in_G1": 1.0124
+   },
+   "G1 - cash_rescue (off -> on)": {
+    "x": 1.0485,
+    "ci95": [
+     1.0383,
+     1.0584
+    ],
+    "better": 0.644,
+    "zero_store_seats": 0,
+    "ref_zero_store_seats": 0,
+    "gene_adds_in_G1": 1.0477
+   },
+   "G1 - supply_S2 (margin 10% + front-load -> front-load (champion))": {
+    "x": 1.0771,
+    "ci95": [
+     1.0659,
+     1.0893
+    ],
+    "better": 0.702,
+    "zero_store_seats": 0,
+    "ref_zero_store_seats": 0,
+    "gene_adds_in_G1": 1.0198
+   },
+   "VB + valuation (baseline)": {
+    "x": 0.9937,
+    "ci95": [
+     0.9886,
+     0.9988
+    ],
+    "better": 0.415,
+    "zero_store_seats": 0,
+    "ref_zero_store_seats": 0
+   },
+   "VB + selection (top x1.5)": {
+    "x": 1.0113,
+    "ci95": [
+     1.0051,
+     1.018
+    ],
+    "better": 0.542,
+    "zero_store_seats": 0,
+    "ref_zero_store_seats": 0
+   },
+   "VB + cap (relative g1.5)": {
+    "x": 0.9913,
+    "ci95": [
+     0.9847,
+     0.9985
+    ],
+    "better": 0.443,
+    "zero_store_seats": 0,
+    "ref_zero_store_seats": 0
+   },
+   "VB + never_dnq (early 10 rounds)": {
+    "x": 1.0,
+    "ci95": [
+     1.0,
+     1.0
+    ],
+    "better": 0.0,
+    "zero_store_seats": 0,
+    "ref_zero_store_seats": 0
+   },
+   "VB + first_pick (top 8 by customers (matei))": {
+    "x": 1.0243,
+    "ci95": [
+     1.0162,
+     1.0327
+    ],
+    "better": 0.59,
+    "zero_store_seats": 0,
+    "ref_zero_store_seats": 0
+   },
+   "VB + rival_aware_selection (wait + re-rank)": {
+    "x": 0.9967,
+    "ci95": [
+     0.9934,
+     1.0002
+    ],
+    "better": 0.283,
+    "zero_store_seats": 0,
+    "ref_zero_store_seats": 0
+   },
+   "VB + game_length (robust: prior 200, real length at tick 1 (X24 / matei))": {
+    "x": 0.9998,
+    "ci95": [
+     0.9995,
+     1.0
+    ],
+    "better": 0.007,
+    "zero_store_seats": 0,
+    "ref_zero_store_seats": 0
+   },
+   "VB + pricing (P3 RST)": {
+    "x": 1.0058,
+    "ci95": [
+     1.0028,
+     1.0089
+    ],
+    "better": 0.6,
+    "zero_store_seats": 0,
+    "ref_zero_store_seats": 0
+   },
+   "VB + cash_rescue (off)": {
+    "x": 0.981,
+    "ci95": [
+     0.9724,
+     0.9894
+    ],
+    "better": 0.66,
+    "zero_store_seats": 0,
+    "ref_zero_store_seats": 0
+   },
+   "VB + supply_S2 (margin 10% + front-load)": {
+    "x": 0.9993,
+    "ci95": [
+     0.998,
+     1.001
+    ],
+    "better": 0.48,
+    "zero_store_seats": 0,
+    "ref_zero_store_seats": 0
+   },
+   "G1 + matei playing (guard, buffer 0.05)": {
+    "x": 1.0386,
+    "ci95": [
+     1.0273,
+     1.0494
+    ],
+    "better": 0.593,
+    "zero_store_seats": 0,
+    "ref_zero_store_seats": 0
+   },
+   "VB + matei playing (guard, buffer 0.05)": {
+    "x": 1.022,
+    "ci95": [
+     1.0198,
+     1.0242
+    ],
+    "better": 0.842,
+    "zero_store_seats": 0,
+    "ref_zero_store_seats": 0
+   }
+  },
+  "length mix 450-600": {
+   "G1": {
+    "x": 1.1647,
+    "ci95": [
+     1.1516,
+     1.1774
+    ],
+    "better": 0.82,
+    "zero_store_seats": 0,
+    "ref_zero_store_seats": 0
+   },
+   "G1 - valuation (baseline -> A1)": {
+    "x": 1.1629,
+    "ci95": [
+     1.1505,
+     1.1752
+    ],
+    "better": 0.815,
+    "zero_store_seats": 0,
+    "ref_zero_store_seats": 0,
+    "gene_adds_in_G1": 1.0015
+   },
+   "G1 - selection (top x1.5 -> top x6)": {
+    "x": 1.1449,
+    "ci95": [
+     1.1332,
+     1.1564
+    ],
+    "better": 0.804,
+    "zero_store_seats": 0,
+    "ref_zero_store_seats": 0,
+    "gene_adds_in_G1": 1.0173
+   },
+   "G1 - cap (relative g1.5 -> relative g3)": {
+    "x": 1.1345,
+    "ci95": [
+     1.1228,
+     1.1473
+    ],
+    "better": 0.778,
+    "zero_store_seats": 0,
+    "ref_zero_store_seats": 0,
+    "gene_adds_in_G1": 1.0266
+   },
+   "G1 - never_dnq (early 10 rounds -> champion 6 rounds)": {
+    "x": 1.1658,
+    "ci95": [
+     1.1529,
+     1.1787
+    ],
+    "better": 0.822,
+    "zero_store_seats": 0,
+    "ref_zero_store_seats": 0,
+    "gene_adds_in_G1": 0.9991
+   },
+   "G1 - first_pick (top 8 by customers (matei) -> off)": {
+    "x": 1.1302,
+    "ci95": [
+     1.1192,
+     1.1416
+    ],
+    "better": 0.787,
+    "zero_store_seats": 0,
+    "ref_zero_store_seats": 0,
+    "gene_adds_in_G1": 1.0305
+   },
+   "G1 - rival_aware_selection (wait + re-rank -> off)": {
+    "x": 1.1623,
+    "ci95": [
+     1.1496,
+     1.1749
+    ],
+    "better": 0.819,
+    "zero_store_seats": 0,
+    "ref_zero_store_seats": 0,
+    "gene_adds_in_G1": 1.0021
+   },
+   "G1 - game_length (robust: prior 200, real length at tick 1 (X24 / matei) -> fixed 500 (champion))": {
+    "x": 1.1003,
+    "ci95": [
+     1.0891,
+     1.1114
+    ],
+    "better": 0.745,
+    "zero_store_seats": 0,
+    "ref_zero_store_seats": 0,
+    "gene_adds_in_G1": 1.0586
+   },
+   "G1 - pricing (P3 RST -> guarded discount (champion))": {
+    "x": 1.15,
+    "ci95": [
+     1.1371,
+     1.1618
+    ],
+    "better": 0.812,
+    "zero_store_seats": 0,
+    "ref_zero_store_seats": 0,
+    "gene_adds_in_G1": 1.0128
+   },
+   "G1 - cash_rescue (off -> on)": {
+    "x": 1.1113,
+    "ci95": [
+     1.0993,
+     1.1233
+    ],
+    "better": 0.76,
+    "zero_store_seats": 0,
+    "ref_zero_store_seats": 0,
+    "gene_adds_in_G1": 1.0481
+   },
+   "G1 - supply_S2 (margin 10% + front-load -> front-load (champion))": {
+    "x": 1.1429,
+    "ci95": [
+     1.1296,
+     1.157
+    ],
+    "better": 0.79,
+    "zero_store_seats": 0,
+    "ref_zero_store_seats": 0,
+    "gene_adds_in_G1": 1.0191
+   },
+   "VB + valuation (baseline)": {
+    "x": 0.993,
+    "ci95": [
+     0.988,
+     0.9978
+    ],
+    "better": 0.427,
+    "zero_store_seats": 0,
+    "ref_zero_store_seats": 0
+   },
+   "VB + selection (top x1.5)": {
+    "x": 1.0112,
+    "ci95": [
+     1.0049,
+     1.0175
+    ],
+    "better": 0.56,
+    "zero_store_seats": 0,
+    "ref_zero_store_seats": 0
+   },
+   "VB + cap (relative g1.5)": {
+    "x": 0.9913,
+    "ci95": [
+     0.9848,
+     0.9986
+    ],
+    "better": 0.441,
+    "zero_store_seats": 0,
+    "ref_zero_store_seats": 0
+   },
+   "VB + never_dnq (early 10 rounds)": {
+    "x": 1.0,
+    "ci95": [
+     1.0,
+     1.0
+    ],
+    "better": 0.0,
+    "zero_store_seats": 0,
+    "ref_zero_store_seats": 0
+   },
+   "VB + first_pick (top 8 by customers (matei))": {
+    "x": 1.0234,
+    "ci95": [
+     1.0154,
+     1.0321
+    ],
+    "better": 0.592,
+    "zero_store_seats": 0,
+    "ref_zero_store_seats": 0
+   },
+   "VB + rival_aware_selection (wait + re-rank)": {
+    "x": 0.9968,
+    "ci95": [
+     0.9935,
+     1.0001
+    ],
+    "better": 0.289,
+    "zero_store_seats": 0,
+    "ref_zero_store_seats": 0
+   },
+   "VB + game_length (robust: prior 200, real length at tick 1 (X24 / matei))": {
+    "x": 1.0588,
+    "ci95": [
+     1.0541,
+     1.0634
+    ],
+    "better": 0.59,
+    "zero_store_seats": 0,
+    "ref_zero_store_seats": 0
+   },
+   "VB + pricing (P3 RST)": {
+    "x": 1.0049,
+    "ci95": [
+     1.0019,
+     1.0078
+    ],
+    "better": 0.605,
+    "zero_store_seats": 0,
+    "ref_zero_store_seats": 0
+   },
+   "VB + cash_rescue (off)": {
+    "x": 0.9837,
+    "ci95": [
+     0.9752,
+     0.9916
+    ],
+    "better": 0.668,
+    "zero_store_seats": 0,
+    "ref_zero_store_seats": 0
+   },
+   "VB + supply_S2 (margin 10% + front-load)": {
+    "x": 0.9993,
+    "ci95": [
+     0.9979,
+     1.0008
+    ],
+    "better": 0.48,
+    "zero_store_seats": 0,
+    "ref_zero_store_seats": 0
+   },
+   "G1 + matei playing (guard, buffer 0.05)": {
+    "x": 1.1007,
+    "ci95": [
+     1.0879,
+     1.1132
+    ],
+    "better": 0.712,
+    "zero_store_seats": 0,
+    "ref_zero_store_seats": 0
+   },
+   "VB + matei playing (guard, buffer 0.05)": {
+    "x": 1.0218,
+    "ci95": [
+     1.0197,
+     1.0239
+    ],
+    "better": 0.833,
+    "zero_store_seats": 0,
+    "ref_zero_store_seats": 0
+   }
+  }
+ }
+}
