@@ -30,3 +30,14 @@ Why: in a 500-tick game a store earns far more than anyone's cash, so the bindin
 not store value. Bidding up to the whole balance for the first store leaves no money for the second store
 or for stock. Confirms MATEI's 16:32 finding (T is a common multiplier; keep prior + probe).
 Caveat: the sim auction is a sealed cap model (winner pays 2nd cap + 1), not the live ascending/sniping auction.
+
+## Competition format (organizers' kick-off deck `docs/slides-competitors.html`, re-read 2026-12-05)
+| Fact | Source slide | What we do about it |
+|---|---|---|
+| Production server URL + our API key arrive **Sunday morning**; bots run on our own laptops | "The Sunday final" | `run-champion.sh` (https auto-tunnel), `COMPETITION_DAY.md` preflight |
+| **Three scored rounds**; standings = **sum of each round's net worth** | "Three rounds. One accumulated score." | every round counts equally: no risky all-in bets on one round |
+| Each round: LOBBY → AUCTION → PLAYING → FINISHED; read the phase on start/reconnect, not a local timer | "Four match phases" | the bot already resyncs phase on start; supervisor restarts on crash |
+| **Between rounds: edit → test → reconnect** (bots autonomous *during* a round) | same slide | X20 between-rounds kit: learn the round's settings from our flight record, re-tune with the fast simulator, humans decide |
+| Round score = cash + stock at the cheapest reference cost + refund value of QUEUED/ACTIVE contracts (penalty applied) | "Your score is the wealth still in your house" | engine scores identically (X5 parity) |
+| **Top 7** houses pitch: **10 min + 5 min Q&A**, explain the strategy and "reason us through its ranking" | "The final pitches" | deck fits 10 min, strategy-first, a "how we played the three rounds" slide filled from `deck/rounds.json` |
+| Final = **0.70 × competition points + 0.30 × pitch points** (top 7 → 100·90·80·70·60·50·40); a pitch can move one place | same slide | the bot is the main event; the pitch can win one place |
