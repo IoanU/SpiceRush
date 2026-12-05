@@ -404,7 +404,7 @@
    "done": true,
    "ms": 4,
    "domain": "ml",
-   "desc": "Tried 27 ideas from other competitions; kept only the ones that still won on fresh games. Result: A+, about 13% better in long games.",
+   "desc": "Tried 27 ideas from other competitions; kept only the ones that still won on fresh games. Result: A+, about 14% better (x1.136-1.154 across checks) in long games.",
    "tech": "bots/learn/loop_final.py; price_discount_long=4 (T>=300) + max_supplier_premium=6; 3 seed blocks; 5,000 batch games: A 1.067 vs A+ 1.198 median, p10 0.709 vs 0.788. docs/results/LOOP/."
   },
   {
@@ -414,7 +414,8 @@
    "ms": 5,
    "domain": "algo",
    "desc": "The final exam for A+: real game server, 20 bots, 500-tick and 50-tick games. If it wins, A+ becomes the champion.",
-   "tech": "First run (A+ vs A): x1.486 at 500 ticks, x1.079 at 50, void because C++ seats crashed. Rerun with the crash fix: A+2 vs A, final-500 + default-50, 20 seats on final20 maps."
+   "tech": "First run (A+ vs A): x1.486 at 500 ticks, x1.079 at 50, void because C++ seats crashed. Rerun with the crash fix: A+2 vs A, final-500 + default-50, 20 seats on final20 maps.",
+   "done": true
   },
   {
    "id": "X14",
@@ -423,7 +424,8 @@
    "ms": 4,
    "domain": "ml",
    "desc": "A second, bigger round of self-improvement: thousands of games per idea, on random maps and random hidden settings.",
-   "tech": "spicesim batch, Las Vegas maps (13–14 players, 39–42 stores) + Monte Carlo settings incl. game length 30–600; tune 1k / validate 3k / stack 5k games; docs/results/LOOP2/. Round 2: A+2 accepted; round 3: nothing; round 4: robustness under sniper/mixed auctions + stronger rivals."
+   "tech": "spicesim batch, Las Vegas maps (13–14 players, 39–42 stores) + Monte Carlo settings incl. game length 30–600; tune 1k / validate 3k / stack 5k games; docs/results/LOOP2/. Round 2: A+2 accepted; round 3: nothing; round 4: robustness under sniper/mixed auctions + stronger rivals.",
+   "done": true
   },
   {
    "id": "X15",
@@ -452,6 +454,36 @@
    "domain": "live",
    "desc": "Found and fixed why our C++ bot sometimes died at the start of a game: a bug in how a library cleaned up when a helper thread stopped.",
    "tech": "gdb on 20 debug bots: cpp-httplib thread_local objects destroyed after their MinGW TLS storage is freed (sniper thread stop at PLAYING) -> heap corruption. httplib thread_local -> static. Before 6/20 + 12/20 bots dead per game, after 0/80."
+  },
+  {
+   "id": "X17",
+   "owner": "X",
+   "title": "Simulator speed (estimator hot loop)",
+   "done": false,
+   "ms": 6,
+   "domain": "engine",
+   "desc": "Make the simulator much faster so AWS can run millions of games; first only changes that give identical results.",
+   "tech": "Profile: ~70% of sim time in DemandEstimator::estimate; LTO/PGO/-march gave 0%. Decision-identical opts (byte-identical shards) + optional warm-start behind a param (default off)."
+  },
+  {
+   "id": "X18",
+   "owner": "X",
+   "title": "Organizers' API change: zones[].storeIds",
+   "done": true,
+   "ms": 6,
+   "domain": "live",
+   "desc": "The organizers now tell every bot which stores belong to which zone from the start; both our bots use it.",
+   "tech": "Merged upstream 82f6e7e/1144c9b; engine/bot/state.cpp + bots/spicebot/state.py read zones[].storeIds -> topology_complete from the first GET /game/state; tests in both. auction_a1 now takes its full-topology branch live (as in the sim) -> re-test the champion on the rebuilt server."
+  },
+  {
+   "id": "X19",
+   "owner": "X",
+   "title": "Paired, large champion test (A-disc vs A)",
+   "done": false,
+   "ms": 6,
+   "domain": "ml",
+   "desc": "Before switching the champion: a much larger, less luck-based comparison (same games for both, many seeds) on AWS and the rebuilt server.",
+   "tech": "Paired CRN sim batches (Las Vegas maps + MC settings, 500-tick and MC length) + real-server referee at scale with paired per-game ratios; switch only if CI low > 1 at 500 ticks and no loss below 250 ticks."
   }
  ],
  "milestones": [

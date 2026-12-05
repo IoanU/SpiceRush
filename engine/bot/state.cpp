@@ -115,6 +115,26 @@ void WorldState::apply_game_state(const json& gs) {
     }
     zones = std::move(nz);
     zone_order = std::move(order);
+    // zones[].storeIds (organizers' API change 2026-12-04): the full store->zone topology from the first
+    // GET /game/state, before any auction or zone-stats event. Older servers omit it -> old path unchanged.
+    bool any_ids = false;
+    for (const auto& z : zs) any_ids = any_ids || field(z, "storeIds").is_array();
+    if (any_ids) {
+      for (auto& [id, s] : stores) s.zones.clear();
+      for (const auto& z : zs) {
+        const std::string zn = get_str(z, "name");
+        for (const auto& v : field(z, "storeIds")) {
+          if (!v.is_number_integer()) continue;
+          const int64_t sid = v.get<int64_t>();
+          auto it = stores.find(sid);
+          if (sid > 0 && it != stores.end()) it->second.zones.insert(zn);
+        }
+      }
+      rebuild_zone_membership();
+      topology_complete = !stores.empty();
+      for (const auto& [id, s] : stores)
+        if (s.zones.empty()) topology_complete = false;
+    }
   }
 }
 

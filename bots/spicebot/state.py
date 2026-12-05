@@ -3,7 +3,8 @@
 Where each fact comes from (see docs/research/GAME_MECHANICS_VERIFIED.md):
   * phase, tick, auctionSettings, stores (id/name/rating/owner), zones (id/name/pop): GET /game/state
   * shelfCapacity: GET /stores/{id} (also in `auction` and `market` events)
-  * store -> zones membership: GET /game/map (only for uploaded maps with geometry),
+  * store -> zones membership: zones[].storeIds in GET /game/state (organizers' API, 2026-12-04);
+    older servers: GET /game/map (only for uploaded maps with geometry),
     otherwise `auction` events (zoneNames of the store on sale) and `zone-stats`
     events (every PLAYING tick).  NOT available via REST for the Default map.
   * suppliers (price, capacity, usedCapacity of ACTIVE contracts): GET /suppliers
@@ -156,6 +157,18 @@ class WorldState:
                                     store_ids=old.store_ids if old else set())
         if zones:
             self.zones = zones
+            # zones[].storeIds (organizers' API change 2026-12-04): full store->zone topology from the first
+            # GET /game/state; older servers omit it and the event-based path below still applies
+            raw = gs.get("zones") or []
+            if any(isinstance(z.get("storeIds"), list) for z in raw):
+                for st in self.stores.values():
+                    st.zones = set()
+                for z in raw:
+                    for sid in z.get("storeIds") or []:
+                        if isinstance(sid, int) and sid > 0 and sid in self.stores:
+                            self.stores[sid].zones.add(z["name"])
+                self._rebuild_zone_membership()
+                self.topology_complete = bool(self.stores) and all(s.zones for s in self.stores.values())
 
     def apply_store_detail(self, d: dict) -> None:
         sid = int(d["id"])

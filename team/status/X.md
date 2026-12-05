@@ -104,3 +104,13 @@ Format: `HH:MM — done / next / SIGNAL ... / CLAIM B<n> / DONE B<n> <commit>`
 00:18 — NOTE speed (measured): gdb-sampled profile of final-like games: ~70% of sim time in DemandEstimator::estimate (loss_pools 38% self, java_round 15%), engine ~8%; build flags give nothing: -O3 24.3-24.9, LTO+march=native 23.3-24.6, PGO+LTO+native 23.7-24.0 games/s (200 games, 8 threads) -> algorithmic lever (warm-started estimator) next
 00:18 — NOTE review + AWS plan + speed research: docs/research/REVIEW_AND_AWS_PLAN.md (correctness, overfitting/winner's curse, sim-real calibration, completeness, AWS step-by-step from the neuromorphic-gestures account, 13 AWS jobs, speed plan)
 00:35 — NOTE REFEREE A+discount-only vs A: final-500 x1.371 (3.10M vs 2.26M median, 0 errors), default-50 x0.940 -> REJECT by the 3% scenario rule. But at 50 ticks every bot probed cap=5 (T in [50,59] < 250), so the candidate ran the champion's exact code path: default-50 is an A/A test and its 6% gap is pure seat/seed noise. Recommendation: switch champion (needs team OK to override the rule)
+09:28 — DONE X13 referee: A+2 rejected (rule), A-disc rejected (rule); both 50-tick vetoes are noise (A-disc default-50 = A/A); champion unchanged until X19
+09:28 — DONE X14 loops 2-4 (docs/results/LOOP2, LOOP4; bots/learn/loop2.py, loop4.py)
+09:28 — BLOCKED I4 deploy/aws/server.env ready, hotspot OK (outbound 22 works) but the AWS security group does not allow SSH from the hotspot IP -> user adds it
+09:28 — START X15 findings: docs/research/FINDINGS_RESEARCH.md + REVIEW_AND_AWS_PLAN.md (audit corrections applied)
+09:28 — DONE X18 merged organizers' zones[].storeIds; both bots use it (tests C++ + py); champion's auction now uses full topology live
+09:28 — START X17 simulator speed (fork): identical-result optimizations first, warm-start behind a param
+09:28 — START X19 paired large A-disc vs A test (needs AWS + rebuilt server)
+09:28 — START X7 map remake (fork): gains + what changed, more visual
+09:28 — START X8 deck + design record (fork), FlowStage recipe without the cinematic parts
+09:28 — NOTE audit (fork, read-only): fixed claims in REVIEW_AND_AWS_PLAN.md — A-disc referee is x1.371 by median but x1.086 by mean, 8 seats/side, CI [0.73,1.81] -> not significant; winner's-curse example A+2 was wrong (like-for-like 1.018 loop vs 1.019 fresh); referee rule (unpaired medians + 3% veto) gives false rejections; pytest now 90

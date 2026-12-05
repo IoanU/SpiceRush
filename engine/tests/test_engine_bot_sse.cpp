@@ -155,6 +155,20 @@ TEST_CASE("zone-stats with {} store entries never creates a phantom store") {
   CHECK(s.stores.count(0) == 0);
 }
 
+TEST_CASE("zones[].storeIds give the full topology from GET /game/state") {
+  // organizers' API change 2026-12-04; a store may serve several zones; unknown ids are ignored
+  WorldState s;
+  s.apply_game_state(json::parse(R"({"phase":"AUCTION","stores":[{"id":1,"name":"A"},{"id":2,"name":"B"},{"id":3,"name":"C"}],
+      "zones":[{"id":10,"name":"Z1","population":100,"storeIds":[1,2]},{"id":11,"name":"Z2","population":50,"storeIds":[2,3,99]}]})"));
+  CHECK(s.zones["Z1"].store_ids == std::set<int64_t>{1, 2});
+  CHECK(s.zones["Z2"].store_ids == std::set<int64_t>{2, 3});
+  CHECK(s.stores[2].zones == std::set<std::string>{"Z1", "Z2"});
+  CHECK(s.topology_complete);
+  WorldState old;  // older server: no storeIds -> topology unknown until events
+  old.apply_game_state(json::parse(R"({"phase":"AUCTION","stores":[{"id":1,"name":"A"}],"zones":[{"id":10,"name":"Z1","population":100}]})"));
+  CHECK_FALSE(old.topology_complete);
+}
+
 TEST_CASE("event queue and backoff") {
   EventQueue q;
   CHECK_FALSE(q.pop(1));

@@ -77,3 +77,21 @@ def test_zone_stats_with_empty_store_entries_never_creates_a_phantom_store():
                                              "usedShelfSpace": 0, "inventory": []}]})
     assert 0 not in s.stores and all(sid > 0 for sid in s.stores)
     assert 1 in s.zones["Z1"].store_ids and 1 in s.zones["Z2"].store_ids
+
+
+def test_zones_store_ids_give_full_topology_from_game_state():
+    # organizers' API change 2026-12-04: zones[].storeIds in GET /game/state; a store may serve several zones
+    s = WorldState(team_name="Team Alpha")
+    s.apply_game_state({
+        "phase": "AUCTION", "tick": 0,
+        "stores": [{"id": 1, "name": "A"}, {"id": 2, "name": "B"}, {"id": 3, "name": "C"}],
+        "zones": [{"id": 10, "name": "Z1", "population": 100, "storeIds": [1, 2]},
+                  {"id": 11, "name": "Z2", "population": 50, "storeIds": [2, 3, 99]}],
+    })
+    assert s.zones["Z1"].store_ids == {1, 2}
+    assert s.zones["Z2"].store_ids == {2, 3}  # unknown id 99 ignored
+    assert s.stores[2].zones == {"Z1", "Z2"}
+    assert s.topology_complete
+    # older server shape (no storeIds) keeps the event-based path
+    old = _state()
+    assert not old.topology_complete and old.zones["Z1"].store_ids == set()

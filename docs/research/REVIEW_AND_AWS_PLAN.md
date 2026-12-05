@@ -15,7 +15,7 @@ on this machine unless a source is linked.
 | Hard-coded names | none in live code: roster, store/supplier/zone ids, stores-per-team all read from the server |
 | Game-length probe live | 500-tick referee game: probe hits "limit of 50 ticks" → T ∈ [500, 509] → long-game discount active (as designed) |
 | Crash bookkeeping | arena.match counted tick-1 crashes in short games as clean exits → fixed (non-zero exit = crashed) |
-| Tests | ctest 14/14, pytest 89/89, CI green |
+| Tests | ctest 14/14, pytest 90/90 (incl. new storeIds tests), CI green |
 
 ### 1.2 ML / overfitting (is the improvement real?)
 Plain language: we tested ~70 ideas; the risk is that we kept the luckiest one. We guarded against that three
@@ -25,18 +25,24 @@ ways — fresh seeds, a statistical gate, and the real server — and the gains 
   formula plus two online estimators (demand-per-customer and elasticity, fitted to our own sales each tick).
   MATEI's LightGBM / NN models were evaluated and *not* shipped (A3 tied A1; NNs 60× worse than the formula).
   → No train/test overfitting risk in the live bot.
-* **Selection bias (winner's curse) is visible and small.** A+2 vs A+ was ×1.047 on the loop's own validation
-  block; on my independent fresh block (seeds 9,000,001+, 4,000 paired games) it is ×1.019 [1.008, 1.029].
-  The loop overestimated by ~3 points, which is why every accepted change needs an independent block.
+* **Selection bias (winner's curse).** *Corrected by the audit (2026-12-05):* the loop's ×1.047 for A+2 compared
+  against an A+ *without* hold_price_until_stock; the like-for-like loop number (A+2 vs hold-only, block S2) is
+  ×1.018 [1.009, 1.027] and my independent fresh block (seeds 9,000,001+, 4,000 paired games) gives ×1.019
+  [1.008, 1.029] → no shrinkage for A+2. The real winner's-curse examples are the two tuning "wins" below that
+  vanished on fresh seeds — which is why every accepted change needs an independent block.
 * **Gate** (`bots/learn/gates.py`): paired per-game ratio, bootstrap 95 % CI, sign test, worst-decile and
   zero-store checks. Most tweaks (60+ of ~70) were rejected; two big tuning "wins" (+5.8 %, +3.4 %) vanished
   on fresh seeds.
 * **Sim → real calibration.** At 500 ticks the sim predicts A+2/A ≈ ×1.14–1.17 (cap, sniper, mixed auctions);
-  the real-server referee measured ×1.186. At 50 ticks the sim predicts ≈ ×1.00–1.02; the referee measured
-  ×0.930. Both referee numbers are inside their own noise: bootstrap 95 % CI over the 20 seats per scenario
-  = [0.97, 1.54] at 500 ticks and **[0.83, 1.07] at 50 ticks** → the 50-tick "loss" is **not evidence of a real
-  loss**; the local referee (4 games per scenario) is simply underpowered. (Seats in one game are correlated,
-  so the true intervals are even wider.)
+  the real-server referee measured ×1.186 (median ratio). At 50 ticks the sim predicts ≈ ×1.00–1.02; the referee
+  measured ×0.930. Seat-bootstrap 95 % CI per scenario = [0.97, 1.52] at 500 ticks and **[0.83, 1.07] at 50
+  ticks** → the 50-tick "loss" is **not evidence of a real loss**; the local referee (4 games per scenario) is
+  underpowered. Resampling whole games instead of seats gives [1.02, 1.44] at 500 ticks, so A+2's long-game gain
+  is probably real.
+* **The referee rule itself causes false rejections** (audit): it compares *unpaired medians* of 8–20 seats with a
+  3 % per-scenario veto. Proof: in Adisc-vs-A the 50-tick scenario ran the champion's exact code path for both
+  sides (every bot probed cap 5 → T ≤ 59 < 250, so the discount never switched on) and still came out ×0.940.
+  Fix: paired per-game ratios and veto only if the CI upper bound is < 0.97, or many more games (AWS job 1).
 * **Known sim blind spots** (stated, partly tested): the sim auction is a sealed cap model (LOOP4 re-tested under
   sniper and mixed regimes: the edge holds, ×1.14–1.15 at 500 ticks); rivals are our zoo, not real teams
   (LOOP4: even with 12 copies of combo A as rivals A+2 keeps ×1.12); real rating dynamics on the organizers'
@@ -46,9 +52,11 @@ ways — fresh seeds, a statistical gate, and the real server — and the gains 
 | Candidate | What changes vs champion A | Sim (fresh seeds, vs A) | Real server |
 |---|---|---|---|
 | A+2 | discount 5 from T ≥ 250, premium cap 6 | ×1.169 at 500, ×1.028 MC length | ×1.186 at 500, ×0.930 at 50 (both n.s.) → rejected by the 3 % scenario rule |
-| **A + discount only** | discount 5 from T ≥ 250 (identical to A below 250 ticks *by construction*) | ≈ ×1.15 at 500 (discount carries most of the gain) | referee running (`Adisc-vs-A`) |
-Recommendation: if `Adisc-vs-A` is clean at 500 ticks, make it the champion — it cannot lose in short games
-because the code path is the champion's, and the final is ~500 ticks.
+| A + discount only | discount 5 from T ≥ 250 (identical to A below 250 ticks *by construction*) | not simulated exactly; closest: discount 4 from 300 ticks ×1.133 (one block) — **estimate** | final-500: ×1.371 by median but ×1.086 by mean, 8 seats per side, CI [0.73, 1.81] seats / [0.93, 1.54] games → **not significant**; default-50 ×0.940 = A/A noise |
+Decision (user, 2026-12-05): switch only after a less luck-based, much larger test → AWS job 1/2 with paired
+games (common random numbers), many seeds, and the rebuilt organizers' server (zones[].storeIds). Note: with
+storeIds the live bot knows the full topology during the auction, so `auction_a1` now takes its full-topology
+branch live (as in the sim); all earlier referee runs used the fallback branch → re-test on the new server.
 
 ### 1.4 Is the app complete?
 | Area | State |
@@ -110,7 +118,7 @@ Use the same AWS account and key, and start a separate compute instance for Spic
 ## 4. Speed — what is slow, what will not help, what will
 
 ### 4.1 Measured (this machine, final-like 500-tick games)
-* **Profile** (gdb stack sampling, 40 samples of a 1-thread batch): **~70 % of simulation time is the
+* **Profile** (gdb stack sampling, only 40 samples of a 1-thread batch → ±8 % per frame): **~70 % of simulation time is the
   online demand estimator** (`DemandEstimator::estimate` → `loss_pools` 38 % self, `java_round` 15 %); the game
   engine itself ≈ 8 %. Each tick each team re-fits (dpc, k) by a 17×17 grid at 3 zoom levels
   (≤ 867 loss evaluations × up to 60 observations × zones).
