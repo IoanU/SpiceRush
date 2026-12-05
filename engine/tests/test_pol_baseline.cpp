@@ -400,6 +400,25 @@ TEST_CASE("discount guards: disc_max_rating / disc_min_rivals switch the discoun
   CHECK(p.disc_min_rivals == 3);
 }
 
+TEST_CASE("cap_rel_gamma: the cap scales with the store's value relative to the best one left (default off)") {
+  const MapSpec m = tiny_map();
+  auto cap_of = [&](const char* params, int store) {
+    auto pol = make_policy("auction_a1", params);
+    pol->reset(1, 0);
+    return pol->bid_cap(auction_obs(m, store, 100000, 1, 10));
+  };
+  const char* plain = R"({"playing_ticks": 50})";
+  const char* rel = R"({"playing_ticks": 50, "cap_rel_gamma": 2})";
+  std::vector<std::pair<int64_t, int>> caps;
+  for (int s = 0; s < 4; ++s) caps.push_back({cap_of(rel, s), s});
+  std::sort(caps.begin(), caps.end());
+  const int64_t spendable = 100000 - BaselineParams{}.reserve_cash;
+  CHECK(caps.back().first == spendable);         // the best store left may take all the spendable cash
+  CHECK(caps.front().first < caps.back().first);  // weaker stores get proportionally less
+  for (int s = 0; s < 4; ++s) CHECK(cap_of(plain, s) <= spendable);
+  CHECK(BaselineParams::from_json(R"({"cap_rel_gamma": 3})").cap_rel_gamma == doctest::Approx(3));
+}
+
 TEST_CASE("disc_fill_guard: no discount a rationing store cannot serve (default off = unchanged)") {
   const MapSpec m = tiny_map();
   auto price_at = [&](const char* params, int inventory) {
@@ -669,70 +688,89 @@ TEST_CASE("second_fallback_rounds: with one store and few rounds left, any store
     CHECK(cap_of(R"({"playing_ticks": 500, "bid_model": 2, "must_win_rounds_left": 1, "second_fallback_rounds": 4})", zero2, 2) > 0);
 }
 
-TEST_CASE("X23 rival-aware shot: off by default; nobody can follow -> +1; guaranteed price; style beat") {
+TEST_CASE("final_floor: must-win -> final_frac_mustwin x cap; chosen stores -> final_frac_target x cap; else 0") {
   const MapSpec m = tiny_map();
-  // default: no override (the usual jump)
-  BaselinePolicy off;
-  AuctionObs o = auction_obs(m, 0, 60000, 0, 3);
-  CHECK(off.bid_shot(o, 5000) == -1);
-
-  BaselineParams p;
-  p.rv_shot = true;
-  p.rv_max_shot = 5000;
-  p.rv_margin = 0.1;
-  BaselinePolicy pol(p);
-  // 4 teams, nobody has won yet, wallets 60000 each: threats exist, no style seen -> the usual jump
-  o.team_balance = {60000, 60000, 60000, 60000};
-  o.max_bid = 1000000;
-  auto v = pol.rivals(o);
-  CHECK(v.threats == 3);
-  CHECK(v.bidder_slots == 6);
-  CHECK(v.max_wallet == 60000);
-  CHECK(v.style_max == -1);
-  CHECK(pol.bid_shot(o, 5000) == -1);
-  // rivals 1 and 2 already own 2 stores; rival 3 has one store bought for 2000 and is broke otherwise
-  o.closed_winner = {-2, 1, 1, 2};
-  o.closed_price = {0, 5, 7, 2000};
-  o.team_balance = {60000, 59988, 59000, 58000};
-  v = pol.rivals(o);
-  CHECK(v.threats == 2);           // team 2 (one store) and team 3 (none) ... team 1 is full
-  CHECK(v.style_max == 2000);      // team 2 paid 2000 for its store
-  CHECK(pol.bid_shot(o, 9000) == 2201);  // 2000 x 1.1 + 1
-  CHECK(pol.bid_shot(o, 1500) == 1500);  // never above our cap
-  // #7: team 2's top bid failed once -> an empty threat; team 3 never won -> no style -> usual jump
-  o.team_failed = {0, 0, 1, 0};
-  CHECK(pol.rivals(o).threats == 1);
-  CHECK(pol.bid_shot(o, 9000) == -1);
-  // #6: the only threat cannot beat the visible high -> +1 is enough
-  o.high_bid = 58000;
-  CHECK(pol.rivals(o).threats == 0);
-  CHECK(pol.bid_shot(o, 70000) == 58001);
-  // #1: guaranteed price when every rival wallet is small enough
-  o.high_bid = 0;
-  o.team_balance = {60000, 59988, 59000, 900};
-  BaselineParams g = p;
-  g.rv_guarantee_max = 1000;
-  BaselinePolicy gp(g);
-  CHECK(gp.bid_shot(o, 9000) == 901);
-  // the policy reads the keys
-  const auto j = BaselineParams::from_json(R"({"rv_shot": true, "rv_guarantee_max": 7, "rv_wait": true,
-                                               "rv_rerank": true, "rv_active_after": 5, "rv_overlap": 0.3})");
-  CHECK((j.rv_shot && j.rv_wait && j.rv_rerank && j.rv_guarantee_max == 7 && j.rv_active_after == 5));
+  auto floor_of = [&](const char* params, int store, int owned, int rounds_left, std::vector<int> closed = {}) {
+    auto pol = make_policy("auction_a1", params);
+    pol->reset(1, 0);
+    AuctionObs o = auction_obs(m, store, 100000, owned, rounds_left);
+    for (size_t i = 0; i < closed.size(); ++i) o.closed_winner[i] = closed[i];
+    const int64_t cap = pol->bid_cap(o);
+    return std::make_pair(cap, pol->final_floor(o));
+  };
+  // champion path, must-win (no store, last round): floor = cap
+  auto [c1, f1] = floor_of(R"({"playing_ticks": 500, "must_win_rounds_left": 6, "final_frac_mustwin": 1.0})", 0, 0, 1);
+  CHECK(c1 > 0);
+  CHECK(f1 == c1);
+  // default (fractions 0): no floor
+  auto [c2, f2] = floor_of(R"({"playing_ticks": 500, "must_win_rounds_left": 6})", 0, 0, 1);
+  CHECK(f2 == 0);
+  // bid model 2 on the global best: target floor = 0.5 x cap
+  int best = -1;
+  int64_t bc = 0;
+  for (int s = 0; s < 4; ++s) {
+    auto [c, f] = floor_of(R"({"playing_ticks": 500, "must_win_rounds_left": 1, "bid_model": 2, "final_frac_target": 0.5})", s, 0, 10);
+    if (c > 0) { best = s; bc = c; CHECK(f == static_cast<int64_t>(std::floor(0.5 * static_cast<double>(c)))); }
+  }
+  CHECK(best >= 0);
+  CHECK(bc > 0);
+  // a store asked about other than the last bid_cap store gets no floor
+  auto pol = make_policy("auction_a1", R"({"playing_ticks": 500, "bid_model": 2, "final_frac_target": 0.5})");
+  pol->reset(1, 0);
+  pol->bid_cap(auction_obs(m, best, 100000, 0, 10));
+  CHECK(pol->final_floor(auction_obs(m, (best + 1) % 4, 100000, 0, 10)) == 0);
+  CHECK(BaselineParams::from_json(R"({"final_frac_mustwin": 1.0, "final_frac_target": 0.5})").final_frac_target == doctest::Approx(0.5));
 }
 
-TEST_CASE("X23 #3 re-rank: a store sharing zones with ours is marked down") {
-  const MapSpec m = tiny_map();
-  BaselineParams p;
-  p.rv_rerank = true;
-  p.rv_lambda = 0;
-  p.rv_overlap = 0.5;
-  BaselinePolicy pol(p);
-  AuctionObs o = auction_obs(m, 1, 60000, 1, 2);
-  pol.bid_cap(o);  // index the map
-  // we own store 0 (zone 1): store 1 is in zone 1 too -> half the value; store 2 (zone 2) unchanged
-  o.closed_winner = {0, -2, -2, -2};
-  BaselinePolicy ref;
-  ref.bid_cap(o);
-  // rv_rank is protected: compare through the selection (rank of store 1 vs store 2)
-  CHECK(pol.rank_value_of(o, 1) > 0);
+TEST_CASE("X25 rating race / push / endgame: off by default; lower price only when rating can win customers") {
+  const MapSpec m = tiny_map();  // store 11 (index 0) shares zone 1 with stores 12 and 14
+  auto price_at = [&](const char* params, std::vector<int> owner, double rating, int tick = 10, int inv = 2000) {
+    auto pol = make_policy("baseline", params);
+    pol->reset(1, 0);
+    TickObs o{};
+    o.tick = tick;
+    o.cash = 60000;
+    o.my_team = 0;
+    o.max_contract_duration = 5;
+    o.map = &m;
+    o.store_owner = owner;
+    o.store_rating = {rating, 3.0, 3.0, 3.0};
+    o.supplier_used = {0, 0, 0};
+    o.team_score = {60000, 70000, 70000};
+    o.team_revenue = {0, 0, 0};
+    o.team_balance = {60000, 70000, 70000};
+    o.my_stores = {{11, rating, inv, 2000, -1}};
+    TickAction a;
+    pol->on_tick(o, a);
+    REQUIRE(a.prices.size() == 1);
+    return a.prices[0].price;
+  };
+  const std::vector<int> rivals = {0, 1, -1, 2}, alone = {0, -1, -1, -1};
+  const char* none = R"({"explore_ticks": 0, "playing_ticks": 500})";
+  const char* rr = R"({"explore_ticks": 0, "playing_ticks": 500, "rr_lambda": 1.0})";
+  const int base = price_at(none, rivals, 3.0);
+  // rivals in the zone and rating to gain: the rating race prices lower, within rr_max_disc
+  CHECK(price_at(rr, rivals, 3.0) < base);
+  CHECK(price_at(rr, rivals, 3.0) >= base - 8);
+  // alone in the zone (rating cannot win customers) or at the ceiling: the myopic price
+  CHECK(price_at(rr, alone, 3.0) == price_at(none, alone, 3.0));
+  CHECK(price_at(rr, rivals, 5.0) == price_at(none, rivals, 5.0));
+  // push: at the ceiling the aggressive term still lowers the price against rivals
+  CHECK(price_at(R"({"explore_ticks": 0, "playing_ticks": 500, "rr_lambda": 1.0, "rr_push": 2.0})", rivals, 5.0) <
+        price_at(none, rivals, 5.0));
+  // endgame run-down: never a higher price than without it
+  CHECK(price_at(R"({"explore_ticks": 0, "playing_ticks": 500, "eg_ticks": 50})", rivals, 3.0, 480) <=
+        price_at(none, rivals, 3.0, 480));
+  const auto p = BaselineParams::from_json(
+      R"({"rr_lambda": 0.5, "rr_horizon": 99, "rr_max_disc": 6, "rr_push": 1, "eg_ticks": 7, "rr_ceiling": 4.9})");
+  CHECK(p.rr_lambda == doctest::Approx(0.5));
+  CHECK(p.rr_horizon == 99);
+  CHECK(p.rr_max_disc == 6);
+  CHECK(p.rr_push == doctest::Approx(1.0));
+  CHECK(p.eg_ticks == 7);
+  CHECK(p.rr_ceiling == doctest::Approx(4.9));
+  const BaselineParams d;
+  CHECK(d.rr_lambda == 0);
+  CHECK(d.rr_push == 0);
+  CHECK(d.eg_ticks == 0);
 }

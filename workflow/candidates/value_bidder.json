@@ -1,0 +1,9 @@
+{
+  "label": "Value bidder",
+  "description": "Champion + value-relative cap (game 4 fix, ascending auction): cap = spendable x (V / V_best left)^3, so we climb far for the best stores and little for weak ones; select_top_mult 6 (wider 2nd-store selection); 1st store as the champion (never-DNQ guard)",
+  "base": "champion",
+  "params": {
+    "cap_rel_gamma": 3,
+    "select_top_mult": 6
+  }
+}

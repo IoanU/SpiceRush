@@ -146,25 +146,7 @@ spice::AuctionObs ObsMapper::auction_obs(const WorldState& ws, const AuctionRoun
     const std::string& owner = ws.stores.at(map.stores[si].id).owner;
     o.closed_winner[si] = find_team(owner);
     o.closed_price[si] = (!owner.empty() && owner == cr.leader) ? cr.high_bid : 0;
-    // the leader at close did not get the store: its payment failed / it was full -> fallback award (X23 #7)
-    if (!cr.leader.empty() && owner != cr.leader) {
-      const int lt = find_team(cr.leader);
-      if (lt >= 0) {
-        if (o.team_failed.size() < teams.size()) o.team_failed.resize(teams.size(), 0);
-        o.team_failed[lt] = 1;
-      }
-    }
   }
-  // rivals' balances: GET /leaderboard and the per-tick stream list every team (X23 #1); -1 = not listed
-  if (!ws.leaderboard.empty()) {
-    o.team_balance.assign(teams.size(), -1);
-    for (const auto& e : ws.leaderboard) {
-      const int i = find_team(get_str(e, "teamName"));
-      if (i >= 0 && i < static_cast<int>(o.team_balance.size())) o.team_balance[i] = get_i64(e, "balance");
-    }
-  }
-  o.min_bid = get_i64(ws.auction_settings, "minBid", 1);
-  o.max_bid = get_i64(ws.auction_settings, "maxBid", 0);
   return o;
 }
 

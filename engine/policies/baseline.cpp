@@ -55,20 +55,12 @@ BaselineParams BaselineParams::from_json(const std::string& params_json) {
     set("disc_max_rating", p.disc_max_rating);
     set("disc_min_rivals", p.disc_min_rivals);
     set("disc_fill_guard", p.disc_fill_guard);
-    set("rv_shot", p.rv_shot);
-    set("rv_guarantee_max", p.rv_guarantee_max);
-    set("rv_max_shot", p.rv_max_shot);
-    set("rv_margin", p.rv_margin);
-    set("rv_obs_min", p.rv_obs_min);
-    set("rv_ignore_failed", p.rv_ignore_failed);
-    set("rv_active_after", p.rv_active_after);
-    set("rv_wait", p.rv_wait);
-    set("rv_rerank", p.rv_rerank);
-    set("rv_lambda", p.rv_lambda);
-    set("rv_overlap", p.rv_overlap);
     set("select_top_mult", p.select_top_mult);
     set("select_min_owned", p.select_min_owned);
+    set("cap_rel_gamma", p.cap_rel_gamma);
     set("second_fallback_rounds", p.second_fallback_rounds);
+    set("final_frac_mustwin", p.final_frac_mustwin);
+    set("final_frac_target", p.final_frac_target);
     set("bid_model", p.bid_model);
     set("stock_reserve_mult", p.stock_reserve_mult);
     set("bid_model_minus", p.bid_model_minus);
@@ -101,6 +93,12 @@ BaselineParams BaselineParams::from_json(const std::string& params_json) {
     set("cash_shrink_qty", p.cash_shrink_qty);
     set("s2_min_margin", p.s2_min_margin);
     set("s2_frontload", p.s2_frontload);
+    set("rr_lambda", p.rr_lambda);
+    set("rr_horizon", p.rr_horizon);
+    set("rr_ceiling", p.rr_ceiling);
+    set("rr_max_disc", p.rr_max_disc);
+    set("eg_ticks", p.eg_ticks);
+    set("rr_push", p.rr_push);
     if (!found) throw std::invalid_argument("unknown baseline param: " + k);
   }
   return p;
@@ -108,7 +106,6 @@ BaselineParams BaselineParams::from_json(const std::string& params_json) {
 
 void BaselinePolicy::reset(uint64_t seed, int team_index) {
   team_ = team_index;
-  rv_seen_.clear();
   bid_rng_.seed(seed * 0x9E3779B97F4A7C15ULL + static_cast<uint64_t>(team_index) * 7919 + 17);
   dpc_ = p_.prior_dpc;
   k_ = p_.prior_k;
@@ -258,6 +255,7 @@ double BaselinePolicy::store_value(const AuctionObs& o, int si) const {
 }
 
 int64_t BaselinePolicy::single_cap(const AuctionObs& o, int si) const {
+  floor_frac_ = 0;
   if (o.owned >= o.max_stores_per_team) return 0;
   if (p_.max_stores_wanted > 0 && o.owned >= p_.max_stores_wanted) return 0;
   if (p_.bid_model > 0) return model_bid(o, si);
@@ -267,27 +265,36 @@ int64_t BaselinePolicy::single_cap(const AuctionObs& o, int si) const {
       !o.closed_winner.empty()) {
     const int slots = p_.max_stores_wanted > 0 ? std::min(p_.max_stores_wanted, o.max_stores_per_team)
                                               : o.max_stores_per_team;
-    double mult = p_.select_top_mult;
-    if (p_.rv_wait) {  // X23 #2: more stores left than rival bidder slots -> the late ones go uncontested
-      const RivalView rv = rivals(o);
-      if (rv.stores_left >= rv.bidder_slots + std::max(0, slots - o.owned)) mult = std::min(mult, 1.0);
-    }
-    const int want = static_cast<int>(std::ceil(std::max(0, slots - o.owned) * mult));
+    const int want = static_cast<int>(std::ceil(std::max(0, slots - o.owned) * p_.select_top_mult));
     int better = 0;
     const int ns = static_cast<int>(o.map->stores.size());
-    const double mine = rv_rank(o, si);
+    const double mine = rank_value(o, si);
     for (int j = 0; j < ns && better < want; ++j) {
       if (j == si || j >= static_cast<int>(o.closed_winner.size()) || o.closed_winner[j] != -2) continue;
-      if (rv_rank(o, j) > mine) ++better;
+      if (rank_value(o, j) > mine) ++better;
     }
     store_value(o, si);  // restore the explain fields (A1 keeps the last valuation)
     if (better >= want) value = 0;
+    else floor_frac_ = p_.final_frac_target;  // a store we chose for this slot
   }
+  if (p_.cap_rel_gamma > 0 && value > 0 && spendable > 0 && !o.closed_winner.empty()) {
+    const double mine = rank_value(o, si);
+    double best = mine;
+    for (int j = 0; j < static_cast<int>(o.map->stores.size()); ++j)
+      if (j != si && j < static_cast<int>(o.closed_winner.size()) && o.closed_winner[j] == -2)
+        best = std::max(best, rank_value(o, j));
+    store_value(o, si);  // restore the explain fields
+    if (mine > 0 && best > 0) value = spendable * std::pow(std::min(1.0, mine / best), p_.cap_rel_gamma);
+  }
+  if (second_fallback(o) && value > 0) floor_frac_ = p_.final_frac_target;
   double cap = std::min(value, spendable);
   int rounds_left = o.rounds_left + 1;  // spicebot counts the open round too
   if (p_.must_win_batch_aware && o.open_rounds.size() > 1)  // rounds after this batch, + this one
     rounds_left = std::max(1, o.rounds_left + 2 - static_cast<int>(o.open_rounds.size()));
-  if (o.owned == 0 && rounds_left <= p_.must_win_rounds_left) cap = std::max(cap, spendable * p_.must_win_cap_frac);
+  if (o.owned == 0 && rounds_left <= p_.must_win_rounds_left) {
+    cap = std::max(cap, spendable * p_.must_win_cap_frac);
+    floor_frac_ = p_.final_frac_mustwin;
+  }
   return static_cast<int64_t>(std::max(0.0, cap));
 }
 
@@ -373,6 +380,7 @@ int64_t BaselinePolicy::model_bid(const AuctionObs& o, int si) const {
   store_value(o, si);  // explain fields of the store on sale
   vb_reserve_ = reserve;
   vb_budget_ = B;
+  floor_frac_ = 0;
   if (B < 1) return 0;
   const bool must_win = o.owned == 0 && o.rounds_left + 1 <= p_.must_win_rounds_left;
   double bid = 0;
@@ -431,6 +439,7 @@ int64_t BaselinePolicy::model_bid(const AuctionObs& o, int si) const {
     }
   }
   bid -= p_.bid_model_minus;
+  if (bid >= 1) floor_frac_ = must_win ? p_.final_frac_mustwin : p_.final_frac_target;  // every model bid is a choice
   vb_share_ = B > 0 ? bid / B : 0;
   vb_bid_ = bid;
   return bid >= 1 ? static_cast<int64_t>(bid) : 0;
@@ -443,99 +452,16 @@ bool BaselinePolicy::second_fallback(const AuctionObs& o) const {
   return o.owned < slots && o.rounds_left + 1 <= p_.second_fallback_rounds;
 }
 
-// ------------------------------------------------------------------ X23 rival-aware auction
-BaselinePolicy::RivalView BaselinePolicy::rivals(const AuctionObs& o) const {
-  RivalView v;
-  const int nt = std::max(o.n_teams, static_cast<int>(o.team_balance.size()));
-  const int ns = static_cast<int>(o.closed_winner.size());
-  std::vector<int> owned(std::max(0, nt), 0);
-  std::vector<int64_t> paid(std::max(0, nt), 0), style(std::max(0, nt), -1);
-  int closed = 0;
-  for (int j = 0; j < ns; ++j) {
-    const int w = o.closed_winner[j];
-    if (w == -2) {
-      if (j != o.store_index) ++v.stores_left;
-      continue;
-    }
-    ++closed;
-    if (w < 0 || w >= nt) continue;
-    ++owned[w];
-    const int64_t pr = j < static_cast<int>(o.closed_price.size()) ? o.closed_price[j] : 0;
-    paid[w] += pr;
-    if (w != o.my_team) {
-      ++v.rival_wins;
-      style[w] = std::max(style[w], pr);
-    }
-  }
-  // starting balance (all teams start equal): our cash + what we paid; used when the leaderboard is missing
-  const int64_t start = o.cash + (o.my_team >= 0 && o.my_team < nt ? paid[o.my_team] : 0);
-  for (int r = 0; r < nt; ++r) {
-    if (r == o.my_team || owned[r] >= o.max_stores_per_team) continue;
-    if (p_.rv_ignore_failed && r < static_cast<int>(o.team_failed.size()) && o.team_failed[r]) continue;
-    if (p_.rv_active_after > 0 && closed >= p_.rv_active_after &&
-        !(r < static_cast<int>(rv_seen_.size()) && rv_seen_[r]))
-      continue;
-    const int64_t bal = r < static_cast<int>(o.team_balance.size()) && o.team_balance[r] >= 0 ? o.team_balance[r]
-                                                                                                 : start - paid[r];
-    const int64_t can = o.max_bid > 0 ? std::min(bal, o.max_bid) : bal;
-    if (can <= o.high_bid || can < o.min_bid) continue;  // cannot beat the visible high
-    ++v.threats;
-    v.bidder_slots += o.max_stores_per_team - owned[r];
-    v.max_wallet = std::max(v.max_wallet, can);
-    v.style_max = std::max(v.style_max, style[r]);
-  }
-  return v;
-}
-
-double BaselinePolicy::rv_rank(const AuctionObs& o, int si) const {
-  if (!p_.rv_rerank) return rank_value(o, si);
-  const double base = rank_value(o, si);
-  // zones we already serve (stores we own): a second store there cannibalises the first
-  const MapSpec& m = *o.map;
-  std::set<int> mine;
-  for (int j = 0; j < static_cast<int>(o.closed_winner.size()); ++j)
-    if (o.closed_winner[j] == o.my_team && o.my_team >= 0)
-      for (int z : m.stores[j].zones) mine.insert(z);
-  double pop = 0, shared = 0;
-  for (int z : m.stores[si].zones) {
-    auto zp = zone_pop_.find(z);
-    if (zp == zone_pop_.end()) continue;
-    pop += static_cast<double>(zp->second);
-    if (mine.count(z)) shared += static_cast<double>(zp->second);
-  }
-  const double overlap = pop > 0 ? shared / pop : 0.0;
-  return base / (1.0 + p_.rv_lambda * live_rivals(o, si)) * (1.0 - p_.rv_overlap * overlap);
-}
-
-int64_t BaselinePolicy::bid_shot(const AuctionObs& o, int64_t cap) {
-  if (!p_.rv_shot || cap <= 0) return -1;
-  index_map(o.map);
-  const RivalView v = rivals(o);
-  const int64_t next = std::max(o.min_bid, o.high_bid + 1);
-  if (v.threats == 0) return std::min(cap, next);                                // #6/#8: nobody can follow
-  if (p_.rv_guarantee_max > 0 && v.max_wallet + 1 <= std::min(cap, p_.rv_guarantee_max))
-    return v.max_wallet + 1;                                                      // #1: guaranteed win
-  if (v.rival_wins >= p_.rv_obs_min && v.style_max >= 0) {                        // #5: beat the field's style
-    const int64_t s = static_cast<int64_t>(std::ceil(static_cast<double>(v.style_max) * (1 + p_.rv_margin))) + 1;
-    if (s <= p_.rv_max_shot) return std::min(cap, std::max(next, s));
-  }
-  return -1;  // unknown or too rich a field: the usual jump
-}
-
 int64_t BaselinePolicy::bid_cap(const AuctionObs& o) {
   index_map(o.map);
-  if (p_.rv_active_after > 0) {  // X23 #8: remember who ever led or won
-    const int nt = std::max(o.n_teams, static_cast<int>(o.team_balance.size()));
-    if (static_cast<int>(rv_seen_.size()) < nt) rv_seen_.resize(nt, 0);
-    if (o.leader >= 0 && o.leader < nt) rv_seen_[o.leader] = 1;
-    for (int w : o.closed_winner)
-      if (w >= 0 && w < nt) rv_seen_[w] = 1;
-  }
   if (o.open_rounds.size() <= 1) {
     const int64_t cap = single_cap(o, o.store_index);
     last_cap_ = static_cast<double>(cap);
+    floor_store_ = o.store_index;
+    floor_cap_ = cap;
     return cap;
   }
+  floor_store_ = -1;  // ZONE_PARALLEL: no final floor
   // ZONE_PARALLEL (spicebot feed_sniper): pursue at most `free slots` rounds, best surplus first,
   // each cap limited by spendable cash. In the sim nobody leads yet (simultaneous caps).
   const int64_t spendable = o.cash - p_.reserve_cash;
@@ -559,6 +485,11 @@ int64_t BaselinePolicy::bid_cap(const AuctionObs& o) {
   }
   last_cap_ = static_cast<double>(mine);
   return mine;
+}
+
+int64_t BaselinePolicy::final_floor(const AuctionObs& o) {
+  if (o.store_index != floor_store_ || floor_cap_ <= 0 || floor_frac_ <= 0) return 0;
+  return static_cast<int64_t>(std::floor(std::min(1.0, floor_frac_) * static_cast<double>(floor_cap_)));
 }
 
 // ------------------------------------------------------------------ PLAYING
@@ -810,6 +741,8 @@ int BaselinePolicy::tick_price(const PriceCtx& c) {
   int price;
   if (p_.fixed_price_frac > 0) {
     price = std::max(1, static_cast<int>(p_.fixed_price_frac * reservation_price(c.aw, k_)));
+  } else if (c.stock_next > 0 && p_.rr_lambda > 0 && !c.final_tick) {
+    price = explore(rating_race_price(c));
   } else if (c.stock_next > 0) {
     price = choose_price(c.pools, c.stock_next, true, c.unit_value, c.aw);
     if (!c.final_tick) price = explore(price);
@@ -819,8 +752,83 @@ int BaselinePolicy::tick_price(const PriceCtx& c) {
   return price;
 }
 
+double BaselinePolicy::rating_value(const TickObs& o, int si, double r) const {
+  // d(customers)/d(rating), summed over our zones (0 when alone in every zone or at the ceiling)
+  if (r >= p_.rr_ceiling - 1e-9) return 0.0;
+  const MapSpec& m = *o.map;
+  double dcust = 0.0;
+  for (int zid : m.stores[si].zones) {
+    auto zp = zone_pop_.find(zid);
+    auto zm = zone_members_.find(zid);
+    if (zp == zone_pop_.end() || zm == zone_members_.end()) continue;
+    double others = 0.0;
+    for (int j : zm->second)
+      if (j != si && j < static_cast<int>(o.store_owner.size()) && o.store_owner[j] >= 0) others += o.store_rating[j];
+    if (others <= 0) continue;
+    dcust += static_cast<double>(zp->second) * others / ((r + others) * (r + others));
+  }
+  return dcust;
+}
+
+double BaselinePolicy::push_value(const TickObs& o, int si, double r) const {
+  // customers we gain per rating point the rivals lose, x our share of the zone's sales (how much our price
+  // moves the sales-weighted zone average that rates them), x the number of rival stores it rates
+  const MapSpec& m = *o.map;
+  double v = 0.0;
+  for (int zid : m.stores[si].zones) {
+    auto zp = zone_pop_.find(zid);
+    auto zm = zone_members_.find(zid);
+    if (zp == zone_pop_.end() || zm == zone_members_.end()) continue;
+    double others = 0.0;
+    int rivals = 0;
+    for (int j : zm->second)
+      if (j != si && j < static_cast<int>(o.store_owner.size()) && o.store_owner[j] >= 0) {
+        others += o.store_rating[j];
+        if (o.store_owner[j] != o.my_team) ++rivals;
+      }
+    if (others <= 0 || rivals == 0) continue;
+    const double share = r / (r + others);
+    v += static_cast<double>(zp->second) * r / ((r + others) * (r + others)) * share * rivals;
+  }
+  return v;
+}
+
+int BaselinePolicy::rating_race_price(const PriceCtx& c) const {
+  const TickObs& o = *c.o;
+  const double dcust = rating_value(o, c.si, c.so->rating);
+  const double dpush = p_.rr_push > 0 ? push_value(o, c.si, c.so->rating) : 0.0;
+  if (dcust <= 0 && dpush <= 0) return choose_price(c.pools, c.stock_next, true, c.unit_value, c.aw);
+  const double R = reservation_price(c.aw, k_);
+  const double ideal = static_cast<double>(c.ideal);
+  // profit per customer at the myopic optimum
+  const double pi = std::max(0.0, (ideal - c.unit_cost) * dpc_ * std::max(0.0, 1.0 - ideal / R));
+  const int H = std::max(0, std::min(p_.rr_horizon, c.T - o.tick - 1));
+  const double V = p_.rr_lambda * dcust * pi * H;
+  const double VP = p_.rr_push * dpush * pi * H;  // aggressive: our low price lowers the zone average
+  const double avg = std::max(1.0, ideal);  // rivals price near the myopic optimum
+  int best = 1;
+  double best_val = -kInf;
+  const int hi = std::max(2, static_cast<int>(R));
+  const int lo = std::max({1, static_cast<int>(std::ceil(c.unit_cost)) + 1, c.ideal - p_.rr_max_disc});
+  for (int price = lo; price <= hi; ++price) {
+    const int64_t w = willing(c.pools, price, c.aw);
+    const int64_t sold = std::min(w, c.stock_next);
+    double fr = w > 0 ? static_cast<double>(sold) / static_cast<double>(w) - 0.8 : 0.0;
+    fr = fr >= 0 ? 0.02 * fr : 0.05 * fr;  // manual: 100 % -> +0.004, 50 % -> -0.015
+    const double pr = sold > 0 ? 0.05 * (avg - price) / avg : 0.0;
+    const double val = (price - c.unit_cost) * static_cast<double>(sold) + V * (fr + pr) + VP * pr;
+    if (val > best_val) {
+      best = price;
+      best_val = val;
+    }
+  }
+  return best;
+}
+
 int BaselinePolicy::supply_price(const PriceCtx& c, int price) const {
-  return p_.fixed_price_frac > 0 ? price : c.ideal;
+  if (p_.fixed_price_frac > 0) return price;
+  if (p_.rr_lambda > 0) return std::min(price, c.ideal);  // X25: stock for the rating-race price
+  return c.ideal;
 }
 
 void BaselinePolicy::on_tick(const TickObs& o, TickAction& out) {
@@ -885,7 +893,8 @@ void BaselinePolicy::on_tick(const TickObs& o, TickAction& out) {
     const int64_t stock_next = so.inventory + std::max<int64_t>(0, std::min<int64_t>(q, so.shelf_capacity - so.inventory));
     const bool final_tick = t + 1 >= T;
     const double uc = unit_cost(m);
-    const double unit_value = final_tick ? static_cast<double>(min_price) : uc;
+    const bool endgame = final_tick || (p_.eg_ticks > 0 && t + 1 > T - p_.eg_ticks);  // X25 stock run-down
+    const double unit_value = endgame ? static_cast<double>(min_price) : uc;
     const int ideal = choose_price(pools, 0, false, uc, aw);
     const PriceCtx pc{&o, si, &so, customers, pools, stock_next, final_tick, unit_value, uc, ideal, aw, T};
     int price = tick_price(pc);

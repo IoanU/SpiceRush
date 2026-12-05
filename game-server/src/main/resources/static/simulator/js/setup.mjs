@@ -10,9 +10,11 @@ export const BOT_PRESETS = {
   'War vs final snipe · 20': { bid_live3: 5, bid_live3_snipe: 5, champion: 5, cpp_baseline: 3, zoo_aggressive: 2 },
   'Bid models vs champion · 20': { bid_uniform: 3, bid_global: 3, bid_top2: 3, bid_live3: 3, bid_live3_snipe: 3,
     champion: 3, cpp_baseline: 2 },
+  'Value bidder vs champion · 20': { value_bidder: 4, champion: 4, bid_live3: 3, cpp_baseline: 3, py_baseline: 3,
+    zoo_aggressive: 3 },
   'Champion vs rivals · 7': { champion: 2, bid_live3: 1, cpp_baseline: 1, py_baseline: 1, zoo_aggressive: 2 },
-  'X ideas vs champion · 20': { rival_aware: 4, length_robust: 4, champion: 4, bid_live3: 4, zoo_aggressive: 4 },
-  'X ideas · quick · 6': { rival_aware: 2, length_robust: 2, champion: 2 },
+  'X ideas vs champion · 20': { after_bid: 4, length_robust: 4, champion: 4, bid_live3: 4, zoo_aggressive: 4 },
+  'X ideas · quick · 6': { after_bid: 2, length_robust: 2, champion: 2 },
   'Quick test · 4': { champion: 1, bid_live3: 1, cpp_baseline: 1, zoo_aggressive: 1 },
 };
 export const GAME_PRESETS = {

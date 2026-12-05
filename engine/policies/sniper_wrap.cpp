@@ -37,9 +37,6 @@ class SniperWrap final : public Policy {
   int64_t bid_cap(const AuctionObs& o) override {
     const int64_t cap = inner_->bid_cap(o);
     if (cap <= 0) return 0;
-    // X23 rival-aware shot (inner policy's bid_shot >= 0): sent instead of the jump (nobody sees bids here,
-    // so the visible high is 0 and the shot is the whole bid)
-    if (const int64_t shot = inner_->bid_shot(o, cap); shot >= 0) return std::min(cap, shot);
     if (jump_ > 0 || jump_frac_ > 0) {
       int64_t j = jump_;
       if (jump_max_ > jump_) j = std::uniform_int_distribution<int64_t>(jump_, jump_max_)(rng_);

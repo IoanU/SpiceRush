@@ -1,0 +1,35 @@
+supplier id price cap used
+  Supplier 1   19   1908      0
+  Supplier 2   22   1283      0
+  Supplier 3   21   1685      0
+  Supplier 4   22   1654      0
+  Supplier 5   23   2120      0
+  Supplier 6   21   2260      0
+  Supplier 7   22   2259      0
+Team Beta      length_robust    score  3.13M rev  6.75M stores 2 paid [2526, 15114] ratings [5.0, 5.0] price [[41], [42]] inv_end [232, 73] shelf [350, 630] zones [1, 2] popshare 458 contracts {'CANCELLED': 135, 'EXPIRED': 13} units~179321 over_sup_price med 0 insuff 0
+Team Omicron   zoo_aggressive   score  2.82M rev  5.60M stores 2 paid [2, 2] ratings [5.0, 4.067767282067061] price [[43], [43]] inv_end [22, 86] shelf [620, 390] zones [1, 2] popshare 458 contracts {'CANCELLED': 85, 'EXPIRED': 16} units~139056 over_sup_price med 0 insuff 0
+Team Epsilon   length_robust    score  2.79M rev  6.07M stores 2 paid [2913, 16617] ratings [5.0, 5.0] price [[42], [42]] inv_end [569, 252] shelf [680, 430] zones [1, 2] popshare 476 contracts {'CANCELLED': 146, 'EXPIRED': 12} units~162977 over_sup_price med 0 insuff 0
+Team Lambda    length_robust    score  2.75M rev  5.96M stores 2 paid [2146, 13084] ratings [5.0, 5.0] price [[42], [42]] inv_end [66, 255] shelf [500, 610] zones [1, 2] popshare 501 contracts {'CANCELLED': 130, 'EXPIRED': 12} units~159474 over_sup_price med 0 insuff 0
+Team Zeta      baseline         score  2.51M rev  5.05M stores 2 paid [2, 1] ratings [3.9298453223392467, 5.0] price [[41], [41]] inv_end [14, 67] shelf [380, 370] zones [2, 1] popshare 452 contracts {'CANCELLED': 96, 'EXPIRED': 13} units~126299 over_sup_price med 0 insuff 0
+Team Pi        zoo_aggressive   score  2.40M rev  4.51M stores 2 paid [2, 2] ratings [4.111566480924629, 4.443538767075462] price [[42], [41]] inv_end [295, 344] shelf [580, 480] zones [1, 2] popshare 421 contracts {'CANCELLED': 81, 'EXPIRED': 12} units~112144 over_sup_price med 1 insuff 0
+Team Iota      baseline         score  2.08M rev  4.16M stores 2 paid [2, 2] ratings [3.576592048854585, 3.2178969246923037] price [[42], [42]] inv_end [236, 57] shelf [530, 420] zones [2, 1] popshare 476 contracts {'CANCELLED': 65, 'EXPIRED': 8} units~104272 over_sup_price med 0 insuff 0
+Team Eta       champion         score  2.07M rev  4.17M stores 2 paid [2980, 11041] ratings [5.0, 5.0] price [[41], [42]] inv_end [47, 271] shelf [360, 550] zones [1, 1] popshare 282 contracts {'CANCELLED': 109, 'EXPIRED': 10} units~111074 over_sup_price med 1 insuff 0
+Team Nu        zoo_aggressive   score  2.01M rev  3.73M stores 2 paid [2993, 2] ratings [4.869040193202673, 5.0] price [[42], [41]] inv_end [262, 34] shelf [370, 360] zones [1, 1] popshare 283 contracts {'CANCELLED': 94, 'EXPIRED': 9} units~91873 over_sup_price med 1 insuff 0
+Team Alpha     champion         score  2.00M rev  4.02M stores 2 paid [2776, 11143] ratings [5.0, 5.0] price [[42], [42]] inv_end [230, 27] shelf [550, 540] zones [1, 1] popshare 298 contracts {'CANCELLED': 109, 'EXPIRED': 10} units~105744 over_sup_price med 1 insuff 0
+Team Gamma     baseline         score  1.94M rev  3.55M stores 2 paid [2, 2] ratings [5.0, 4.224911004850431] price [[42], [43]] inv_end [13, 232] shelf [310, 340] zones [1, 2] popshare 342 contracts {'CANCELLED': 64, 'EXPIRED': 9} units~87087 over_sup_price med 1 insuff 0
+Team Delta     champion         score  1.88M rev  3.95M stores 2 paid [2515, 12175] ratings [5.0, 5.0] price [[42], [42]] inv_end [413, 59] shelf [510, 590] zones [1, 1] popshare 305 contracts {'CANCELLED': 96, 'EXPIRED': 6} units~104691 over_sup_price med 0 insuff 0
+Team Theta     length_robust    score  1.79M rev  3.79M stores 2 paid [2939, 22055] ratings [5.0, 5.0] price [[42], [42]] inv_end [250, 22] shelf [590, 480] zones [1, 1] popshare 300 contracts {'CANCELLED': 93, 'EXPIRED': 5} units~100810 over_sup_price med 0 insuff 0
+Team Mu        baseline         score  1.62M rev  3.16M stores 2 paid [2, 2] ratings [3.958038553797921, 3.804778459489197] price [[43], [43]] inv_end [343, 167] shelf [460, 700] zones [1, 1] popshare 330 contracts {'CANCELLED': 50, 'EXPIRED': 10} units~78416 over_sup_price med 0 insuff 0
+Team Kappa     champion         score  1.60M rev  3.22M stores 2 paid [2516, 14879] ratings [5.0, 5.0] price [[42], [42]] inv_end [94, 22] shelf [500, 470] zones [1, 1] popshare 260 contracts {'CANCELLED': 95, 'EXPIRED': 6} units~86408 over_sup_price med 1 insuff 0
+Team Sigma     zoo_passive      score  1.56M rev  2.77M stores 1 paid [2] ratings [4.443136963888849] price [[43]] inv_end [92] shelf [430] zones [2] popshare 246 contracts {'CANCELLED': 25, 'EXPIRED': 2} units~69943 over_sup_price med 0 insuff 0
+Team Xi        zoo_aggressive   score  1.26M rev  2.25M stores 2 paid [2, 2] ratings [5.0, 4.581889541927798] price [[42], [43]] inv_end [74, 5] shelf [330, 390] zones [1, 1] popshare 205 contracts {'CANCELLED': 72, 'EXPIRED': 9} units~54854 over_sup_price med 1 insuff 0
+Team Rho       zoo_passive      score  1.00M rev  1.66M stores 1 paid [2] ratings [3.849756583958059] price [[43]] inv_end [353] shelf [700] zones [1] popshare 170 contracts {'CANCELLED': 23, 'EXPIRED': 3} units~40781 over_sup_price med 0 insuff 0
+Team Upsilon   zoo_premium      score  0.74M rev  0.99M stores 2 paid [2, 2] ratings [0.5, 0.5] price [[54], [54]] inv_end [40, 1] shelf [620, 470] zones [1, 2] popshare 440 contracts {'CANCELLED': 20, 'EXPIRED': 4} units~18749 over_sup_price med 0 insuff 0
+Team Tau       zoo_premium      score  0.57M rev  0.81M stores 2 paid [2, 2] ratings [0.5, 0.5] price [[54], [54]] inv_end [21, 21] shelf [600, 450] zones [1, 1] popshare 318 contracts {'CANCELLED': 23, 'EXPIRED': 2} units~15360 over_sup_price med 0 insuff 0
+
+other warnings:
+  Team Epsilon   length_robust    1  cancel N failed: HTTP N  Contract already EXPIRED
+  Team Kappa     champion         1  cancel N failed: HTTP N  Contract already EXPIRED
+  Team Lambda    length_robust    1  cancel N failed: HTTP N  Contract already EXPIRED
+  Team Pi        zoo_aggressive   1  cancel N failed: HTTP N  Contract already EXPIRED
+  Team Upsilon   zoo_premium      1  cancel N failed: HTTP N  Contract already EXPIRED

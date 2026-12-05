@@ -1,0 +1,6 @@
+[{"name":"rr0.75_b05","over":{"rr_lambda":0.75,"stock_buffer_frac":0.05}},
+ {"name":"rr1_b05","over":{"rr_lambda":1.0,"stock_buffer_frac":0.05}},
+ {"name":"rr1.25_b05","over":{"rr_lambda":1.25,"stock_buffer_frac":0.05}},
+ {"name":"rr1_b02","over":{"rr_lambda":1.0,"stock_buffer_frac":0.02}},
+ {"name":"rr1_d6_b05","over":{"rr_lambda":1.0,"rr_max_disc":6,"stock_buffer_frac":0.05}},
+ {"name":"rr1_h200_b05","over":{"rr_lambda":1.0,"rr_horizon":200,"stock_buffer_frac":0.05}}]

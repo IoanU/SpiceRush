@@ -55,7 +55,6 @@ class RecordPolicy final : public Policy {
     line(j);
     return cap;
   }
-  int64_t bid_shot(const AuctionObs& o, int64_t cap) override { return inner_->bid_shot(o, cap); }
   void on_tick(const TickObs& o, TickAction& out) override {
     write_map(o.map);
     const size_t p0 = out.prices.size(), o0 = out.orders.size(), c0 = out.cancel_ids.size();

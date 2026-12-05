@@ -9,6 +9,8 @@
     "disc_max_rating": 4.5,
     "disc_min_rivals": 2,
     "est_censored_lb": true,
+    "final_frac_mustwin": 1.0,
+    "final_frac_target": 0.5,
     "hold_price_until_stock": true,
     "long_game_ticks": 250,
     "must_win_cap_frac": 0.5907087906861901,
@@ -22,6 +24,7 @@
     "second_fallback_rounds": 8,
     "select_min_owned": 1,
     "select_top_mult": 1.5,
+    "snipe_attempts": 1,
     "snipe_jump_max": 3000,
     "snipe_jump_min": 1500,
     "stock_buffer_frac": 0.29971277193888446
@@ -71,6 +74,13 @@
       "gain": "not measured (bug fix)",
       "report": "docs/results/bidding/BENCHMARK.md#5",
       "note": "second_fallback_rounds 8: in the last 8 rounds any store is wanted for the 2nd slot (UI sim 14:21: six selective champions each finished with ONE store while 10 stores went unsold). Live auction is ASCENDING (mentors: re-bids >= 500 ms apart): the runtime climbs with snipe_attempts (default 2) and the last shot bids min(cap, high + J). All earlier bidding gains measured under one-bid / first-price assumptions are INVALID."
+    },
+    {
+      "date": "2026-12-05",
+      "card": null,
+      "gain": "not measured (bug fix)",
+      "report": "docs/results/bidding/BENCHMARK.md#6",
+      "note": "final word decides an ascending round (no answer fits in the 500 ms cooldown): one shot per round (snipe_attempts 1: a pre-final lead would block the final raise, the leader cannot raise) whose amount is min(cap, max(high + J, floor)), floor = final_frac_target 0.5 x cap on the selected 2nd store / fallback, final_frac_mustwin 1.0 x cap under the never-DNQ guard. UI sim 14:55 (4x): two M4 bots DNQ'd with an 80k cap because their last shot was high + 2k."
     }
   ],
   "runtime": "cpp"

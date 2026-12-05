@@ -1,0 +1,12 @@
+[{"name":"AA_identical","over":{}},
+ {"name":"disc0","over":{"price_discount_long":0}},
+ {"name":"disc3","over":{"price_discount_long":3}},
+ {"name":"disc8","over":{"price_discount_long":8}},
+ {"name":"disc12","over":{"price_discount_long":12}},
+ {"name":"dmax4.9","over":{"disc_max_rating":4.9}},
+ {"name":"dmax_off","over":{"disc_max_rating":0}},
+ {"name":"drivals1","over":{"disc_min_rivals":1}},
+ {"name":"drivals0","over":{"disc_min_rivals":0}},
+ {"name":"discoff50","over":{"discount_off_last":50}},
+ {"name":"buf0.15","over":{"stock_buffer_frac":0.15}},
+ {"name":"buf0.5","over":{"stock_buffer_frac":0.5}}]

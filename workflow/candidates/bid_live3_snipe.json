@@ -1,6 +1,6 @@
 {
   "label": "Bid M4 final snipe",
-  "description": "M4 caps (live top-3 by value / (1 + 0.25 x distinct rival teams per zone)), but silent until the final word: ONE shot margin before the close, only if high + increment <= the cap (what the heuristic says the store is worth to us), bid min(cap, high + 1500..3000); any store for the 2nd slot in the last 8 rounds; reserve = 1.5 x full stock of both outposts",
+  "description": "M4 caps, ONE shot at the final word, only if the price still fits the cap. Last shot = min(cap, max(high + 1500..3000, floor)); floor = 0.5 x cap on chosen stores, 1.0 x cap under the never-DNQ guard; any store for the 2nd slot in the last 8 rounds; reserve = 1.5 x full stock of both outposts",
   "base": "champion",
   "params": {
     "bid_model": 4,
@@ -9,6 +9,8 @@
     "playing_ticks": 500,
     "stock_reserve_mult": 1.5,
     "snipe_attempts": 1,
-    "second_fallback_rounds": 8
+    "second_fallback_rounds": 8,
+    "final_frac_mustwin": 1.0,
+    "final_frac_target": 0.5
   }
 }

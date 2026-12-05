@@ -94,11 +94,6 @@ struct AuctionObs {
   const MapSpec* map;
   std::vector<int> closed_winner;         // by store index, -2 = not yet auctioned, -1 = unsold
   std::vector<int64_t> closed_price;
-  // rival information (X23; empty = unknown): every team's balance (live: leaderboard; sim: exact cash) and
-  // teams whose winning bid could not be paid (fallback award to the next bidder); public auction limits
-  std::vector<int64_t> team_balance;
-  std::vector<char> team_failed;
-  int64_t min_bid = 1, max_bid = 0;  // 0 = unknown
 };
 
 // One team's decision maker. Policies must be deterministic given (obs, own RNG) and cheap:
@@ -109,9 +104,10 @@ class Policy {
   virtual const char* name() const = 0;
   virtual void reset(uint64_t seed, int team_index) = 0;
   virtual int64_t bid_cap(const AuctionObs& obs) = 0;   // max total price for this store (0 = skip)
-  // Optional exact final shot for this round (X23, rival-aware bidding): >= 0 = send min(cap, max(this,
-  // visible high + increment)) instead of the jump bid; -1 (default) = the runtime's usual jump / +increment.
-  virtual int64_t bid_shot(const AuctionObs& obs, int64_t cap) { (void)obs; (void)cap; return -1; }
+  // Live ascending auction: the LAST shot of a round is effectively sealed (no one can answer within the
+  // cooldown), so the policy may ask it to reach at least this amount (capped by bid_cap). Called right
+  // after bid_cap for the same observation. 0 = plain high + increment / jump.
+  virtual int64_t final_floor(const AuctionObs& obs) { (void)obs; return 0; }
   virtual void on_tick(const TickObs& obs, TickAction& out) = 0;
   // Raw numbers the policy computed for the last decision (for GBDT stacking); optional.
   virtual void explain(std::vector<std::pair<std::string, double>>& out) const { (void)out; }

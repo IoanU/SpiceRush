@@ -29,10 +29,10 @@ int64_t next_amount(int64_t high, int64_t min_bid, double inc_frac) {
   return std::max(min_bid, high + inc);
 }
 
-int64_t shot_amount(int64_t high, int64_t min_bid, double inc_frac, int64_t jump, int64_t cap, int64_t shot) {
+int64_t shot_amount(int64_t high, int64_t min_bid, double inc_frac, int64_t jump, int64_t cap, int64_t floor) {
   int64_t a = next_amount(high, min_bid, inc_frac);
-  if (shot >= 0) a = std::max(a, shot);  // X23: the policy set the amount from the rivals (no jump)
-  else if (jump > 0) a = std::max(a, high + jump);
+  if (jump > 0) a = std::max(a, high + jump);
+  a = std::max(a, floor);
   a = std::min(a, cap);
   return (a > high && a >= min_bid) ? a : 0;
 }
@@ -116,7 +116,7 @@ void Sniper::stop() {
 }
 
 void Sniper::update(int64_t round_id, int64_t ends_at_ms, int64_t high, bool leading, int64_t cap,
-                    int64_t min_bid, double priority, int64_t shot) {
+                    int64_t min_bid, double priority, int64_t floor) {
   {
     std::lock_guard<std::mutex> lk(mu_);
     auto& slot = targets_[round_id];
@@ -142,9 +142,9 @@ void Sniper::update(int64_t round_id, int64_t ends_at_ms, int64_t high, bool lea
       }
     }
     slot->cap = cap;
+    slot->floor = floor;
     slot->min_bid = min_bid;
     slot->priority = priority;
-    slot->shot = shot;
     woken_ = true;
   }
   wake_.notify_all();
@@ -227,32 +227,30 @@ void Sniper::ping() {
 }
 
 void Sniper::fire(int64_t rid, double offset) {
-  int64_t round_id, amount, ends_at, jump = 0, shot = -1;
+  int64_t round_id, amount, ends_at, jump = 0, floor = 0;
   {
     std::lock_guard<std::mutex> lk(mu_);
     auto it = targets_.find(rid);
     if (it == targets_.end()) return;
     Target& t = *it->second;
     if (t.dead || t.leading) return;
-    // the last shot of the round (no further attempt fits before the close) carries the jump, or the
-    // policy's rival-aware amount (X23 bid_shot: +1 when nobody can follow, a wallet-guaranteed price, ...)
+    // the last shot of the round (no further attempt fits before the close) carries the jump
     const bool last = static_cast<double>(t.ends_at_ms) - offset - now_ms() < cfg_.cooldown_ms;
-    amount = last ? shot_amount(t.high, t.min_bid, cfg_.inc_frac, t.jump, t.cap, t.shot)
-                  : shot_amount(t.high, t.min_bid, cfg_.inc_frac, 0, t.cap);
+    amount = shot_amount(t.high, t.min_bid, cfg_.inc_frac, last ? t.jump : 0, t.cap, last ? t.floor : 0);
     if (amount <= 0) return;
     t.attempts += 1;
     if (static_cast<double>(t.ends_at_ms) - offset - now_ms() < cfg_.min_send_before_ms) return;
     round_id = t.round_id;
     ends_at = t.ends_at_ms;
     jump = t.jump;
-    shot = t.shot;
+    floor = last ? t.floor : 0;
   }
   double sent = now_ms();
   double t0 = mono_ms();
   json rec = {{"round", round_id}, {"amount", amount}, {"sent_ms", r1(sent)},
               {"to_deadline_ms", r1(static_cast<double>(ends_at) - offset - sent)}, {"offset_ms", r1(offset)}};
   if (jump > 0) rec["jump"] = jump;
-  if (shot >= 0) rec["shot"] = shot;
+  if (floor > 0) rec["floor"] = floor;
   std::string body = json{{"roundId", round_id}, {"amount", amount}}.dump();
   HttpResponse r = http_->send("POST", "/auction/bid", &body);
   if (r.transport_error()) {

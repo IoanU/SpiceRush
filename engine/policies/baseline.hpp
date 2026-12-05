@@ -55,12 +55,35 @@ struct BaselineParams {
   // customers it can serve from a discount, and fulfilment below the target costs rating. With f > 0 the
   // discount shrinks until stock >= f x willing demand at the discounted price.
   double disc_fill_guard = 0;
+  // C++-only RATING RACE pricing (X25, default 0 = off). Customers split by rating, and a store's rating
+  // moves by fulfilment (reward / penalty around the 0.8 target) + 0.05 x (zone average - price) / average.
+  // With rr_lambda > 0 the price maximises  profit(p) + rr_lambda x V x rating_delta(p),  where
+  // V = value of one rating point = sum over our zones of d(customers)/d(rating) x profit per customer x
+  // H (H = min(ticks left, rr_horizon)); d(customers)/d(rating) = pop x R_rivals / (r + R_rivals)^2 is 0
+  // when we are alone in a zone (rating cannot win customers there) and V = 0 at the ceiling. The zone
+  // average is taken as the myopic optimum (rivals price near it). Replaces the fixed discount.
+  double rr_lambda = 0;
+  int rr_horizon = 150;
+  double rr_ceiling = 5.0;
+  int rr_max_disc = 8;  // the rating-race price stays within rr_max_disc credits of the myopic optimum, above unit cost
+  // X25 endgame run-down (default 0 = off): in the last eg_ticks planned ticks an unsold unit is valued at the
+  // cheapest supplier price (what the final score counts), so the price clears the shelf instead of keeping it
+  int eg_ticks = 0;
+  // X25 aggressive term (default 0 = off, needs rr_lambda > 0): also value that our low price lowers the zone
+  // average, which lowers every rival store rated against it (their customers come to us)
+  double rr_push = 0;
   // C++-only store selection (MATEI bidding system, default off). Live rounds clear at a few credits
   // (last-second +1 races), so WHICH stores we pursue matters more than the bid level: want the store
   // on sale only if fewer than ceil(free slots x select_top_mult) not-yet-auctioned stores are worth more
   // to us (store_value). Never-DNQ guard (must_win_*) still overrides.
   double select_top_mult = 0;
   int select_min_owned = 0;
+  // C++-only value-relative cap (default off): a wanted store's cap = spendable x min(1, V / V_best)^gamma,
+  // V = rank value of the store on sale, V_best = the best not-yet-auctioned store (incl. this one). In the
+  // ascending auction the cap is how far we climb: the best store left may take all the spendable cash, weaker
+  // ones much less (UI game 4: average first stores for 13-16k, two-zone stores lost at ~2.5k). The never-DNQ
+  // escalation still overrides.
+  double cap_rel_gamma = 0;
   // never finish with one store while stores go unsold (UI sim 14:21: every selective champion kept ONE store):
   // with >= 1 store owned and <= second_fallback_rounds rounds left (incl. the open one), any store is wanted
   // (selection and bid-model targets no longer filter); 0 = off
@@ -82,35 +105,16 @@ struct BaselineParams {
   //   re-ranked every round; store on sale in the top live_top_k remaining by D -> cap as M3, else no bid
   // never-DNQ guard (must_win_rounds_left) forces cap B with no store and few rounds left;
   // second_fallback_rounds wants any store for the second slot at the end.
+  // final-shot floor (live runtime: last shot = min(cap, max(high + J, floor))), floor = frac x cap:
+  //   final_frac_mustwin: never-DNQ guard active (no store, few rounds left)  -> 1.0 = bid the whole cap
+  //   final_frac_target : a store we chose (bid-model target, selected 2nd store, second-slot fallback)
+  // 0 = off (plain jump). UI sim 14:55: two M4 bots DNQ'd with an 80k cap because their last shot was high + 2k.
+  double final_frac_mustwin = 0, final_frac_target = 0;
   int bid_model = 0;
   double stock_reserve_mult = 1.5;
   int bid_model_minus = 0;  // optional: subtract this from every model cap
   double live_rival_lambda = 0.25;
   int live_top_k = 3;
-  // C++-only RIVAL-AWARE AUCTION (X23, default off = champion). Rivals = other teams with a free slot (< max
-  // stores), not flagged as failed payers (#7, rv_ignore_failed), and active (#8: seen leading/winning once
-  // rv_active_after rounds have closed; 0 = everyone counts). Their balances come from the leaderboard (sim:
-  // exact cash), their bidding level from the closing prices of the rounds they won (#5; ascending auction:
-  // a close is the winner's last accepted bid).
-  //  rv_shot  (#1/#5/#6): the LAST shot of a round is set from the rivals instead of high + random jump:
-  //     no rival can follow (none left, or none has more than the visible high) -> high + 1 (#6);
-  //     G = max rival min(balance, max bid) + 1 <= rv_guarantee_max -> G (guaranteed win, #1);
-  //     else S = highest price a current rival paid (needs rv_obs_min rival wins) -> S x (1 + rv_margin) + 1
-  //     if that is <= rv_max_shot (beat the field's style), otherwise -1 (the champion's jump).
-  //  rv_wait  (#2): bidder slots (free slots of rivals that can pay) < stores left after this one ->
-  //     late stores go uncontested: want only the top `free slots` remaining stores (select mult 1).
-  //  rv_rerank (#3): selection ranks stores by rank_value / (1 + rv_lambda x distinct rival teams in the
-  //     store's zones) x (1 - rv_overlap x population share of zones we already serve).
-  bool rv_shot = false;
-  int64_t rv_guarantee_max = 0;  // 0 = never pay a wallet-guaranteed price
-  int64_t rv_max_shot = 5000;
-  double rv_margin = 0.1;
-  int rv_obs_min = 1;
-  bool rv_ignore_failed = true;
-  int rv_active_after = 0;
-  bool rv_wait = false;
-  bool rv_rerank = false;
-  double rv_lambda = 0.25, rv_overlap = 0.5;
   // supply
   bool use_cancel_trick = true;
   int min_order_qty = 5;
@@ -162,19 +166,8 @@ class BaselinePolicy : public Policy {
   const char* name() const override { return "baseline"; }
   void reset(uint64_t seed, int team_index) override;
   int64_t bid_cap(const AuctionObs& obs) override;
-  int64_t bid_shot(const AuctionObs& obs, int64_t cap) override;  // X23 rv_shot (-1 = off / the usual jump)
+  int64_t final_floor(const AuctionObs& obs) override;
   void on_tick(const TickObs& obs, TickAction& out) override;
-
-  // X23: what we can infer about the rivals at this auction round (tests + explain)
-  struct RivalView {
-    int threats = 0;          // rivals that can still bid (free slot, not failed, active, money above high)
-    int bidder_slots = 0;     // their free slots
-    int64_t max_wallet = 0;   // max over threats of min(balance, max bid)
-    int64_t style_max = -1;   // highest first-price close won by a current threat (-1 = none observed)
-    int rival_wins = 0;       // closes won by any rival so far
-    int stores_left = 0;      // not yet auctioned, excluding the store on sale
-  };
-  RivalView rivals(const AuctionObs& o) const;
   void explain(std::vector<std::pair<std::string, double>>& out) const override;
 
   // --- learned / believed settings (tests + explain)
@@ -206,8 +199,6 @@ class BaselinePolicy : public Policy {
 
  protected:
   int64_t single_cap(const AuctionObs& o, int store_index) const;
-  double rv_rank(const AuctionObs& o, int si) const;  // X23 #3 (rank_value when rv_rerank is off)
-  std::vector<char> rv_seen_;  // X23 #8: teams seen leading or winning
 
   struct LiveC {  // live contract as the Python sees it (end = submitted + duration)
     int64_t id;
@@ -232,6 +223,9 @@ class BaselinePolicy : public Policy {
   };
   virtual int tick_price(const PriceCtx& c);                    // price for the next shopping
   virtual int supply_price(const PriceCtx& c, int price) const;  // price the supply target assumes
+  double rating_value(const TickObs& o, int si, double rating) const;  // X25: d(customers)/d(rating)
+  int rating_race_price(const PriceCtx& c) const;                     // X25: rr_lambda pricing
+  double push_value(const TickObs& o, int si, double rating) const;    // X25: rr_push
   virtual void on_observe(const TickObs&) {}                    // after the learners, every tick
   bool trick_applies(const LiveC& c) const;
   int planned_last_delivery(const LiveC& c) const { return trick_applies(c) ? c.end_tick - 1 : c.end_tick; }
@@ -280,6 +274,9 @@ class BaselinePolicy : public Policy {
   mutable std::mt19937_64 bid_rng_{12345};
   mutable double vb_reserve_ = 0, vb_budget_ = 0, vb_share_ = 0, vb_bid_ = 0;
   mutable std::vector<int> lobby_rank_;
+  mutable double floor_frac_ = 0;   // floor class of the last bid_cap decision (0 / target / must-win)
+  mutable int floor_store_ = -1;
+  mutable int64_t floor_cap_ = 0;
   mutable uint64_t lobby_rank_sig_ = 0;  // per-store discount guard result for the store being priced (on_tick)
   bool discount_allowed(const TickObs& o, int si, double rating) const;
   bool topology_complete_ = false;
