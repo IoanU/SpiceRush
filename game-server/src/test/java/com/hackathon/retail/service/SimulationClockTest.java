@@ -57,6 +57,11 @@ class SimulationClockTest {
         assertEquals(20_000, clock.roundMs(10));
         clock.setSpeed(4);
         assertEquals(1_000, clock.roundMs(2), "never below one second");
+        // fast simulations: ticks speed up fully, auction rounds at most 2x (bots must still bid in time)
+        assertEquals(5_000, clock.roundMs(10));
+        clock.setSpeed(50);
+        assertEquals(5_000, clock.roundMs(10), "auction speed capped at MAX_AUCTION_SPEED");
+        assertEquals(40, clock.intervalMs(2000), "ticks still run 50x");
     }
 
     @Test
