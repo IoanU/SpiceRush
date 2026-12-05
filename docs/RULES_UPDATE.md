@@ -22,9 +22,12 @@ were announced on 2026-12-04 and apply to every competition round **from now on*
 
 * Every referee game has 20 seats on a 40-store map (`workflow/maps/final20-s1..s4.zip`, built from the
   engine generator with the organizers' generation.json and storesPerPlayer = 2: `python -m arena.maps`).
+  These four files were built on 2026-12-04; since 2026-12-05 the generator draws its parameters per map from
+  normal priors around generation.json, so `arena.maps` would now build different maps.
   The local server seeds 8 teams; `Admin.team_keys` creates the other 12 through the admin API.
 * The simulator prior (`engine/src/mapgen.cpp` `sample_settings`) plays 20 teams, SEQUENTIAL, 2 stores per
-  team; MATEI's sim scripts generate maps with `stores_per_player: 2`.
+  team and a playing phase of 450–550 ticks ("around 500"); settings the manual does not state are normal priors
+  around the server defaults. MATEI's sim scripts generate maps with `stores_per_player: 2`.
 * `workflow/scenarios.json` contains only SEQUENTIAL scenarios with `auctionMaxStoresPerTeam: 2`. The old
   `parallel-60` scenario (ZONE_PARALLEL, 3 stores per team) was replaced by `lowdemand-60`: same hidden
   settings (demand per customer 1.2, k 3.5, cancel penalty 10%), SEQUENTIAL, 2 stores.

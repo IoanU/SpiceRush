@@ -1,5 +1,9 @@
 # MATEI_TASKS_1 — C++ policies (multiple algorithms), GBDT stacking, self-improvement + control loops, NN arm
 
+> **Superseded by `team/MATEI_TASKS_2.md`** (2026-12-04 evening). Outcome of this list: the C++ policies
+> (`engine/policies/`: baseline, auction_a1/a2/a3, pricing_p2/p3, sniper, GBDT models), the referee combos and
+> the human choice of combo A (`team/ALGO_DECISIONS.md` §6); details in `team/status/MATEI.md`.
+
 > Paste this whole file as the first prompt of MATEI's Claude session (repo root = SpiceRush clone).
 > You run in parallel with X's Claude (`team/X_TASKS_1.md`). **You never wait**: if the next item
 > is blocked, take the next unblocked one or a backlog item (PLAN §6). No clock slots —

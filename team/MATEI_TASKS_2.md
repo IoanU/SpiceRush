@@ -52,7 +52,9 @@ Local only: graphify graph in `graphify-out/` (`graphify query "…"`), rebuilt 
 
 ## Priority queue
 
-1. **A+2 referee verdict (X13) → champion support.** If ACCEPT and the humans approve the switch, verify the
+1. **[closed 2026-12-05: A+2 vs A was REJECT (final-500 ×1.186, default-50 ×0.930), and so was
+   A+discount vs A; combo A stays champion — `workflow/reports/Aplus2-*`, `Adisc-*`]**
+   **A+2 referee verdict (X13) → champion support.** If ACCEPT and the humans approve the switch, verify the
    new champion live (one 20-seat local match on a `final20` map, 0 errors) and run `arena.preflight`
    (`team/COMPETITION_DAY.md`). Never switch the champion yourself.
 2. **Make my sim tools final-like.** `bots/learn/compare.py` (and `improve.py`, `datagen.py`, `stack.py`,

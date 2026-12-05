@@ -233,16 +233,16 @@ after `git pull --rebase` — first claim pushed wins; mark `DONE B<n> <commit>`
 
 | # | Item | Notes |
 |---|---|---|
-| B1 | C++ ports of `econ.py` worked examples as doctests | rating 3.013889/2.981778, refunds 1 200 / 800-400, allocation 3/4 |
-| B2 | Real-server parity run: one `arena.match`, replay in the engine, report diffs | needs JDK via `scripts/setup-tools.sh` |
-| B3 | Map ZIP export (`to_zip`) + upload 3 generated maps to the local server, add them to `workflow/scenarios.json` via a card | |
-| B4 | Rival-zoo policies (aggressive/passive bidder, undercutter, premium pricer, Go-like, random) | C++ under `engine/policies/zoo_*.cpp` |
-| B5 | Benchmark: games/s per core, profile the hot loop (`perf`-free: `-pg` or timers) | |
-| B6 | Viz: map + decisions HTML from a sim trace / flight record | `bots/viz/` |
-| B7 | Deck skeleton (FlowStage recipe) | `deck/` |
-| B8 | Literature notes: RST controller design, TAC SCM/AA auction valuation | `docs/research/` |
-| B9 | GBDT → C++ inference: `m2cgen`/`treelite` vs LightGBM C API, latency per call | |
-| B10 | Statistical gates in Python (paired t on CRN pairs, deflated gain, PBO) | port `docs/research/reuse/neuromorphic/learn/10_markets/_gates.py` |
+| B1 | C++ ports of `econ.py` worked examples as doctests | rating 3.013889/2.981778, refunds 1 200 / 800-400, allocation 3/4 — **done (engine doctests, X1)** |
+| B2 | Real-server parity run: one `arena.match`, replay in the engine, report diffs | needs JDK via `scripts/setup-tools.sh` — **done (X5, `bots/sim/replay_parity.py`, 392/392 team-ticks)** |
+| B3 | Map ZIP export (`to_zip`) + upload 3 generated maps to the local server, add them to `workflow/scenarios.json` via a card | — **done (`arena.maps`, `workflow/maps/final20-s*`, scenarios)** |
+| B4 | Rival-zoo policies (aggressive/passive bidder, undercutter, premium pricer, Go-like, random) | C++ under `engine/policies/zoo_*.cpp` — **done (`engine/policies/zoo.cpp`, live referee opponents)** |
+| B5 | Benchmark: games/s per core, profile the hot loop (`perf`-free: `-pg` or timers) | — **done (X3 throughput; profile in `docs/research/REVIEW_AND_AWS_PLAN.md`)** |
+| B6 | Viz: map + decisions HTML from a sim trace / flight record | `bots/viz/` — **partly (X7 map replay; live view = Simulation Dashboard, README §8b)** |
+| B7 | Deck skeleton (FlowStage recipe) | `deck/` — **open** |
+| B8 | Literature notes: RST controller design, TAC SCM/AA auction valuation | `docs/research/` — **done (X: `docs/research/SOURCES.md`, IDEAS_DOSSIER, FINDINGS_RESEARCH)** |
+| B9 | GBDT → C++ inference: `m2cgen`/`treelite` vs LightGBM C API, latency per call | — **done (`engine/policies/gbdt_models.cpp`)** |
+| B10 | Statistical gates in Python (paired t on CRN pairs, deflated gain, PBO) | port `docs/research/reuse/neuromorphic/learn/10_markets/_gates.py` — **done (`bots/learn/gates.py`)** |
 
 **Wrap-up trigger** (not a time): when the human says the session is ending (target ~15:15–15:30),
 X writes `IOAN_REGELE.md` + `team/IOAN_REGELE_TASKS_1.md`; MATEI posts final numbers. Long
