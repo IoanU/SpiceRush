@@ -1,10 +1,13 @@
 """Paired (common-random-numbers) comparison of a candidate policy against the baseline in the sim.
 
 Game g is played twice with identical map, hidden settings, seed and seats: once with the subject
-seats running the baseline, once running the candidate. The other seats form the field:
-  * zoo  : 6 rival-zoo opponents (M2)   * self : 6 baselines (what other strong teams look like)
-Maps: Las Vegas generator (X4) for 8 players, every 4th game the Default map; settings from the
-Monte Carlo prior. Split by game seed: g % 10 < 7 search, else held-out (WORKFLOW_DECISIONS 6.6).
+seats running the baseline, once running the candidate. The other seats form the field.
+Shape "final" (default since 2026-12-05, rules R1-R3: 20 teams, 40 stores, SEQUENTIAL, 2 stores/team):
+  20 seats on a generated 40-store map (generate_map(seed, 20, stores_per_player=2)), 2 subject seats +
+  * zoo  : 18 rival-zoo opponents (3 x each M2 zoo bot)   * self : 18 baselines
+  * mix  : 4 research baselines (workflow/opponents.json) + 2 x each zoo bot + 2 baselines
+Shape "legacy" (--shape legacy; reproduces session-1 numbers): 8 seats (2 subject + 6), Las Vegas map for
+8 players, every 4th game the 24-store Default map. Settings from the Monte Carlo prior in both. Split by game seed: g % 10 < 7 search, else held-out (WORKFLOW_DECISIONS 6.6).
 
 Metrics mirror the referee rule (WORKFLOW_DECISIONS 5.4): median of per-game ratio
 candidate/baseline (mean of the subject seats), worst decile, worst game, extra zero-store games.
@@ -24,10 +27,29 @@ from pathlib import Path
 
 from sim import engine
 
-FIELDS = {
-    "zoo": ["zoo_aggressive", "zoo_passive", "zoo_undercut", "zoo_premium", "zoo_go", "zoo_random"],
-    "self": ["baseline"] * 6,
+ZOO = ["zoo_aggressive", "zoo_passive", "zoo_undercut", "zoo_premium", "zoo_go", "zoo_random"]
+
+
+def _research() -> list[dict]:
+    opp = json.loads((Path(__file__).resolve().parents[2] / "workflow" / "opponents.json").read_text(encoding="utf-8"))
+    return [{"name": "baseline", "params": r["params"]} for r in opp.get("research", [])]
+
+
+FIELDS_LEGACY = {"zoo": ZOO, "self": ["baseline"] * 6}
+FIELDS = {  # shape "final": 18 rival seats
+    "zoo": ZOO * 3,
+    "self": ["baseline"] * 18,
+    "mix": None,  # filled lazily from workflow/opponents.json (see field_of)
 }
+SHAPES = ("final", "legacy")
+
+
+def field_of(field: str, shape: str) -> list:
+    if shape == "legacy":
+        return FIELDS_LEGACY[field]
+    if field == "mix":
+        return _research() + ZOO * 2 + ["baseline"] * 2
+    return FIELDS[field]
 N_SUBJECT = 2
 
 
@@ -58,8 +80,10 @@ def _settings(g: int) -> dict:
     return s
 
 
-def _map(g: int, players: int):
-    return "default" if g % 4 == 0 else engine.eval_kernel({"op": "generate_map", "seed": g, "players": players, "stores_per_player": 2})
+def _map(g: int, players: int, shape: str = "final"):
+    if shape == "legacy" and g % 4 == 0:
+        return "default"
+    return engine.eval_kernel({"op": "generate_map", "seed": g, "players": players, "stores_per_player": 2})
 
 
 TRUE_VALUE = "TRUE"  # param value replaced per game by the true hidden setting (e.g. playing_ticks: "TRUE")
@@ -76,16 +100,18 @@ def resolve_true(spec, settings: dict):
 
 
 def play_pair(g: int, field: str, cand: dict, base: dict, override: dict | None = None,
-              regime: str = "cap") -> dict:
+              regime: str = "cap", shape: str = "final") -> dict:
     OVERRIDE.clear()
     OVERRIDE.update(override or {})
-    others = FIELDS[field]
+    others = field_of(field, shape)
     n = len(others) + N_SUBJECT
     rng = random.Random(7919 * g + sorted(FIELDS).index(field))  # deterministic (no str hash)
     seats = list(range(n))
     rng.shuffle(seats)
     subject_seats = sorted(seats[:N_SUBJECT])
-    m, st = _map(g, n), _settings(g)
+    m, st = _map(g, n, shape), _settings(g)
+    if shape != "legacy":
+        st["n_teams"] = n  # legacy keeps its session-1 settings dicts exactly
     out = {"game": g, "field": field, "split": "search" if g % 10 < 7 else "heldout"}
     for tag, spec in (("base", base), ("cand", cand)):
         pols, it = [], iter(others)
@@ -98,11 +124,12 @@ def play_pair(g: int, field: str, cand: dict, base: dict, override: dict | None 
 
 
 def run(cand: dict, base: dict, games: int, fields: list[str], workers: int, start: int = 0,
-        override: dict | None = None, regime: str = "cap") -> list[dict]:
+        override: dict | None = None, regime: str = "cap", shape: str = "final") -> list[dict]:
     jobs = [(g, f) for f in fields for g in range(start, start + games)]
     with ProcessPoolExecutor(max_workers=workers) as ex:
         return list(ex.map(play_pair, [j[0] for j in jobs], [j[1] for j in jobs], [cand] * len(jobs),
-                           [base] * len(jobs), [override] * len(jobs), [regime] * len(jobs), chunksize=8))
+                           [base] * len(jobs), [override] * len(jobs), [regime] * len(jobs),
+                           [shape] * len(jobs), chunksize=8))
 
 
 def metrics(rows: list[dict]) -> dict:
@@ -147,11 +174,13 @@ def main() -> None:
     ap.add_argument("--workers", type=int, default=max(1, (os.cpu_count() or 2) - 2))
     ap.add_argument("--override", default=None, help='hidden settings JSON, e.g. {"rating_delta_scale": 0.25}')
     ap.add_argument("--regime", default="cap", choices=["cap", "sniper", "mixed"])
+    ap.add_argument("--shape", default="final", choices=SHAPES,
+                    help="final = 20 teams on 40-store maps (rules R1-R3); legacy = session-1 8-team fields")
     ap.add_argument("--out", type=Path, default=None)
     a = ap.parse_args()
     cand, base = spec(a.cand, a.params), spec(a.base, a.base_params)
     rows = run(cand, base, a.games, a.fields.split(","), a.workers,
-               override=json.loads(a.override) if a.override else None, regime=a.regime)
+               override=json.loads(a.override) if a.override else None, regime=a.regime, shape=a.shape)
     rep = report(rows)
     for k, m in rep.items():
         print(f"{k:14s} n={m['n']:4d} median {m['median_ratio']:.3f} mean {m['mean_ratio']:.3f} "
@@ -159,7 +188,8 @@ def main() -> None:
               f"  {'ACCEPT' if accept(m) else ''}")
     if a.out:
         a.out.mkdir(parents=True, exist_ok=True)
-        (a.out / "compare.json").write_text(json.dumps({"cand": cand, "base": base, "report": rep}, indent=1))
+        (a.out / "compare.json").write_text(json.dumps({"cand": cand, "base": base, "shape": a.shape,
+                                                         "regime": a.regime, "report": rep}, indent=1))
         with open(a.out / "compare_games.csv", "w") as f:
             f.write(",".join(rows[0]) + "\n")
             for r in rows:

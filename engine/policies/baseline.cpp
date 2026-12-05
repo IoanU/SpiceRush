@@ -49,6 +49,8 @@ BaselineParams BaselineParams::from_json(const std::string& params_json) {
     set("price_discount_long", p.price_discount_long);
     set("discount_off_last", p.discount_off_last);
     set("price_discount_long_frac", p.price_discount_long_frac);
+    set("disc_max_rating", p.disc_max_rating);
+    set("disc_min_rivals", p.disc_min_rivals);
     set("long_game_ticks", p.long_game_ticks);
     set("use_cancel_trick", p.use_cancel_trick);
     set("min_order_qty", p.min_order_qty);
@@ -340,7 +342,25 @@ int BaselinePolicy::choose_price(const std::vector<int64_t>& pools, int64_t stoc
   if (p_.price_discount_long_frac > 0 && long_game)
     disc = static_cast<int>(std::lround(p_.price_discount_long_frac * best));
   if (p_.discount_off_last > 0 && cur_tick_ > horizon_.plan_T() - p_.discount_off_last) disc = 0;
+  if (!disc_gate_) disc = 0;
   return std::max(1, best - disc);
+}
+
+bool BaselinePolicy::discount_allowed(const TickObs& o, int si, double rating) const {
+  if (p_.disc_max_rating > 0 && rating >= p_.disc_max_rating) return false;
+  if (p_.disc_min_rivals > 0) {
+    std::set<int> rivals;
+    for (int zid : o.map->stores[si].zones) {
+      auto zm = zone_members_.find(zid);
+      if (zm == zone_members_.end()) continue;
+      for (int j : zm->second)
+        if (j != si && j < static_cast<int>(o.store_owner.size()) && o.store_owner[j] >= 0 &&
+            o.store_owner[j] != o.my_team)
+          rivals.insert(j);
+    }
+    if (static_cast<int>(rivals.size()) < p_.disc_min_rivals) return false;
+  }
+  return true;
 }
 
 int BaselinePolicy::explore(int price) {
@@ -554,6 +574,7 @@ void BaselinePolicy::on_tick(const TickObs& o, TickAction& out) {
     const int si = f->second;
     const auto customers = my_customers(o, si);
     if (customers.empty()) continue;
+    disc_gate_ = discount_allowed(o, si, so.rating);
     std::vector<int64_t> pools;
     for (int64_t c : customers) pools.push_back(demand_pool(c, dpc_));
     // --- price for the shopping of tick t+1

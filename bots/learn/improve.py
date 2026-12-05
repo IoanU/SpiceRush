@@ -62,7 +62,9 @@ class Evaluator:
         jobs = [(g, f) for f in self.goal["fields"] for g in gs]
         cand = {"name": self.goal["candidate_policy"], "params": {**self.goal["fixed_params"], **params}}
         rows = list(self.pool.map(play_pair, [j[0] for j in jobs], [j[1] for j in jobs], [cand] * len(jobs),
-                                  [self.base] * len(jobs), chunksize=8))
+                                  [self.base] * len(jobs), [None] * len(jobs),
+                                  [self.goal.get("regime", "cap")] * len(jobs),
+                                  [self.goal.get("shape", "final")] * len(jobs), chunksize=8))
         ratios = sorted(r["cand"] / r["base"] for r in rows if r["base"] > 0)
         n_r = len(ratios)
         return {"median": statistics.median(ratios), "mean": sum(ratios) / n_r, "p10": ratios[n_r // 10],

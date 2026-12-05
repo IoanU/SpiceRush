@@ -339,3 +339,42 @@ TEST_CASE("price_discount_long_frac: long-game discount as a fraction of the bes
   CHECK(price_at(R"({"explore_ticks": 0, "playing_ticks": 500, "price_discount_long": 9, "price_discount_long_frac": 0.1})", 10) == frac_long);
   CHECK(BaselineParams::from_json(R"({"price_discount_long_frac": 0.12})").price_discount_long_frac == doctest::Approx(0.12));
 }
+
+TEST_CASE("discount guards: disc_max_rating / disc_min_rivals switch the discount off per store (default off = unchanged)") {
+  const MapSpec m = tiny_map();  // store 11 (index 0) shares zone 1 with stores 12 and 14
+  auto price_at = [&](const char* params, std::vector<int> owner, double rating) {
+    auto pol = make_policy("baseline", params);
+    pol->reset(1, 0);
+    TickObs o{};
+    o.tick = 10;
+    o.cash = 60000;
+    o.my_team = 0;
+    o.max_contract_duration = 5;
+    o.map = &m;
+    o.store_owner = owner;
+    o.store_rating = {rating, 3.0, 3.0, 3.0};
+    o.supplier_used = {0, 0, 0};
+    o.team_score = {60000, 70000, 70000};
+    o.team_revenue = {0, 0, 0};
+    o.team_balance = {60000, 70000, 70000};
+    o.my_stores = {{11, rating, 0, 200, -1}};
+    TickAction a;
+    pol->on_tick(o, a);
+    REQUIRE(a.prices.size() == 1);
+    return a.prices[0].price;
+  };
+  const std::vector<int> one_rival = {0, 1, -1, -1}, two_rivals = {0, 1, -1, 2};
+  const char* none = R"({"explore_ticks": 0, "playing_ticks": 50})";
+  const int base = price_at(none, one_rival, 3.0);
+  CHECK(price_at(R"({"explore_ticks": 0, "playing_ticks": 50, "price_discount": 5})", one_rival, 3.0) == base - 5);
+  // rating guard: at/above the threshold no discount, below it the discount applies
+  CHECK(price_at(R"({"explore_ticks": 0, "playing_ticks": 50, "price_discount": 5, "disc_max_rating": 3.0})", one_rival, 3.0) == base);
+  CHECK(price_at(R"({"explore_ticks": 0, "playing_ticks": 50, "price_discount": 5, "disc_max_rating": 3.5})", one_rival, 3.0) == base - 5);
+  // rival guard: counts rival-owned stores sharing a zone (unowned and own stores do not count)
+  const char* k2 = R"({"explore_ticks": 0, "playing_ticks": 50, "price_discount": 5, "disc_min_rivals": 2})";
+  CHECK(price_at(k2, one_rival, 3.0) == price_at(none, one_rival, 3.0));
+  CHECK(price_at(k2, two_rivals, 3.0) == price_at(none, two_rivals, 3.0) - 5);
+  const auto p = BaselineParams::from_json(R"({"disc_max_rating": 4.5, "disc_min_rivals": 3})");
+  CHECK(p.disc_max_rating == doctest::Approx(4.5));
+  CHECK(p.disc_min_rivals == 3);
+}

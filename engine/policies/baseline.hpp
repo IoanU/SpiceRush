@@ -43,6 +43,10 @@ struct BaselineParams {
   int long_game_ticks = 300;          // plan_T() >= this -> price_discount_long
   int discount_off_last = 0;          // > 0: no price discount in the last N planned ticks (rating can't pay back)
   double price_discount_long_frac = 0; // > 0: long-game discount = round(frac x best price) instead of credits (LOOP4)
+  // C++-only discount guards (MATEI item 3, default off). The discount buys rating through the zone
+  // relative-price term; it pays only when the store has rating left to gain and rivals to gain it from.
+  double disc_max_rating = 0;         // > 0: no discount while this store's rating >= this (near the ceiling)
+  int disc_min_rivals = 0;            // > 0: no discount unless >= this many rival-owned stores share a zone
   // supply
   bool use_cancel_trick = true;
   int min_order_qty = 5;
@@ -172,6 +176,8 @@ class BaselinePolicy : public Policy {
   uint64_t map_sig_ = 0;
   std::map<int, int> store_idx_, zone_pop_, zone_id_rank_;
   std::map<int, std::vector<int>> zone_members_;  // zone id -> store indices (store id order)
+  bool disc_gate_ = true;  // per-store discount guard result for the store being priced (on_tick)
+  bool discount_allowed(const TickObs& o, int si, double rating) const;
   bool topology_complete_ = false;
   // explain
   double last_value_ = 0, last_cap_ = 0;
