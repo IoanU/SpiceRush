@@ -1,0 +1,217 @@
+{
+ "specs": [
+  "value_bidder_second",
+  "value_bidder_second{\"must_win_dynamic\":1.0}",
+  "value_bidder_second{\"must_win_dynamic\":1.5}",
+  "value_bidder_second{\"must_win_dynamic\":2.0}",
+  "value_bidder_second{\"first_pick_fallback_rounds\":16}",
+  "value_bidder_second{\"first_pick_top\":12}",
+  "value_bidder_second{\"must_win_rounds_left\":10}"
+ ],
+ "results": {
+  "clone16 (16 rivals = VB-09) / cap": {
+   "value_bidder_second": {
+    "x_ref": 1.0,
+    "better": 0.0,
+    "p10": 1.0,
+    "zero_store": 44,
+    "one_store": 975
+   },
+   "value_bidder_second{\"must_win_dynamic\":1.0}": {
+    "x_ref": 1.0184,
+    "better": 0.233,
+    "p10": 0.848,
+    "zero_store": 0,
+    "one_store": 995
+   },
+   "value_bidder_second{\"must_win_dynamic\":1.5}": {
+    "x_ref": 1.0196,
+    "better": 0.45,
+    "p10": 0.7089,
+    "zero_store": 0,
+    "one_store": 907
+   },
+   "value_bidder_second{\"must_win_dynamic\":2.0}": {
+    "x_ref": 0.9598,
+    "better": 0.45,
+    "p10": 0.632,
+    "zero_store": 0,
+    "one_store": 881
+   },
+   "value_bidder_second{\"first_pick_fallback_rounds\":16}": {
+    "x_ref": 1.1381,
+    "better": 0.663,
+    "p10": 0.8456,
+    "zero_store": 5,
+    "one_store": 733
+   },
+   "value_bidder_second{\"first_pick_top\":12}": {
+    "x_ref": 1.1179,
+    "better": 0.633,
+    "p10": 0.7592,
+    "zero_store": 0,
+    "one_store": 641
+   },
+   "value_bidder_second{\"must_win_rounds_left\":10}": {
+    "x_ref": 0.9947,
+    "better": 0.433,
+    "p10": 0.8091,
+    "zero_store": 4,
+    "one_store": 990
+   }
+  },
+  "high payers / cap": {
+   "value_bidder_second": {
+    "x_ref": 1.0,
+    "better": 0.0,
+    "p10": 1.0,
+    "zero_store": 0,
+    "one_store": 631
+   },
+   "value_bidder_second{\"must_win_dynamic\":1.0}": {
+    "x_ref": 1.0002,
+    "better": 0.003,
+    "p10": 1.0,
+    "zero_store": 0,
+    "one_store": 631
+   },
+   "value_bidder_second{\"must_win_dynamic\":1.5}": {
+    "x_ref": 0.9826,
+    "better": 0.053,
+    "p10": 0.9552,
+    "zero_store": 0,
+    "one_store": 636
+   },
+   "value_bidder_second{\"must_win_dynamic\":2.0}": {
+    "x_ref": 0.8811,
+    "better": 0.19,
+    "p10": 0.6907,
+    "zero_store": 0,
+    "one_store": 650
+   },
+   "value_bidder_second{\"first_pick_fallback_rounds\":16}": {
+    "x_ref": 1.0356,
+    "better": 0.443,
+    "p10": 0.9546,
+    "zero_store": 0,
+    "one_store": 502
+   },
+   "value_bidder_second{\"first_pick_top\":12}": {
+    "x_ref": 1.0375,
+    "better": 0.553,
+    "p10": 0.8568,
+    "zero_store": 0,
+    "one_store": 300
+   },
+   "value_bidder_second{\"must_win_rounds_left\":10}": {
+    "x_ref": 0.9963,
+    "better": 0.04,
+    "p10": 1.0,
+    "zero_store": 0,
+    "one_store": 639
+   }
+  },
+  "clone16 (16 rivals = VB-09) / sniper": {
+   "value_bidder_second": {
+    "x_ref": 1.0,
+    "better": 0.0,
+    "p10": 1.0,
+    "zero_store": 301,
+    "one_store": 550
+   },
+   "value_bidder_second{\"must_win_dynamic\":1.0}": {
+    "x_ref": 1.0356,
+    "better": 0.193,
+    "p10": 0.904,
+    "zero_store": 213,
+    "one_store": 597
+   },
+   "value_bidder_second{\"must_win_dynamic\":1.5}": {
+    "x_ref": 1.1652,
+    "better": 0.57,
+    "p10": 0.7512,
+    "zero_store": 21,
+    "one_store": 640
+   },
+   "value_bidder_second{\"must_win_dynamic\":2.0}": {
+    "x_ref": 1.1629,
+    "better": 0.593,
+    "p10": 0.704,
+    "zero_store": 2,
+    "one_store": 565
+   },
+   "value_bidder_second{\"first_pick_fallback_rounds\":16}": {
+    "x_ref": 1.1419,
+    "better": 0.607,
+    "p10": 0.7885,
+    "zero_store": 70,
+    "one_store": 635
+   },
+   "value_bidder_second{\"first_pick_top\":12}": {
+    "x_ref": 1.1754,
+    "better": 0.61,
+    "p10": 0.7381,
+    "zero_store": 23,
+    "one_store": 619
+   },
+   "value_bidder_second{\"must_win_rounds_left\":10}": {
+    "x_ref": 1.0,
+    "better": 0.0,
+    "p10": 1.0,
+    "zero_store": 301,
+    "one_store": 550
+   }
+  },
+  "high payers / sniper": {
+   "value_bidder_second": {
+    "x_ref": 1.0,
+    "better": 0.0,
+    "p10": 1.0,
+    "zero_store": 150,
+    "one_store": 472
+   },
+   "value_bidder_second{\"must_win_dynamic\":1.0}": {
+    "x_ref": 1.0,
+    "better": 0.0,
+    "p10": 1.0,
+    "zero_store": 150,
+    "one_store": 472
+   },
+   "value_bidder_second{\"must_win_dynamic\":1.5}": {
+    "x_ref": 1.0195,
+    "better": 0.14,
+    "p10": 1.0,
+    "zero_store": 118,
+    "one_store": 479
+   },
+   "value_bidder_second{\"must_win_dynamic\":2.0}": {
+    "x_ref": 1.0451,
+    "better": 0.477,
+    "p10": 0.7376,
+    "zero_store": 37,
+    "one_store": 460
+   },
+   "value_bidder_second{\"first_pick_fallback_rounds\":16}": {
+    "x_ref": 1.0602,
+    "better": 0.54,
+    "p10": 0.8349,
+    "zero_store": 29,
+    "one_store": 470
+   },
+   "value_bidder_second{\"first_pick_top\":12}": {
+    "x_ref": 1.0856,
+    "better": 0.577,
+    "p10": 0.7802,
+    "zero_store": 12,
+    "one_store": 424
+   },
+   "value_bidder_second{\"must_win_rounds_left\":10}": {
+    "x_ref": 1.0,
+    "better": 0.0,
+    "p10": 1.0,
+    "zero_store": 150,
+    "one_store": 472
+   }
+  }
+ }
+}

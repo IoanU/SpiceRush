@@ -1,0 +1,195 @@
+{
+ "ref": "value_bidder_second",
+ "arms": {
+  "first pick top 12": {
+   "first_pick_top": 12
+  },
+  "first pick top 16": {
+   "first_pick_top": 16
+  },
+  "top 12 + first-pick fallback 16": {
+   "first_pick_top": 12,
+   "first_pick_fallback_rounds": 16
+  },
+  "top 12 + dynamic guard 1.5": {
+   "first_pick_top": 12,
+   "must_win_dynamic": 1.5
+  }
+ },
+ "results": {
+  "best current bots (GA field)": {
+   "first pick top 12": {
+    "x": 1.0101,
+    "ci95": [
+     1.0008,
+     1.0194
+    ],
+    "better": 0.48,
+    "p10": 0.8952,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 600,
+    "one_store": 137,
+    "ref_one_store": 290
+   },
+   "first pick top 16": {
+    "x": 1.006,
+    "ci95": [
+     0.9964,
+     1.0157
+    ],
+    "better": 0.478,
+    "p10": 0.8952,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 600,
+    "one_store": 99,
+    "ref_one_store": 290
+   },
+   "top 12 + first-pick fallback 16": {
+    "x": 1.0111,
+    "ci95": [
+     1.0021,
+     1.0204
+    ],
+    "better": 0.48,
+    "p10": 0.8958,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 600,
+    "one_store": 137,
+    "ref_one_store": 290
+   },
+   "top 12 + dynamic guard 1.5": {
+    "x": 1.0101,
+    "ci95": [
+     1.0008,
+     1.0194
+    ],
+    "better": 0.48,
+    "p10": 0.8952,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 600,
+    "one_store": 137,
+    "ref_one_store": 290
+   }
+  },
+  "self-play (8 copies)": {
+   "first pick top 12": {
+    "x": 1.0165,
+    "ci95": [
+     0.9949,
+     1.0403
+    ],
+    "better": 0.543,
+    "p10": 0.8059,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 300,
+    "one_store": 571,
+    "ref_one_store": 756
+   },
+   "first pick top 16": {
+    "x": 1.026,
+    "ci95": [
+     1.0026,
+     1.0514
+    ],
+    "better": 0.553,
+    "p10": 0.7979,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 300,
+    "one_store": 474,
+    "ref_one_store": 756
+   },
+   "top 12 + first-pick fallback 16": {
+    "x": 1.0158,
+    "ci95": [
+     0.9938,
+     1.0379
+    ],
+    "better": 0.533,
+    "p10": 0.7944,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 300,
+    "one_store": 568,
+    "ref_one_store": 756
+   },
+   "top 12 + dynamic guard 1.5": {
+    "x": 1.0165,
+    "ci95": [
+     0.9949,
+     1.0403
+    ],
+    "better": 0.543,
+    "p10": 0.8059,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 300,
+    "one_store": 570,
+    "ref_one_store": 756
+   }
+  },
+  "cheap field": {
+   "first pick top 12": {
+    "x": 0.9919,
+    "ci95": [
+     0.9758,
+     1.0083
+    ],
+    "better": 0.473,
+    "p10": 0.845,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 300,
+    "one_store": 0,
+    "ref_one_store": 0
+   },
+   "first pick top 16": {
+    "x": 0.9883,
+    "ci95": [
+     0.9735,
+     1.0048
+    ],
+    "better": 0.463,
+    "p10": 0.8461,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 300,
+    "one_store": 0,
+    "ref_one_store": 0
+   },
+   "top 12 + first-pick fallback 16": {
+    "x": 0.9901,
+    "ci95": [
+     0.9741,
+     1.006
+    ],
+    "better": 0.467,
+    "p10": 0.8476,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 300,
+    "one_store": 0,
+    "ref_one_store": 0
+   },
+   "top 12 + dynamic guard 1.5": {
+    "x": 0.9919,
+    "ci95": [
+     0.9758,
+     1.0083
+    ],
+    "better": 0.473,
+    "p10": 0.845,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 300,
+    "one_store": 0,
+    "ref_one_store": 0
+   }
+  }
+ }
+}

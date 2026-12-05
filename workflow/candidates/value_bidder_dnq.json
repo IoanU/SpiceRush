@@ -1,0 +1,31 @@
+{
+  "label": "VB-11 Value bidder ++ never-DNQ",
+  "version": "VB-11",
+  "description": "VB-10 + first_pick_top 12 (was 8): the first store is wanted among the 12 not-yet-auctioned stores with the highest customer potential. X's arms-race fields (docs/results/vb09-vs-champion): VB-09/VB-10 ended with NO store in 25 % (16 copies) / 12.5 % (high payers) of seats in the one-shot (sniper) auction model, because every copy waited for the same 8 stores. With top 12, at 500 ticks / 100k: zero-store 301 -> 23 and 150 -> 12 of 1200 seats (sniper), 44 -> 0 (ascending), score x1.04-x1.18 vs VB-10 there; normal 20/40 fields vs VB-10: x1.010 best current bots (one-store seats 290 -> 137), x1.016 self-play, x0.992 cheap field. docs/results/context-strategies (dnq.py, first_pick_normal.py)",
+  "base": "champion",
+  "derived_from": "value_bidder_second",
+  "params": {
+    "cap_rel_gamma": 1.5,
+    "select_top_mult": 1.5,
+    "snipe_jump_headroom": 0.5,
+    "rating_guard_step": 1,
+    "rating_guard_max": 8,
+    "rating_guard_window": 5,
+    "stock_buffer_frac": 0.02,
+    "playing_ticks": 0,
+    "prior_playing_ticks": 200,
+    "first_pick_top": 12,
+    "first_pick_fallback_rounds": 10,
+    "select_min_owned": 1,
+    "s2_min_margin": 0.1,
+    "s2_frontload": true,
+    "cash_shrink_qty": false,
+    "rr_lambda": 1.0,
+    "startup_reserve": true,
+    "startup_short_d": 12,
+    "rr_ceiling": 4.9,
+    "reserve_cash": 20000,
+    "a1_wc_ticks": 1.0,
+    "second_store_reserve": 15000
+  }
+}

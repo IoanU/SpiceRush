@@ -84,6 +84,7 @@ BaselineParams BaselineParams::from_json(const std::string& params_json) {
     set("cap_potential_mix", p.cap_potential_mix);
     set("band_rank_global", p.band_rank_global);
     set("second_store_reserve", p.second_store_reserve);
+    set("must_win_dynamic", p.must_win_dynamic);
     set("secondary_band_replaces_select", p.secondary_band_replaces_select);
     set("fallback_best_only", p.fallback_best_only);
     set("premium_band_hi", p.premium_band_hi);
@@ -294,6 +295,22 @@ double BaselinePolicy::store_value(const AuctionObs& o, int si) const {
   return per_tick * std::max(0, horizon_.plan_T() - 2) * p_.value_haircut;
 }
 
+bool BaselinePolicy::dnq_alarm(const AuctionObs& o) const {
+  // must_win_dynamic f > 0: no store yet and the stores still to be auctioned (this one included) are <= f x the teams
+  // that have none (they all want one now: waiting for a preferred store risks ending with zero)
+  if (p_.must_win_dynamic <= 0 || o.owned > 0 || o.closed_winner.empty()) return false;
+  const int nt = std::max(1, o.n_teams);
+  std::vector<int> owned_by(nt, 0);
+  int remaining = 0;
+  for (int w : o.closed_winner) {
+    if (w >= 0 && w < nt) ++owned_by[w];
+    if (w == -2) ++remaining;
+  }
+  int zero_teams = 0;
+  for (int c : owned_by) zero_teams += c == 0;
+  return remaining <= p_.must_win_dynamic * zero_teams;
+}
+
 int64_t BaselinePolicy::auction_reserve(const AuctionObs& o) const {
   return (o.owned >= 1 && p_.second_store_reserve >= 0) ? p_.second_store_reserve : p_.reserve_cash;
 }
@@ -306,7 +323,7 @@ int64_t BaselinePolicy::single_cap(const AuctionObs& o, int si) const {
   double value = store_value(o, si);
   const double raw_value = value;
   if (p_.first_pick_top > 0 && o.owned == 0 && value > 0 && o.rounds_left + 1 > p_.first_pick_fallback_rounds &&
-      o.rounds_left + 1 > p_.must_win_rounds_left && !o.closed_winner.empty()) {
+      o.rounds_left + 1 > p_.must_win_rounds_left && !dnq_alarm(o) && !o.closed_winner.empty()) {
     const double mine = customer_potential(si);
     int better = 0;
     for (int j = 0; j < static_cast<int>(o.closed_winner.size()) && better < p_.first_pick_top; ++j)
@@ -324,7 +341,7 @@ int64_t BaselinePolicy::single_cap(const AuctionObs& o, int si) const {
     const bool first = o.owned == 0;
     const int lo = first ? p_.premium_band_lo : p_.secondary_band_lo, hi = first ? p_.premium_band_hi : p_.secondary_band_hi;
     const bool fallback = first ? (o.rounds_left + 1 <= p_.first_pick_fallback_rounds ||
-                                   o.rounds_left + 1 <= p_.must_win_rounds_left)
+                                   o.rounds_left + 1 <= p_.must_win_rounds_left || dnq_alarm(o))
                                 : second_fallback(o);
     if (hi > 0 && !fallback) {
       int rank;
@@ -411,7 +428,7 @@ int64_t BaselinePolicy::single_cap(const AuctionObs& o, int si) const {
   int rounds_left = o.rounds_left + 1;  // spicebot counts the open round too
   if (p_.must_win_batch_aware && o.open_rounds.size() > 1)  // rounds after this batch, + this one
     rounds_left = std::max(1, o.rounds_left + 2 - static_cast<int>(o.open_rounds.size()));
-  if (o.owned == 0 && rounds_left <= p_.must_win_rounds_left) {
+  if (o.owned == 0 && (rounds_left <= p_.must_win_rounds_left || dnq_alarm(o))) {
     cap = std::max(cap, spendable * p_.must_win_cap_frac);
     floor_frac_ = p_.final_frac_mustwin;
   }
@@ -502,7 +519,7 @@ int64_t BaselinePolicy::model_bid(const AuctionObs& o, int si) const {
   vb_budget_ = B;
   floor_frac_ = 0;
   if (B < 1) return 0;
-  const bool must_win = o.owned == 0 && o.rounds_left + 1 <= p_.must_win_rounds_left;
+  const bool must_win = o.owned == 0 && (o.rounds_left + 1 <= p_.must_win_rounds_left || dnq_alarm(o));
   double bid = 0;
   if (must_win) {
     bid = B;

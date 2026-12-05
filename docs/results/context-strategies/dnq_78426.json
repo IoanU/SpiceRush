@@ -1,0 +1,101 @@
+{
+ "specs": [
+  "champion",
+  "value_bidder_afford",
+  "value_bidder_second"
+ ],
+ "results": {
+  "clone16 (16 rivals = VB-09) / cap": {
+   "champion": {
+    "x_ref": 1.0,
+    "better": 0.0,
+    "p10": 1.0,
+    "zero_store": 0,
+    "one_store": 919
+   },
+   "value_bidder_afford": {
+    "x_ref": 1.2448,
+    "better": 0.727,
+    "p10": 0.7986,
+    "zero_store": 41,
+    "one_store": 1045
+   },
+   "value_bidder_second": {
+    "x_ref": 1.3021,
+    "better": 0.757,
+    "p10": 0.8275,
+    "zero_store": 44,
+    "one_store": 975
+   }
+  },
+  "high payers / cap": {
+   "champion": {
+    "x_ref": 1.0,
+    "better": 0.0,
+    "p10": 1.0,
+    "zero_store": 0,
+    "one_store": 884
+   },
+   "value_bidder_afford": {
+    "x_ref": 1.6869,
+    "better": 0.997,
+    "p10": 1.2669,
+    "zero_store": 0,
+    "one_store": 712
+   },
+   "value_bidder_second": {
+    "x_ref": 1.7743,
+    "better": 1.0,
+    "p10": 1.3583,
+    "zero_store": 0,
+    "one_store": 631
+   }
+  },
+  "clone16 (16 rivals = VB-09) / sniper": {
+   "champion": {
+    "x_ref": 1.0,
+    "better": 0.0,
+    "p10": 1.0,
+    "zero_store": 0,
+    "one_store": 566
+   },
+   "value_bidder_afford": {
+    "x_ref": 0.9692,
+    "better": 0.507,
+    "p10": 0.5336,
+    "zero_store": 301,
+    "one_store": 550
+   },
+   "value_bidder_second": {
+    "x_ref": 0.9692,
+    "better": 0.507,
+    "p10": 0.5336,
+    "zero_store": 301,
+    "one_store": 550
+   }
+  },
+  "high payers / sniper": {
+   "champion": {
+    "x_ref": 1.0,
+    "better": 0.0,
+    "p10": 1.0,
+    "zero_store": 0,
+    "one_store": 380
+   },
+   "value_bidder_afford": {
+    "x_ref": 1.0761,
+    "better": 0.607,
+    "p10": 0.6809,
+    "zero_store": 150,
+    "one_store": 472
+   },
+   "value_bidder_second": {
+    "x_ref": 1.0761,
+    "better": 0.607,
+    "p10": 0.6809,
+    "zero_store": 150,
+    "one_store": 472
+   }
+  }
+ }
+}

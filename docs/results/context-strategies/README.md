@@ -246,3 +246,32 @@ O rezervă prea mică strică: botul ia al doilea magazin, dar nu-i mai rămân 
 
 **VB-10 „Value bidder ++ afford, second store"** (`workflow/candidates/value_bidder_second.json`) = VB-09 +
 `second_store_reserve` 15k.
+
+### Riscul de descalificare față de rivali care plătesc mult, și VB-11 (`dnq.py`, `first_pick_normal.py`)
+
+X a găsit (`docs/results/vb09-vs-champion`) că, atunci când și rivalii licitează mare, VB-09 termină fără niciun
+magazin, adică descalificat. Am reprodus câmpurile lui X la 20/40, 500 de tick-uri și 100k, în ambele modele de
+licitație. În tabel: câte locuri din 1 200 termină fără magazin.
+
+| Câmp / model | champion | VB-09 | VB-10 | **VB-11 (first pick top 12)** |
+|---|---|---|---|---|
+| 16 copii VB-09 / ascendent | 0 | 41 | 44 | **0** (×1,118 față de VB-10) |
+| plătitori mari / ascendent | 0 | 0 | 0 | **0** (×1,038) |
+| 16 copii / sniper | 0 | 301 | 301 | **23** (×1,175) |
+| plătitori mari / sniper | 0 | 150 | 150 | **12** (×1,086) |
+
+În modelul sniper, câștigătorul unei runde e ales la întâmplare dintre cei care vor magazinul, deci contează doar ce
+magazine vrea botul, nu cât oferă.
+
+Cauza: toate copiile așteaptă aceleași 8 magazine cu cei mai mulți clienți pentru primul slot și nu mai iau nimic
+până cu 6 runde înainte de final. Lărgirea la top 12 rezolvă aproape complet problema.
+
+Alternative testate, toate mai slabe:
+- fallback-ul de first pick după 16 runde;
+- un gard never-DNQ dinamic (`must_win_dynamic`, oprit implicit): mai scump în câmpul cu plătitori mari;
+- never-DNQ cu 10 runde înainte: fără efect.
+
+Fără regresie în câmpurile normale (față de VB-10): ×1,010 [1,001; 1,019] cu cei mai buni boți (locuri cu un singur
+magazin 290 → 137), ×1,016 în self-play, ×0,992 în câmpul ieftin.
+
+**VB-11 „Value bidder ++ never-DNQ"** (`workflow/candidates/value_bidder_dnq.json`) = VB-10 + `first_pick_top` 12.

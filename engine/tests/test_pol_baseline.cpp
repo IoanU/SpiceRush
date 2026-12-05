@@ -1161,3 +1161,20 @@ TEST_CASE("second_store_reserve: once a store is owned the reserve can be smalle
   CHECK(unblocked >= 1);
   CHECK(BaselineParams{}.second_store_reserve == -1);
 }
+
+TEST_CASE("must_win_dynamic: no store and few stores left for the teams without one -> must-win cap") {
+  const MapSpec m = tiny_map();
+  auto cap0 = [&](const char* params) {
+    auto pol = make_policy("auction_a1", params);
+    pol->reset(1, 0);
+    AuctionObs o = auction_obs(m, 3, 100000, 0, 20);  // many rounds left on paper: the static guard is off
+    o.n_teams = 4;
+    o.closed_winner = {1, 2, -1, -2};                  // 1 store left, teams 0 and 3 have none
+    return pol->bid_cap(o);
+  };
+  const int64_t plain = cap0(R"({"playing_ticks": 500, "must_win_rounds_left": 3, "must_win_cap_frac": 0.9})");
+  const int64_t dyn = cap0(R"({"playing_ticks": 500, "must_win_rounds_left": 3, "must_win_cap_frac": 0.9, "must_win_dynamic": 1.0})");
+  CHECK(dyn >= plain);
+  CHECK(dyn >= static_cast<int64_t>(0.9 * (100000 - 20000)) - 1);  // spendable x must_win_cap_frac (reserve 20k default)
+  CHECK(BaselineParams{}.must_win_dynamic == 0);
+}
