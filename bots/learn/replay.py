@@ -46,13 +46,15 @@ def label_of(bot: str) -> str:
 
 
 def spec_of(bot: str, T: int) -> dict:
-    """The policy a bot id plays in the sim (candidates = champion params + their file)."""
+    """The policy a bot id plays in the sim, as BotLauncher starts it: a candidate = the champion's params with the
+    candidate file's on top, unless the file says "base": "none" (then only its own params, e.g. champion_matei)."""
     champ = _champ()
     if bot == "champion":
         return {"name": champ["strategy"], "params": champ["params"]}
     c = _cands().get(bot)
     if c:
-        return {"name": champ["strategy"], "params": {**champ["params"], **c["params"]}}
+        base = {} if c.get("base") == "none" else champ["params"]
+        return {"name": c.get("strategy", champ["strategy"]), "params": {**base, **c["params"]}}
     if bot == "zoo_go":
         return {"name": bot}
     return {"name": bot, "params": {"playing_ticks": T}}

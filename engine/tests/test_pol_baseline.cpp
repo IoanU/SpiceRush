@@ -946,3 +946,56 @@ TEST_CASE("volume: ration cap keeps a short-stock price near the unconstrained o
   const int capped = price_at(R"({"explore_ticks": 0, "playing_ticks": 100, "ration_cap_frac": 0.05})");
   CHECK(capped < rationed);
 }
+
+TEST_CASE("X25 rating race / push / endgame: off by default; lower price only when rating can win customers") {
+  const MapSpec m = tiny_map();  // store 11 (index 0) shares zone 1 with stores 12 and 14
+  auto price_at = [&](const char* params, std::vector<int> owner, double rating, int tick = 10, int inv = 2000) {
+    auto pol = make_policy("baseline", params);
+    pol->reset(1, 0);
+    TickObs o{};
+    o.tick = tick;
+    o.cash = 60000;
+    o.my_team = 0;
+    o.max_contract_duration = 5;
+    o.map = &m;
+    o.store_owner = owner;
+    o.store_rating = {rating, 3.0, 3.0, 3.0};
+    o.supplier_used = {0, 0, 0};
+    o.team_score = {60000, 70000, 70000};
+    o.team_revenue = {0, 0, 0};
+    o.team_balance = {60000, 70000, 70000};
+    o.my_stores = {{11, rating, inv, 2000, -1}};
+    TickAction a;
+    pol->on_tick(o, a);
+    REQUIRE(a.prices.size() == 1);
+    return a.prices[0].price;
+  };
+  const std::vector<int> rivals = {0, 1, -1, 2}, alone = {0, -1, -1, -1};
+  const char* none = R"({"explore_ticks": 0, "playing_ticks": 500})";
+  const char* rr = R"({"explore_ticks": 0, "playing_ticks": 500, "rr_lambda": 1.0})";
+  const int base = price_at(none, rivals, 3.0);
+  // rivals in the zone and rating to gain: the rating race prices lower, within rr_max_disc
+  CHECK(price_at(rr, rivals, 3.0) < base);
+  CHECK(price_at(rr, rivals, 3.0) >= base - 8);
+  // alone in the zone (rating cannot win customers) or at the ceiling: the myopic price
+  CHECK(price_at(rr, alone, 3.0) == price_at(none, alone, 3.0));
+  CHECK(price_at(rr, rivals, 5.0) == price_at(none, rivals, 5.0));
+  // push: at the ceiling the aggressive term still lowers the price against rivals
+  CHECK(price_at(R"({"explore_ticks": 0, "playing_ticks": 500, "rr_lambda": 1.0, "rr_push": 2.0})", rivals, 5.0) <
+        price_at(none, rivals, 5.0));
+  // endgame run-down: never a higher price than without it
+  CHECK(price_at(R"({"explore_ticks": 0, "playing_ticks": 500, "eg_ticks": 50})", rivals, 3.0, 480) <=
+        price_at(none, rivals, 3.0, 480));
+  const auto p = BaselineParams::from_json(
+      R"({"rr_lambda": 0.5, "rr_horizon": 99, "rr_max_disc": 6, "rr_push": 1, "eg_ticks": 7, "rr_ceiling": 4.9})");
+  CHECK(p.rr_lambda == doctest::Approx(0.5));
+  CHECK(p.rr_horizon == 99);
+  CHECK(p.rr_max_disc == 6);
+  CHECK(p.rr_push == doctest::Approx(1.0));
+  CHECK(p.eg_ticks == 7);
+  CHECK(p.rr_ceiling == doctest::Approx(4.9));
+  const BaselineParams d;
+  CHECK(d.rr_lambda == 0);
+  CHECK(d.rr_push == 0);
+  CHECK(d.eg_ticks == 0);
+}
