@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SpiceRush — showroom</title>
+<style>
+  body { font: 16px/1.5 Calibri, "Segoe UI", sans-serif; background: #FBF8F3; color: #1F2430; max-width: 1040px; margin: 0 auto; padding: 28px 20px 60px; }
+  h1 { color: #C8551F; font-size: 34px; margin: 0 0 4px; }
+  .sub { color: #5B6270; margin: 0 0 24px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+  a.card { display: block; background: #fff; border: 1px solid #E3DCD0; border-radius: 10px; padding: 14px 16px; text-decoration: none; color: inherit; }
+  a.card:hover { border-color: #C8551F; }
+  a.card b { display: block; color: #C8551F; font-size: 17px; margin-bottom: 4px; }
+  a.card span { color: #5B6270; font-size: 14px; }
+  h2 { margin-top: 30px; border-bottom: 2px solid #E3DCD0; padding-bottom: 4px; }
+  .slides { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+  .slides img { width: 100%; border: 1px solid #E3DCD0; border-radius: 6px; background: #fff; }
+  code { background: #F3ECE2; padding: 1px 4px; border-radius: 3px; font-size: 14px; }
+</style>
+</head>
+<body>
+<h1>SpiceRush — showroom</h1>
+<p class="sub">Everything to present and check, in one place. The deck and the design record are rebuilt from the repo's data
+(<code>cd deck &amp;&amp; node build_deck.js &amp;&amp; node build_record.js</code>), so their numbers are always the current ones.</p>
+
+<div class="grid">
+  <a class="card" href="deck/SpiceRush.pptx"><b>Deck (PowerPoint)</b><span>14 slides, calm fades only; every number read from the repo at build time.</span></a>
+  <a class="card" href="deck/preview.html"><b>Deck preview + number sources</b><span>Slide images, slide text and a table of every number with its source file.</span></a>
+  <a class="card" href="docs/DESIGN_RECORD.html"><b>Design record</b><span>What we built, why, the evidence for each decision, risks and the AWS plan.</span></a>
+  <a class="card" href="http://127.0.0.1:8090/"><b>Team dashboard</b><span>Live task board, statuses and results (run <code>uv run --project bots python team/dashboard.py</code>).</span></a>
+  <a class="card" href="workflow/reports/"><b>Referee reports</b><span>Real-server candidate vs champion runs (<code>workflow/reports/*.md|json</code>).</span></a>
+  <a class="card" href="docs/results/"><b>Results and figures</b><span>Loops 1–4, parity (X5), throughput (X3) and the other result folders.</span></a>
+  <a class="card" href="docs/research/REVIEW_AND_AWS_PLAN.md"><b>Review and AWS plan</b><span>Correctness, overfitting, sim vs real, 13 AWS jobs, speed plan.</span></a>
+  <a class="card" href="team/COMPETITION_DAY.md"><b>Competition-day checklist</b><span>Build, health check, launch (auto HTTPS tunnel), exit codes.</span></a>
+</div>
+
+<h2>Slides</h2>
+<div class="slides" id="slides"></div>
+<p class="sub">No images? Run <code>powershell -File deck/render_preview.ps1</code> (needs PowerPoint), or open the deck directly.</p>
+<script>
+  const box = document.getElementById('slides');
+  for (let i = 1; i <= 14; i++) {
+    const a = document.createElement('a'); a.href = 'deck/preview/Slide' + i + '.PNG';
+    const img = document.createElement('img'); img.src = a.href; img.alt = 'slide ' + i; img.loading = 'lazy';
+    img.onerror = () => a.remove();
+    a.appendChild(img); box.appendChild(a);
+  }
+</script>
+</body>
+</html>
