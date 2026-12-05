@@ -294,6 +294,28 @@ void Runtime::start_playing() {
   rec_.note("playing_start", {{"tick", s_.tick}, {"balance", s_.balance},
                               {"settings", {{"policy", cfg_.policy}, {"max_contract_duration", max_contract_duration()},
                                             {"playing_ticks", cfg_.playing_ticks > 0 ? json(cfg_.playing_ticks) : json(nullptr)}}}});
+  // world snapshot for the between-rounds review (bots/learn/between_rounds.py); recording only
+  {
+    json zs = json::array(), sp = json::array(), st = json::array();
+    for (const auto& zn : s_.zone_order) {
+      auto it = s_.zones.find(zn);
+      if (it != s_.zones.end())
+        zs.push_back({{"name", zn}, {"population", it->second.population}, {"stores", it->second.store_ids.size()}});
+    }
+    for (int64_t id : s_.supplier_order) {
+      auto it = s_.suppliers.find(id);
+      if (it != s_.suppliers.end())
+        sp.push_back({{"id", id}, {"price", it->second.price}, {"capacity", it->second.capacity}});
+    }
+    for (int64_t id : s_.store_order) {
+      auto it = s_.stores.find(id);
+      if (it != s_.stores.end())
+        st.push_back({{"id", id}, {"owner", it->second.owner}, {"shelf", it->second.shelf_capacity},
+                      {"zones", it->second.zones.size()}});
+    }
+    rec_.note("world", {{"zones", zs}, {"suppliers", sp}, {"stores", st}, {"n_teams", s_.n_teams},
+                        {"team", s_.team_name}});
+  }
   // prices before the first delivery (stock with no price sells for free)
   run_tick(s_.tick);
   last_tick_handled_ = std::max(last_tick_handled_, s_.tick);
@@ -356,6 +378,7 @@ void Runtime::run_tick(int tick) {
   double us = (mono_ms() - t0) * 1000.0;
   rec_.note("decide", {{"tick", tick}, {"us", std::round(us)}, {"prices", act.prices.size()},
                        {"orders", act.orders.size()}, {"cancels", act.cancel_ids.size()}});
+  if (tick % 10 == 0) note_explain(tick);
   apply_action(act, tick);
 }
 
@@ -410,8 +433,23 @@ void Runtime::finish() {
       me_entry = s_.leaderboard[i];
       rank = static_cast<int>(i) + 1;
     }
+  note_explain(last_tick_handled_);
   rec_.note("finished", {{"rank", rank}, {"me", me_entry}, {"leaderboard", s_.leaderboard}});
   info("FINISHED rank=" + rank.dump() + " entry=" + me_entry.dump());
+}
+
+// what the policy has learned (dpc, k, penalty, plan_T, ...), for the between-rounds review; recording only
+void Runtime::note_explain(int tick) {
+  if (!policy_) return;
+  std::vector<std::pair<std::string, double>> kv;
+  try {
+    policy_->explain(kv);
+  } catch (const std::exception&) {
+    return;
+  }
+  json j = json::object();
+  for (const auto& [k, v] : kv) j[k] = v;
+  rec_.note("explain", {{"tick", tick}, {"values", j}});
 }
 
 // ------------------------------------------------------------------ main loop
