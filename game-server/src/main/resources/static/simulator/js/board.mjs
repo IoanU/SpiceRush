@@ -38,6 +38,60 @@ function botCell(team) {
 function row(label, value) { return el('div', { class: 'drow' }, [el('span', { class: 'muted' }, label), el('span', {}, value)]); }
 function back() { return el('button', { class: 'ghost back', onclick: () => select({}) }, '← Back'); }
 
+// ------------------------------------------------------------------ who is doing what (auction and playing)
+
+const maxStores = () => state.match.game?.auctionMaxStoresPerTeam ?? 2;
+/** Stores each team won at the auction, with the price paid: team -> [{store, price}]. */
+export function wonAtAuction(m) {
+  const won = new Map();
+  for (const r of [...m.rounds.values()].sort((a, b) => a.roundId - b.roundId))
+    if (r.winner) won.set(r.winner, [...(won.get(r.winner) ?? []), { store: r.storeName, price: r.price }]);
+  return won;
+}
+const topBid = r => r.bids.reduce((best, b) => (!best || b.amount > best.amount ? b : best), null);
+/** Highest bid of `team` in round `r`, or null. */
+const bidOf = (r, team) => r.bids.filter(b => b.team === team).reduce((best, b) => (!best || b.amount > best.amount ? b : best), null);
+
+/** What a team is doing right now: {text, cls}. Auction: leading / outbid / waiting / done. Playing: its last
+ *  action (contract, price) if recent, else waiting since tick N. */
+export function doingNow(m, team, won = wonAtAuction(m)) {
+  const phase = phaseOf(m), bot = botOf(team), st = botState(bot);
+  if (st.cls === 'bad') return { text: st.text, cls: 'bad' };
+  const owned = (won.get(team) ?? []).length;
+  if (phase === 'LOBBY') return { text: 'waiting for the auction', cls: 'muted' };
+  if (phase === 'AUCTION') {
+    if (owned >= maxStores()) return { text: `done · ${owned}/${maxStores()} stores`, cls: 'muted' };
+    const open = [...m.rounds.values()].filter(r => r.status === 'OPEN');
+    const mine = open.map(r => ({ r, b: bidOf(r, team), top: topBid(r) })).filter(x => x.b);
+    const lead = mine.find(x => x.top && x.top.team === team);
+    if (lead) return { text: `leading ${placeName(lead.r.storeName)} · ${fmt.n(lead.b.amount)}`, cls: 'ok' };
+    if (mine.length) {
+      const x = mine[0];
+      return { text: `outbid on ${placeName(x.r.storeName)} · ${fmt.n(x.b.amount)} < ${fmt.n(x.top.amount)}`, cls: 'warn' };
+    }
+    const last = m.activity.get(team);
+    return { text: open.length ? `waiting · not bidding${owned ? ` (${owned}/${maxStores()} stores)` : ''}` : 'waiting for the next round',
+      cls: 'muted', title: last ? `last: ${last.text}` : 'no bid yet' };
+  }
+  if (phase === 'PLAYING' || phase === 'FINISHED' || phase === 'CANCELLED') {
+    if (!owned && !ownedBy(team).length) return { text: 'no store · watching', cls: 'muted' };
+    const a = m.activity.get(team), tick = current().tick;
+    if (a && a.phase === 'PLAYING' && tick - a.tick <= 2) return { text: a.text, cls: 'ok' };
+    return { text: a && a.phase === 'PLAYING' ? `waiting · last action tick ${a.tick}` : 'waiting · no action yet', cls: 'muted',
+      title: a ? `last: ${a.text}` : '' };
+  }
+  return { text: '', cls: '' };
+}
+function doingCell(m, team, won) {
+  const d = doingNow(m, team, won);
+  return el('span', { class: 'doing ' + d.cls, title: d.title ?? d.text }, d.text);
+}
+function wonCell(won, team) {
+  const list = won.get(team) ?? [];
+  return list.length ? el('span', { class: 'won' }, list.map(w => `${placeName(w.store)} · ${fmt.n(w.price)}`).join(', '))
+    : el('span', { class: 'muted' }, '—');
+}
+
 // ------------------------------------------------------------------ top bar
 
 function topBar() {
@@ -105,6 +159,17 @@ function bidsTable(round, limit = 8) {
     el('td', { class: 'num muted' }, `+${((b.at - t0) / 1000).toFixed(1)} s`)]))));
 }
 
+/** Teams with a free slot and a live bot that have not bid in this round. */
+function waitingLine(r) {
+  const m = state.match, won = wonAtAuction(m), bidders = new Set(r.bids.map(b => b.team));
+  const teams = (m.roster.length ? m.roster.map(t => t.name) : (m.game?.participatingTeams ?? []).map(t => t.name));
+  const waiting = teams.filter(t => !bidders.has(t) && (won.get(t) ?? []).length < maxStores() && botState(botOf(t)).cls !== 'bad');
+  const full = teams.filter(t => (won.get(t) ?? []).length >= maxStores()).length;
+  if (!waiting.length) return null;
+  return el('div', { class: 'waiting small' }, [el('span', { class: 'muted' }, `Waiting (${waiting.length})${full ? ` · ${full} full` : ''}: `),
+    ...waiting.map(t => el('span', { class: 'wchip', title: t }, teamChip(t)))]);
+}
+
 function auction() {
   const m = state.match, rounds = [...m.rounds.values()].sort((a, b) => a.roundId - b.roundId);
   const open = rounds.filter(r => r.status === 'OPEN'), closed = rounds.filter(r => r.status === 'CLOSED');
@@ -116,7 +181,7 @@ function auction() {
         paused ? el('span', { class: 'pill auction' }, 'Paused') : el('span', { class: 'countdown', 'data-ends': r.endsAt }, '')]),
       el('div', { class: 'muted small' }, `Shelf ${fmt.n(m.stores.get(r.storeName)?.shelfCapacity)} units · serves `
         + ((m.stores.get(r.storeName)?.zones ?? []).map(placeName).join(', ') || '—')),
-      bidsTable(r)])),
+      bidsTable(r), waitingLine(r)])),
     open.length ? null : el('p', { class: 'muted' }, 'Next round opening…'),
     last ? el('div', { class: 'round-card closed' }, [
       el('div', { class: 'round-head' }, [el('span', {}, ['Last: ', el('b', {}, placeName(last.storeName))]),
@@ -205,6 +270,7 @@ export function standingsRows(m) {
 
 function standings() {
   const m = state.match, root = $('standings'), focus = state.selection.team;
+  const won = wonAtAuction(m);
   const rows = standingsRows(m), money = rows.some(r => r.worth !== undefined), live = rows.some(r => r.delta !== undefined);
   if (!rows.length) return root.replaceChildren(el('p', { class: 'muted pad' }, 'No teams yet.'));
   const cols = [
@@ -217,12 +283,15 @@ function standings() {
       ['Cash', r => fmt.n(r.cash), 'num'],
       ['Revenue', r => fmt.n(r.revenue), 'num'],
       ['Stores', r => String(r.stores), 'num'],
-      ...(live ? [['Stock', r => fmt.n(r.stock), 'num']] : []),
+      ...(live ? [['Stock', r => fmt.n(r.stock), 'num'],
+        ['Contracts', r => String(current().contracts.filter(c => c.team === r.team && c.status === 'ACTIVE').length), 'num']] : []),
     ] : [
       ['Connection', r => r.connected === undefined ? '—' : r.connected ? el('span', { class: 'ok' }, 'connected') : el('span', { class: 'muted' }, 'waiting')],
       ['Stores won', r => String(r.stores), 'num'],
       ['Spent', r => fmt.n(r.spent), 'num'],
     ]),
+    ...(current().replay ? [] : [['Doing now', r => doingCell(m, r.team, won)]]),
+    ['Won at auction (price)', r => wonCell(won, r.team)],
   ];
   root.replaceChildren(el('table', { class: 'standings' }, [
     el('thead', {}, el('tr', {}, cols.map(([h, , cls]) => el('th', { class: cls ?? '' }, h)))),

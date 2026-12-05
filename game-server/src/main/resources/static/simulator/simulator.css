@@ -224,3 +224,10 @@ dialog.setup::backdrop { background: rgba(5, 5, 4, .7); }
 .tl-label { font-size: 13px; color: var(--muted); min-width: 170px; text-align: right; }
 .timeline.replay { background: #1f1c14; }
 .timeline.replay .tl-label { color: var(--brand); font-weight: 600; }
+
+/* who is doing what (Doing now / Won at auction / waiting list) */
+.doing { white-space: nowrap; max-width: 320px; overflow: hidden; text-overflow: ellipsis; display: inline-block; vertical-align: bottom; }
+.doing.warn, .warn { color: var(--warn); }
+.won { white-space: nowrap; font-size: 13px; }
+.waiting { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; }
+.waiting .wchip .chip { width: 18px; height: 18px; font-size: 11px; border-radius: 5px; }

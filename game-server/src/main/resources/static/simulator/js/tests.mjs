@@ -5,7 +5,7 @@ import { series } from './charts.mjs';
 import { visibleEntries } from './log.mjs';
 import { colorOf, symbolOf, PALETTE } from './colors.mjs';
 import { state, resetMatch, addLog, current, snapshotFrame } from './state.mjs';
-import { buildExport, standingsRows, botState } from './board.mjs';
+import { buildExport, standingsRows, botState, doingNow, wonAtAuction } from './board.mjs';
 
 const results = [];
 function test(name, fn) { try { fn(); results.push([name, null]); } catch (error) { results.push([name, error]); } }
@@ -62,6 +62,26 @@ test('auction standings rank by stores won, then by money spent', () => {
   m.rounds.set(1, { roundId: 1, winner: 'Team Beta', price: 500, bids: [] });
   const rows = standingsRows(m);
   eq(rows.map(r => [r.team, r.stores, r.spent]), [['Team Beta', 1, 500], ['Team Alpha', 0, 0]]);
+});
+
+test('doing now: auction leading / outbid / waiting / full; playing last action / waiting', () => {
+  resetMatch();
+  const m = state.match;
+  m.gameId = 1; m.phase = 'AUCTION'; m.game = { auctionMaxStoresPerTeam: 1 };
+  m.roster = ['Team A', 'Team B', 'Team C', 'Team D'].map(name => ({ name, connected: true }));
+  m.rounds.set(1, { roundId: 1, storeName: 'S1', status: 'CLOSED', winner: 'Team D', price: 700, bids: [] });
+  m.rounds.set(2, { roundId: 2, storeName: 'S2', status: 'OPEN', bids: [{ team: 'Team A', amount: 900, at: 2 }, { team: 'Team B', amount: 500, at: 1 }] });
+  const d = t => doingNow(m, t);
+  eq([d('Team A').cls, d('Team B').cls, d('Team C').cls, d('Team D').text], ['ok', 'warn', 'muted', 'done · 1/1 stores']);
+  ok(d('Team A').text.startsWith('leading S2'), d('Team A').text);
+  ok(d('Team B').text.includes('500 < 900'), d('Team B').text);
+  eq(wonAtAuction(m).get('Team D'), [{ store: 'S1', price: 700 }]);
+  m.phase = 'PLAYING'; m.tick = 10;
+  addLog('contract', 'orders 5/tick', 'Team D');
+  eq(d('Team D'), { text: 'orders 5/tick', cls: 'ok' });
+  m.tick = 20;
+  eq(d('Team D').text, 'waiting · last action tick 10');
+  eq(d('Team C').text, 'no store · watching');
 });
 
 test('timeline frames are copies; rewinding shows the recorded tick, not the live one', () => {

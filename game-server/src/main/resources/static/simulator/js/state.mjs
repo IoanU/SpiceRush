@@ -1,5 +1,7 @@
 // Dashboard state. Views render from here; only the controller mutates `state.match`.
-const MAX_LOG = 5000;
+// The whole game is kept (the export carries it; a 500-tick, 20-team game logs ~20-40k entries). The cap only
+// guards very long games against unbounded memory.
+const MAX_LOG = 500_000;
 
 export function emptyMatch() {
   return {
@@ -12,6 +14,7 @@ export function emptyMatch() {
     contracts: [],          // all contracts of all teams (local snapshot)
     rounds: new Map(),      // roundId -> {roundId, storeName, status, endsAt, winner, price, outcome, bids:[{team, amount, at}]}
     history: [],            // [{tick, teams:{name:{score, balance, revenue}}}] as observed by this browser
+    activity: new Map(),    // team -> last own action {tick, phase, kind, text} (the 'Doing now' column)
     log: [],                // [{id, tick, kind, team, text}]
     results: null,          // official final results
     mapData: null,          // geometry when the map has coordinates
@@ -72,6 +75,8 @@ let logSeq = 0;
 export function addLog(kind, text, team = null) {
   const log = state.match.log;
   log.push({ id: ++logSeq, tick: state.match.tick, phase: state.match.phase, kind, team, text });
+  if (team && ['auction', 'contract', 'price'].includes(kind))
+    state.match.activity.set(team, { tick: state.match.tick, phase: state.match.phase, kind, text });
   if (log.length > MAX_LOG) log.splice(0, log.length - MAX_LOG);
   notify('log');
 }
