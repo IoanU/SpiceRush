@@ -74,6 +74,18 @@ json eval(const json& req) {
             {"reasons", {"zone assignment stuck", "monopoly zone", "zone too crowded", "no price spread"}}};
   }
   if (op == "generate_map") return map_to_json(spice::generate_map(req.at("seed").get<uint64_t>(), req.value("players", 8), req.value("stores_per_player", 3)));
+  if (op == "generate_map_gen") {  // the same map as generate_map + the hidden generator parameters drawn for it
+    spice::detail::GenStats st;
+    const auto m = spice::detail::generate_map_stats(req.at("seed").get<uint64_t>(), req.value("players", 8), st,
+                                                     req.value("stores_per_player", 3));
+    return {{"map", map_to_json(m)},
+            {"gen", {{"population_per_player", st.population_per_player}, {"population_variation_pct", st.population_variation_pct},
+                     {"target_stores_per_zone", st.target_stores_per_zone},
+                     {"zones_per_store", {st.zones_per_store[0], st.zones_per_store[1], st.zones_per_store[2], st.zones_per_store[3]}},
+                     {"supplier_count", st.supplier_count}, {"supplier_variation_pct", st.supplier_variation_pct},
+                     {"supplier_capacity_multiplier", st.supplier_capacity_multiplier}, {"base_price", st.base_price},
+                     {"gen_demand_per_customer", st.gen_demand_per_customer}, {"shelf_factor", st.shelf_factor}}}};
+  }
   if (op == "sample_settings") { auto g = spice::sample_settings(req.at("seed").get<uint64_t>()); return {{"playing_ticks", g.playing_ticks}, {"n_teams", g.n_teams}, {"max_stores_per_team", g.max_stores_per_team}, {"demand_per_customer", g.demand_per_customer}, {"elasticity_k", g.elasticity_k}, {"cancel_penalty_pct", g.cancel_penalty_pct}, {"initial_rating", g.initial_rating}, {"zone_parallel", g.auction == spice::AuctionStrategy::ZoneParallel}}; }
   if (op == "batches") return {{"batches", zone_parallel_batches(map_from_json(req.at("map")))}};
   if (op == "shop") {

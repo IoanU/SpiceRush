@@ -35,7 +35,7 @@ void AuctionA1Policy::explain(std::vector<std::pair<std::string, double>>& out) 
 
 A1Params A1Params::take(nlohmann::json& j) {
   A1Params a;
-  for (const char* k : {"a1_enabled", "a1_haircut", "a1_wait", "a1_wc_cycles", "a1_wc_ticks"}) {
+  for (const char* k : {"a1_enabled", "a1_haircut", "a1_wait", "a1_wc_cycles", "a1_wc_ticks", "a1_learned_p"}) {
     if (!j.contains(k)) continue;
     const std::string key = k;
     if (key == "a1_enabled") a.enabled = j[k].get<bool>();
@@ -43,6 +43,7 @@ A1Params A1Params::take(nlohmann::json& j) {
     if (key == "a1_wait") a.wait = j[k].get<double>();
     if (key == "a1_wc_cycles") a.wc_cycles = j[k].get<double>();
     if (key == "a1_wc_ticks") a.wc_ticks = j[k].get<double>();
+    if (key == "a1_learned_p") a.learned_p = j[k].get<bool>();
     j.erase(k);
   }
   if (a.enabled && !j.contains("must_win_batch_aware")) j["must_win_batch_aware"] = true;
@@ -85,7 +86,7 @@ if (!a_.enabled) return BaselinePolicy::store_value(o, si);
         const int w = j < static_cast<int>(o.closed_winner.size()) ? o.closed_winner[j] : -2;
         if (w == o.my_team) ++mine;
         else if (w >= 0) others += 1.0;
-        else if (w == -2) others += q;
+        else if (w == -2) others += a_.learned_p ? p_sold(o, j) : q;
       }
     } else {
       int known = 0;  // stores already known to serve z (auction events so far)
@@ -128,6 +129,62 @@ if (!a_.enabled) return BaselinePolicy::store_value(o, si);
   v = std::min(v, static_cast<double>(o.cash - p_.reserve_cash) - wc);
   last_val_ = v;
   return std::max(0.0, v);
+}
+
+// Learned P(store j gets an owner): logistic regression on 1.2M stores of 30 000 sim games (varied maps, hidden
+// settings and lineups; docs/results/store-valuation/competition.py):
+//   logit = -2.416 - 1.893 pct + 2.399 pct^2 + 3.072 q + 0.285 pct q + 0.301 zones - 0.032 members + 0.031 ln v
+// pct = the store's percentile by static value in its game (1 = best), q = min(1, slots / stores), zones = zones
+// served, members = mean stores per zone, v = mechanics value with every store owned (prior dpc / k).
+double AuctionA1Policy::p_sold(const AuctionObs& o, int j) const {
+  const MapSpec& m = *o.map;
+  const int ns = static_cast<int>(m.stores.size());
+  size_t key = static_cast<size_t>(ns);
+  for (const auto& s : m.stores) key = key * 31 + s.zones.size();
+  if (ps_map_ != &m || ps_key_ != key || static_cast<int>(ps_logit_.size()) != ns) {
+    ps_map_ = &m;
+    ps_key_ = key;
+    int minp = m.suppliers.empty() ? 0 : m.suppliers[0].price;
+    for (const auto& s : m.suppliers) minp = std::min(minp, s.price);
+    const double R = reservation_price(avg_w(m), k_), c = minp;
+    std::vector<double> v(ns, 0.0), members(ns, 1.0);
+    for (int i = 0; i < ns; ++i) {
+      double cust = 0, mem = 0;
+      for (int zid : m.stores[i].zones) {
+        auto zp = zone_pop_.find(zid);
+        auto zm = zone_members_.find(zid);
+        const double n = zm == zone_members_.end() ? 1.0 : std::max<size_t>(1, zm->second.size());
+        if (zp != zone_pop_.end()) cust += zp->second / n;
+        mem += n;
+      }
+      members[i] = m.stores[i].zones.empty() ? 1.0 : mem / m.stores[i].zones.size();
+      const double pool = cust * dpc_;
+      if (R > c && pool > 0) {
+        double units = pool * (R - c) / (2 * R), price = (R + c) / 2;
+        const int shelf = m.stores[i].shelf_capacity;
+        if (units > shelf && shelf > 0) {
+          units = shelf;
+          price = R * (1 - shelf / pool);
+        }
+        v[i] = std::max(0.0, (price - c) * units) * std::max(0, horizon_.plan_T() - 2);
+      }
+    }
+    std::vector<int> idx(ns);
+    for (int i = 0; i < ns; ++i) idx[i] = i;
+    std::stable_sort(idx.begin(), idx.end(), [&](int a, int b) { return v[a] < v[b]; });
+    ps_pct_.assign(ns, 0.0);
+    ps_logit_.assign(ns, 0.0);
+    for (int r = 0; r < ns; ++r) ps_pct_[idx[r]] = static_cast<double>(r + 1) / ns;
+    for (int i = 0; i < ns; ++i) {
+      const double pct = ps_pct_[i];
+      ps_logit_[i] = -2.416 - 1.893 * pct + 2.399 * pct * pct +
+                     0.301 * static_cast<double>(m.stores[i].zones.size()) - 0.032 * members[i] +
+                     0.031 * std::log(std::max(v[i], 1.0));
+    }
+  }
+  const double q0 = ns > 0 ? std::min(1.0, static_cast<double>(o.max_stores_per_team * std::max(1, o.n_teams)) / ns) : 1.0;
+  const double z = ps_logit_[j] + 3.072 * q0 + 0.285 * ps_pct_[j] * q0;
+  return 1.0 / (1.0 + std::exp(-z));
 }
 
 double AuctionA1Policy::rank_value(const AuctionObs& o, int si) const {
