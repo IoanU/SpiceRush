@@ -43,6 +43,25 @@ and the exact estimator takes over). Remaining mean gap to the oracle: 7.45 % ->
 | `discount_off_last` 30 | identical | no effect |
 | carry-over of learned settings between rounds (`play_dpc`, `play_k`, `play_penalty_pct`, oracle values) | median 1.008, mean 1.044 before the estimator fix | most of it was the stuck-estimator games; params kept (default off) for rounds 2-3 if the organizers keep the settings |
 
+## 2b. MATEI's bidding candidates on top of the new champion — NOT adopted (auction regime: sniper / mixed, first price)
+
+`lab.py` with `"regime": "sniper"|"mixed"`, override `snipe_prob` 1, fields zoo/self/mix/smart9(/smart18), fresh seeds.
+The bidding results in `docs/results/bidding` were measured with **no `playing_ticks`** for either side, so the champion
+valued stores at the prior horizon of 50 ticks and bid ~10x too little. On competition day `playingTicks` is announced
+(`--playing-ticks`), and the picture changes:
+
+| Candidate vs new champion | T unknown (prior 50) | **T known** |
+|---|---|---|
+| `workflow/candidates/bidding.json` (value bid + selection, exact bid 1 s before the end) | median 1.415 [1.370, 1.447], better 90 % | **0.948 [0.920, 0.973]**, p10 0.60, better 42 % |
+| value bid only | — | 0.915, better 38 % |
+| selection 1.5 + guard only | — | 0.945, p10 0.51 |
+| jump 1500-3000 only | — | 1.001 |
+| **bidding-v1** = selection 1.5 + `select_min_owned` 1 + jump 1500-3000 (seeds 400 000+, 1 500 games/regime) | — | sniper **1.048** [1.025, 1.071], mixed **1.058** [1.033, 1.085]; p10 0.61; by field: zoo/self/mix 1.09-1.15, smart9 1.02-1.09, **smart18 0.81** |
+
+Reading: with the horizon known, the value bid loses; bidding-v1 still has a positive median but a heavy tail
+(p10 ~0.6 even vs the zoo) and loses when most rivals also select + jump. With the standings ranked by the worst
+of the three rounds first, that tail is a risk the team should weigh — not switched on in the champion.
+
 ## 3. Supply is not the bottleneck in the final shape (items 9, 10, 18 of the ideas list)
 
 `diag_supply.py`, 120 games, champion seat: premium above list ~0 %, queue wait median 1 tick per game,
