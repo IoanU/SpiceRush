@@ -66,6 +66,8 @@ BaselineParams BaselineParams::from_json(const std::string& params_json) {
     set("stock_reserve_mult", p.stock_reserve_mult);
     set("bid_model_minus", p.bid_model_minus);
     set("bid_model_exact", p.bid_model_exact);
+    set("live_rival_lambda", p.live_rival_lambda);
+    set("live_top_k", p.live_top_k);
     set("long_game_ticks", p.long_game_ticks);
     set("use_cancel_trick", p.use_cancel_trick);
     set("min_order_qty", p.min_order_qty);
@@ -302,6 +304,44 @@ const std::vector<int>& BaselinePolicy::lobby_ranking(const AuctionObs& o) const
   return lobby_rank_;
 }
 
+double BaselinePolicy::live_rivals(const AuctionObs& o, int si) const {
+  const MapSpec& m = *o.map;
+  const int ns = static_cast<int>(m.stores.size());
+  // scarcity q = remaining team slots / remaining stores (as A1): expected owners of not-yet-auctioned stores
+  std::vector<int> owned_by(std::max(1, o.n_teams), 0);
+  int remaining = 0;
+  for (int j = 0; j < ns && j < static_cast<int>(o.closed_winner.size()); ++j) {
+    const int w = o.closed_winner[j];
+    if (w >= 0 && w < static_cast<int>(owned_by.size())) ++owned_by[w];
+    if (w == -2) ++remaining;
+  }
+  int slots = 0;
+  for (int c : owned_by) slots += std::max(0, o.max_stores_per_team - c);
+  const double q = remaining > 0 ? std::min(1.0, static_cast<double>(slots) / remaining) : 1.0;
+  double pop_sum = 0, weighted = 0;
+  for (int zid : m.stores[si].zones) {
+    auto zp = zone_pop_.find(zid);
+    auto zm = zone_members_.find(zid);
+    if (zp == zone_pop_.end() || zm == zone_members_.end()) continue;
+    std::set<int> teams;
+    double pending = 0;
+    for (int j : zm->second) {
+      if (j == si || j >= static_cast<int>(o.closed_winner.size())) continue;
+      const int w = o.closed_winner[j];
+      if (w >= 0 && w != o.my_team) teams.insert(w);
+      else if (w == -2) pending += q;
+    }
+    const double pop = static_cast<double>(zp->second);
+    pop_sum += pop;
+    weighted += pop * (static_cast<double>(teams.size()) + pending);
+  }
+  return pop_sum > 0 ? weighted / pop_sum : 0.0;
+}
+
+double BaselinePolicy::live_desirability(const AuctionObs& o, int si) const {
+  return rank_value(o, si) / (1.0 + p_.live_rival_lambda * live_rivals(o, si));
+}
+
 int64_t BaselinePolicy::model_bid(const AuctionObs& o, int si) const {
   const MapSpec& m = *o.map;
   const int ns = static_cast<int>(m.stores.size());
@@ -352,6 +392,23 @@ int64_t BaselinePolicy::model_bid(const AuctionObs& o, int si) const {
   } else if (p_.bid_model == 2) {  // global optimum at almost any cost, then anything
     if (si == a) bid = B;
     else if (!open(a)) bid = std::min(V, B / free);
+  } else if (p_.bid_model == 4) {  // live top-k by desirability, M3-style cap
+    const double D = live_desirability(o, si);
+    std::vector<std::pair<double, int>> rest;  // (D, store) of the other remaining stores
+    for (int j = 0; j < ns; ++j)
+      if (j != si && open(j)) rest.push_back({live_desirability(o, j), j});
+    std::sort(rest.begin(), rest.end(), [](const auto& x, const auto& y) { return x.first > y.first; });
+    const int my_pos = static_cast<int>(std::find(rank.begin(), rank.end(), si) - rank.begin());
+    int better = 0;
+    for (auto& [dj, j] : rest) {
+      const int pj = static_cast<int>(std::find(rank.begin(), rank.end(), j) - rank.begin());
+      if (dj > D || (dj == D && pj < my_pos)) ++better;  // ties by the lobby ranking
+    }
+    store_value(o, si);
+    if (better < std::max(1, p_.live_top_k)) {
+      const double Dn = rest.empty() ? 0.0 : std::max(0.0, rest.front().first);
+      bid = (free >= 2 && D + Dn > 0) ? B * std::max(0.0, D) / (std::max(0.0, D) + Dn) : B;
+    }
   } else if (p_.bid_model == 3) {  // top 2
     if (si == a || si == b) {
       const int t2 = si == a ? b : a;
