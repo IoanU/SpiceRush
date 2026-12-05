@@ -60,7 +60,14 @@ valued stores at the prior horizon of 50 ticks and bid ~10x too little. On compe
 
 Reading: with the horizon known, the value bid loses; bidding-v1 still has a positive median but a heavy tail
 (p10 ~0.6 even vs the zoo) and loses when most rivals also select + jump. With the standings ranked by the worst
-of the three rounds first, that tail is a risk the team should weigh — not switched on in the champion.
+of the three rounds first, that tail is a risk the team should weigh.
+
+**Team decision (2026-12-05): bidding-v1 switched on in the champion** (selection + guard + jump; no value bid).
+Final check of the committed `champion.json` vs the previous champion (seeds 500 000+, 1 500 games/regime):
+sniper median 1.118 [1.102, 1.140], mixed 1.129 [1.108, 1.144], better in 66-67 %, p10 0.72, extra zero-store 0.
+Caveat: `smart9`/`smart18` rivals are built from `champion.json` itself, so their strength changes with it —
+smart18 measured 0.81 (rivals = previous champion params) and 1.11 (rivals = current params). Against strong
+select + jump rivals the outcome is uncertain.
 
 ## 3. Supply is not the bottleneck in the final shape (items 9, 10, 18 of the ideas list)
 

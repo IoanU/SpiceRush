@@ -18,6 +18,10 @@
     "reserve_cash": 36474,
     "s2_frontload": true,
     "s2_min_margin": -0.046585569155815076,
+    "select_min_owned": 1,
+    "select_top_mult": 1.5,
+    "snipe_jump_max": 3000,
+    "snipe_jump_min": 1500,
     "stock_buffer_frac": 0.29971277193888446
   },
   "zoo": [],
@@ -46,6 +50,13 @@
       "gain": "sim, T=500, final shape, fresh seeds: guarded long-game discount + fill guard x1.063 median vs combo A (better in 84% of 1500 paired games); est_censored_lb +2.2% mean on top (CI [1.016, 1.027])",
       "report": "docs/results/playing-research/README.md",
       "note": "PLAYING only (auction unchanged): MATEI's guarded discount (price_discount_long 5, long_game_ticks 250, disc_max_rating 4.5, disc_min_rivals 2) + disc_fill_guard 1.0 + est_censored_lb; not yet run on the real-server referee"
+    },
+    {
+      "date": "2026-12-05",
+      "card": null,
+      "gain": "sim, playingTicks known, sniper/mixed regimes, fresh seeds, 1500 paired games each: median x1.048 [1.025, 1.071] / x1.058 [1.033, 1.085]; p10 ~0.61; x0.81 when all rivals also select + jump",
+      "report": "docs/results/playing-research/README.md#2b",
+      "note": "MATEI bidding-v1 (team decision, tail risk accepted): store selection (select_top_mult 1.5, never-DNQ guard select_min_owned 1) + one last-second jump bid high + U[1500, 3000] (snipe_jump_min/max, live runtime). NOT the value bid (value_bid loses with playingTicks known). Sim harness: the jump is emulated by the sniper wrapper (jump/jump_max), not read from these params"
     }
   ],
   "runtime": "cpp"
