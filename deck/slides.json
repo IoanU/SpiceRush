@@ -110,7 +110,7 @@
    "5 · THE BOT THAT PLAYS LIVE",
    "Our strategy: one match, start to finish",
    "1. Auction",
-   "• Values every outpost from its zones' demand, then bids with a 19% safety margin.\n• No outpost yet with ≤ 6 auctions left? It raises its cap to 59% of spendable cash.\n• Bids at the last second (4 ms round trip), so rivals can't react.",
+   "• Values every outpost from its zones' demand, then bids with a 19% safety margin.\n• No outpost yet with ≤ 6 auctions left? It raises its cap to 59% of spendable cash.\n• Bids in the final moments of each auction, timed against the server's clock, so rivals have no time to answer.",
    "2. Supply",
    "• Keeps 36,474 credits back, so it can always buy spice.\n• Orders expected sales + 30% buffer: few stock-outs, little waste.\n• Stays out of the market until its first spice arrives.",
    "3. Pricing",

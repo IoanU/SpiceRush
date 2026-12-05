@@ -306,7 +306,7 @@ const steps = [
   ['Auction', K.spice, [
     `Values every outpost from its zones' demand, then bids with a ${reg('valuation safety margin %', pc(P.a1_haircut), SRC.champ)}% safety margin.`,
     `No outpost yet with ≤ ${reg('must-win auctions left', P.must_win_rounds_left, SRC.champ)} auctions left? It raises its cap to ${reg('must-win cash share %', pc(P.must_win_cap_frac), SRC.champ)}% of spendable cash.`,
-    `Bids at the last second (${reg('snipe round trip ms', tls[5], SRC.status)} ms round trip), so rivals can't react.`]],
+    `Bids in the final moments of each auction, timed against the server's clock, so rivals have no time to answer.`]],
   ['Supply', K.teal, [
     `Keeps ${nf(reg('cash kept after auction', P.reserve_cash, SRC.champ))} credits back, so it can always buy spice.`,
     `Orders expected sales + ${reg('stock buffer %', pc(P.stock_buffer_frac), SRC.champ)}% buffer: few stock-outs, little waste.`,

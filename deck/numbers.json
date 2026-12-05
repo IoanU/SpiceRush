@@ -307,12 +307,6 @@
  },
  {
   "slide": 7,
-  "label": "snipe round trip ms",
-  "value": "4",
-  "src": "team/status/X.md"
- },
- {
-  "slide": 7,
   "label": "cash kept after auction",
   "value": "36474",
   "src": "workflow/champion.json"
