@@ -54,6 +54,7 @@ BaselineParams BaselineParams::from_json(const std::string& params_json) {
     set("price_discount_long_frac", p.price_discount_long_frac);
     set("disc_max_rating", p.disc_max_rating);
     set("disc_min_rivals", p.disc_min_rivals);
+    set("disc_fill_guard", p.disc_fill_guard);
     set("select_top_mult", p.select_top_mult);
     set("select_min_owned", p.select_min_owned);
     set("value_bid", p.value_bid);
@@ -72,12 +73,16 @@ BaselineParams BaselineParams::from_json(const std::string& params_json) {
     set("hold_price_until_stock", p.hold_price_until_stock);
     set("reestimate_every", p.reestimate_every);
     set("est_warm", p.est_warm);
+    set("est_censored_lb", p.est_censored_lb);
     set("learn", p.learn);
     set("prior_playing_ticks", p.prior_playing_ticks);
     set("playing_ticks", p.playing_ticks);
     set("prior_dpc", p.prior_dpc);
     set("prior_k", p.prior_k);
     set("prior_penalty_pct", p.prior_penalty_pct);
+    set("play_dpc", p.play_dpc);
+    set("play_k", p.play_k);
+    set("play_penalty_pct", p.play_penalty_pct);
     set("max_contract_fraction", p.max_contract_fraction);
     set("max_stores_wanted", p.max_stores_wanted);
     set("fixed_price_frac", p.fixed_price_frac);
@@ -96,6 +101,7 @@ void BaselinePolicy::reset(uint64_t seed, int team_index) {
   k_ = p_.prior_k;
   pen_ = p_.prior_penalty_pct;
   penalty_known_ = false;
+  carried_ = false;
   cap_ = 0;
   horizon_ = pol::HorizonBelief{};
   horizon_.prior = p_.prior_playing_ticks;
@@ -419,6 +425,9 @@ int BaselinePolicy::choose_price(const std::vector<int64_t>& pools, int64_t stoc
     disc = static_cast<int>(std::lround(p_.price_discount_long_frac * best));
   if (p_.discount_off_last > 0 && cur_tick_ > horizon_.plan_T() - p_.discount_off_last) disc = 0;
   if (!disc_gate_) disc = 0;
+  if (capped && p_.disc_fill_guard > 0)
+    while (disc > 0 && static_cast<double>(stock) < p_.disc_fill_guard * static_cast<double>(willing(pools, best - disc, aw)))
+      --disc;
   return std::max(1, best - disc);
 }
 
@@ -485,7 +494,7 @@ void BaselinePolicy::learn_from_tick(const TickObs& o) {
       for (const auto& x : obs) est_.add(x);
       const int n = static_cast<int>(est_.size());
       if (!demand_confident_ || n % p_.reestimate_every == 0) {
-        const DemandEstimate e = est_.estimate(p_.est_warm);
+        const DemandEstimate e = est_.estimate(p_.est_warm, p_.est_censored_lb);
         if (e.confident || e.n_exact == 0) {
           dpc_ = e.dpc;
           k_ = e.k;
@@ -624,6 +633,15 @@ void BaselinePolicy::on_tick(const TickObs& o, TickAction& out) {
   cash_ = o.cash;
   pending_.clear();
   if (m.suppliers.empty()) return;
+  if (!carried_) {  // before the estimator is created, so it starts from the carried values
+    carried_ = true;
+    if (p_.play_dpc > 0) dpc_ = p_.play_dpc;
+    if (p_.play_k > 0) k_ = p_.play_k;
+    if (p_.play_penalty_pct >= 0) {
+      pen_ = p_.play_penalty_pct;
+      penalty_known_ = true;
+    }
+  }
   learn_from_tick(o);
   on_observe(o);
   const int T = horizon_.plan_T();

@@ -5,10 +5,16 @@
     "a1_haircut": 0.1931735499366078,
     "a1_wc_cycles": 0.47666851302986446,
     "cash_shrink_qty": true,
+    "disc_fill_guard": 1.0,
+    "disc_max_rating": 4.5,
+    "disc_min_rivals": 2,
+    "est_censored_lb": true,
     "hold_price_until_stock": true,
+    "long_game_ticks": 250,
     "must_win_cap_frac": 0.5907087906861901,
     "must_win_rounds_left": 6,
     "must_win_spread": true,
+    "price_discount_long": 5,
     "reserve_cash": 36474,
     "s2_frontload": true,
     "s2_min_margin": -0.046585569155815076,
@@ -33,6 +39,13 @@
       "gain": "+12.36% (combo A, real-server referee, 4 scenarios x 4 games)",
       "report": "docs/results/referee/comboA-20261204-180900-a3885aa0.md",
       "note": "humans chose combo A (team/ALGO_DECISIONS.md section 6); champion = C++ spicebot_cpp + auction_a1 with the accepted params; runtime cpp"
+    },
+    {
+      "date": "2026-12-05",
+      "card": null,
+      "gain": "sim, T=500, final shape, fresh seeds: guarded long-game discount + fill guard x1.063 median vs combo A (better in 84% of 1500 paired games); est_censored_lb +2.2% mean on top (CI [1.016, 1.027])",
+      "report": "docs/results/playing-research/README.md",
+      "note": "PLAYING only (auction unchanged): MATEI's guarded discount (price_discount_long 5, long_game_ticks 250, disc_max_rating 4.5, disc_min_rivals 2) + disc_fill_guard 1.0 + est_censored_lb; not yet run on the real-server referee"
     }
   ],
   "runtime": "cpp"

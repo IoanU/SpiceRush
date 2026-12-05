@@ -119,7 +119,26 @@ class DemandEstimator {
   // warm = true (param est_warm, default off; X17): when the previous call took the 2-price path, start
   // from its (dpc, k), skip the search if the newest observation is already predicted exactly, and
   // otherwise search the finest zoom only. Not decision-identical to estimate(): gate it before use.
-  DemandEstimate estimate(bool warm = false) const {
+  // Smallest dpc (at k) that predicts at least `sold` for every sold-out observation: what the sell-outs
+  // prove about demand. Returns `floor_dpc` when no observation raises it.
+  double censored_lower_bound(double k, double floor_dpc) const {
+    double lb = floor_dpc;
+    for (const auto& o : obs_) {
+      if (!o.censored || o.sold <= 0 || o.price <= 0) continue;
+      int64_t c = 0;
+      for (int64_t x : o.customers) c += x;
+      const double frac = willing_fraction(o.price, avg_w_, k);
+      if (c <= 0 || frac <= 0) continue;
+      double d = static_cast<double>(o.sold) / (static_cast<double>(c) * frac);
+      for (int step = 0; step < 50 && predict_willing(o.customers, o.price, d, k, avg_w_) < o.sold; ++step) d *= 1.002;
+      lb = std::max(lb, d);
+    }
+    return std::min(lb, 20.0);
+  }
+
+  // censored_lb (param est_censored_lb, default off = Python parity): with no uncensored observation
+  // (a store that sells out every tick), start from the sell-out lower bound instead of the prior dpc.
+  DemandEstimate estimate(bool warm = false, bool censored_lb = false) const {
     std::vector<const SalesObs*> exact;
     exact.reserve(obs_.size());
     // == std::set<int> of the exact obs' prices: only its size and smallest element are used
@@ -135,7 +154,10 @@ class DemandEstimator {
       }
     const size_t n_prices = f_seen_.size();
     const bool two_prices = n_prices >= 2;
-    if (exact.empty()) return {prior_dpc_, clamp_k(prior_k_), 0, 0, kInf, false};
+    if (exact.empty()) {
+      const double k0 = clamp_k(prior_k_);
+      return {censored_lb ? censored_lower_bound(k0, prior_dpc_) : prior_dpc_, k0, 0, 0, kInf, false};
+    }
     const double w = avg_w_;
     double best_loss, dpc, k;
     if (two_prices) {

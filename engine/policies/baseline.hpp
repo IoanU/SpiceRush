@@ -51,6 +51,10 @@ struct BaselineParams {
   // relative-price term; it pays only when the store has rating left to gain and rivals to gain it from.
   double disc_max_rating = 0;         // > 0: no discount while this store's rating >= this (near the ceiling)
   int disc_min_rivals = 0;
+  // C++-only fill guard (default off): a rationing store (stock < willing at the best price) gains no
+  // customers it can serve from a discount, and fulfilment below the target costs rating. With f > 0 the
+  // discount shrinks until stock >= f x willing demand at the discounted price.
+  double disc_fill_guard = 0;
   // C++-only store selection (MATEI bidding system, default off). Live rounds clear at a few credits
   // (last-second +1 races), so WHICH stores we pursue matters more than the bid level: want the store
   // on sale only if fewer than ceil(free slots x select_top_mult) not-yet-auctioned stores are worth more
@@ -82,12 +86,20 @@ struct BaselineParams {
   bool hold_price_until_stock = false;
   int reestimate_every = 5;
   bool est_warm = false;  // X17 speed: warm-started demand estimator (not decision-identical; default off)
+  // C++-only (default off = Python parity): a store that sells out every tick never yields an uncensored
+  // observation, so dpc stayed at the prior all game (~12% of final-shape games, demand underestimated ->
+  // shelf rationed too cheaply). On: use the smallest dpc consistent with the sell-outs instead.
+  bool est_censored_lb = false;
   bool learn = true;
   // priors (the hidden settings are unknown to players; same defaults as spicebot)
   int prior_playing_ticks = 50;
   int playing_ticks = 0;  // > 0 only if the organizers announce it
   double prior_dpc = pol::kDefaultDpc, prior_k = pol::kDefaultK;
   int prior_penalty_pct = pol::kDefaultPenaltyPct;
+  // C++-only carry-over between competition rounds (default off): settings learned in the previous round,
+  // applied from the first PLAYING tick so the auction valuation (prior_dpc/prior_k) is unchanged.
+  double play_dpc = 0, play_k = 0;  // > 0: start PLAYING from these demand settings
+  int play_penalty_pct = -1;        // >= 0: cancel penalty known from the start of PLAYING
   double max_contract_fraction = 0.1;
   // C++-only variants for the rival zoo (M2); the defaults keep the exact Python behaviour
   int max_stores_wanted = 0;      // > 0: stop bidding once this many stores are owned
@@ -179,6 +191,7 @@ class BaselinePolicy : public Policy {
   double dpc_, k_;
   int pen_;
   bool penalty_known_ = false;
+  bool carried_ = false;  // play_* settings applied (first PLAYING tick)
   int cur_tick_ = 0;
   int cap_ = 0;  // contract cap from the obs (0 = unknown -> from the horizon belief)
   pol::HorizonBelief horizon_;

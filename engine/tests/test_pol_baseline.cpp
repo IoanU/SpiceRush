@@ -54,6 +54,26 @@ TEST_CASE("DemandEstimator: zero sales with stock pull k below p/w") {
   CHECK(e.k < 2.5);
 }
 
+TEST_CASE("DemandEstimator: sell-outs only -> censored lower bound (opt-in), prior otherwise") {
+  const double avg_w = 20.0, dpc = 2.2, k = 3.0;
+  DemandEstimator est(avg_w, 1.5, k);
+  // a shelf-bound store: every tick sells its whole stock (censored), true demand is larger
+  for (int t = 0; t < 6; ++t) {
+    const std::vector<int64_t> cust{400};
+    const int price = 30 + t;
+    const int64_t stock = predict_willing(cust, price, dpc, k, avg_w) - 20;
+    est.add({t, 1, price, cust, stock, true});
+  }
+  CHECK(est.estimate().dpc == doctest::Approx(1.5));  // default: the prior (Python parity)
+  const auto e = est.estimate(false, true);
+  CHECK(e.n_exact == 0);
+  CHECK(!e.confident);
+  CHECK(e.dpc > 1.5);
+  CHECK(e.dpc < dpc);  // a lower bound: never above the truth
+  for (const auto& o : est.obs()) CHECK(predict_willing(o.customers, o.price, e.dpc, e.k, avg_w) >= o.sold);
+  CHECK(BaselineParams::from_json(R"({"est_censored_lb": true})").est_censored_lb);
+}
+
 TEST_CASE("infer_penalty_percent solves the score identity") {
   const std::vector<LiveContract> cs{{10, 10, 10, 20, 5}, {12, 7, 5, 14, -1}};
   for (int pen : {10, 20, 35, 50}) {
@@ -378,6 +398,75 @@ TEST_CASE("discount guards: disc_max_rating / disc_min_rivals switch the discoun
   const auto p = BaselineParams::from_json(R"({"disc_max_rating": 4.5, "disc_min_rivals": 3})");
   CHECK(p.disc_max_rating == doctest::Approx(4.5));
   CHECK(p.disc_min_rivals == 3);
+}
+
+TEST_CASE("disc_fill_guard: no discount a rationing store cannot serve (default off = unchanged)") {
+  const MapSpec m = tiny_map();
+  auto price_at = [&](const char* params, int inventory) {
+    auto pol = make_policy("baseline", params);
+    pol->reset(1, 0);
+    TickObs o{};
+    o.tick = 10;
+    o.cash = 60000;
+    o.my_team = 0;
+    o.max_contract_duration = 5;
+    o.map = &m;
+    o.store_owner = {0, 1, -1, -1};
+    o.store_rating = {3.0, 3.0, 3.0, 3.0};
+    o.supplier_used = {0, 0, 0};
+    o.team_score = {60000, 70000};
+    o.team_revenue = {0, 0};
+    o.team_balance = {60000, 70000};
+    o.my_stores = {{11, 3.0, inventory, 200, -1}};
+    TickAction a;
+    pol->on_tick(o, a);
+    REQUIRE(a.prices.size() == 1);
+    return a.prices[0].price;
+  };
+  const char* plain = R"({"explore_ticks": 0, "playing_ticks": 50})";
+  const char* disc = R"({"explore_ticks": 0, "playing_ticks": 50, "price_discount": 5})";
+  const char* guarded = R"({"explore_ticks": 0, "playing_ticks": 50, "price_discount": 5, "disc_fill_guard": 1.0})";
+  const char* loose = R"({"explore_ticks": 0, "playing_ticks": 50, "price_discount": 5, "disc_fill_guard": 0.1})";
+  // stock covering the required share of demand: the guard does not bind, the full discount applies
+  CHECK(price_at(loose, 200) == price_at(plain, 200) - 5);
+  // here even a full shelf rations (willing demand > 200 one credit below the best price): no discount
+  CHECK(price_at(guarded, 200) == price_at(plain, 200));
+  // a few units: the store rations by price, a discount would only add unserved demand
+  CHECK(price_at(disc, 3) == price_at(plain, 3) - 5);
+  CHECK(price_at(guarded, 3) == price_at(plain, 3));
+  CHECK(BaselineParams::from_json(R"({"disc_fill_guard": 0.9})").disc_fill_guard == doctest::Approx(0.9));
+}
+
+TEST_CASE("play_*: settings carried from an earlier round apply from PLAYING, not in the auction") {
+  const MapSpec m = tiny_map();
+  const char* carried = R"({"playing_ticks": 50, "play_dpc": 2.2, "play_k": 3.7, "play_penalty_pct": 15})";
+  auto plain = make_policy("baseline", R"({"playing_ticks": 50})");
+  auto pol = make_policy("baseline", carried);
+  plain->reset(1, 0);
+  pol->reset(1, 0);
+  // auction valuation is unchanged (it uses prior_dpc / prior_k)
+  CHECK(pol->bid_cap(auction_obs(m, 0, 100000, 0, 10)) == plain->bid_cap(auction_obs(m, 0, 100000, 0, 10)));
+  TickObs o{};
+  o.tick = 0;
+  o.cash = 60000;
+  o.my_team = 0;
+  o.max_contract_duration = 5;
+  o.map = &m;
+  o.store_owner = {0, 1, -1, -1};
+  o.store_rating = {3.0, 3.0, 3.0, 3.0};
+  o.supplier_used = {0, 0, 0};
+  o.team_score = {60000, 70000};
+  o.team_revenue = {0, 0};
+  o.team_balance = {60000, 70000};
+  o.my_stores = {{11, 3.0, 0, 200, -1}};
+  TickAction a;
+  pol->on_tick(o, a);
+  const auto* b = dynamic_cast<const BaselinePolicy*>(pol.get());
+  REQUIRE(b != nullptr);
+  CHECK(b->dpc() == doctest::Approx(2.2));
+  CHECK(b->k() == doctest::Approx(3.7));
+  CHECK(b->penalty_pct() == 15);
+  CHECK(b->penalty_known());
 }
 
 TEST_CASE("select_top_mult: pursue only stores among our top remaining choices (default off = unchanged)") {
