@@ -81,6 +81,8 @@ BaselineParams BaselineParams::from_json(const std::string& params_json) {
     set("first_pick_fallback_rounds", p.first_pick_fallback_rounds);
     set("opportunistic_cap", p.opportunistic_cap);
     set("premium_band_lo", p.premium_band_lo);
+    set("cap_potential_mix", p.cap_potential_mix);
+    set("fallback_best_only", p.fallback_best_only);
     set("premium_band_hi", p.premium_band_hi);
     set("secondary_band_lo", p.secondary_band_lo);
     set("secondary_band_hi", p.secondary_band_hi);
@@ -359,7 +361,28 @@ int64_t BaselinePolicy::single_cap(const AuctionObs& o, int si) const {
       if (j != si && j < static_cast<int>(o.closed_winner.size()) && o.closed_winner[j] == -2)
         best = std::max(best, rank_value(o, j));
     store_value(o, si);  // restore the explain fields
-    if (mine > 0 && best > 0) value = spendable * std::pow(std::min(1.0, mine / best), p_.cap_rel_gamma);
+    double ratio = (mine > 0 && best > 0) ? std::min(1.0, mine / best) : 0.0;
+    if (p_.cap_potential_mix > 0) {  // blend in the customer-potential ratio (trial logs: revenue tracks it, Spearman ~0.8)
+      const double pm = customer_potential(si);
+      double pb = pm;
+      for (int j = 0; j < static_cast<int>(o.map->stores.size()); ++j)
+        if (j != si && j < static_cast<int>(o.closed_winner.size()) && o.closed_winner[j] == -2)
+          pb = std::max(pb, customer_potential(j));
+      const double pr = pb > 0 ? std::min(1.0, pm / pb) : 0.0;
+      const double w = std::min(1.0, p_.cap_potential_mix);
+      ratio = (1 - w) * ratio + w * pr;
+    }
+    if (ratio > 0) value = spendable * std::pow(ratio, p_.cap_rel_gamma);
+  }
+  // second-store fallback, best-only (default off): in the fallback window want a store only if fewer than
+  // fallback_best_only not-yet-auctioned stores are worth more (the last round always qualifies)
+  if (p_.fallback_best_only > 0 && value > 0 && o.owned >= 1 && second_fallback(o) && !o.closed_winner.empty()) {
+    const double mine = rank_value(o, si);
+    int better = 0;
+    for (int j = 0; j < static_cast<int>(o.closed_winner.size()); ++j)
+      if (j != si && o.closed_winner[j] == -2 && rank_value(o, j) > mine) ++better;
+    store_value(o, si);
+    if (better >= p_.fallback_best_only) value = 0;
   }
   if (second_fallback(o) && value > 0) floor_frac_ = p_.final_frac_target;
   if (value <= 0 && raw_value > 0 && p_.opportunistic_cap > 0 && o.high_bid == 0)  // uncontested: take it cheap

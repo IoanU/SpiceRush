@@ -160,3 +160,30 @@ marfă.
 
 Câștigul scade când și rivalii plătesc mult (self-play ×1,03, cu coada mai grea) și dispare în câmpurile de boți
 ieftini. N-a jucat meciuri live.
+
+### Botul licitează pe magazinele potrivite? (`target_fix.py`, `target_confirm.py`)
+
+Am rejucat licitația din jocurile 2, 3 și 4 cu VB-09 în locul echipei noastre. Pentru fiecare rundă am calculat
+limita lui VB-09 pe harta reală, în ordinea reală a licitației (`trial_replay.py`).
+
+Ce a ieșit:
+- **primul magazin**: VB-09 câștigă acum magazinele premium (jocul 4: #1 la 66k; jocul 2: #4 și #2);
+- **al doilea magazin**: fallback-ul din ultimele 8 runde lua primul magazin care apărea, deși unele mai bune veneau
+  după (în jocul 4, #7 și #9 au rămas nevândute).
+
+Remedii testate pe VB-09, față de VB-09, la 20/40, 500 de tick-uri:
+
+| Remediu | 20/40 (600 de meciuri) | self-play | câmp ieftin |
+|---|---|---|---|
+| fallback doar printre cele mai bune 2 rămase (`fallback_best_only` 2) | ×1,005 [1,001; 1,009] | ×1,006 | ×1,036 |
+| fallback 4 runde în loc de 8 | ×1,002 (neutru) | ×1,005 | ×1,029 |
+| fallback doar pe cel mai bun rămas (k=1) | ×0,977 | ×0,982 | ×1,021 |
+| limită după potențialul de clienți (`cap_potential_mix`) | ×0,997–0,998 | ×0,97–0,99 | ~×1,00 |
+
+Concluzie: în formatul competiției, **VB-09 licitează deja pe magazinele potrivite și cu sumele potrivite**, cât
+pot îmbunătăți variantele de mai sus. Câștigul rămâne sub 1%, așa că **nu am făcut VB-10**.
+
+Parametrii noi (`fallback_best_only`, `cap_potential_mix`) rămân în cod, opriți implicit.
+
+Testele cu 12/24, alte lungimi și alt cash de start au fost scoase: setările competiției sunt fixe (20/40,
+500 de tick-uri, 100k).

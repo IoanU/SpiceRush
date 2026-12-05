@@ -47,6 +47,8 @@ def main():
     res = {"ref": sc.BASE, "base": VB08, "arms": ARMS, "results": {}}
     with ProcessPoolExecutor(max_workers=12) as pool:
         for field, n, seed0 in (("big", n_big, 16_000_000), ("small", n_small, 16_500_000)):
+            if n <= 0:  # the competition is 20/40: run the 12/24 field only when asked for
+                continue
             t0 = time.time()
             rows = list(pool.map(play, [(g, field, specs) for g in range(seed0, seed0 + n)], chunksize=4))
             res["results"][field] = {a: sc.summary(rows, k) for k, (a, _) in enumerate(arms, start=1)}

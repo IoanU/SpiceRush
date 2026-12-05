@@ -60,7 +60,7 @@ def main():
     base = ga.rival(sc.BASE)
     arms = [(a, {**base, "params": {**base["params"], **ov}}) for a, ov in ARMS.items()]
     specs = [base] + [s for _, s in arms]
-    scenarios = [("20/40, 500 ticks", "big", 500, 100000, n), ("12/24, 500 ticks", "small", 500, 100000, n),
+    scenarios = [("20/40, 500 ticks", "big", 500, 100000, n),
                  ("20/40, 250 ticks", "big", 250, 100000, mm), ("20/40, 1000 ticks", "big", 1000, 100000, mm),
                  ("20/40, starting cash 40k", "big", 500, 40000, mm), ("self-play (8 copies)", "self", 500, 100000, mm),
                  ("cheap field", "cheap", 500, 100000, mm)]

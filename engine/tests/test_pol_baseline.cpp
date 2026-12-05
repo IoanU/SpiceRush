@@ -1096,3 +1096,24 @@ TEST_CASE("portfolio bands and budgets (PLAN_STRATEGII_GA A): off by default; ba
   CHECK(p.secondary_price_cap == doctest::Approx(0.15));
   CHECK(BaselineParams{}.premium_band_hi == 0);
 }
+
+TEST_CASE("trial-log fixes: cap_potential_mix and fallback_best_only parse, default off, keep caps valid") {
+  const auto p = BaselineParams::from_json(R"({"cap_potential_mix": 0.5, "fallback_best_only": 1})");
+  CHECK(p.cap_potential_mix == doctest::Approx(0.5));
+  CHECK(p.fallback_best_only == 1);
+  CHECK(BaselineParams{}.cap_potential_mix == 0);
+  CHECK(BaselineParams{}.fallback_best_only == 0);
+  const MapSpec m = tiny_map();
+  // second slot in the fallback window (owned 1, last round): the last store always qualifies
+  auto pol = make_policy("auction_a1", R"({"playing_ticks": 500, "second_fallback_rounds": 8, "fallback_best_only": 1})");
+  pol->reset(1, 0);
+  AuctionObs o = auction_obs(m, 3, 100000, 1, 0);
+  o.closed_winner = {0, 1, 2, -2};
+  CHECK(pol->bid_cap(o) > 0);
+  // a mixed cap is still a cap (>= 0, <= cash)
+  auto mix = make_policy("auction_a1", R"({"playing_ticks": 500, "cap_rel_gamma": 1.5, "cap_potential_mix": 1.0})");
+  mix->reset(1, 0);
+  const int64_t c = mix->bid_cap(auction_obs(m, 0, 100000, 0, 10));
+  CHECK(c >= 0);
+  CHECK(c <= 100000);
+}
