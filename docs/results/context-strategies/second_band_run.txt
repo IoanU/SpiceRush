@@ -1,0 +1,24 @@
+== best current bots (GA field) (600 games, 141s), vs VB-09
+   top 5-10, no extra cap                       x0.976 [0.970, 0.983] better 37% p10 0.883 1-store 662 (ref 674) 0-store 0
+   top 5-10, cap 15% of start                   x0.919 [0.910, 0.928] better 24% p10 0.785 1-store 769 (ref 674) 0-store 0
+   top 5-10, cap 25%                            x0.941 [0.932, 0.949] better 27% p10 0.826 1-store 707 (ref 674) 0-store 0
+   top 5-10, cap 35%                            x0.953 [0.945, 0.961] better 30% p10 0.855 1-store 687 (ref 674) 0-store 0
+   top 5-10, cap 25%, no last-rounds fallback   x0.794 [0.783, 0.804] better 7% p10 0.641 1-store 1841 (ref 674) 0-store 0
+   top 3-10, cap 25%                            x0.943 [0.935, 0.950] better 27% p10 0.828 1-store 702 (ref 674) 0-store 0
+   top 5-12, cap 25%                            x0.942 [0.934, 0.950] better 26% p10 0.823 1-store 680 (ref 674) 0-store 0
+== self-play (8 copies) (300 games, 75s), vs VB-09
+   top 5-10, no extra cap                       x1.010 [0.992, 1.032] better 52% p10 0.814 1-store 779 (ref 791) 0-store 0
+   top 5-10, cap 15% of start                   x0.970 [0.949, 0.994] better 42% p10 0.759 1-store 819 (ref 791) 0-store 0
+   top 5-10, cap 25%                            x0.971 [0.951, 0.993] better 43% p10 0.773 1-store 821 (ref 791) 0-store 0
+   top 5-10, cap 35%                            x0.978 [0.959, 0.999] better 45% p10 0.787 1-store 808 (ref 791) 0-store 0
+   top 5-10, cap 25%, no last-rounds fallback   x0.908 [0.885, 0.933] better 34% p10 0.677 1-store 1161 (ref 791) 0-store 0
+   top 3-10, cap 25%                            x0.970 [0.949, 0.993] better 42% p10 0.754 1-store 824 (ref 791) 0-store 0
+   top 5-12, cap 25%                            x0.971 [0.951, 0.992] better 44% p10 0.775 1-store 824 (ref 791) 0-store 0
+== cheap field (300 games, 45s), vs VB-09
+   top 5-10, no extra cap                       x0.969 [0.956, 0.983] better 38% p10 0.837 1-store 210 (ref 211) 0-store 0
+   top 5-10, cap 15% of start                   x0.971 [0.957, 0.986] better 42% p10 0.832 1-store 210 (ref 211) 0-store 0
+   top 5-10, cap 25%                            x0.972 [0.958, 0.986] better 42% p10 0.842 1-store 210 (ref 211) 0-store 0
+   top 5-10, cap 35%                            x0.968 [0.954, 0.983] better 39% p10 0.837 1-store 210 (ref 211) 0-store 0
+   top 5-10, cap 25%, no last-rounds fallback   x0.845 [0.825, 0.868] better 22% p10 0.624 1-store 615 (ref 211) 0-store 0
+   top 3-10, cap 25%                            x0.982 [0.970, 0.995] better 44% p10 0.858 1-store 210 (ref 211) 0-store 0
+   top 5-12, cap 25%                            x0.964 [0.949, 0.979] better 40% p10 0.823 1-store 210 (ref 211) 0-store 0

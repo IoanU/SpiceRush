@@ -187,3 +187,34 @@ Parametrii noi (`fallback_best_only`, `cap_potential_mix`) rămân în cod, opri
 
 Testele cu 12/24, alte lungimi și alt cash de start au fost scoase: setările competiției sunt fixe (20/40,
 500 de tick-uri, 100k).
+
+### Al doilea magazin dintr-un top 5–10 al hărții, cu ofertă mai mică (`second_band.py`)
+
+Ideea testată: pentru al doilea magazin, botul ia un magazin din **top 5–10 al hărții** când apare, cu o ofertă mai
+mică, în loc să ia orice magazin rămas la final.
+
+Implementare (opțiuni oprite implicit):
+- `band_rank_global`: rangul se calculează pe toată harta (clasamentul din lobby), nu printre magazinele rămase;
+- `secondary_band_replaces_select`: pentru al doilea magazin, banda înlocuiește selecția normală.
+
+Rezultate pe VB-09, față de VB-09, la 20/40, 500 de tick-uri, 100k. În coloane: × VB-09 și numărul de locuri
+terminate cu un singur magazin.
+
+| Variantă | cei mai buni boți (600) | self-play (300) | câmp ieftin (300) |
+|---|---|---|---|
+| VB-09 (referință, locuri cu 1 magazin) | 674 din 2 400 | 791 din 1 200 | 211 din 1 200 |
+| top 5–10, fără limită în plus | ×0,976 (662) | ×1,010 (779) | ×0,969 |
+| top 5–10, limită 15% din start | ×0,919 (769) | ×0,970 | ×0,971 |
+| top 5–10, limită 25% | ×0,941 (707) | ×0,971 | ×0,972 |
+| top 5–10, limită 35% | ×0,953 (687) | ×0,978 | ×0,968 |
+| top 5–10, 25%, **fără fallback-ul de la final** | **×0,794 (1 841)** | ×0,908 (1 161) | ×0,845 (615) |
+| top 3–10 / top 5–12, 25% | ×0,943 / ×0,942 | ×0,970 / ×0,971 | ×0,982 / ×0,964 |
+
+**Respins în toate câmpurile.** De ce:
+- Magazinele din top 5–10 nu sunt ieftine: mediana în simulator e 46–54k; în log-uri #5, #6 și #10 s-au vândut cu
+  31k, 64k și 56k. O ofertă mai mică le câștigă rar, iar botul rămâne mai des cu un singur magazin.
+- Cele care rămân ieftine sunt cele necontestate, și pe acelea fallback-ul de la final le ia oricum aproape gratis.
+- Fără fallback, botul rămâne cu un singur magazin în 77% din locuri.
+
+**Observație:** VB-09 termină cu un singur magazin în 28% din locuri în câmpul cu cei mai buni boți și în 66% în
+self-play. Acolo pare să fie spațiul real de câștig pentru al doilea magazin.

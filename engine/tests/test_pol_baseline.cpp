@@ -1117,3 +1117,26 @@ TEST_CASE("trial-log fixes: cap_potential_mix and fallback_best_only parse, defa
   CHECK(c >= 0);
   CHECK(c <= 100000);
 }
+
+TEST_CASE("second store from a map-wide band, replacing the normal selection (default off)") {
+  const auto p = BaselineParams::from_json(R"({"band_rank_global": true, "secondary_band_replaces_select": true, "secondary_band_lo": 5, "secondary_band_hi": 10})");
+  CHECK((p.band_rank_global && p.secondary_band_replaces_select && p.secondary_band_lo == 5 && p.secondary_band_hi == 10));
+  CHECK_FALSE(BaselineParams{}.band_rank_global);
+  CHECK_FALSE(BaselineParams{}.secondary_band_replaces_select);
+  const MapSpec m = tiny_map();
+  // second slot (we own store 0): under a very strict selection no store is wanted; with the map-wide band 1-4
+  // replacing the selection, a store with positive value is wanted again
+  auto cap_for = [&](const char* params, int store) {
+    auto pol = make_policy("auction_a1", params);
+    pol->reset(1, 0);
+    AuctionObs o = auction_obs(m, store, 100000, 1, 10);
+    o.closed_winner = {0, -2, -2, -2};
+    return pol->bid_cap(o);
+  };
+  const char* plain = R"({"playing_ticks": 500, "select_top_mult": 1, "select_min_owned": 1})";
+  const char* band = R"({"playing_ticks": 500, "select_top_mult": 1, "select_min_owned": 1, "band_rank_global": true, "secondary_band_replaces_select": true, "secondary_band_lo": 1, "secondary_band_hi": 4})";
+  int skipped_then_taken = 0;
+  for (int s = 1; s < 4; ++s)
+    if (cap_for(plain, s) == 0 && cap_for(band, s) > 0) ++skipped_then_taken;
+  CHECK(skipped_then_taken >= 1);
+}

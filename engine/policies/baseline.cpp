@@ -82,6 +82,8 @@ BaselineParams BaselineParams::from_json(const std::string& params_json) {
     set("opportunistic_cap", p.opportunistic_cap);
     set("premium_band_lo", p.premium_band_lo);
     set("cap_potential_mix", p.cap_potential_mix);
+    set("band_rank_global", p.band_rank_global);
+    set("secondary_band_replaces_select", p.secondary_band_replaces_select);
     set("fallback_best_only", p.fallback_best_only);
     set("premium_band_hi", p.premium_band_hi);
     set("secondary_band_lo", p.secondary_band_lo);
@@ -312,6 +314,7 @@ int64_t BaselinePolicy::single_cap(const AuctionObs& o, int si) const {
   // portfolio bands (PLAN_STRATEGII_GA A, default off): the first / second store only if its value rank among the
   // not-yet-auctioned stores (1 = best, ties by index) is inside [lo, hi]; any store in the first-pick fallback rounds,
   // under the never-DNQ guard and in the second-store fallback
+  bool band_take = false;  // the second store qualified through its band: skip the normal selection
   if (o.owned < 2 && value > 0 && !o.closed_winner.empty()) {
     const bool first = o.owned == 0;
     const int lo = first ? p_.premium_band_lo : p_.secondary_band_lo, hi = first ? p_.premium_band_hi : p_.secondary_band_hi;
@@ -319,21 +322,28 @@ int64_t BaselinePolicy::single_cap(const AuctionObs& o, int si) const {
                                    o.rounds_left + 1 <= p_.must_win_rounds_left)
                                 : second_fallback(o);
     if (hi > 0 && !fallback) {
-      const double mine = rank_value(o, si);
-      int better = 0;
-      for (int j = 0; j < static_cast<int>(o.closed_winner.size()); ++j)
-        if (j != si && o.closed_winner[j] == -2) {
-          const double vj = rank_value(o, j);
-          if (vj > mine || (vj == mine && j < si)) ++better;
-        }
+      int rank;
+      if (p_.band_rank_global) {  // rank on the whole map (lobby view, fixed for the game), 1 = best
+        const std::vector<int>& lr = lobby_ranking(o);
+        rank = static_cast<int>(std::find(lr.begin(), lr.end(), si) - lr.begin()) + 1;
+      } else {                    // rank among the stores not yet auctioned
+        const double mine = rank_value(o, si);
+        int better = 0;
+        for (int j = 0; j < static_cast<int>(o.closed_winner.size()); ++j)
+          if (j != si && o.closed_winner[j] == -2) {
+            const double vj = rank_value(o, j);
+            if (vj > mine || (vj == mine && j < si)) ++better;
+          }
+        rank = better + 1;
+      }
       store_value(o, si);  // restore the explain fields
-      const int rank = better + 1;
       if (rank < std::max(1, lo) || rank > hi) value = 0;
+      else if (!first && p_.secondary_band_replaces_select) band_take = true;
     }
   }
   if (start_cash_ == 0 && o.owned == 0) start_cash_ = o.cash;  // the first auction's cash = the starting balance
   const double spendable = static_cast<double>(o.cash - p_.reserve_cash);
-  if (p_.select_top_mult > 0 && value > 0 && o.owned >= p_.select_min_owned && !second_fallback(o) &&
+  if (p_.select_top_mult > 0 && value > 0 && !band_take && o.owned >= p_.select_min_owned && !second_fallback(o) &&
       !o.closed_winner.empty()) {
     const int slots = p_.max_stores_wanted > 0 ? std::min(p_.max_stores_wanted, o.max_stores_per_team)
                                               : o.max_stores_per_team;

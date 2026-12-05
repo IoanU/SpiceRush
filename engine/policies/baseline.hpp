@@ -124,6 +124,10 @@ struct BaselineParams {
   // fallback_best_only k > 0: in the second-store fallback window want a store only if fewer than k remaining stores
   // are worth more (the fallback took the first store of the window while better ones came later, some unsold).
   double cap_potential_mix = 0;
+  // band_rank_global: the portfolio bands rank a store on the whole map (lobby ranking) instead of among the stores
+  // not yet auctioned. secondary_band_replaces_select: a second store inside its band is wanted even when the normal
+  // selection (select_top_mult) would wait for better ones (take a top 5-10 store when it comes, at a smaller cap)
+  bool band_rank_global = false, secondary_band_replaces_select = false;
   int fallback_best_only = 0;
   // C++-only BID MODELS (MATEI 2026-12-05, default 0 = off). Rivals are not modelled: the CAP is what WE think the
   // store is worth (rank_value = A1 value before the cash clamp, on the known horizon). The live auction is
