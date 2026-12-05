@@ -113,6 +113,12 @@ struct BaselineParams {
   // a store nobody is bidding on (high bid 0) that selection / the model would skip: still take it for
   // opportunistic_cap credits if a slot is free (it would otherwise go unsold); 0 = off
   int64_t opportunistic_cap = 0;
+  // portfolio (docs/research/PLAN_STRATEGII_GA.md A, default off = unchanged): value-rank bands among the stores not yet
+  // auctioned (1 = best) for the first ("premium") and second store; 0 = no band. Budget: the first store at most
+  // premium_budget_share x spendable cash, the second at most secondary_price_cap x the starting cash. Fallbacks
+  // (first-pick fallback rounds, never-DNQ, second-store fallback) still want any store.
+  int premium_band_lo = 0, premium_band_hi = 0, secondary_band_lo = 0, secondary_band_hi = 0;
+  double premium_budget_share = 0, secondary_price_cap = 0;
   // C++-only BID MODELS (MATEI 2026-12-05, default 0 = off). Rivals are not modelled: the CAP is what WE think the
   // store is worth (rank_value = A1 value before the cash clamp, on the known horizon). The live auction is
   // ascending (re-bids allowed): the runtime climbs by increments up to the cap and its last shot bids
@@ -359,6 +365,7 @@ class BaselinePolicy : public Policy {
   mutable double floor_frac_ = 0;   // floor class of the last bid_cap decision (0 / target / must-win)
   mutable int floor_store_ = -1;
   mutable int64_t floor_cap_ = 0, floor_cash_ = 0;
+  mutable int64_t start_cash_ = 0;  // cash at the first auction decision (= starting balance)
   mutable uint64_t lobby_rank_sig_ = 0;  // per-store discount guard result for the store being priced (on_tick)
   bool discount_allowed(const TickObs& o, int si, double rating) const;
   bool topology_complete_ = false;

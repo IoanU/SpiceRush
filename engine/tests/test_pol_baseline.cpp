@@ -1064,3 +1064,35 @@ TEST_CASE("startup_reserve / startup_short_d: the second store is not starved wh
   CHECK(d2 <= 3);
   CHECK(BaselineParams::from_json(R"({"floor_only_contested": true, "startup_reserve": true, "startup_short_d": 5})").startup_short_d == 5);
 }
+
+TEST_CASE("portfolio bands and budgets (PLAN_STRATEGII_GA A): off by default; bands filter by value rank, budgets cap") {
+  const MapSpec m = tiny_map();
+  auto cap_of = [&](const char* params, int store, int owned, int rounds_left) {
+    auto pol = make_policy("auction_a1", params);
+    pol->reset(1, 0);
+    return pol->bid_cap(auction_obs(m, store, 100000, owned, rounds_left));
+  };
+  const char* base = R"({"playing_ticks": 500, "must_win_rounds_left": 1, "first_pick_fallback_rounds": 1})";
+  const char* top1 = R"({"playing_ticks": 500, "must_win_rounds_left": 1, "first_pick_fallback_rounds": 1, "premium_band_lo": 1, "premium_band_hi": 1})";
+  const char* b24 = R"({"playing_ticks": 500, "must_win_rounds_left": 1, "first_pick_fallback_rounds": 1, "premium_band_lo": 2, "premium_band_hi": 4})";
+  // the band ranks by raw value (as the selection does): exactly one store is "top 1", and band 2-4 excludes it
+  int best = -1, n_top1 = 0;
+  for (int s = 0; s < 4; ++s)
+    if (cap_of(base, s, 0, 10) > 0 && cap_of(top1, s, 0, 10) > 0) { best = s; ++n_top1; }
+  CHECK(n_top1 == 1);
+  REQUIRE(best >= 0);
+  CHECK(cap_of(b24, best, 0, 10) == 0);
+  for (int s = 0; s < 4; ++s)
+    if (s != best && cap_of(base, s, 0, 10) > 0) CHECK(cap_of(b24, s, 0, 10) > 0);
+  // fallback rounds: any store again
+  CHECK(cap_of(R"({"playing_ticks": 500, "must_win_rounds_left": 1, "first_pick_fallback_rounds": 5, "premium_band_lo": 2, "premium_band_hi": 4})", best, 0, 2) > 0);
+  // budget share caps the first store
+  const int64_t full = cap_of(base, best, 0, 10);
+  const int64_t half = cap_of(R"({"playing_ticks": 500, "must_win_rounds_left": 1, "first_pick_fallback_rounds": 1, "premium_budget_share": 0.1})", best, 0, 10);
+  CHECK(half <= full);
+  CHECK(half <= 10000);  // 0.1 x (100000 - reserve)
+  const auto p = BaselineParams::from_json(R"({"premium_band_lo": 2, "premium_band_hi": 4, "secondary_band_lo": 7, "secondary_band_hi": 10, "premium_budget_share": 0.7, "secondary_price_cap": 0.15})");
+  CHECK((p.premium_band_lo == 2 && p.premium_band_hi == 4 && p.secondary_band_lo == 7 && p.secondary_band_hi == 10));
+  CHECK(p.secondary_price_cap == doctest::Approx(0.15));
+  CHECK(BaselineParams{}.premium_band_hi == 0);
+}

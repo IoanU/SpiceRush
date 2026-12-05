@@ -187,9 +187,9 @@ def rival(label, T=500):
     return replay.spec_of(label, T)
 
 
-# reference bot of every paired comparison (fitness, validation, tests): Value bidder + since 2026-12-05
+# reference bot of every paired comparison (fitness, validation, tests): Value bidder ++ since 2026-12-05 (evening; before: Value bidder +)
 # (team decision; it beats the value bidder x1.022 in the sim and carries the live jump). SPICE_REF_BOT overrides.
-REF_BOT = os.environ.get("SPICE_REF_BOT", "value_bidder_plus")
+REF_BOT = os.environ.get("SPICE_REF_BOT", "value_bidder_plus_plus")
 REF = rival(REF_BOT)
 
 

@@ -80,6 +80,12 @@ BaselineParams BaselineParams::from_json(const std::string& params_json) {
     set("first_pick_top", p.first_pick_top);
     set("first_pick_fallback_rounds", p.first_pick_fallback_rounds);
     set("opportunistic_cap", p.opportunistic_cap);
+    set("premium_band_lo", p.premium_band_lo);
+    set("premium_band_hi", p.premium_band_hi);
+    set("secondary_band_lo", p.secondary_band_lo);
+    set("secondary_band_hi", p.secondary_band_hi);
+    set("premium_budget_share", p.premium_budget_share);
+    set("secondary_price_cap", p.secondary_price_cap);
     set("final_frac_mustwin", p.final_frac_mustwin);
     set("final_frac_target", p.final_frac_target);
     set("final_floor_cash_frac", p.final_floor_cash_frac);
@@ -133,6 +139,7 @@ BaselineParams BaselineParams::from_json(const std::string& params_json) {
 
 void BaselinePolicy::reset(uint64_t seed, int team_index) {
   team_ = team_index;
+  start_cash_ = 0;
   rv_seen_.clear();
   bid_rng_.seed(seed * 0x9E3779B97F4A7C15ULL + static_cast<uint64_t>(team_index) * 7919 + 17);
   dpc_ = p_.prior_dpc;
@@ -300,6 +307,29 @@ int64_t BaselinePolicy::single_cap(const AuctionObs& o, int si) const {
       }
     if (better >= p_.first_pick_top) value = 0;
   }
+  // portfolio bands (PLAN_STRATEGII_GA A, default off): the first / second store only if its value rank among the
+  // not-yet-auctioned stores (1 = best, ties by index) is inside [lo, hi]; any store in the first-pick fallback rounds,
+  // under the never-DNQ guard and in the second-store fallback
+  if (o.owned < 2 && value > 0 && !o.closed_winner.empty()) {
+    const bool first = o.owned == 0;
+    const int lo = first ? p_.premium_band_lo : p_.secondary_band_lo, hi = first ? p_.premium_band_hi : p_.secondary_band_hi;
+    const bool fallback = first ? (o.rounds_left + 1 <= p_.first_pick_fallback_rounds ||
+                                   o.rounds_left + 1 <= p_.must_win_rounds_left)
+                                : second_fallback(o);
+    if (hi > 0 && !fallback) {
+      const double mine = rank_value(o, si);
+      int better = 0;
+      for (int j = 0; j < static_cast<int>(o.closed_winner.size()); ++j)
+        if (j != si && o.closed_winner[j] == -2) {
+          const double vj = rank_value(o, j);
+          if (vj > mine || (vj == mine && j < si)) ++better;
+        }
+      store_value(o, si);  // restore the explain fields
+      const int rank = better + 1;
+      if (rank < std::max(1, lo) || rank > hi) value = 0;
+    }
+  }
+  if (start_cash_ == 0 && o.owned == 0) start_cash_ = o.cash;  // the first auction's cash = the starting balance
   const double spendable = static_cast<double>(o.cash - p_.reserve_cash);
   if (p_.select_top_mult > 0 && value > 0 && o.owned >= p_.select_min_owned && !second_fallback(o) &&
       !o.closed_winner.empty()) {
@@ -335,6 +365,11 @@ int64_t BaselinePolicy::single_cap(const AuctionObs& o, int si) const {
   if (value <= 0 && raw_value > 0 && p_.opportunistic_cap > 0 && o.high_bid == 0)  // uncontested: take it cheap
     return std::max<int64_t>(0, std::min<int64_t>(p_.opportunistic_cap, static_cast<int64_t>(spendable)));
   double cap = std::min(value, spendable);
+  // portfolio budget (PLAN A, default off): the first store takes at most premium_budget_share of the spendable cash,
+  // the second at most secondary_price_cap x the starting cash (the never-DNQ raise below still applies)
+  if (o.owned == 0 && p_.premium_budget_share > 0) cap = std::min(cap, p_.premium_budget_share * spendable);
+  if (o.owned == 1 && p_.secondary_price_cap > 0 && start_cash_ > 0)
+    cap = std::min(cap, p_.secondary_price_cap * static_cast<double>(start_cash_));
   int rounds_left = o.rounds_left + 1;  // spicebot counts the open round too
   if (p_.must_win_batch_aware && o.open_rounds.size() > 1)  // rounds after this batch, + this one
     rounds_left = std::max(1, o.rounds_left + 2 - static_cast<int>(o.open_rounds.size()));
