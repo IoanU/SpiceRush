@@ -275,3 +275,38 @@ Fără regresie în câmpurile normale (față de VB-10): ×1,010 [1,001; 1,019]
 magazin 290 → 137), ×1,016 în self-play, ×0,992 în câmpul ieftin.
 
 **VB-11 „Value bidder ++ never-DNQ"** (`workflow/candidates/value_bidder_dnq.json`) = VB-10 + `first_pick_top` 12.
+
+### Licitarea din „Bid M4 final snipe" pusă pe VB-11 (`m4_on_vb11.py`, `m4_spread.py`, `dnq.py`)
+
+Ce diferă la M4 față de VB-11 pe partea de licitare:
+- vrea doar primele 3 magazine rămase după „dezirabilitate" = valoare / (1 + 0,25 × echipe rivale în zonele lui);
+- limita vine din bugetul împărțit între magazinul de acum și următorul;
+- rezerva acoperă umplerea ambelor rafturi.
+
+Ultima ofertă (un singur shot) o are deja și VB-11 și nu poate fi măsurată în simulator. Rezultate față de VB-11, la
+20/40, 500 de tick-uri, 100k:
+
+| Variantă | cei mai buni boți (600) | self-play (300) | câmp ieftin (300) | locuri cu 1 magazin (cei mai buni boți) |
+|---|---|---|---|---|
+| licitarea M4 (top 3, buget împărțit) pe VB-11 | ×0,596 | ×0,580, 444 locuri fără magazin | ×0,998 | 1 558 (VB-11: 150) |
+| M4, top 5 | ×0,739 | ×0,701 | ×1,023 | 742 |
+| M4, rezervă de marfă 1,0 | ×0,677 | ×0,695 | ×0,981 | 1 348 |
+| VB-11 + evitarea zonelor cu rivali (`rv_rerank` 0,25 / 0,5) | ×0,998 | ×0,993 / ×0,997 | ×0,994 / ×0,991 | ~155 |
+| + suprapunerea cu magazinele proprii (X23) | ×1,003 | ×0,999 | ×0,992 | 142 |
+
+Botul original M4 final snipe față de VB-11:
+
+| Câmp | Rezultat |
+|---|---|
+| cei mai buni boți (250 de meciuri) | ×0,597; mai bun în 0% din meciuri; p90 0,78, cel mai bun ×1,00 |
+| locuri cu un singur magazin | 537 din 1 000 (VB-11: 64) |
+| câmpurile lui X, modelul ascendent | ×0,62–0,64 |
+| câmpurile lui X, modelul sniper | ×0,63, 265–311 locuri din 800 fără magazin |
+
+Aceasta explică de ce M4 snipe a mers foarte bine în câteva meciuri live, dar a căzut pe termen lung. Vrea doar 3
+magazine:
+- când câștigă unul dintre ele, iese foarte bine;
+- altfel rămâne cu un singur magazin (54% din locuri) sau fără niciunul.
+
+E o strategie cu variație mare, iar media ei e mult sub VB-11. Nimic din licitarea M4 nu ajută VB-11; ideea bună
+(evitarea zonelor cu rivali) e neutră. **VB-11 rămâne.**
