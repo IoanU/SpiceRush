@@ -148,9 +148,11 @@ void BaselinePolicy::index_map(const MapSpec* m) {
 
 // ------------------------------------------------------------------ helpers
 double BaselinePolicy::avg_w(const MapSpec& m) const {
-  std::vector<int> prices;
-  for (const auto& s : m.suppliers) prices.push_back(s.price);
-  return average_wholesale(prices);
+  // == average_wholesale(prices) without the per-call vector (exact int sum, then one division)
+  if (m.suppliers.empty()) return 0.0;
+  int64_t s = 0;
+  for (const auto& sp : m.suppliers) s += sp.price;
+  return static_cast<double>(s) / static_cast<double>(m.suppliers.size());
 }
 
 int BaselinePolicy::contract_cap() const {
@@ -269,23 +271,44 @@ int64_t BaselinePolicy::bid_cap(const AuctionObs& o) {
 
 // ------------------------------------------------------------------ PLAYING
 std::vector<int64_t> BaselinePolicy::my_customers(const TickObs& o, int si) const {
+  // == split_customers(pop, ratings of [owned zone members..., si])[index of si], per zone in id order,
+  // without the per-zone vectors: same members order, same rating sum order, same rounding (X17 speed)
   const MapSpec& m = *o.map;
-  std::vector<int> zones = m.stores[si].zones;
-  std::sort(zones.begin(), zones.end());
+  int zbuf[16];
+  std::vector<int> zheap;
+  const auto& zsrc = m.stores[si].zones;
+  int* zones = zbuf;
+  if (zsrc.size() > 16) {
+    zheap = zsrc;
+    zones = zheap.data();
+  } else {
+    std::copy(zsrc.begin(), zsrc.end(), zbuf);
+  }
+  std::sort(zones, zones + zsrc.size());
   std::vector<int64_t> out;
-  for (int zid : zones) {
+  out.reserve(zsrc.size());
+  for (size_t zi = 0; zi < zsrc.size(); ++zi) {
+    const int zid = zones[zi];
     auto zp = zone_pop_.find(zid);
     if (zp == zone_pop_.end()) continue;
-    std::vector<int> members;
+    double total = 0.0;
+    size_t n = 0;
+    bool has_si = false;
     auto zm = zone_members_.find(zid);
     if (zm != zone_members_.end())
       for (int j : zm->second)
-        if (o.store_owner[j] >= 0) members.push_back(j);
-    if (std::find(members.begin(), members.end(), si) == members.end()) members.push_back(si);
-    std::vector<double> ratings;
-    for (int j : members) ratings.push_back(o.store_rating[j]);
-    const auto cust = split_customers(zp->second, ratings);
-    out.push_back(cust[std::find(members.begin(), members.end(), si) - members.begin()]);
+        if (o.store_owner[j] >= 0) {
+          total += o.store_rating[j];
+          ++n;
+          has_si = has_si || j == si;
+        }
+    if (!has_si) {
+      total += o.store_rating[si];
+      ++n;
+    }
+    const int64_t pop = zp->second;
+    out.push_back(total > 0 ? java_round(static_cast<double>(pop) * o.store_rating[si] / total)
+                            : pop / static_cast<int64_t>(n));
   }
   return out;
 }
