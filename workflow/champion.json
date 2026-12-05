@@ -23,6 +23,9 @@
     "opportunistic_cap": 200,
     "price_discount_long": 5,
     "prior_playing_ticks": 200,
+    "rating_guard_max": 8,
+    "rating_guard_step": 1,
+    "rating_guard_window": 5,
     "reserve_cash": 36474,
     "s2_frontload": true,
     "s2_min_margin": -0.046585569155815076,
@@ -115,6 +118,13 @@
       "gain": "not measured (colleagues' games: score tracked customer potential)",
       "report": "docs/results/colleagues-game-1.md",
       "note": "first_pick_top 8: the first store only among the 8 not-yet-auctioned stores with the highest customer potential (sum of zone population / stores per zone); any store in the last 10 rounds and under the never-DNQ guard"
+    },
+    {
+      "date": "2026-12-05",
+      "card": null,
+      "gain": "sim, final shape, fresh seeds, paired (identical auctions): mean +0.22 % (champion, 1 800 pairs) / +0.13 % (value bidder); 250 / 1000 ticks +0.04 / +0.58 %; median 1.000; rating spirals 1.6 % -> 0.25 % of stores",
+      "report": "docs/results/econ-verify/README.md",
+      "note": "rating guard: a store whose rating fell over 5 ticks while it never ran out of stock is priced above its zones' average -> price -1 credit per step (max -8), backed off when the rating rises again; tail protection against the live 2.96 -> 0.5 spiral next to an undercutter"
     }
   ],
   "runtime": "cpp"
