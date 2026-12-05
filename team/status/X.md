@@ -126,3 +126,16 @@ Format: `HH:MM — done / next / SIGNAL ... / CLAIM B<n> / DONE B<n> <commit>`
 09:53 — DONE X7 737540d /map simplified: the game map first (auto-loaded game, play/slider), one-line journey strip, all details in closed Bonus sections
 09:53 — NOTE AWS reachable (security group updated): 2 vCPU Graviton2, 1.8 GB RAM, disk 92% full -> batches with a 1 GB disk guard, one compile job, nice 19; measured 4.7 games/s on 2 threads (old code) vs this PC ~46 -> big jobs run on the PC, AWS only for small background sweeps
 09:53 — START X19 local: x19-paired-500 + x19-paired-mc (100k paired games each, fresh seeds 20,000,001+ / 21,000,001+)
+09:59 — FIG X11 docs/results/X11/champion.png Combo A on the real game server: every scenario's ratio with its 95% range (ACCEPT, +12.4%)
+09:59 — FIG X12 docs/results/X12/loop1.gif Self-improvement round 1: 27 ideas tried one by one, the one kept (supplier premium cap 6) lights up (animated)
+09:59 — FIG X13 docs/results/X13/referee.png Real game server, 4 games per test: A+2 and A+discount ranges all cross 1.00, too few games to decide
+09:59 — FIG X14 docs/results/X14/loops2-4.gif Rounds 2-4: tweaks vs the current best, then A+2's edge across auction styles and game lengths (animated)
+09:59 — FIG X15 docs/results/X15/findings.png What the long-game discount is worth, by kind of evidence: simulator vs real server vs default 8-team map
+09:59 — FIG X16 docs/results/X16/crash.gif 20 bots per game: 6 and 12 died at the start, 2 and 4 with the parsing guard, 0 after the library fix (animated)
+09:59 — FIG X17 docs/results/X17/speed.png Where simulation time goes (70% demand learning) and why compiler tricks gave no speed
+09:59 — FIG X18 docs/results/X18/topology.gif Organizers' storeIds: each zone now lists its stores from the start (default map, 8 zones, 24 stores) (animated)
+09:59 — FIG X19 docs/results/X19/plan.png The deciding test: 360,000 paired games on fresh seeds (500 ticks, random length, length sweep)
+09:59 — FIG X2 docs/results/X2/tunnel.gif Our C++ bot reaches an https:// server through a local TLS tunnel: 24/36 snipes, 0 errors, 4 ms (animated)
+09:59 — FIG I4 docs/results/I4/aws.gif How the AWS runs fill up: resumable 1,000-game shards at the lowest CPU priority with a disk guard (animated)
+09:59 — FIG X7 docs/results/X7/map.png The new map page: one game replayed on the organizers' map, our outposts ringed
+09:59 — FIG X8 docs/results/X8/deck.gif The 14-slide deck, every number read from the repo at build time (animated)
