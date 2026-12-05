@@ -72,7 +72,22 @@ struct BaselineParams {
   bool value_bid = false;
   double stock_reserve_ticks = 1.0;
   int value_bid_minus_min = 1500, value_bid_minus_max = 2000;
-  double value_bid_max_reserve_frac = 0.5;  // the stock reserve never takes more than this share of cash
+  double value_bid_max_reserve_frac = 0.5;
+  // C++-only BID MODELS (MATEI draft 2026-12-05, default 0 = off). Rivals are not modelled: the bid is what WE
+  // think the store is worth (rank_value = A1 value before the cash clamp, on the known horizon), one exact
+  // first-price bid (snipe_bid_exact implied). Reserve for all models:
+  //   Res = stock_reserve_mult x unit cost x (shelf of the store on sale + shelf of our other store / target)
+  //   B   = cash - Res   (full stock at tick 1 for BOTH outposts + 50 % by default)
+  // bid_model 1 "uniform": the same rule for the 1st and 2nd store: want only stores among the top
+  //   ceil(free slots x select_top_mult) remaining; bid = min(V, B / free slots)
+  // bid_model 2 "global": the best store of the map (lobby ranking) at almost any cost: bid = B on it, nothing
+  //   before it; once it is closed (won or lost) take anything: bid = min(V, B / free slots)
+  // bid_model 3 "top2": the two best stores of the map: first one met gets B x V_a / (V_a + V_b), the second all
+  //   of B; other stores only after both targets are closed (then min(V, B / free slots))
+  // never-DNQ guard (must_win_rounds_left) still forces a bid of B with no store and few rounds left.
+  int bid_model = 0;
+  double stock_reserve_mult = 1.5;
+  int bid_model_minus = 0;  // optional: subtract this from every model bid  // the stock reserve never takes more than this share of cash
                                             // (a reserve eating all cash made the bid 1 credit -> DNQ)           // be selective only once we own >= this many stores (1 = never risk DNQ)            // > 0: no discount unless >= this many rival-owned stores share a zone
   // supply
   bool use_cancel_trick = true;
@@ -149,6 +164,8 @@ class BaselinePolicy : public Policy {
   // expected units sold per tick if we own the store (value_bid's stock reserve); default = shelf capacity
   virtual double tick_units(const AuctionObs& o, int store_index) const;
   int64_t value_bid_amount(const AuctionObs& o, int si, double value) const;
+  int64_t model_bid(const AuctionObs& o, int si) const;
+  const std::vector<int>& lobby_ranking(const AuctionObs& o) const;  // stores by rank_value, best first
   int64_t single_cap(const AuctionObs& o, int store_index) const;
 
   struct LiveC {  // live contract as the Python sees it (end = submitted + duration)
@@ -220,7 +237,9 @@ class BaselinePolicy : public Policy {
   std::map<int, std::vector<int>> zone_members_;  // zone id -> store indices (store id order)
   bool disc_gate_ = true;
   mutable std::mt19937_64 bid_rng_{12345};
-  mutable double vb_reserve_ = 0, vb_budget_ = 0, vb_share_ = 0, vb_bid_ = 0;  // per-store discount guard result for the store being priced (on_tick)
+  mutable double vb_reserve_ = 0, vb_budget_ = 0, vb_share_ = 0, vb_bid_ = 0;
+  mutable std::vector<int> lobby_rank_;
+  mutable uint64_t lobby_rank_sig_ = 0;  // per-store discount guard result for the store being priced (on_tick)
   bool discount_allowed(const TickObs& o, int si, double rating) const;
   bool topology_complete_ = false;
   // explain

@@ -80,9 +80,25 @@ public class BotLauncher {
         List<Spec> out = new ArrayList<>();
         out.add(new Spec("champion", "Champion", "Ours", "Current champion (workflow/champion.json), C++ live bot",
                 server -> champion()));
-        out.add(new Spec("bidding", "Bidding candidate", "Ours",
-                "Champion + value bid (workflow/candidates/bidding.json): % of budget - 1500..2000, one bid 1 s before the end",
-                server -> candidate("workflow/candidates/bidding.json")));
+        // every workflow/candidates/<id>.json = one entry (id = file name, label/description from the file)
+        Path candDir = repo.resolve("workflow/candidates");
+        if (Files.isDirectory(candDir)) {
+            try (var files = Files.list(candDir)) {
+                for (Path f : files.filter(x -> x.toString().endsWith(".json")).sorted().toList()) {
+                    String id = f.getFileName().toString().replaceFirst("\\.json$", "");
+                    String label = id, desc = "Candidate " + id + " (champion params + workflow/candidates/" + id + ".json)";
+                    try {
+                        JsonNode c = JSON.readTree(f.toFile());
+                        label = c.path("label").asText(label);
+                        desc = c.path("description").asText(desc);
+                    } catch (IOException ignored) {
+                    }
+                    String rel = "workflow/candidates/" + id + ".json";
+                    out.add(new Spec(id, label, "Candidates", desc, server -> candidate(rel)));
+                }
+            } catch (IOException ignored) {
+            }
+        }
         out.add(new Spec("cpp_baseline", "C++ baseline", "Ours", "C++ live bot, baseline policy", s -> cpp("baseline", null)));
         out.add(new Spec("py_baseline", "Python baseline", "Ours", "Python spicebot, baseline strategy",
                 s -> new Command(List.of(python().toString(), "-m", "spicebot", "--strategy", "baseline"), repo.resolve("bots"), python())));

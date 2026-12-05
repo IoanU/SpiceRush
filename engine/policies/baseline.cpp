@@ -62,6 +62,9 @@ BaselineParams BaselineParams::from_json(const std::string& params_json) {
     set("value_bid_minus_min", p.value_bid_minus_min);
     set("value_bid_minus_max", p.value_bid_minus_max);
     set("value_bid_max_reserve_frac", p.value_bid_max_reserve_frac);
+    set("bid_model", p.bid_model);
+    set("stock_reserve_mult", p.stock_reserve_mult);
+    set("bid_model_minus", p.bid_model_minus);
     set("long_game_ticks", p.long_game_ticks);
     set("use_cancel_trick", p.use_cancel_trick);
     set("min_order_qty", p.min_order_qty);
@@ -247,6 +250,7 @@ double BaselinePolicy::store_value(const AuctionObs& o, int si) const {
 int64_t BaselinePolicy::single_cap(const AuctionObs& o, int si) const {
   if (o.owned >= o.max_stores_per_team) return 0;
   if (p_.max_stores_wanted > 0 && o.owned >= p_.max_stores_wanted) return 0;
+  if (p_.bid_model > 0) return model_bid(o, si);
   double value = store_value(o, si);
   const double spendable = static_cast<double>(o.cash - p_.reserve_cash);
   if (p_.select_top_mult > 0 && value > 0 && o.owned >= p_.select_min_owned && !o.closed_winner.empty()) {
@@ -278,6 +282,92 @@ int64_t BaselinePolicy::single_cap(const AuctionObs& o, int si) const {
     rounds_left = std::max(1, o.rounds_left + 2 - static_cast<int>(o.open_rounds.size()));
   if (o.owned == 0 && rounds_left <= p_.must_win_rounds_left) cap = std::max(cap, spendable * p_.must_win_cap_frac);
   return static_cast<int64_t>(std::max(0.0, cap));
+}
+
+const std::vector<int>& BaselinePolicy::lobby_ranking(const AuctionObs& o) const {
+  const uint64_t sig = map_signature(o.map);
+  if (lobby_rank_sig_ != sig || lobby_rank_.size() != o.map->stores.size()) {
+    // every store valued as if all were still for sale (the lobby view), so the ranking is fixed for the game
+    AuctionObs lob = o;
+    lob.closed_winner.assign(o.map->stores.size(), -2);
+    lob.owned = 0;
+    std::vector<std::pair<double, int>> v;
+    for (int j = 0; j < static_cast<int>(o.map->stores.size()); ++j) v.push_back({rank_value(lob, j), j});
+    std::stable_sort(v.begin(), v.end(), [](const auto& a, const auto& b) { return a.first > b.first; });
+    lobby_rank_.clear();
+    for (auto& [val, j] : v) lobby_rank_.push_back(j);
+    lobby_rank_sig_ = sig;
+  }
+  return lobby_rank_;
+}
+
+int64_t BaselinePolicy::model_bid(const AuctionObs& o, int si) const {
+  const MapSpec& m = *o.map;
+  const int ns = static_cast<int>(m.stores.size());
+  const int slots = p_.max_stores_wanted > 0 ? std::min(p_.max_stores_wanted, o.max_stores_per_team)
+                                            : o.max_stores_per_team;
+  const int free = std::max(1, slots - o.owned);
+  auto open = [&](int j) { return j >= 0 && j < static_cast<int>(o.closed_winner.size()) && o.closed_winner[j] == -2; };
+  const std::vector<int>& rank = lobby_ranking(o);
+  const double V = rank_value(o, si);
+  // the other outpost for the reserve: the store we own, else the model's other target / best open store
+  int other = -1;
+  for (int j = 0; j < ns && j < static_cast<int>(o.closed_winner.size()); ++j)
+    if (o.closed_winner[j] == o.my_team && j != si) other = j;
+  int a = rank.size() > 0 ? rank[0] : -1, b = rank.size() > 1 ? rank[1] : -1;  // lobby top 2
+  if (other < 0) {
+    if (p_.bid_model == 3 && (si == a || si == b)) other = si == a ? b : a;
+    if (other < 0)
+      for (int j : rank)
+        if (j != si && open(j)) { other = j; break; }
+  }
+  const double shelf = static_cast<double>(std::max(0, m.stores[si].shelf_capacity)) +
+                       (other >= 0 ? static_cast<double>(std::max(0, m.stores[other].shelf_capacity)) : 0.0);
+  const double reserve = p_.stock_reserve_mult * unit_cost(m) * shelf;
+  const double B = static_cast<double>(o.cash) - reserve;
+  store_value(o, si);  // explain fields of the store on sale
+  vb_reserve_ = reserve;
+  vb_budget_ = B;
+  if (B < 1) return 0;
+  const bool must_win = o.owned == 0 && o.rounds_left + 1 <= p_.must_win_rounds_left;
+  double bid = 0;
+  if (must_win) {
+    bid = B;
+  } else if (p_.bid_model == 1) {  // uniform: top remaining stores only, equal budget per free slot
+    const int want = static_cast<int>(std::ceil(free * std::max(1.0, p_.select_top_mult)));
+    int better = 0;  // ties broken by the lobby ranking (identical stores must not all qualify)
+    const int my_pos = static_cast<int>(std::find(rank.begin(), rank.end(), si) - rank.begin());
+    for (int p = 0; p < static_cast<int>(rank.size()); ++p) {
+      const int j = rank[p];
+      if (j == si || !open(j)) continue;
+      const double vj = rank_value(o, j);
+      if ((vj > V || (vj == V && p < my_pos)) && ++better >= want) break;
+    }
+    rank_value(o, si);
+    store_value(o, si);
+    bid = better < want ? std::min(V, B / free) : 0;
+  } else if (p_.bid_model == 2) {  // global optimum at almost any cost, then anything
+    if (si == a) bid = B;
+    else if (!open(a)) bid = std::min(V, B / free);
+  } else if (p_.bid_model == 3) {  // top 2
+    if (si == a || si == b) {
+      const int t2 = si == a ? b : a;
+      if (open(t2) && o.owned == 0) {
+        const double Va = rank_value(o, si), Vb = rank_value(o, t2);
+        rank_value(o, si);
+        store_value(o, si);
+        bid = (Va + Vb > 0) ? B * Va / (Va + Vb) : B / 2;
+      } else {
+        bid = B;
+      }
+    } else if (!open(a) && !open(b)) {
+      bid = std::min(V, B / free);
+    }
+  }
+  bid -= p_.bid_model_minus;
+  vb_share_ = B > 0 ? bid / B : 0;
+  vb_bid_ = bid;
+  return bid >= 1 ? static_cast<int64_t>(bid) : 0;
 }
 
 double BaselinePolicy::tick_units(const AuctionObs& o, int si) const {
@@ -715,7 +805,7 @@ void BaselinePolicy::explain(std::vector<std::pair<std::string, double>>& out) c
   out.push_back({"penalty_pct", static_cast<double>(pen_)});
   out.push_back({"penalty_known", penalty_known_ ? 1.0 : 0.0});
   out.push_back({"plan_T", static_cast<double>(horizon_.plan_T())});
-  if (p_.value_bid) {
+  if (p_.value_bid || p_.bid_model > 0) {
     out.push_back({"vb_reserve", vb_reserve_});
     out.push_back({"vb_budget", vb_budget_});
     out.push_back({"vb_share", vb_share_});

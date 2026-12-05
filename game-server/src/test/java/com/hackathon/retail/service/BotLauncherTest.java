@@ -52,5 +52,10 @@ class BotLauncherTest {
         assertTrue(params.contains("\"value_bid\":true"), params);
         assertTrue(params.contains("\"reserve_cash\":1"), "candidate overrides the champion: " + params);
         assertTrue(launcher.catalog().stream().anyMatch(b -> b.id().equals("bidding")));
+        Files.writeString(repo.resolve("workflow/candidates/bid_top2.json"),
+                "{\"label\": \"Bid M3 top 2\", \"params\": {\"bid_model\": 3}}");
+        var top2 = new BotLauncher(repo.toString()).catalog().stream().filter(b -> b.id().equals("bid_top2")).findFirst().orElseThrow();
+        assertEquals("Bid M3 top 2", top2.label());
+        assertTrue(new BotLauncher(repo.toString()).commandFor("bid_top2").stream().anyMatch(a -> a.contains("bid_model")));
     }
 }

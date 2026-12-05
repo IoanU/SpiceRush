@@ -159,6 +159,7 @@ void apply_sniper_params(SniperConfig& sc, const std::string& params_json) {
   if (sc.jump_max < sc.jump_min) sc.jump_max = sc.jump_min;
   if (p.contains("snipe_bid_exact") && p["snipe_bid_exact"].is_boolean()) sc.bid_exact = p["snipe_bid_exact"].get<bool>();
   if (p.contains("value_bid") && p["value_bid"].is_boolean() && p["value_bid"].get<bool>()) sc.bid_exact = true;
+  if (p.contains("bid_model") && p["bid_model"].is_number_integer() && p["bid_model"].get<int>() > 0) sc.bid_exact = true;
 }
 
 // issue #12: value every store as if it were on sale now (before round 1 = all stores unauctioned) and log

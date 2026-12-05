@@ -1,0 +1,12 @@
+{
+  "label": "Bid M2 global best",
+  "description": "The best store of the map at almost any cost (whole budget), then anything: min(value, budget / free slots); reserve = 1.5 x full stock of both outposts; one exact bid 1 s before the end",
+  "base": "champion",
+  "params": {
+    "bid_model": 2,
+    "playing_ticks": 500,
+    "stock_reserve_mult": 1.5,
+    "snipe_min_margin_ms": 1000,
+    "snipe_max_margin_ms": 1000
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "label": "Bid M1 uniform",
+  "description": "Same rule for the 1st and 2nd store: only the top remaining stores, bid = min(value, budget / free slots); reserve = 1.5 x full stock of both outposts; one exact bid 1 s before the end",
+  "base": "champion",
+  "params": {
+    "bid_model": 1,
+    "select_top_mult": 1,
+    "playing_ticks": 500,
+    "stock_reserve_mult": 1.5,
+    "snipe_min_margin_ms": 1000,
+    "snipe_max_margin_ms": 1000
+  }
+}

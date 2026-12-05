@@ -594,3 +594,52 @@ TEST_CASE("value_bid: share x (cash - stock reserve) - U[1500, 2000]; last slot 
   CHECK(sh3 == doctest::Approx(1.0));
   CHECK(BaselineParams::from_json(R"({"value_bid": true, "stock_reserve_ticks": 10, "snipe_bid_exact": true})").value_bid);
 }
+
+TEST_CASE("bid models 1/2/3: who gets a bid at the lobby, reserve = 1.5 x full shelves of both outposts") {
+  const MapSpec m = tiny_map();
+  auto run = [&](const std::string& params, int owned, std::vector<int> closed, int rounds_left = 10) {
+    std::vector<int64_t> bids;
+    std::vector<double> budgets, reserves;
+    for (int s = 0; s < 4; ++s) {
+      auto pol = make_policy("auction_a1", params);
+      pol->reset(1, 0);
+      AuctionObs o = auction_obs(m, s, 100000, owned, rounds_left);
+      for (size_t i = 0; i < closed.size(); ++i) o.closed_winner[i] = closed[i];
+      bids.push_back(o.closed_winner[s] == -2 ? pol->bid_cap(o) : -1);
+      std::vector<std::pair<std::string, double>> ex;
+      pol->explain(ex);
+      std::map<std::string, double> e(ex.begin(), ex.end());
+      budgets.push_back(e["vb_budget"]);
+      reserves.push_back(e["vb_reserve"]);
+    }
+    return std::make_tuple(bids, budgets, reserves);
+  };
+  const std::string base = R"("playing_ticks": 500, "must_win_rounds_left": 3)";
+  auto positive = [](const std::vector<int64_t>& b) { int n = 0; for (auto x : b) n += x > 0; return n; };
+  // model 2: only the global best gets a bid, and it is the whole budget B = cash - reserve
+  auto [b2, B2, R2] = run("{" + base + R"(, "bid_model": 2})", 0, {});
+  CHECK(positive(b2) == 1);
+  const int best = static_cast<int>(std::max_element(b2.begin(), b2.end()) - b2.begin());
+  CHECK(b2[best] == static_cast<int64_t>(B2[best]));
+  CHECK(R2[best] > 0);
+  CHECK(B2[best] == doctest::Approx(100000 - R2[best]));
+  // ... once the best is gone (a rival won it), anything else gets a bid
+  std::vector<int> gone(4, -2);
+  gone[best] = 1;
+  auto [b2b, B2b, R2b] = run("{" + base + R"(, "bid_model": 2})", 0, gone);
+  CHECK(positive(b2b) == 3);
+  // model 3: exactly the top two, splitting B by value; nothing else
+  auto [b3, B3, R3] = run("{" + base + R"(, "bid_model": 3})", 0, {});
+  CHECK(positive(b3) == 2);
+  CHECK(b3[best] > 0);
+  for (int s = 0; s < 4; ++s)
+    if (b3[s] > 0) CHECK(b3[s] < static_cast<int64_t>(B3[s]));  // a split, not all-in, while both are open
+  // model 1: top ceil(free x mult) stores, each at most B / free slots
+  auto [b1, B1, R1] = run("{" + base + R"(, "bid_model": 1, "select_top_mult": 1})", 0, {});
+  CHECK(positive(b1) == 2);
+  for (int s = 0; s < 4; ++s) CHECK(b1[s] <= static_cast<int64_t>(B1[s] / 2) + 1);
+  // never-DNQ guard: no store, last rounds -> every open store gets B
+  auto [bm, Bm, Rm] = run("{" + base + R"(, "bid_model": 2})", 0, {}, 1);
+  CHECK(positive(bm) == 4);
+  CHECK(BaselineParams::from_json(R"({"bid_model": 3, "stock_reserve_mult": 1.5, "bid_model_minus": 0})").bid_model == 3);
+}
