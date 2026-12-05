@@ -30,6 +30,7 @@ void AuctionA1Policy::explain(std::vector<std::pair<std::string, double>>& out) 
   out.push_back({"a1_own_customers", last_own_});
   out.push_back({"a1_q", last_q_});
   out.push_back({"a1_value", last_val_});
+  out.push_back({"a1_raw_value", last_raw_});
 }
 
 A1Params A1Params::take(nlohmann::json& j) {
@@ -118,12 +119,19 @@ if (!a_.enabled) return BaselinePolicy::store_value(o, si);
   }
   const double per_tick = std::max(0.0, (price - c) * units) * (gain / own);
   double v = per_tick * std::max(0, horizon_.plan_T() - 2) * a_.haircut * (1 - a_.wait * (1 - q));
+  last_raw_ = v;  // before the cash clamp: what select_top_mult ranks by
   // working capital: a store we cannot stock is worth little — never bid into the cash the
   // store needs to prepay its supply (units x unit cost x contract length)
   const double wc = a_.wc_cycles * c * units * contract_cap();
   v = std::min(v, static_cast<double>(o.cash - p_.reserve_cash) - wc);
   last_val_ = v;
   return std::max(0.0, v);
+}
+
+double AuctionA1Policy::rank_value(const AuctionObs& o, int si) const {
+  last_raw_ = -1;
+  const double v = store_value(o, si);
+  return last_raw_ >= 0 ? last_raw_ : v;  // early returns (no topology, R <= c, ...) keep store_value
 }
 
 std::unique_ptr<Policy> make_auction_a1(const std::string& params_json) {

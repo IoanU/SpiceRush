@@ -116,6 +116,9 @@ class BaselinePolicy : public Policy {
   bool trick_enabled(int d) const;
   double unit_cost(const MapSpec& m) const;
   virtual double store_value(const AuctionObs& o, int store_index) const;  // A1/A2/A3 override
+  // value used to RANK stores for select_top_mult: the store's worth before the cash / working-capital
+  // clamp (clamped values tie at the cash limit and hide which store is better). Default = store_value.
+  virtual double rank_value(const AuctionObs& o, int store_index) const { return store_value(o, store_index); }
   int64_t single_cap(const AuctionObs& o, int store_index) const;
 
   struct LiveC {  // live contract as the Python sees it (end = submitted + duration)

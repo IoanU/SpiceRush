@@ -1,0 +1,86 @@
+{
+ "sniper {\"sel\":1.5,\"jump\":1500,\"jump_max\":3000,\"select_min_owned\":1}": {
+  "zoo": {
+   "n": 200,
+   "median_ratio": 1.4318062212039886,
+   "mean_ratio": 1.59300813490491,
+   "p10_ratio": 0.9276721506519962,
+   "worst_ratio": 0.6596923464601546,
+   "cand_mean": 3915462.615,
+   "base_mean": 2739055.71,
+   "extra_zero_store": 0
+  },
+  "mix": {
+   "n": 200,
+   "median_ratio": 1.4699994131555876,
+   "mean_ratio": 1.5628503778344285,
+   "p10_ratio": 0.9357870685021519,
+   "worst_ratio": 0.6222045611694209,
+   "cand_mean": 3339671.66,
+   "base_mean": 2363284.4875,
+   "extra_zero_store": 0
+  },
+  "self": {
+   "n": 200,
+   "median_ratio": 1.4443943181470529,
+   "mean_ratio": 1.5108949876626756,
+   "p10_ratio": 1.0809688584194448,
+   "worst_ratio": 0.8343017247427613,
+   "cand_mean": 2823901.35,
+   "base_mean": 1941403.1625,
+   "extra_zero_store": 0
+  },
+  "smart9": {
+   "n": 200,
+   "median_ratio": 1.7266625808271856,
+   "mean_ratio": 1.788582148826651,
+   "p10_ratio": 1.190307426742221,
+   "worst_ratio": 0.8506064957322321,
+   "cand_mean": 3320813.2825,
+   "base_mean": 1961057.6675,
+   "extra_zero_store": 0
+  }
+ },
+ "mixed {\"sel\":1.5,\"jump\":1500,\"jump_max\":3000,\"select_min_owned\":1}": {
+  "zoo": {
+   "n": 200,
+   "median_ratio": 1.3836461271337983,
+   "mean_ratio": 1.4890074286960253,
+   "p10_ratio": 0.9237903142652532,
+   "worst_ratio": 0.5268056624996181,
+   "cand_mean": 4073422.0975,
+   "base_mean": 3006136.2175,
+   "extra_zero_store": 0
+  },
+  "mix": {
+   "n": 200,
+   "median_ratio": 1.463842682169026,
+   "mean_ratio": 1.5443321904250586,
+   "p10_ratio": 1.0015194116233552,
+   "worst_ratio": 0.5634790979104434,
+   "cand_mean": 3377360.5325,
+   "base_mean": 2325472.905,
+   "extra_zero_store": 0
+  },
+  "self": {
+   "n": 200,
+   "median_ratio": 1.4443943181470529,
+   "mean_ratio": 1.5108949876626756,
+   "p10_ratio": 1.0809688584194448,
+   "worst_ratio": 0.8343017247427613,
+   "cand_mean": 2823901.35,
+   "base_mean": 1941403.1625,
+   "extra_zero_store": 0
+  },
+  "smart9": {
+   "n": 200,
+   "median_ratio": 1.6744849001539261,
+   "mean_ratio": 1.7223160640586659,
+   "p10_ratio": 1.1519521722568882,
+   "worst_ratio": 0.7864089225020754,
+   "cand_mean": 3254925.465,
+   "base_mean": 1978104.7925,
+   "extra_zero_store": 0
+  }
+ }
+}

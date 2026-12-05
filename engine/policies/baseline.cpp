@@ -242,9 +242,10 @@ int64_t BaselinePolicy::single_cap(const AuctionObs& o, int si) const {
     const int want = static_cast<int>(std::ceil(std::max(0, slots - o.owned) * p_.select_top_mult));
     int better = 0;
     const int ns = static_cast<int>(o.map->stores.size());
+    const double mine = rank_value(o, si);
     for (int j = 0; j < ns && better < want; ++j) {
       if (j == si || j >= static_cast<int>(o.closed_winner.size()) || o.closed_winner[j] != -2) continue;
-      if (store_value(o, j) > value) ++better;
+      if (rank_value(o, j) > mine) ++better;
     }
     store_value(o, si);  // restore the explain fields (A1 keeps the last valuation)
     if (better >= want) value = 0;

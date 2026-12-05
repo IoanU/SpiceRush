@@ -38,6 +38,9 @@ struct RuntimeConfig {
 // max(1, min(T, floor(T * fraction))) — the server's contract duration cap
 int duration_cap_for(int playing_ticks, double fraction);
 
+struct SniperConfig;
+void apply_sniper_params(SniperConfig& sc, const std::string& params_json);  // issue #11
+
 class Runtime {
  public:
   Runtime(RuntimeConfig cfg, Recorder& rec, std::unique_ptr<spice::Policy> policy);
@@ -62,6 +65,8 @@ class Runtime {
   void finish();
   void refresh_balance();
   void ensure_policy_reset();
+  void log_lobby_values();
+  size_t lobby_logged_stores_ = 0;
   int max_contract_duration() const;
 
   RuntimeConfig cfg_;

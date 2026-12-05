@@ -143,8 +143,66 @@ void Runtime::on_auction_event(const json& data) {
   feed_sniper();
 }
 
+// issue #11: the policy params (--params) also carry the live sniper's knobs; absent keys keep the defaults.
+void apply_sniper_params(SniperConfig& sc, const std::string& params_json) {
+  json p = json::parse(params_json.empty() ? "{}" : params_json, nullptr, false);
+  if (!p.is_object()) return;
+  auto num = [&](const char* k, double& dst) {
+    if (p.contains(k) && p[k].is_number()) dst = p[k].get<double>();
+  };
+  num("snipe_min_margin_ms", sc.min_margin_ms);
+  num("snipe_max_margin_ms", sc.max_margin_ms);
+  num("snipe_safety_ms", sc.safety_ms);
+  num("bid_increment_frac", sc.inc_frac);
+  if (p.contains("snipe_jump_min") && p["snipe_jump_min"].is_number_integer()) sc.jump_min = p["snipe_jump_min"].get<int64_t>();
+  if (p.contains("snipe_jump_max") && p["snipe_jump_max"].is_number_integer()) sc.jump_max = p["snipe_jump_max"].get<int64_t>();
+  if (sc.jump_max < sc.jump_min) sc.jump_max = sc.jump_min;
+}
+
+// issue #12: value every store as if it were on sale now (before round 1 = all stores unauctioned) and log
+// the policy's caps, ranks and explain fields: the store ranking used by select_top_mult, auditable in the
+// flight record. Also warms the policy's map index. Logged again only if the store count grows.
+void Runtime::log_lobby_values() {
+  if (!policy_ || s_.store_order.empty() || lobby_logged_stores_ >= s_.store_order.size()) return;
+  const auto now = static_cast<int64_t>(now_ms() + (sniper_ ? sniper_->offset_ms() : 0.0));
+  json stores = json::object();
+  std::vector<std::pair<int64_t, int64_t>> ranked;  // (cap, store id)
+  for (int64_t sid : s_.store_order) {
+    const Store& st = s_.stores.at(sid);
+    AuctionRound r;
+    r.store_name = st.name;
+    r.shelf_capacity = st.shelf_capacity;
+    spice::AuctionObs o = mapper_.auction_obs(s_, r, now);
+    if (o.store_index < 0) continue;
+    o.open_rounds.clear();
+    // LOBBY reports balance 0 until the auction starts; every team starts with startingBalance
+    if (o.cash <= 0) o.cash = get_i64(s_.auction_settings, "startingBalance", 100000);
+    int64_t cap = 0;
+    json ex = json::object();
+    try {
+      cap = policy_->bid_cap(o);
+      std::vector<std::pair<std::string, double>> e;
+      policy_->explain(e);
+      for (const auto& [k, v] : e) ex[k] = v;
+    } catch (const std::exception& e) {
+      ex["error"] = e.what();
+    }
+    stores[std::to_string(sid)] = {{"name", st.name}, {"cap", cap}, {"shelf", st.shelf_capacity},
+                                   {"zones", st.zones.size()}, {"explain", ex}};
+    ranked.push_back({cap, sid});
+  }
+  std::stable_sort(ranked.begin(), ranked.end(), [](const auto& a, const auto& b) { return a.first > b.first; });
+  for (size_t i = 0; i < ranked.size(); ++i) stores[std::to_string(ranked[i].second)]["rank"] = static_cast<int>(i) + 1;
+  rec_.note("lobby_values", {{"phase", s_.phase}, {"n_stores", s_.store_order.size()}, {"topology", s_.topology_complete},
+                             {"n_teams", s_.n_teams}, {"balance", s_.balance},
+                             {"cash_assumed", s_.balance > 0 ? s_.balance : get_i64(s_.auction_settings, "startingBalance", 100000)},
+                             {"stores", stores}});
+  lobby_logged_stores_ = s_.store_order.size();
+}
+
 void Runtime::feed_sniper() {
   if (!sniper_ || s_.auctions.empty()) return;
+  log_lobby_values();  // no-op once logged for the current store count
   const std::string& me = s_.team_name;
   int64_t min_bid = get_i64(s_.auction_settings, "minBid", 1);
   int64_t committed = 0;
@@ -365,9 +423,14 @@ int Runtime::run() {
     SniperConfig sc;
     sc.broadcast_delay_ms = static_cast<double>(get_i64(s_.auction_settings, "pollIntervalMs", 250));
     sc.cooldown_ms = static_cast<double>(get_i64(s_.auction_settings, "bidCooldownMs", 500));
+    apply_sniper_params(sc, cfg_.params);  // issue #11: snipe_* + jump keys from --params
+    rec_.note("sniper_config", {{"min_margin_ms", sc.min_margin_ms}, {"max_margin_ms", sc.max_margin_ms},
+                                {"safety_ms", sc.safety_ms}, {"inc_frac", sc.inc_frac},
+                                {"jump_min", sc.jump_min}, {"jump_max", sc.jump_max}});
     sniper_ = std::make_unique<Sniper>(make_http_transport(cfg_.server, cfg_.api_key, 2.0, 2.0), sc,
                                        [this](const json& r) { rec_.note("snipe", r); });
     sniper_->start();
+    log_lobby_values();  // issue #12: store ranking before round 1
   }
   info("team=" + s_.team_name + " phase=" + s_.phase + " policy=" + cfg_.policy);
   stream_ = std::make_unique<SseStream>(cfg_.server, cfg_.api_key, queue_);

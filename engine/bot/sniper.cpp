@@ -1,5 +1,7 @@
 #include "sniper.hpp"
 
+#include <random>
+
 #include <algorithm>
 #include <regex>
 
@@ -25,6 +27,13 @@ double ClockSync::estimate(double poll_ms, double rtt_ms) const {
 int64_t next_amount(int64_t high, int64_t min_bid, double inc_frac) {
   int64_t inc = std::max<int64_t>(1, static_cast<int64_t>(std::ceil(static_cast<double>(high) * inc_frac)));
   return std::max(min_bid, high + inc);
+}
+
+int64_t shot_amount(int64_t high, int64_t min_bid, double inc_frac, int64_t jump, int64_t cap) {
+  int64_t a = next_amount(high, min_bid, inc_frac);
+  if (jump > 0) a = std::max(a, high + jump);
+  a = std::min(a, cap);
+  return (a > high && a >= min_bid) ? a : 0;
 }
 
 std::vector<std::pair<double, Target*>> plan_slots(const std::vector<Target*>& targets, double offset_ms,
@@ -86,6 +95,7 @@ std::optional<int> parse_duration_cap(const std::string& msg) {
 Sniper::Sniper(std::unique_ptr<Transport> t, SniperConfig cfg, OnRecord on_record)
     : http_(std::move(t)), cfg_(cfg), on_record_(std::move(on_record)) {
   if (!on_record_) on_record_ = [](const json&) {};
+  rng_state_ ^= static_cast<uint64_t>(std::random_device{}()) << 32 ^ static_cast<uint64_t>(now_ms());
 }
 
 Sniper::~Sniper() { stop(); }
@@ -115,6 +125,14 @@ void Sniper::update(int64_t round_id, int64_t ends_at_ms, int64_t high, bool lea
       slot->ends_at_ms = ends_at_ms;
       slot->high = high;
       slot->leading = leading;
+      if (cfg_.jumping()) {  // splitmix64 -> uniform in [jump_min, jump_max]
+        uint64_t z = (rng_state_ += 0x9E3779B97F4A7C15ULL);
+        z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9ULL;
+        z = (z ^ (z >> 27)) * 0x94D049BB133111EBULL;
+        z ^= z >> 31;
+        const int64_t lo = std::max<int64_t>(0, cfg_.jump_min), hi = std::max(lo, cfg_.jump_max);
+        slot->jump = lo + static_cast<int64_t>(z % static_cast<uint64_t>(hi - lo + 1));
+      }
     } else {
       slot->ends_at_ms = ends_at_ms;
       if (high >= slot->high) {  // SSE can be staler than our own responses
@@ -207,24 +225,26 @@ void Sniper::ping() {
 }
 
 void Sniper::fire(int64_t rid, double offset) {
-  int64_t round_id, amount, ends_at;
+  int64_t round_id, amount, ends_at, jump = 0;
   {
     std::lock_guard<std::mutex> lk(mu_);
     auto it = targets_.find(rid);
     if (it == targets_.end()) return;
     Target& t = *it->second;
     if (t.dead || t.leading) return;
-    amount = next_amount(t.high, t.min_bid, cfg_.inc_frac);
-    if (amount > t.cap) return;
+    amount = shot_amount(t.high, t.min_bid, cfg_.inc_frac, t.jump, t.cap);
+    if (amount <= 0) return;
     t.attempts += 1;
     if (static_cast<double>(t.ends_at_ms) - offset - now_ms() < cfg_.min_send_before_ms) return;
     round_id = t.round_id;
     ends_at = t.ends_at_ms;
+    jump = t.jump;
   }
   double sent = now_ms();
   double t0 = mono_ms();
   json rec = {{"round", round_id}, {"amount", amount}, {"sent_ms", r1(sent)},
               {"to_deadline_ms", r1(static_cast<double>(ends_at) - offset - sent)}, {"offset_ms", r1(offset)}};
+  if (jump > 0) rec["jump"] = jump;
   std::string body = json{{"roundId", round_id}, {"amount", amount}}.dump();
   HttpResponse r = http_->send("POST", "/auction/bid", &body);
   if (r.transport_error()) {
@@ -286,14 +306,14 @@ void Sniper::run() {
       std::lock_guard<std::mutex> lk(mu_);  // target pointers are only valid under the lock
       std::vector<Target*> live;
       for (auto& [id, t] : targets_)
-        if (!t->dead && !t->leading && next_amount(t->high, t->min_bid, cfg_.inc_frac) <= t->cap)
+        if (!t->dead && !t->leading && shot_amount(t->high, t->min_bid, cfg_.inc_frac, t->jump, t->cap) > 0)
           live.push_back(t.get());
       offset = offset_locked();
       double margin = margin_locked();
       // slot spacing must cover the RTT, since the cooldown counts from response receipt
       double gap = std::max(25.0, (rtts_.empty() ? 50.0 : *std::max_element(rtts_.begin(), rtts_.end())) + 10.0);
       double now = now_ms();
-      for (auto& [fire_at, t] : plan_slots(live, offset, margin, cfg_.cooldown_ms, gap)) {
+      for (auto& [fire_at, t] : plan_slots(live, offset, margin, cfg_.cooldown_ms, gap, cfg_.jumping() ? 1 : 2)) {
         if (static_cast<double>(t->ends_at_ms) - offset - now < cfg_.min_send_before_ms) {
           t->dead = true;
           continue;

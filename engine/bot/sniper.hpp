@@ -75,9 +75,13 @@ struct Target {
   double priority = 0;
   int attempts = 0;  // attempts sent inside the final window
   bool dead = false;
+  int64_t jump = 0;  // last-second jump for this round (drawn once per round; 0 = plain +increment)
 };
 
 int64_t next_amount(int64_t high, int64_t min_bid, double inc_frac);
+// Amount of the next shot (issue #10): max(next_amount, high + jump), capped by cap; 0 = no valid bid
+// (the server needs amount > high and >= min_bid). jump 0 -> exactly next_amount (old behaviour).
+int64_t shot_amount(int64_t high, int64_t min_bid, double inc_frac, int64_t jump, int64_t cap);
 // (local fire time, target) for every remaining attempt, earliest first; pure.
 std::vector<std::pair<double, Target*>> plan_slots(const std::vector<Target*>& targets, double offset_ms,
                                                    double margin_ms, double cooldown_ms, double gap_ms = 25.0,
@@ -98,6 +102,11 @@ struct SniperConfig {
   double warm_every_s = 2.0;
   double broadcast_delay_ms = 250;  // auctionSettings.pollIntervalMs
   double cooldown_ms = 500;         // auctionSettings.bidCooldownMs
+  // first-price jump bid (issue #10): J ~ U[jump_min, jump_max] per round, final shot = min(cap, high + J).
+  // With a jump the sniper sends ONE shot, at the last slot only: an earlier +1 would make us the leader,
+  // and the leader cannot raise, so the final jump would be blocked (and the early bid reveals our style).
+  int64_t jump_min = 0, jump_max = 0;
+  bool jumping() const { return jump_min > 0 || jump_max > 0; }
 };
 
 class Sniper {
@@ -133,6 +142,7 @@ class Sniper {
   std::condition_variable wake_;
   bool woken_ = false;
   std::map<int64_t, std::unique_ptr<Target>> targets_;
+  uint64_t rng_state_ = 0x9E3779B97F4A7C15ULL;  // splitmix64 for the per-round jump
   ClockSync clock_;
   std::deque<double> rtts_;  // maxlen 30
   double last_attempt_ms_ = 0, blocked_until_ms_ = 0, last_ping_ms_ = 0, ping_plan_ms_ = 0;
