@@ -422,3 +422,49 @@ TEST_CASE("sniper wrapper jump: bids min(cap, jump) whenever the inner policy wa
   plain->reset(1, 0);
   CHECK(plain->bid_cap(o) <= 8);
 }
+
+TEST_CASE("lobby valuation (issue #12): bid_cap on a synthetic pre-auction observation is safe and ranks stores") {
+  const MapSpec m = tiny_map();
+  for (const char* name : {"baseline", "auction_a1"}) {
+    for (const char* params : {R"({"playing_ticks": 50})", R"({"playing_ticks": 50, "select_top_mult": 1.5})"}) {
+      auto pol = make_policy(name, params);
+      pol->reset(1, 0);
+      int positive = 0;
+      for (int s = 0; s < static_cast<int>(m.stores.size()); ++s) {
+        AuctionObs o = auction_obs(m, s, 100000, 0, static_cast<int>(m.stores.size()) - 1);  // all -2: LOBBY
+        o.open_rounds.clear();
+        const int64_t cap = pol->bid_cap(o);
+        CHECK(cap >= 0);
+        positive += cap > 0;
+        std::vector<std::pair<std::string, double>> ex;
+        pol->explain(ex);  // must not throw after a lobby call
+      }
+      CHECK(positive > 0);  // something is worth bidding on before round 1
+    }
+  }
+}
+
+TEST_CASE("snipe_jump_min/max: accepted by the policy params (read by the live runtime, issue #10)") {
+  const auto p = BaselineParams::from_json(R"({"snipe_jump_min": 1500, "snipe_jump_max": 3000})");
+  CHECK(p.snipe_jump_min == 1500);
+  CHECK(p.snipe_jump_max == 3000);
+  CHECK(BaselineParams{}.snipe_jump_min == 0);  // default off
+  auto a1 = make_policy("auction_a1", R"({"snipe_jump_min": 1500, "snipe_jump_max": 3000, "select_top_mult": 1.5})");
+  CHECK(a1 != nullptr);
+}
+
+TEST_CASE("sniper wrapper jump_max: J drawn in [jump, jump_max] per round, capped by the inner cap") {
+  const MapSpec m = tiny_map();
+  auto pol = make_policy("sniper", R"({"inner": "baseline", "inner_params": {"playing_ticks": 50, "reserve_cash": 0},
+                                      "jump": 1500, "jump_max": 3000})");
+  pol->reset(7, 0);
+  const AuctionObs o = auction_obs(m, 0, 1000000, 0, 10);
+  std::set<int64_t> seen;
+  for (int i = 0; i < 50; ++i) {
+    const int64_t b = pol->bid_cap(o);
+    CHECK(b >= 1);
+    CHECK(b <= 3000);
+    seen.insert(b);
+  }
+  CHECK(seen.size() > 5);  // randomized, not one fixed amount
+}

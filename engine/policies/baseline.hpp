@@ -34,6 +34,8 @@ struct BaselineParams {
   // live sniper timing (used by the live runtime, not by the policy itself)
   double bid_increment_frac = 0.02;
   double snipe_min_margin_ms = 30.0, snipe_max_margin_ms = 400.0, snipe_safety_ms = 25.0;
+  // last-second jump bid (live runtime, issue #10): final shot = min(cap, high + J), J ~ U[min, max]; 0 = off
+  int snipe_jump_min = 0, snipe_jump_max = 0;
   // pricing
   int price_discount = 0;
   // C++-only (default off = Python parity): in long games price below the myopic optimum. The

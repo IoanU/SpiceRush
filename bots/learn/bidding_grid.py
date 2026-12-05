@@ -22,13 +22,13 @@ def A() -> dict:
     return json.loads((ROOT / "workflow" / "champion.json").read_text(encoding="utf-8"))["params"]
 
 
-def variant(sel: float = 0, jump: int = 0, jump_frac: float = 0, **inner_extra) -> dict:
+def variant(sel: float = 0, jump: int = 0, jump_frac: float = 0, jump_max: int = 0, **inner_extra) -> dict:
     """sel -> select_top_mult; jump / jump_frac -> last-second jump bid (sniper wrapper); any other key is
     an inner param on top of A (e.g. select_min_owned, must_win_rounds_left)."""
     inner = {**A(), **({"select_top_mult": sel} if sel else {}), **inner_extra}
     if jump or jump_frac:
         return {"name": "sniper", "params": {"inner": "auction_a1", "inner_params": inner, "jump": jump,
-                                              "jump_frac": jump_frac}}
+                                              "jump_frac": jump_frac, "jump_max": jump_max}}
     return {"name": "auction_a1", "params": inner}
 
 

@@ -41,7 +41,7 @@ Max-bid regime (rivals bid up to their caps): selection + select_min_owned 1 wit
 4. Worst case seen: every rival is a clone of this exact strategy -> x0.81 vs A, no DNQ.
 
 ## Recommended candidate (after X's runtime change)
-Champion params + `{"select_top_mult": 1.5, "select_min_owned": 1}` + runtime `snipe_jump` 2000.
+Champion params + `{"select_top_mult": 1.5, "select_min_owned": 1, "snipe_jump_min": 1500, "snipe_jump_max": 3000}` (random jump per round hides the bidding style; sim: random >= fixed, `random-jump.txt`). Runtime: issues #10-#12.
 Before any switch: real-server referee with `arena.evaluate --rule paired`, >= 8 games per scenario.
 
 ## Live check (real server, 20 seats, final20-s2, 500 ticks; selection only — the jump needs X's runtime)
