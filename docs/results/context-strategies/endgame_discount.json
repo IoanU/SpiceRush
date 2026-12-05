@@ -1,0 +1,193 @@
+{
+ "ref": "value_bidder_dnq",
+ "arms": {
+  "no discount in the last 10 ticks": {
+   "discount_off_last": 10
+  },
+  "no discount in the last 20 ticks": {
+   "discount_off_last": 20
+  },
+  "no discount in the last 50 ticks": {
+   "discount_off_last": 50
+  },
+  "no discount in the last 100 ticks": {
+   "discount_off_last": 100
+  }
+ },
+ "results": {
+  "best current bots (GA field)": {
+   "no discount in the last 10 ticks": {
+    "x": 1.0,
+    "ci95": [
+     1.0,
+     1.0
+    ],
+    "better": 0.078,
+    "p10": 1.0,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 600,
+    "one_store": 155,
+    "ref_one_store": 155
+   },
+   "no discount in the last 20 ticks": {
+    "x": 1.0,
+    "ci95": [
+     1.0,
+     1.0001
+    ],
+    "better": 0.08,
+    "p10": 1.0,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 600,
+    "one_store": 155,
+    "ref_one_store": 155
+   },
+   "no discount in the last 50 ticks": {
+    "x": 1.0002,
+    "ci95": [
+     1.0001,
+     1.0004
+    ],
+    "better": 0.087,
+    "p10": 1.0,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 600,
+    "one_store": 155,
+    "ref_one_store": 155
+   },
+   "no discount in the last 100 ticks": {
+    "x": 1.0005,
+    "ci95": [
+     1.0002,
+     1.0008
+    ],
+    "better": 0.142,
+    "p10": 1.0,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 600,
+    "one_store": 155,
+    "ref_one_store": 155
+   }
+  },
+  "self-play (8 copies)": {
+   "no discount in the last 10 ticks": {
+    "x": 1.0,
+    "ci95": [
+     1.0,
+     1.0
+    ],
+    "better": 0.127,
+    "p10": 1.0,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 300,
+    "one_store": 590,
+    "ref_one_store": 590
+   },
+   "no discount in the last 20 ticks": {
+    "x": 1.0,
+    "ci95": [
+     1.0,
+     1.0001
+    ],
+    "better": 0.16,
+    "p10": 1.0,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 300,
+    "one_store": 590,
+    "ref_one_store": 590
+   },
+   "no discount in the last 50 ticks": {
+    "x": 1.0001,
+    "ci95": [
+     1.0,
+     1.0002
+    ],
+    "better": 0.22,
+    "p10": 1.0,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 300,
+    "one_store": 590,
+    "ref_one_store": 590
+   },
+   "no discount in the last 100 ticks": {
+    "x": 1.0008,
+    "ci95": [
+     1.0004,
+     1.0013
+    ],
+    "better": 0.403,
+    "p10": 0.9999,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 300,
+    "one_store": 590,
+    "ref_one_store": 590
+   }
+  },
+  "cheap field": {
+   "no discount in the last 10 ticks": {
+    "x": 1.0,
+    "ci95": [
+     1.0,
+     1.0001
+    ],
+    "better": 0.303,
+    "p10": 1.0,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 300,
+    "one_store": 0,
+    "ref_one_store": 0
+   },
+   "no discount in the last 20 ticks": {
+    "x": 1.0001,
+    "ci95": [
+     1.0001,
+     1.0002
+    ],
+    "better": 0.33,
+    "p10": 1.0,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 300,
+    "one_store": 0,
+    "ref_one_store": 0
+   },
+   "no discount in the last 50 ticks": {
+    "x": 1.0004,
+    "ci95": [
+     1.0002,
+     1.0006
+    ],
+    "better": 0.353,
+    "p10": 1.0,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 300,
+    "one_store": 0,
+    "ref_one_store": 0
+   },
+   "no discount in the last 100 ticks": {
+    "x": 1.001,
+    "ci95": [
+     1.0005,
+     1.0019
+    ],
+    "better": 0.447,
+    "p10": 1.0,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 300,
+    "one_store": 0,
+    "ref_one_store": 0
+   }
+  }
+ }
+}

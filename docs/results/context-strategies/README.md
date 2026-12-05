@@ -323,3 +323,19 @@ E o strategie cu variație mare, iar media ei e mult sub VB-11. Nimic din licita
 
 Niciuna nu ajută. Bugetul împărțit și rezerva din marfă reduc ce oferă botul pe magazinele bune, adică exact
 problema reparată în VB-09.
+
+### Economie spre finalul jocului (`endgame_discount.py`)
+
+Ce are deja VB-11 pentru final:
+- contractele nu trec de sfârșitul jocului;
+- S2 cumpără din timp marfa pentru ultimele tick-uri (front-load) și sare peste contractele cu marjă sub 10%;
+- trucul cu anularea e oprit în ultimele 3 tick-uri;
+- în ultimul tick golește raftul;
+- X25 reduce singur cât investește în rating când se apropie sfârșitul.
+
+Testat în plus: discountul fix oprit în ultimele 10 / 20 / 50 / 100 de tick-uri (`discount_off_last`).
+
+Rezultat: **×1,000 în toate cele trei câmpuri** (cei mai buni boți, self-play, câmpul ieftin). În VB-11, pricing-ul
+X25 înlocuiește complet discountul fix, iar gărzile discountului îl opresc oricum la rating ≥ 4,5. Nu există deci
+nicio pierdere de închis. `eg_ticks` (golirea stocului în ultimele N tick-uri, de la X25) a ieșit tot neutru pe
+VB-07 (×1,000) și rămâne oprit.
