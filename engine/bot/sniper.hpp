@@ -9,7 +9,8 @@
 // Timing per deadline group (rounds sharing a deadline, e.g. a ZONE_PARALLEL batch):
 //   local_deadline = endsAt - offset          (offset = server clock - local clock, conservative)
 //   slot j         = local_deadline - margin - j*(cooldown + gap)
-// The best round gets the last two slots (pre-final bid + final word), the others one each.
+// ONE bid per round, never a re-bid (team rule, MATEI 2026-12-05): every round gets a single slot; the best
+// round of a deadline group gets the last one (the final word). attempts_best > 1 is kept only for tests.
 // margin = clamp(2 * p90 RTT + safety, min, max); cooldown counted from response receipt.
 #pragma once
 #include <atomic>
@@ -85,7 +86,7 @@ int64_t shot_amount(int64_t high, int64_t min_bid, double inc_frac, int64_t jump
 // (local fire time, target) for every remaining attempt, earliest first; pure.
 std::vector<std::pair<double, Target*>> plan_slots(const std::vector<Target*>& targets, double offset_ms,
                                                    double margin_ms, double cooldown_ms, double gap_ms = 25.0,
-                                                   int attempts_best = 2);
+                                                   int attempts_best = 1);
 double next_probe_time(double now, double last_ping, double lo, double hi, double half_rtt, double warm_ms,
                        double min_gap_ms = 120.0);
 // clamp(2 * p90 + safety, min, max); empty -> max/2
@@ -103,8 +104,8 @@ struct SniperConfig {
   double broadcast_delay_ms = 250;  // auctionSettings.pollIntervalMs
   double cooldown_ms = 500;         // auctionSettings.bidCooldownMs
   // first-price jump bid (issue #10): J ~ U[jump_min, jump_max] per round, final shot = min(cap, high + J).
-  // With a jump the sniper sends ONE shot, at the last slot only: an earlier +1 would make us the leader,
-  // and the leader cannot raise, so the final jump would be blocked (and the early bid reveals our style).
+  // The sniper always sends ONE shot per round, at the last slot (no early +1: it would make us the leader,
+  // the leader cannot raise, and it reveals our style).
   int64_t jump_min = 0, jump_max = 0;
   bool jumping() const { return jump_min > 0 || jump_max > 0; }
 };

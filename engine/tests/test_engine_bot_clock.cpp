@@ -68,18 +68,17 @@ TEST_CASE("bid increments, margin, slot planning") {
   c.round_id = 3; c.ends_at_ms = 20'000; c.priority = 1;
   auto slots = plan_slots({&a, &b, &c}, 100.0, 50.0, 500.0, 25.0);
   REQUIRE(slots.size() == 3);
-  // best round of the 10 000 group (b) gets the last two slots; its first attempt is the earlier one
+  // ONE bid per round: the best round of the 10 000 group (b) gets the final word, a the slot before
   CHECK(slots[0].second == &a);
-  CHECK(slots[0].first == doctest::Approx(10'000 - 100 - 50 - 2 * 525));
+  CHECK(slots[0].first == doctest::Approx(10'000 - 100 - 50 - 525));
   CHECK(slots[1].second == &b);
-  CHECK(slots[1].first == doctest::Approx(10'000 - 100 - 50 - 525));
+  CHECK(slots[1].first == doctest::Approx(10'000 - 100 - 50));
   CHECK(slots[2].second == &c);
-  CHECK(slots[2].first == doctest::Approx(20'000 - 100 - 50 - 525));
-  b.attempts = 1;  // pre-final sent: the final word sits margin before the deadline
+  CHECK(slots[2].first == doctest::Approx(20'000 - 100 - 50));
+  b.attempts = 1;  // b has bid once: never again (no re-bid)
   slots = plan_slots({&a, &b}, 100.0, 50.0, 500.0, 25.0);
-  CHECK(slots.back().second == &b);
-  CHECK(slots.back().first == doctest::Approx(10'000 - 100 - 50));
-  b.attempts = 2;
+  REQUIRE(slots.size() == 1);
+  CHECK(slots[0].second == &a);
   CHECK(plan_slots({&b}, 100.0, 50.0, 500.0).empty());
 }
 

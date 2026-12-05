@@ -121,8 +121,10 @@ def next_amount(high: int, min_bid: int, inc_frac: float) -> int:
 
 
 def plan_slots(targets: list[Target], offset_ms: float, margin_ms: float, cooldown_ms: float,
-               gap_ms: float = 25.0, attempts_best: int = 2) -> list[tuple[float, Target]]:
-    """(local fire time, target) for every remaining attempt; pure, unit-tested."""
+               gap_ms: float = 25.0, attempts_best: int = 1) -> list[tuple[float, Target]]:
+    """(local fire time, target) for every remaining attempt; pure, unit-tested.
+    ONE bid per round, never a re-bid (team rule, MATEI 2026-12-05): a single slot per round, the best round of a
+    deadline group in the last one; attempts_best > 1 only for tests."""
     groups: dict[int, list[Target]] = {}
     for t in targets:
         groups.setdefault(t.ends_at_ms, []).append(t)

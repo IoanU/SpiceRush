@@ -313,7 +313,7 @@ void Sniper::run() {
       // slot spacing must cover the RTT, since the cooldown counts from response receipt
       double gap = std::max(25.0, (rtts_.empty() ? 50.0 : *std::max_element(rtts_.begin(), rtts_.end())) + 10.0);
       double now = now_ms();
-      for (auto& [fire_at, t] : plan_slots(live, offset, margin, cfg_.cooldown_ms, gap, cfg_.jumping() ? 1 : 2)) {
+      for (auto& [fire_at, t] : plan_slots(live, offset, margin, cfg_.cooldown_ms, gap, 1)) {
         if (static_cast<double>(t->ends_at_ms) - offset - now < cfg_.min_send_before_ms) {
           t->dead = true;
           continue;

@@ -18,7 +18,7 @@ TEST_CASE("shot_amount: jump 0 = old +increment rule; jump = high + J capped by 
   CHECK(shot_amount(100000, 1, 0.02, 5, 1000000) == next_amount(100000, 1, 0.02));  // jump < increment
 }
 
-TEST_CASE("plan_slots: a jumping sniper fires once, in the last slot only") {
+TEST_CASE("plan_slots: one bid per round, in the last slot only (default)") {
   Target t;
   t.round_id = 1;
   t.ends_at_ms = 10000;
@@ -30,8 +30,9 @@ TEST_CASE("plan_slots: a jumping sniper fires once, in the last slot only") {
   REQUIRE(one.size() == 1);
   CHECK(two[0].first == doctest::Approx(10000 - 50 - 525));  // old: pre-final slot first
   CHECK(one[0].first == doctest::Approx(10000 - 50));        // jump: only the final word
+  CHECK(plan_slots(v, 0, 50, 500, 25)[0].first == doctest::Approx(10000 - 50));  // default = 1 shot
   t.attempts = 1;
-  CHECK(plan_slots(v, 0, 50, 500, 25, 1).empty());  // no second attempt
+  CHECK(plan_slots(v, 0, 50, 500, 25).empty());  // no re-bid
 }
 
 TEST_CASE("apply_sniper_params: snipe_* and jump keys from --params, defaults otherwise") {
