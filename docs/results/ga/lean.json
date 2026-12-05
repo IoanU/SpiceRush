@@ -1,0 +1,182 @@
+{
+ "T=500": {
+  "VB+": {
+   "x": 1.0223,
+   "ci95": [
+    1.0203,
+    1.0244
+   ],
+   "better": 0.826,
+   "zero_store_seats": 0,
+   "ref_zero_store_seats": 0,
+   "p10": 0.9939
+  },
+  "L1 = VB+ + robust + first pick + sel 1.5": {
+   "x": 1.046,
+   "ci95": [
+    1.0375,
+    1.0548
+   ],
+   "better": 0.652,
+   "zero_store_seats": 0,
+   "ref_zero_store_seats": 0,
+   "p10": 0.8781
+  },
+  "L2 prudent = L1 + cap 1.5 + S2 margin": {
+   "x": 1.0571,
+   "ci95": [
+    1.0479,
+    1.0661
+   ],
+   "better": 0.657,
+   "zero_store_seats": 0,
+   "ref_zero_store_seats": 0,
+   "p10": 0.8869
+  },
+  "L3 aggressive = L2 - guard/buffer, rescue off": {
+   "x": 1.0789,
+   "ci95": [
+    1.0688,
+    1.0884
+   ],
+   "better": 0.71,
+   "zero_store_seats": 0,
+   "ref_zero_store_seats": 0,
+   "p10": 0.9039
+  },
+  "L4 = L2 + rescue off": {
+   "x": 1.1117,
+   "ci95": [
+    1.1016,
+    1.1211
+   ],
+   "better": 0.78,
+   "zero_store_seats": 0,
+   "ref_zero_store_seats": 0,
+   "p10": 0.9348
+  },
+  "G1 (GA winner)": {
+   "x": 1.096,
+   "ci95": [
+    1.0847,
+    1.106
+   ],
+   "better": 0.748,
+   "zero_store_seats": 0,
+   "ref_zero_store_seats": 0,
+   "p10": 0.9074
+  },
+  "L2 + X25": {
+   "x": 1.0749,
+   "ci95": [
+    1.0653,
+    1.0843
+   ],
+   "better": 0.704,
+   "zero_store_seats": 0,
+   "ref_zero_store_seats": 0,
+   "p10": 0.9005
+  },
+  "L3 + X25": {
+   "x": 1.0847,
+   "ci95": [
+    1.0736,
+    1.0951
+   ],
+   "better": 0.707,
+   "zero_store_seats": 0,
+   "ref_zero_store_seats": 0,
+   "p10": 0.8949
+  }
+ },
+ "length mix 450-600": {
+  "VB+": {
+   "x": 1.0203,
+   "ci95": [
+    1.0184,
+    1.0223
+   ],
+   "better": 0.812,
+   "zero_store_seats": 0,
+   "ref_zero_store_seats": 0,
+   "p10": 0.9927
+  },
+  "L1 = VB+ + robust + first pick + sel 1.5": {
+   "x": 1.109,
+   "ci95": [
+    1.0988,
+    1.1192
+   ],
+   "better": 0.746,
+   "zero_store_seats": 0,
+   "ref_zero_store_seats": 0,
+   "p10": 0.9078
+  },
+  "L2 prudent = L1 + cap 1.5 + S2 margin": {
+   "x": 1.1196,
+   "ci95": [
+    1.1086,
+    1.1303
+   ],
+   "better": 0.762,
+   "zero_store_seats": 0,
+   "ref_zero_store_seats": 0,
+   "p10": 0.9144
+  },
+  "L3 aggressive = L2 - guard/buffer, rescue off": {
+   "x": 1.144,
+   "ci95": [
+    1.132,
+    1.1554
+   ],
+   "better": 0.781,
+   "zero_store_seats": 0,
+   "ref_zero_store_seats": 0,
+   "p10": 0.9263
+  },
+  "L4 = L2 + rescue off": {
+   "x": 1.179,
+   "ci95": [
+    1.1666,
+    1.1907
+   ],
+   "better": 0.847,
+   "zero_store_seats": 0,
+   "ref_zero_store_seats": 0,
+   "p10": 0.9617
+  },
+  "G1 (GA winner)": {
+   "x": 1.1615,
+   "ci95": [
+    1.1493,
+    1.1736
+   ],
+   "better": 0.827,
+   "zero_store_seats": 0,
+   "ref_zero_store_seats": 0,
+   "p10": 0.9424
+  },
+  "L2 + X25": {
+   "x": 1.1387,
+   "ci95": [
+    1.1273,
+    1.1499
+   ],
+   "better": 0.79,
+   "zero_store_seats": 0,
+   "ref_zero_store_seats": 0,
+   "p10": 0.9279
+  },
+  "L3 + X25": {
+   "x": 1.1488,
+   "ci95": [
+    1.1359,
+    1.161
+   ],
+   "better": 0.792,
+   "zero_store_seats": 0,
+   "ref_zero_store_seats": 0,
+   "p10": 0.9136
+  }
+ }
+}

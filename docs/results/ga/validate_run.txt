@@ -1,0 +1,63 @@
+== T=500 (1000 games, 256s)
+   GA #1                    vs value bidder: x1.077 [1.068, 1.088] better 72% 0-store 0  vs champion: x1.728 [1.700, 1.758] better 98% 0-store 0
+   GA #2                    vs value bidder: x1.077 [1.067, 1.087] better 72% 0-store 0  vs champion: x1.727 [1.698, 1.759] better 98% 0-store 0
+   GA #3                    vs value bidder: x1.057 [1.048, 1.066] better 68% 0-store 0  vs champion: x1.695 [1.668, 1.724] better 98% 0-store 0
+   GA #4                    vs value bidder: x1.038 [1.028, 1.046] better 63% 0-store 1  vs champion: x1.664 [1.635, 1.694] better 98% 0-store 1
+   GA #5                    vs value bidder: x1.026 [1.015, 1.038] better 61% 0-store 0  vs champion: x1.645 [1.616, 1.677] better 96% 0-store 0
+   champion matei           vs value bidder: x0.930 [0.922, 0.938] better 29% 0-store 0  vs champion: x1.491 [1.470, 1.513] better 97% 0-store 0
+   length robust (X24)      vs value bidder: x0.759 [0.749, 0.770] better 10% 0-store 0  vs champion: x1.218 [1.200, 1.238] better 81% 0-store 0
+   value bidder             vs champion: x1.604 [1.578, 1.631] better 98% 0-store 0
+concurrent.futures.process._RemoteTraceback: 
+"""
+Traceback (most recent call last):
+  File "C:\Python314\Lib\concurrent\futures\process.py", line 254, in _process_worker
+    r = call_item.fn(*call_item.args, **call_item.kwargs)
+  File "C:\Python314\Lib\concurrent\futures\process.py", line 203, in _process_chunk
+    return [fn(*args) for args in chunk]
+            ~~^^^^^^^
+  File "C:\Users\john\AppData\Local\Claude-Data\claude_pzs8sxrjxfjjc\scratch-workspaces\94931372-488d-4498-86a7-c03d22636878\b4289a8d-4a89-4f30-8e60-ab9d9e768114\scratch-2026-12-05-74fec1\SpiceRush\docs\results\ga\validate.py", line 30, in play
+    rivals = {l: ga.rival(l, T) for l in set(ga.RIVALS)}
+                 ~~~~~~~~^^^^^^
+  File "C:\Users\john\AppData\Local\Claude-Data\claude_pzs8sxrjxfjjc\scratch-workspaces\94931372-488d-4498-86a7-c03d22636878\b4289a8d-4a89-4f30-8e60-ab9d9e768114\scratch-2026-12-05-74fec1\SpiceRush\docs\results\ga\ga.py", line 187, in rival
+    return replay.spec_of(label, T)
+           ~~~~~~~~~~~~~~^^^^^^^^^^
+  File "C:\Users\john\AppData\Local\Claude-Data\claude_pzs8sxrjxfjjc\scratch-workspaces\94931372-488d-4498-86a7-c03d22636878\b4289a8d-4a89-4f30-8e60-ab9d9e768114\scratch-2026-12-05-74fec1\SpiceRush\bots\learn\replay.py", line 51, in spec_of
+    champ = _champ()
+  File "C:\Users\john\AppData\Local\Claude-Data\claude_pzs8sxrjxfjjc\scratch-workspaces\94931372-488d-4498-86a7-c03d22636878\b4289a8d-4a89-4f30-8e60-ab9d9e768114\scratch-2026-12-05-74fec1\SpiceRush\bots\learn\replay.py", line 29, in _champ
+    return json.loads((REPO / "workflow" / "champion.json").read_text(encoding="utf-8"))
+           ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Python314\Lib\json\__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "C:\Python314\Lib\json\decoder.py", line 345, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Python314\Lib\json\decoder.py", line 361, in raw_decode
+    obj, end = self.scan_once(s, idx)
+               ~~~~~~~~~~~~~~^^^^^^^^
+json.decoder.JSONDecodeError: Expecting property name enclosed in double quotes: line 22 column 1 (char 597)
+"""
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\john\AppData\Local\Claude-Data\claude_pzs8sxrjxfjjc\scratch-workspaces\94931372-488d-4498-86a7-c03d22636878\b4289a8d-4a89-4f30-8e60-ab9d9e768114\scratch-2026-12-05-74fec1\SpiceRush\docs\results\ga\validate.py", line 80, in <module>
+    main()
+    ~~~~^^
+  File "C:\Users\john\AppData\Local\Claude-Data\claude_pzs8sxrjxfjjc\scratch-workspaces\94931372-488d-4498-86a7-c03d22636878\b4289a8d-4a89-4f30-8e60-ab9d9e768114\scratch-2026-12-05-74fec1\SpiceRush\docs\results\ga\validate.py", line 65, in main
+    rows = list(pool.map(play, tasks, chunksize=4))
+  File "C:\Python314\Lib\concurrent\futures\process.py", line 617, in _chain_from_iterable_of_lists
+    for element in iterable:
+                   ^^^^^^^^
+  File "C:\Python314\Lib\concurrent\futures\_base.py", line 639, in result_iterator
+    yield _result_or_cancel(fs.pop())
+          ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "C:\Python314\Lib\concurrent\futures\_base.py", line 311, in _result_or_cancel
+    return fut.result(timeout)
+           ~~~~~~~~~~^^^^^^^^^
+  File "C:\Python314\Lib\concurrent\futures\_base.py", line 443, in result
+    return self.__get_result()
+           ~~~~~~~~~~~~~~~~~^^
+  File "C:\Python314\Lib\concurrent\futures\_base.py", line 395, in __get_result
+    raise self._exception
+json.decoder.JSONDecodeError: Expecting property name enclosed in double quotes: line 22 column 1 (char 597)

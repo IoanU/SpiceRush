@@ -31,3 +31,17 @@ Default 0 = old rule; champion (and the value bidder, which inherits it) use 0.5
 
 **Limits.** A model, not a measured game: it assumes one other shooter per round and caps that are true values.
 Paying more per store (vs plain snipers) is the price of not losing stores; the real check is a live A/B at 1x.
+
+## Live A/B (real game server, 16 games) — [live_ab.py](live_ab.py), raw: `live_ab.jsonl`
+
+Every game seats 5 value bidder (A) and 5 value bidder + jump (B, `snipe_jump_headroom` 0.5) next to 10 rivals
+(2 champion, 2 champion matei, 2 rival-aware X23, 2 M4, baseline, zoo aggressive); maps final20-s1..s4, seats rotate,
+500 ticks, 2 s auction rounds. Paired per game: median(B) / median(A).
+
+**B/A x1.099, 95 % CI [1.010, 1.192] (bootstrap over games), 11 of 16 games, equal store counts (10/10) in every
+game, no zero-store seat.** By map: s1 x1.25 (5/5), s2 x1.05, s3 x1.12, s4 x0.94 (1 of 3).
+
+Why it varies: the jump decides *who* wins a contested final second, not only the price. When the good stores come
+early it wins them (s1); when the first stores on sale are mediocre it wins those too and fills its slots at 4-5x the
+usual price (s4, game 3: B's first stores in rounds 2-8 at 12-13k, A's in rounds 9-18 at 2.5-2.9k, equally good).
+So the jump should go with a good selection (first pick by customer potential), as in Value bidder L4 + X25.
