@@ -88,6 +88,37 @@ json eval(const json& req) {
   }
   if (op == "sample_settings") { auto g = spice::sample_settings(req.at("seed").get<uint64_t>()); return {{"playing_ticks", g.playing_ticks}, {"n_teams", g.n_teams}, {"max_stores_per_team", g.max_stores_per_team}, {"demand_per_customer", g.demand_per_customer}, {"elasticity_k", g.elasticity_k}, {"cancel_penalty_pct", g.cancel_penalty_pct}, {"initial_rating", g.initial_rating}, {"zone_parallel", g.auction == spice::AuctionStrategy::ZoneParallel}}; }
   if (op == "batches") return {{"batches", zone_parallel_batches(map_from_json(req.at("map")))}};
+  if (op == "bid_cap") {  // debugging: what a policy wants for one auction state (a fresh policy per call)
+    // {"map", "policy": {"name", "params"}, "team", "seed", "obs": {store_index, cash, owned, rounds_left, n_teams,
+    //  max_stores_per_team, high_bid, closed_winner[], closed_price[]}} -> {"cap", "floor", "explain"}
+    const spice::MapSpec m = map_from_json(req.at("map"));
+    const json& pj = req.at("policy");
+    auto pol = spice::make_policy(pj.at("name").get<std::string>(), pj.value("params", json::object()).dump());
+    const int team = req.value("team", 0);
+    pol->reset(req.value("seed", uint64_t{1}), team);
+    const json& oj = req.at("obs");
+    spice::AuctionObs o{};
+    o.round_id = 1;
+    o.store_index = oj.at("store_index");
+    o.high_bid = oj.value("high_bid", int64_t{0});
+    o.leader = -1;
+    o.cash = oj.at("cash");
+    o.owned = oj.at("owned");
+    o.rounds_left = oj.at("rounds_left");
+    o.my_team = team;
+    o.n_teams = oj.at("n_teams");
+    o.max_stores_per_team = oj.value("max_stores_per_team", 2);
+    o.map = &m;
+    o.closed_winner = oj.at("closed_winner").get<std::vector<int>>();
+    o.closed_price = oj.value("closed_price", std::vector<int64_t>(m.stores.size(), 0));
+    const int64_t cap = pol->bid_cap(o);
+    const int64_t floor = pol->final_floor(o);
+    std::vector<std::pair<std::string, double>> ex;
+    pol->explain(ex);
+    json e = json::object();
+    for (const auto& [k, v] : ex) e[k] = v;
+    return {{"cap", cap}, {"floor", floor}, {"explain", e}};
+  }
   if (op == "shop") {
     // {"zones":[{id,population}], "stores":[{id, zones, owned, rating, price, stock}], "avg_wholesale", "settings"}
     spice::MapSpec m;
