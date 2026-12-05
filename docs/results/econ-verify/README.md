@@ -79,3 +79,57 @@ No variant changed the zero-store count.
   games can resolve; the engine is decision-exact with the server (X5), so the sim numbers carry over for these
   playing-side params, but the live auction timing is not part of these tests.
 * Fields are compare's zoo / self / mix; the colleague-emulation field (separate fork) did not finish.
+
+## 7. C — liquidity (playing-side params only: identical auctions; 600 pairs per cash level, then confirmation)
+
+| variant | start cash 100k | 60k | 40k | verdict |
+|---|---|---|---|---|
+| `stock_buffer_frac` 0.40 (vs 0.30) | -0.8 % mean, EV -31k | -0.7 % | -0.5 % | reject |
+| **`stock_buffer_frac` 0.20 / 0.10 / 0.05 / 0** | EV +26k / +44k / **+52k** / +55k (fresh seeds, 1 800 pairs; better in 64-73 %, p10 0.983-0.985) | +30k (0.20) | +8k / +11k (0.20 / 0.15) | **adopted 0.05** |
+| no `cash_shrink_qty` | median +2.2 % but mean -1.4 %, p10 0.91 | mean -2.4 %, p10 0.86 | p10 0.94 | keep the rescue (tail) |
+| `cash_buffer` 8k / 0 | -0.7 % / neutral | -0.2 % / neutral | -0.15 % / neutral | keep 2k |
+| `s2_frontload` off | neutral | neutral | neutral | keep |
+| rating guard off (ablation) | EV -6.6k | -9.1k | -15k | the guard matters more when cash is short |
+
+Buffer 0.05 robustness: 250 ticks +1.9 % mean (EV +31k), 1000 ticks +1.2 % (EV +85k), value bidder +1.1 % (EV +43k).
+Reason: the 30 % buffer tied cash (contracts are prepaid) and left unsold stock at the end; short stock is already
+covered by the rating guard and `cash_shrink_qty`.
+
+## 8. Bidding layer added today (ablations, full games incl. the auction, cap regime)
+
+| ablation of the champion | effect | |
+|---|---|---|
+| `first_pick_top` 0 (no customer-potential first pick) | **-20 %** (EV -724k) | first pick is one of the most valuable pieces |
+| `second_fallback_ratio` 0 | **+6.7 % mean**, +0.9 % median (EV +224k, fresh 1 800 pairs) | on 40 stores / 20 teams "remaining <= 1.5 x free slots" is always true, so the 2nd-store selection never applied (`select_top_mult` 0 gave identical games) |
+| ratio 0 + `second_fallback_rounds` 4 | **+8.5 % mean, +3.7 % median, EV +264k**, better in 63 %, p10 0.92; 250 ticks +9.2 %, 1000 ticks +9.1 %; start cash 40k neutral | **adopted** |
+| ratio 0 + `select_top_mult` 1 / 3 | +6.0 % / +6.8 % | 1.5 kept |
+| `opportunistic_cap` 0 | neutral (EV +14k [-15k, +49k]) | kept (live: uncontested stores) |
+| `reserve_cash` 25k / 50k | neutral, noisy (p10 0.78-0.82) | unchanged |
+| value bidder without the ratio | neutral (its selection is wide anyway) | |
+
+Not testable in the sim: the live last-second shot, jump and final floors (cap regime = ascending outcome).
+
+## 9. Combined result and the best bot
+
+| comparison (T ~ 500 unless stated, held-out seeds) | zoo | self | mix |
+|---|---|---|---|
+| new champion vs champion before today's evening changes | median 1.082, mean 1.127 | 1.032 / 1.070 | 1.076 / 1.117 |
+| same at 250 / 1000 ticks (median) | 1.088 / 1.098 | 1.037 / 1.033 | 1.095 / 1.093 |
+| new champion vs value bidder (Ioan, as pushed) | 0.989 / 1.013 | 0.934 / 0.958 | 0.997 / 0.999 |
+| value bidder + today's playing changes vs value bidder as pushed | 1.016 / 1.023, p10 0.978 | 1.012 / 1.022 | 1.015 / 1.022 |
+| **value bidder + today's changes vs new champion** | **1.027 / 1.068**, p10 0.76 | **1.104 / 1.110**, p10 0.83 | **1.029 / 1.084**, p10 0.78 |
+
+* The playing-side gains (guard, buffer) transfer to the value bidder (+2.2 % mean).
+* The value bidder (value-relative caps, Ioan) with today's playing changes is the strongest bot in the sim (+3-10 %
+  median, +7-11 % mean vs the new champion) but with a heavier tail (p10 0.76-0.83). The champion config is NOT switched
+  to it: that is the humans' call (tail risk vs mean, worst-round ranking).
+
+## 10. Expected value summary (per game, final shape, ~3.4M mean score)
+
+| change | adopted in the matei champion | EV / game | median | evidence |
+|---|---|---|---|---|
+| second-store selection active (ratio off, fallback 4) | yes (461de83) | +264k [+235k, +291k] | +3.7 % | 1 800 fresh pairs + 250/1000 |
+| stock buffer 0.30 -> 0.05 | yes (9878e39) | +52k [+46k, +59k] | +0.9 % | 1 800 fresh pairs + 250/1000, low cash, 2 bases |
+| rating guard | yes (6ffac8b) | +7k-15k (+0.2-0.6 %) | 0 | 1 800 fresh pairs, spirals -84 % |
+| disc 10 / disc 15 / Amazon / ration cap / volume | no | negative | | sections 3-4 |
+| switch to the value bidder (+ today's changes) | no (humans) | ~+8 % mean | +3-10 % | 1 800 pairs, p10 0.76-0.83 |
