@@ -143,3 +143,5 @@ Format: `HH:MM — done / next / SIGNAL ... / CLAIM B<n> / DONE B<n> <commit>`
 14:06 — DONE I4 AWS works (existing instance, nice 19, disk guard); slow (2 CPUs) -> only small background jobs (len-240, len-260)
 14:06 — NOTE X7 map = IOAN_REGELE's Simulation Dashboard (game server /simulator/index.html); dashboard /map redirects there (SIMULATOR_URL), our old map page removed (user request)
 14:06 — START X20 between-rounds kit
+14:11 — SIGNAL HUMANS game length on Sunday: champion (bidding-v1) was validated with playingTicks known (500) but run-champion.sh passes no --playing-ticks and champion.json has no prior_playing_ticks -> auction values on the 50-tick prior. Decide: --playing-ticks 500 at launch, or prior_playing_ticks 500 in champion.json (probe still corrects)
+14:11 — START X22 deck refocused on findings + human insights, strategy slide for the new champion

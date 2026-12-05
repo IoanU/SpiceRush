@@ -662,6 +662,12 @@
    "ref": "X21, docs/results/playing-research §2b"
   },
   {
+   "kind": "RISK",
+   "who": "humans",
+   "text": "The new champion was measured with the game length KNOWN (500). Our launch command passes no length, and champion.json has no prior_playing_ticks, so at auction time the bot values stores on a 50-tick horizon (Ioan: 'bid ~10x too little'). Fix options: pass --playing-ticks 500 (humans' rule) or add prior_playing_ticks 500 to champion.json (a prior the cap probe still corrects). Humans pick one.",
+   "ref": "run-champion.sh, COMPETITION_DAY.md l.46, playing-research §2b"
+  },
+  {
    "kind": "DECISION",
    "who": "humans",
    "text": "Make the paired per-game referee rule the default (today: opt-in --rule paired).",
