@@ -1,5 +1,6 @@
 {
-  "label": "Value bidder L4 + X25",
+  "label": "VB-06 Value bidder L4 + X25",
+  "version": "VB-06",
   "description": "Value bidder + (jump 0.5, rating guard, buffer 0.05) + the GA genes that matter (ablation): robust game length, first store among the top 8 by customer potential, selection top x1.5, cap gamma 1.5, S2 margin 10 % + front-load, no cash rescue (cash_shrink_qty off). Lean test, 1000 fresh games vs the value bidder: x1.112 at 500 ticks, x1.179 over 450-600, p10 0.935 / 0.962 (better than the GA winner). docs/results/ga/lean.py + X25 rating race (rr_lambda 1); not measured yet",
   "base": "champion",
   "derived_from": "value_bidder_plus",
