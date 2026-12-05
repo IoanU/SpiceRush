@@ -1,5 +1,11 @@
 # Benchmarking the bidding branch (`matei`) — for IOAN_REGELE
 
+> **INVALID (2026-12-05, afternoon).** These results assume one bid per team and round and/or a first-price
+> auction (rivals that never re-bid, `snipe_prob` 1, exact bids). The mentors clarified that the live auction is
+> ASCENDING: re-bids are allowed >= 500 ms apart per team and lot, the high bid is public and the leader cannot
+> raise. Sections 1-4 describe the old mechanism; do not use their numbers for decisions; see `docs/results/bidding/BENCHMARK.md` section 5.
+
+
 Branch `matei` = main + the full bidding mechanism:
 * **store selection** (policy): `select_top_mult` 1.5, `select_min_owned` 1 (first store as today, selective for
   the second -> never DNQ);

@@ -19,6 +19,7 @@
     "reserve_cash": 36474,
     "s2_frontload": true,
     "s2_min_margin": -0.046585569155815076,
+    "second_fallback_rounds": 8,
     "select_min_owned": 1,
     "select_top_mult": 1.5,
     "snipe_jump_max": 3000,
@@ -63,6 +64,13 @@
       "date": "2026-12-05",
       "card": null,
       "note": "playing_ticks 500 (organizers' announced length): the policy values stores with it at auction time (before, it used the 50-tick prior: --playing-ticks never reached the policy, only the runtime's contract cap). spicebot_cpp now also passes --playing-ticks into the policy params, overriding this value when the announced length differs"
+    },
+    {
+      "date": "2026-12-05",
+      "card": null,
+      "gain": "not measured (bug fix)",
+      "report": "docs/results/bidding/BENCHMARK.md#5",
+      "note": "second_fallback_rounds 8: in the last 8 rounds any store is wanted for the 2nd slot (UI sim 14:21: six selective champions each finished with ONE store while 10 stores went unsold). Live auction is ASCENDING (mentors: re-bids >= 500 ms apart): the runtime climbs with snipe_attempts (default 2) and the last shot bids min(cap, high + J). All earlier bidding gains measured under one-bid / first-price assumptions are INVALID."
     }
   ],
   "runtime": "cpp"
