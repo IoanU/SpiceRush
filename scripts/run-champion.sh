@@ -6,9 +6,11 @@
 #   cmake -S engine -B engine/build && cmake --build engine/build -j 8 --target spicebot_cpp).
 set -euo pipefail
 source "$(dirname "$0")/env.sh"
+# CHAMPION_FILE relative to where the command is run (resolved before the cd below)
+if [ -n "${CHAMPION_FILE:-}" ]; then CHAMPION_FILE="$(cd "$(dirname "$CHAMPION_FILE")" && pwd)/$(basename "$CHAMPION_FILE")"; fi
 cd "$SPICERUSH_ROOT/bots"
 # CHAMPION_FILE: another champion file (e.g. one written by bots/learn/between_rounds.py); default = the real one
-CHAMPION_FILE="${CHAMPION_FILE:-../workflow/champion.json}"
+CHAMPION_FILE="${CHAMPION_FILE:-$SPICERUSH_ROOT/workflow/champion.json}"
 read -r RUNTIME STRATEGY PARAMS < <(uv run python -c "import json,sys;c=json.load(open(sys.argv[1]));print(c.get('runtime','py'), c['strategy'], json.dumps(c['params'],separators=(',',':')))" "$CHAMPION_FILE")
 echo "[run-champion] $CHAMPION_FILE: $RUNTIME $STRATEGY" >&2
 mkdir -p ../runs/live

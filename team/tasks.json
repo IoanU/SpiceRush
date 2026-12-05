@@ -547,7 +547,8 @@
    "title": "Between-rounds kit",
    "ms": 7,
    "desc": "After each round: read what our bot saw, re-test in the simulator in ~1 minute, recommend keep or change. Humans decide.",
-   "domain": "sim"
+   "domain": "sim",
+   "done": true
   },
   {
    "id": "X21",

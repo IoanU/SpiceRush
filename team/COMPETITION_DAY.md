@@ -66,3 +66,26 @@ combined standings sort by the **worst classification across rounds** first (GAM
 
 - [ ] Final scores of all three rounds + flight records → `docs/results/live/` for the pitch (I3).
 - [ ] Stop the bot; `git tag comp-final`.
+
+## Between rounds (10-15 min): review, decide, relaunch (X20)
+Format: 3 scored rounds on 3 maps, net worth summed; between rounds we may edit → test → reconnect (`team/ORGANIZER_FACTS.md`).
+
+1. Stop nothing yet — wait for FINISHED (the bot exits by itself; its record is in `runs/live/bot-*.jsonl`).
+2. Review + what-if (about 1.5 min for 8 variants × 300 games at 500 ticks):
+   ```
+   cd bots
+   uv run python -m learn.between_rounds ../runs/live/bot-<this round>.jsonl --round <1|2> --next-ticks <next T>
+   ```
+   It prints map / teams / length / what the bot learned (demand, elasticity, penalty) / auction / our rank, then
+   each variation of the champion vs the champion on the same games (half sniper, half mixed auctions, 20 teams).
+   `A_again` (the champion with a 1-credit jump change) is the noise floor. `--summary-only` for the summary alone;
+   `--games 600` if there is time.
+3. Decide (humans): it says KEEP or SWITCH to '<variant>' and never switches by itself. A switch needs the gate
+   (median ≥ +1.5 %, CI above 1, no extra zero-store games) AND to clear the noise floor. Main lever: `carry-over`
+   (play_dpc / play_k / play_penalty_pct = what round N taught us) — only useful if the organizers keep the hidden
+   settings between rounds. Test run (practice record, 500 ticks): every variant ≤ the champion → KEEP.
+4. Relaunch (the game-length flag follows the team's decision on `--playing-ticks`, see the board's open items):
+   - keep:   `bash scripts/run-champion.sh --server <URL> --api-key "$SPICE_API_KEY" --playing-ticks <T>`
+   - switch: `CHAMPION_FILE=runs/between/<run>/champion_candidate.json bash scripts/run-champion.sh --server <URL> --api-key "$SPICE_API_KEY" --playing-ticks <T>`
+   (`workflow/champion.json` is not changed; the candidate file is a copy with the variant's params.)
+5. Confirm the bot is in the LOBBY before the next round starts (log line "sync ... phase LOBBY").
