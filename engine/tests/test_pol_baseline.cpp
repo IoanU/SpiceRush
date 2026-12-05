@@ -668,3 +668,37 @@ TEST_CASE("second_fallback_rounds: with one store and few rounds left, any store
   if (zero2 >= 0)
     CHECK(cap_of(R"({"playing_ticks": 500, "bid_model": 2, "must_win_rounds_left": 1, "second_fallback_rounds": 4})", zero2, 2) > 0);
 }
+
+TEST_CASE("final_floor: must-win -> final_frac_mustwin x cap; chosen stores -> final_frac_target x cap; else 0") {
+  const MapSpec m = tiny_map();
+  auto floor_of = [&](const char* params, int store, int owned, int rounds_left, std::vector<int> closed = {}) {
+    auto pol = make_policy("auction_a1", params);
+    pol->reset(1, 0);
+    AuctionObs o = auction_obs(m, store, 100000, owned, rounds_left);
+    for (size_t i = 0; i < closed.size(); ++i) o.closed_winner[i] = closed[i];
+    const int64_t cap = pol->bid_cap(o);
+    return std::make_pair(cap, pol->final_floor(o));
+  };
+  // champion path, must-win (no store, last round): floor = cap
+  auto [c1, f1] = floor_of(R"({"playing_ticks": 500, "must_win_rounds_left": 6, "final_frac_mustwin": 1.0})", 0, 0, 1);
+  CHECK(c1 > 0);
+  CHECK(f1 == c1);
+  // default (fractions 0): no floor
+  auto [c2, f2] = floor_of(R"({"playing_ticks": 500, "must_win_rounds_left": 6})", 0, 0, 1);
+  CHECK(f2 == 0);
+  // bid model 2 on the global best: target floor = 0.5 x cap
+  int best = -1;
+  int64_t bc = 0;
+  for (int s = 0; s < 4; ++s) {
+    auto [c, f] = floor_of(R"({"playing_ticks": 500, "must_win_rounds_left": 1, "bid_model": 2, "final_frac_target": 0.5})", s, 0, 10);
+    if (c > 0) { best = s; bc = c; CHECK(f == static_cast<int64_t>(std::floor(0.5 * static_cast<double>(c)))); }
+  }
+  CHECK(best >= 0);
+  CHECK(bc > 0);
+  // a store asked about other than the last bid_cap store gets no floor
+  auto pol = make_policy("auction_a1", R"({"playing_ticks": 500, "bid_model": 2, "final_frac_target": 0.5})");
+  pol->reset(1, 0);
+  pol->bid_cap(auction_obs(m, best, 100000, 0, 10));
+  CHECK(pol->final_floor(auction_obs(m, (best + 1) % 4, 100000, 0, 10)) == 0);
+  CHECK(BaselineParams::from_json(R"({"final_frac_mustwin": 1.0, "final_frac_target": 0.5})").final_frac_target == doctest::Approx(0.5));
+}

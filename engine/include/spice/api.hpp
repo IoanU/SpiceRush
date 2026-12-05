@@ -104,6 +104,10 @@ class Policy {
   virtual const char* name() const = 0;
   virtual void reset(uint64_t seed, int team_index) = 0;
   virtual int64_t bid_cap(const AuctionObs& obs) = 0;   // max total price for this store (0 = skip)
+  // Live ascending auction: the LAST shot of a round is effectively sealed (no one can answer within the
+  // cooldown), so the policy may ask it to reach at least this amount (capped by bid_cap). Called right
+  // after bid_cap for the same observation. 0 = plain high + increment / jump.
+  virtual int64_t final_floor(const AuctionObs& obs) { (void)obs; return 0; }
   virtual void on_tick(const TickObs& obs, TickAction& out) = 0;
   // Raw numbers the policy computed for the last decision (for GBDT stacking); optional.
   virtual void explain(std::vector<std::pair<std::string, double>>& out) const { (void)out; }

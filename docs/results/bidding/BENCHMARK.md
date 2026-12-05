@@ -73,3 +73,14 @@ the live sniper climbs:
   selective champions each finished with ONE store while 10 stores went unsold).
 The sim's cap auction (winner pays the runner-up's cap + 1) is the right model of a well-played ascending
 round; results measured with `snipe_prob` 1 (first price) do not apply any more.
+
+## 6. Final word = sealed bid (UI sim 14:55, 4x, 20 seats)
+Nobody can answer a shot fired inside the last cooldown (500 ms), so the end of a round is a sealed-bid
+auction among the final shots. With every bot sending high + 1.5..3k, the winner was a coin flip and two M4 bots
+DNQ'd with an 80k must-win cap (their last shots were 1.8-2.9k). Fix:
+* `Policy::final_floor` (new, api.hpp): the policy tells the runtime how far its last shot must reach;
+  last shot = min(cap, max(high + J, floor));
+* `final_frac_target` 0.5: floor = 0.5 x cap on stores we chose (bid-model targets, the selected 2nd store,
+  the second-slot fallback); `final_frac_mustwin` 1.0: the whole cap under the never-DNQ guard;
+* `snipe_attempts` 1 for the champion and M1-M3 + M4 snipe: an earlier lead blocks the final raise (the leader
+  cannot raise) and only reveals interest; M4 war keeps 2 shots for comparison.

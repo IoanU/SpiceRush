@@ -82,6 +82,11 @@ struct BaselineParams {
   //   re-ranked every round; store on sale in the top live_top_k remaining by D -> cap as M3, else no bid
   // never-DNQ guard (must_win_rounds_left) forces cap B with no store and few rounds left;
   // second_fallback_rounds wants any store for the second slot at the end.
+  // final-shot floor (live runtime: last shot = min(cap, max(high + J, floor))), floor = frac x cap:
+  //   final_frac_mustwin: never-DNQ guard active (no store, few rounds left)  -> 1.0 = bid the whole cap
+  //   final_frac_target : a store we chose (bid-model target, selected 2nd store, second-slot fallback)
+  // 0 = off (plain jump). UI sim 14:55: two M4 bots DNQ'd with an 80k cap because their last shot was high + 2k.
+  double final_frac_mustwin = 0, final_frac_target = 0;
   int bid_model = 0;
   double stock_reserve_mult = 1.5;
   int bid_model_minus = 0;  // optional: subtract this from every model cap
@@ -138,6 +143,7 @@ class BaselinePolicy : public Policy {
   const char* name() const override { return "baseline"; }
   void reset(uint64_t seed, int team_index) override;
   int64_t bid_cap(const AuctionObs& obs) override;
+  int64_t final_floor(const AuctionObs& obs) override;
   void on_tick(const TickObs& obs, TickAction& out) override;
   void explain(std::vector<std::pair<std::string, double>>& out) const override;
 
@@ -242,6 +248,9 @@ class BaselinePolicy : public Policy {
   mutable std::mt19937_64 bid_rng_{12345};
   mutable double vb_reserve_ = 0, vb_budget_ = 0, vb_share_ = 0, vb_bid_ = 0;
   mutable std::vector<int> lobby_rank_;
+  mutable double floor_frac_ = 0;   // floor class of the last bid_cap decision (0 / target / must-win)
+  mutable int floor_store_ = -1;
+  mutable int64_t floor_cap_ = 0;
   mutable uint64_t lobby_rank_sig_ = 0;  // per-store discount guard result for the store being priced (on_tick)
   bool discount_allowed(const TickObs& o, int si, double rating) const;
   bool topology_complete_ = false;

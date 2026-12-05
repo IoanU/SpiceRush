@@ -82,12 +82,13 @@ struct Target {
   int attempts = 0;  // attempts sent inside the final window
   bool dead = false;
   int64_t jump = 0;  // last-second jump for this round (drawn once per round; 0 = plain +increment)
+  int64_t floor = 0;  // the policy's final-shot floor (Policy::final_floor), capped by cap
 };
 
 int64_t next_amount(int64_t high, int64_t min_bid, double inc_frac);
 // Amount of the next shot (issue #10): max(next_amount, high + jump), capped by cap; 0 = no valid bid
 // (the server needs amount > high and >= min_bid). jump 0 -> exactly next_amount (old behaviour).
-int64_t shot_amount(int64_t high, int64_t min_bid, double inc_frac, int64_t jump, int64_t cap);
+int64_t shot_amount(int64_t high, int64_t min_bid, double inc_frac, int64_t jump, int64_t cap, int64_t floor = 0);
 // (local fire time, target) for every remaining attempt, earliest first; pure.
 std::vector<std::pair<double, Target*>> plan_slots(const std::vector<Target*>& targets, double offset_ms,
                                                    double margin_ms, double cooldown_ms, double gap_ms = 25.0,
@@ -125,7 +126,7 @@ class Sniper {
 
   // runtime side (thread-safe)
   void update(int64_t round_id, int64_t ends_at_ms, int64_t high, bool leading, int64_t cap, int64_t min_bid,
-              double priority);
+              double priority, int64_t floor = 0);
   void remove(int64_t round_id);
   void observe_open(double ends_at_ms, double duration_ms, double recv_local_ms);
   double offset_ms();  // current conservative server-clock offset estimate

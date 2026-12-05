@@ -58,6 +58,8 @@ BaselineParams BaselineParams::from_json(const std::string& params_json) {
     set("select_top_mult", p.select_top_mult);
     set("select_min_owned", p.select_min_owned);
     set("second_fallback_rounds", p.second_fallback_rounds);
+    set("final_frac_mustwin", p.final_frac_mustwin);
+    set("final_frac_target", p.final_frac_target);
     set("bid_model", p.bid_model);
     set("stock_reserve_mult", p.stock_reserve_mult);
     set("bid_model_minus", p.bid_model_minus);
@@ -246,6 +248,7 @@ double BaselinePolicy::store_value(const AuctionObs& o, int si) const {
 }
 
 int64_t BaselinePolicy::single_cap(const AuctionObs& o, int si) const {
+  floor_frac_ = 0;
   if (o.owned >= o.max_stores_per_team) return 0;
   if (p_.max_stores_wanted > 0 && o.owned >= p_.max_stores_wanted) return 0;
   if (p_.bid_model > 0) return model_bid(o, si);
@@ -265,12 +268,17 @@ int64_t BaselinePolicy::single_cap(const AuctionObs& o, int si) const {
     }
     store_value(o, si);  // restore the explain fields (A1 keeps the last valuation)
     if (better >= want) value = 0;
+    else floor_frac_ = p_.final_frac_target;  // a store we chose for this slot
   }
+  if (second_fallback(o) && value > 0) floor_frac_ = p_.final_frac_target;
   double cap = std::min(value, spendable);
   int rounds_left = o.rounds_left + 1;  // spicebot counts the open round too
   if (p_.must_win_batch_aware && o.open_rounds.size() > 1)  // rounds after this batch, + this one
     rounds_left = std::max(1, o.rounds_left + 2 - static_cast<int>(o.open_rounds.size()));
-  if (o.owned == 0 && rounds_left <= p_.must_win_rounds_left) cap = std::max(cap, spendable * p_.must_win_cap_frac);
+  if (o.owned == 0 && rounds_left <= p_.must_win_rounds_left) {
+    cap = std::max(cap, spendable * p_.must_win_cap_frac);
+    floor_frac_ = p_.final_frac_mustwin;
+  }
   return static_cast<int64_t>(std::max(0.0, cap));
 }
 
@@ -356,6 +364,7 @@ int64_t BaselinePolicy::model_bid(const AuctionObs& o, int si) const {
   store_value(o, si);  // explain fields of the store on sale
   vb_reserve_ = reserve;
   vb_budget_ = B;
+  floor_frac_ = 0;
   if (B < 1) return 0;
   const bool must_win = o.owned == 0 && o.rounds_left + 1 <= p_.must_win_rounds_left;
   double bid = 0;
@@ -414,6 +423,7 @@ int64_t BaselinePolicy::model_bid(const AuctionObs& o, int si) const {
     }
   }
   bid -= p_.bid_model_minus;
+  if (bid >= 1) floor_frac_ = must_win ? p_.final_frac_mustwin : p_.final_frac_target;  // every model bid is a choice
   vb_share_ = B > 0 ? bid / B : 0;
   vb_bid_ = bid;
   return bid >= 1 ? static_cast<int64_t>(bid) : 0;
@@ -431,8 +441,11 @@ int64_t BaselinePolicy::bid_cap(const AuctionObs& o) {
   if (o.open_rounds.size() <= 1) {
     const int64_t cap = single_cap(o, o.store_index);
     last_cap_ = static_cast<double>(cap);
+    floor_store_ = o.store_index;
+    floor_cap_ = cap;
     return cap;
   }
+  floor_store_ = -1;  // ZONE_PARALLEL: no final floor
   // ZONE_PARALLEL (spicebot feed_sniper): pursue at most `free slots` rounds, best surplus first,
   // each cap limited by spendable cash. In the sim nobody leads yet (simultaneous caps).
   const int64_t spendable = o.cash - p_.reserve_cash;
@@ -456,6 +469,11 @@ int64_t BaselinePolicy::bid_cap(const AuctionObs& o) {
   }
   last_cap_ = static_cast<double>(mine);
   return mine;
+}
+
+int64_t BaselinePolicy::final_floor(const AuctionObs& o) {
+  if (o.store_index != floor_store_ || floor_cap_ <= 0 || floor_frac_ <= 0) return 0;
+  return static_cast<int64_t>(std::floor(std::min(1.0, floor_frac_) * static_cast<double>(floor_cap_)));
 }
 
 // ------------------------------------------------------------------ PLAYING

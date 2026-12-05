@@ -70,3 +70,10 @@ TEST_CASE("snipe_attempts from --params; bid models only give the cap (no exact 
   SniperConfig d;
   CHECK(d.attempts == 2);  // default = X's original pre-final + final word
 }
+
+TEST_CASE("final floor: the last shot reaches at least the policy's floor (capped), intermediate shots ignore it") {
+  CHECK(shot_amount(3, 1, 0.02, 2000, 80000, 40000) == 40000);   // floor above high + J
+  CHECK(shot_amount(3, 1, 0.02, 2000, 80000, 1000) == 2003);     // high + J above the floor
+  CHECK(shot_amount(3, 1, 0.02, 2000, 30000, 40000) == 30000);   // never above the cap
+  CHECK(shot_amount(50000, 1, 0.02, 0, 30000, 40000) == 0);      // cap below the high bid: no bid
+}
