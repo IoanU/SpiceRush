@@ -1,5 +1,7 @@
 // Dashboard state. Views render from here; only the controller mutates `state.match`.
-const MAX_LOG = 5000;
+// The whole game is kept (the export carries it; a 500-tick, 20-team game logs ~20-40k entries). The cap only
+// guards very long games against unbounded memory.
+const MAX_LOG = 500_000;
 
 export function emptyMatch() {
   return {
