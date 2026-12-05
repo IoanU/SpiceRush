@@ -122,3 +122,7 @@ Format: `HH:MM — done / next / SIGNAL ... / CLAIM B<n> / DONE B<n> <commit>`
 09:40 — DONE B6 bce5f81 shared viz = X7
 09:40 — NOTE /api/compare paired test (default map, 8 teams, opponents.json rivals, 500 ticks, 20 games): A-disc vs A x0.968 [0.926, 0.988] -> discount gain is field-dependent; X19 must include this field before any switch
 09:40 — NOTE team/X_TASKS_2.md (new) + team/MATEI_TASKS_2.md (updated: Linux check, referee rule fix, field-dependence of the discount)
+09:53 — DONE X17 fec9388 simulator ~2x faster (45.9 vs 18.7-24.3 games/s, 8 threads), outputs byte-identical vs the old code on fresh builds of both (x19-paired-500, x19-paired-mc, len-260: 3,003 rows each); est_warm (another ~2x, score-neutral x1.0017 [0.993,1.008]) behind a param, default off; ctest 14/14, pytest 90
+09:53 — DONE X7 737540d /map simplified: the game map first (auto-loaded game, play/slider), one-line journey strip, all details in closed Bonus sections
+09:53 — NOTE AWS reachable (security group updated): 2 vCPU Graviton2, 1.8 GB RAM, disk 92% full -> batches with a 1 GB disk guard, one compile job, nice 19; measured 4.7 games/s on 2 threads (old code) vs this PC ~46 -> big jobs run on the PC, AWS only for small background sweeps
+09:53 — START X19 local: x19-paired-500 + x19-paired-mc (100k paired games each, fresh seeds 20,000,001+ / 21,000,001+)
