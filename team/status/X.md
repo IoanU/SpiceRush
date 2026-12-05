@@ -118,3 +118,7 @@ Format: `HH:MM — done / next / SIGNAL ... / CLAIM B<n> / DONE B<n> <commit>`
 09:36 — DONE B7 b320add deck skeleton = X8 (deck/build_deck.js, 14 slides, 122 sourced numbers)
 09:36 — NOTE commit f319777 says "X7:" but it is the deck (X8); X7 = map remake (fork running)
 09:36 — NOTE organizers' final target "tested on Linux + Windows": Linux test not done yet -> MATEI_TASKS_2 item 1 (Arch box)
+09:40 — DONE X7 bce5f81 map remake merged: /map = journey of every version (what changed + gains with CIs, same-code detection), every idea tried, watch a game (paired replays); reviewed (routes 200, headless render, numbers match reports)
+09:40 — DONE B6 bce5f81 shared viz = X7
+09:40 — NOTE /api/compare paired test (default map, 8 teams, opponents.json rivals, 500 ticks, 20 games): A-disc vs A x0.968 [0.926, 0.988] -> discount gain is field-dependent; X19 must include this field before any switch
+09:40 — NOTE team/X_TASKS_2.md (new) + team/MATEI_TASKS_2.md (updated: Linux check, referee rule fix, field-dependence of the discount)

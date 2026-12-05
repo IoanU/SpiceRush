@@ -1,4 +1,4 @@
-# MATEI_TASKS_2 — after the champion switch (updated 2026-12-04, 22:55 EET)
+# MATEI_TASKS_2 — final checks before Sunday (updated 2026-12-05 by X)
 
 > Paste this whole file as the first prompt of the next MATEI Claude session (repo root = SpiceRush clone).
 > Same rules as `team/MATEI_TASKS_1.md` (status protocol, signals, never wait, max 2 forks, FIG per task,
@@ -44,35 +44,71 @@ cd ~/Repositories/contests/SpiceRush && git pull --rebase
 source scripts/env.sh                      # JDK 25 / Maven / Go / uv / gh from .tools/ (zsh + bash)
 cmake -S engine -B engine/build -G Ninja && cmake --build engine/build -j && (cd engine/build && ctest)
 cd bots && uv sync --group ml && uv pip install -q cmaes torch ncps snntorch --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple
-uv run pytest -q                           # 89+ green
+uv run pytest -q                           # 90+ green
 ```
 (`uv sync` removes the locally installed extras until X adds them to pyproject — re-install as above.)
 Local only: graphify graph in `graphify-out/` (`graphify query "…"`), rebuilt by local git hooks; branch
 `integrate/ioan-league` is obsolete (Ioan merged PR #1) and can be deleted.
 
-## Priority queue
+## 0b. Update 2026-12-05 (read this before §0, which is from yesterday)
+* **Champion is still combo A.** Two candidates were rejected by the referee rule:
+  * A+2: final-500 ×1.186, default-50 ×0.930;
+  * A-disc: final-500 ×1.371 by median but only ×1.086 by mean, 8 seats per side, not significant;
+    its default-50 run was a test of the champion against itself (identical code path), and it still showed −6%.
+* **The referee rule gives false rejections:** it compares unpaired medians with a 3% veto.
+* **Final-like simulator:** A+2 vs A is ×1.169 [1.159, 1.182] at 500 ticks (fresh seeds, 4,000 paired games).
+* **But a new field result:** in X's map page's paired test (organizers' default map, 8 teams, our 7 rivals,
+  500 ticks, 20 games), A-disc came out ×0.968 [0.926, 0.988]. So the discount's gain depends on the field.
+* **Organizers' API change:** `zones[].storeIds` in `GET /game/state`. Merged; both bots read it; the bot now
+  knows the full topology during the auction. Rebuild the Java server
+  (`bash scripts/build-server.sh` after `git pull`).
+* **Game length:** organizers say ~500 ticks, may differ per match. `sample_settings` now draws 450–550
+  (Ioan, `0988c1a`).
+* **New tools:**
+  * `deploy/aws/make_jobs.py` (configs from champion.json);
+  * `learn.gates`;
+  * dashboard `/map` (journey + `/api/compare` paired replays) and `/deck` (presentation).
 
-1. **[closed 2026-12-05: A+2 vs A was REJECT (final-500 ×1.186, default-50 ×0.930), and so was
-   A+discount vs A; combo A stays champion — `workflow/reports/Aplus2-*`, `Adisc-*`]**
-   **A+2 referee verdict (X13) → champion support.** If ACCEPT and the humans approve the switch, verify the
-   new champion live (one 20-seat local match on a `final20` map, 0 errors) and run `arena.preflight`
-   (`team/COMPETITION_DAY.md`). Never switch the champion yourself.
-2. **Make my sim tools final-like.** `bots/learn/compare.py` (and `improve.py`, `datagen.py`, `stack.py`,
-   `zoo_eval.py`) still play **8-team** fields and the 24-store Default map every 4th game. Move them to
-   20 seats on 40-store generated maps (`generate_map(seed, 20, stores_per_player=2)`, or reuse X's batch
-   runner + `learn.gates`), keep `--regime cap|sniper|mixed`, and re-check one decision with it (A+2 vs A) to
-   show parity with X's numbers. Anything decided only on the old 8-team / ZONE_PARALLEL prior is direction only
-   (Ioan's SIGNAL 19:04).
-3. **Pricing in crowded 20-team fields.** Ioan's smoke games: `zoo_premium` (fixed 0.85 × R) beat the baseline
-   once; X's A+2 found the opposite (a late discount helps). Settle it with paired final-like games: P1 vs
-   fixed-fraction prices vs A+2's discount, per field type; report in ALGOS_REPORT.
-4. **M10 (optional, board): retrain the GBDT surrogates on final-like data** (500 ticks, 20 teams) —
-   only if it can change a decision. Expected not to (A3 tied A1; the bid level, not the valuation, decides).
-   If done: `datagen.py` with the new prior → `surrogate.py` → `export_gbdt.py`, then A3 vs A+2 in paired games.
-5. **SNN / sequence models on live bid event trains** (M8 leftover): the 20-seat referee runs now produce
-   real auction event logs (`runs/*/Team_*/bot-*.jsonl`, `auction` events) → final price / P(contested);
-   LightGBM first, then LIF SNN / CfC; results into `docs/research/NN_RESULTS.md`.
-6. **Rating-sensitivity learner** (only matters if the organizers raise `ratingDeltaScale`): infer the price
-   term's scale online from our own rating changes; feed it to P2; `compare.py --override`.
-7. Wrap-up when the human ends the session: final numbers, running jobs, next steps in
+## Old queue — status check (2026-12-05)
+| # | Point | State |
+|---|---|---|
+| 1 | A+2 referee verdict → champion support | closed: rejected; champion unchanged; decision now waits for X19 (AWS) |
+| 2 | Make my sim tools final-like | still needed, but cheaper: use X's batch runner + `learn.gates` instead of porting compare.py |
+| 3 | Pricing in crowded 20-team fields | still needed, now sharper: see new item 3 (why the discount loses on the default 8-team field) |
+| 4 | M10 retrain GBDT (optional) | optional; only if it can change a decision |
+| 5 | SNN / sequence models on live bid trains | low priority (does not change Sunday's bot) |
+| 6 | Rating-sensitivity learner | only if the organizers change `ratingDeltaScale`; parked |
+| 7 | Wrap-up | as always |
+
+## Priority queue (new)
+1. **Linux check of the competition bot** (the board's final goal says "tested on Linux + Windows"; this is
+   the only Linux box).
+   * `git pull`, then rebuild the engine, the C++ bot and the server.
+   * Run `ctest` and `pytest`.
+   * Run one 20-seat match on a `workflow/maps/final20-s*.zip` map with the champion
+     (`bash scripts/run-champion.sh`): 0 errors, check that topology is true at the lobby.
+   * Run `arena.preflight` (`team/COMPETITION_DAY.md`).
+   * Test the https path: `scripts/tls_tunnel.py` against a self-signed TLS front.
+   * Post `DONE` with the evidence.
+2. **Fix the referee rule** (`bots/arena/evaluate.py`), so it stops rejecting on noise:
+   * use paired per-game ratios (same game, candidate seats vs champion seats);
+   * bootstrap the CI over games, not seats;
+   * veto a scenario only if the upper CI bound is < 0.97;
+   * keep the old numbers in the report for comparison;
+   * add tests;
+   * ADR-level change: post `SIGNAL` and let the humans approve before it decides anything.
+3. **Why does the long-game discount lose on the default 8-team field?**
+   * Paired batch runs comparing A vs A-disc vs A+2 across these field types:
+     * default 24-store map with 8 teams;
+     * generated 40-store map with 20 teams;
+     * rival mixes.
+   * Use the batch runner, or the dashboard's `/api/compare?step=Adisc&games=40`.
+   * Find which stores or rivals cause it (low competition → the discount just gives money away?).
+   * Propose a guard, for example a discount only when the zone has ≥ k rival stores. The guard must pass
+     `learn.gates` on fresh seeds in both fields.
+   * Report in `docs/research/ALGOS_REPORT.md` and post `SIGNAL`.
+4. **(old 2) Final-like sim tools:** retire or redirect `compare.py`'s 8-team default, or point it at the
+   batch runner.
+5. **(optional) M10, SNN, rating learner:** only if items 1–3 are done.
+6. **Wrap-up** when the human ends the session: final numbers, running jobs and next steps in
    `team/status/MATEI.md`.
