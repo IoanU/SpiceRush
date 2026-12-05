@@ -1,20 +1,30 @@
 {
- "built": "2026-12-05T08:04:27.723Z",
+ "built": "2026-12-05T12:14:40.171Z",
  "champion": {
   "runtime": "cpp",
   "strategy": "auction_a1",
-  "n_params": 11,
+  "n_params": 21,
   "params": {
    "a1_haircut": 0.1931735499366078,
    "a1_wc_cycles": 0.47666851302986446,
    "cash_shrink_qty": true,
+   "disc_fill_guard": 1,
+   "disc_max_rating": 4.5,
+   "disc_min_rivals": 2,
+   "est_censored_lb": true,
    "hold_price_until_stock": true,
+   "long_game_ticks": 250,
    "must_win_cap_frac": 0.5907087906861901,
    "must_win_rounds_left": 6,
    "must_win_spread": true,
+   "price_discount_long": 5,
    "reserve_cash": 36474,
    "s2_frontload": true,
    "s2_min_margin": -0.046585569155815076,
+   "select_min_owned": 1,
+   "select_top_mult": 1.5,
+   "snipe_jump_max": 3000,
+   "snipe_jump_min": 1500,
    "stock_buffer_frac": 0.29971277193888446
   },
   "comboA_gain": "+12.36%"
@@ -138,9 +148,15 @@
    "max_supplier_premium 6"
   ],
   "aplus2": [
-   "price_discount_long 5",
-   "max_supplier_premium 6",
-   "long_game_ticks 250"
+   "disc_fill_guard off (not set)",
+   "disc_max_rating off (not set)",
+   "disc_min_rivals off (not set)",
+   "est_censored_lb off (not set)",
+   "select_min_owned off (not set)",
+   "select_top_mult off (not set)",
+   "snipe_jump_max off (not set)",
+   "snipe_jump_min off (not set)",
+   "max_supplier_premium 6"
   ],
   "adisc": [
    "long_game_ticks 250",

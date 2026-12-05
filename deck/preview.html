@@ -3,13 +3,13 @@ body{font:15px/1.45 Calibri,Segoe UI,sans-serif;background:#FBF8F3;color:#1F2430
 h1{color:#C8551F}.s{background:#fff;border:1px solid #E3DCD0;border-radius:8px;padding:12px 16px;margin:14px 0}
 .s h2{margin:0 0 6px;font-size:13px;color:#C8551F}pre{white-space:pre-wrap;margin:0;font-family:inherit}img{width:100%;border:1px solid #E3DCD0;border-radius:6px;margin-bottom:8px}
 table{border-collapse:collapse;font-size:13px}td,th{border:1px solid #E3DCD0;padding:3px 6px;text-align:left}</style></head><body>
-<h1>SpiceRush deck — preview</h1><p>Built 2026-12-05 08:04 by <code>deck/build_deck.js</code> → <code>deck/SpiceRush.pptx</code>. Images: <code>deck/render_preview.ps1</code> (PowerPoint export).</p>
+<h1>SpiceRush deck — preview</h1><p>Built 2026-12-05 12:14 by <code>deck/build_deck.js</code> → <code>deck/SpiceRush.pptx</code>. Images: <code>deck/render_preview.ps1</code> (PowerPoint export).</p>
 <div class="s"><h2>Slide 1</h2><img src="preview/Slide1.PNG" alt="slide 1"><pre>SpiceRush
 
-How we taught a bot to run spice outposts
+What the data taught us about running spice outposts
 
-Six steps, in the order we took them — from reading the rules to a C++ live bot that plays the final on its own.</pre></div>
-<div class="s"><h2>Slide 2</h2><img src="preview/Slide2.PNG" alt="slide 2"><pre>1 · UNDERSTANDING THE GAME
+Six lessons — most of them surprises — and the C++ live bot they built.</pre></div>
+<div class="s"><h2>Slide 2</h2><img src="preview/Slide2.PNG" alt="slide 2"><pre>1 · THE GAME
 
 A trading game against ~20 other teams
 
@@ -30,152 +30,225 @@ outposts, won at auction one by one
 3 scored rounds, 3 different maps
 
 • Your score is your cash plus what your stock and supplier contracts are worth.
-• An outpost only earns if you win it at the auction — so every bid matters.
-• Rivals' prices are hidden. We see ratings and the leaderboard, and we learn demand from our own sales.
-• So we set ourselves one goal: a bot that plays all 3 rounds well on maps it has never seen.</pre></div>
-<div class="s"><h2>Slide 3</h2><img src="preview/Slide3.PNG" alt="slide 3"><pre>2 · A PERFECT COPY OF THE GAME
+• An outpost only earns if you win it at the auction.
+• Rivals' prices are hidden: we learn demand only from our own sales.
+• The map is new every round — so the bot has to understand, not memorise.</pre></div>
+<div class="s"><h2>Slide 3</h2><img src="preview/Slide3.PNG" alt="slide 3"><pre>2 · HOW WE LEARN WITHOUT FOOLING OURSELVES
 
-We rebuilt the game in C++ — exactly — and made it fast
+Three habits that kept us honest
 
-We rewrote the server's rules in C++, recorded real games, and replayed every action in our copy:
+An exact copy of the game
 
-392/392
+We rebuilt the server's rules in C++ and replayed real games: 784/784 outpost-ticks identical. Then made it fast: 33.8 final-size games per second on a laptop.
 
-team-ticks identical (cash, score)
+Worlds nobody has seen
 
-784/784
+Every practice game gets a freshly generated map (39–42 outposts) and freshly drawn hidden rules, game length 450–550 ticks.
 
-outpost-ticks identical
+A strict judge
 
-48/48
+Change one thing, play the same games with and without it, and keep it only if it wins game by game — then again on games it has never seen.
 
-auction rounds, same winner
+Everything that follows was found this way — and most of it surprised us.</pre></div>
+<div class="s"><h2>Slide 4</h2><img src="preview/Slide4.PNG" alt="slide 4"><pre>3 · WHAT THE DATA TAUGHT US
 
-0
+Lesson 1 · Our first "wins" were luck
 
-score gap after 1307 live actions
+We believed
 
-Then we made it fast enough to practise for real:
+Early tuning found +5.8% and +3.4% — we thought we had improved the bot.
 
-33.8
+The data said
 
-final-size games per second, one laptop
+On fresh games both gains disappeared. And on the real server our old judge rejected the champion when it played… itself (verdict: REJECT).
 
-×11.8
+So we changed
 
-faster by using every core
+Every keeper is re-tested on brand-new games, and candidate and champion are compared inside the same game, so map and rival luck cancel out.
 
-0.8 h
+100k × 2
 
-for 100,000 final-size games
+paired games to settle one single question
 
-same dice
+×1.019
 
-every strategy gets the same map and luck</pre></div>
-<div class="s"><h2>Slide 4</h2><img src="preview/Slide4.PNG" alt="slide 4"><pre>3 · PRACTISING ON WORLDS NOBODY HAS SEEN
+a real keeper held up on 4,000 new games
 
-New maps and new hidden rules, every single game
+inconclusive
 
-Las Vegas maps
+champion vs itself under the per-game judge: no false alarm</pre></div>
+<div class="s"><h2>Slide 5</h2><img src="preview/Slide5.PNG" alt="slide 5"><pre>3 · WHAT THE DATA TAUGHT US
 
-A generator draws a fresh, valid map for every game: 13–14 players and 39–42 outposts, just like the final. The bot can't memorise a map — it has to understand maps.
+Lesson 2 · Clever did not beat simple-and-measured
 
-Monte Carlo hidden rules
+We believed
 
-What we can't see — how much customers buy, how price-sensitive they are, penalties, even the game length (450–550 ticks around 500) — is drawn at random each game.
+Monte Carlo look-ahead, gradient-boosted models and neural networks would value outposts and predict sales better than a formula.
 
-A strategy only counts as good if it wins across all of these worlds — not on one lucky map.</pre></div>
-<div class="s"><h2>Slide 5</h2><img src="preview/Slide5.PNG" alt="slide 5"><pre>4 · TEACHING THE BOT TO IMPROVE ITSELF
+The data said
 
-The bot tries ideas on itself — a strict judge keeps the good ones
+Against our tuned simple valuation they tied: Monte Carlo 0.97 / 1.01 at 20,000× the cost; the learned model 0.99 / 1.00.
 
-Round | Ideas tried | Games | Kept
-1 | 29 | ≥ 8,300 | 1
-2 | 59 | 133,000 | 2
-3 | 32 | 50,000 | 0
-4 | 45 | 85,000 | 0
+So we changed
 
-Kept only if: A change counts only if the 95% confidence interval of its per-game score ratio stays above 1, the gain is at least 1.5%, the worst 10% of games do not get worse and no extra zero-store games appear.
+We kept the simple valuation and spent our time measuring and tuning it — and on the parts of the game nobody had looked at.
 
-Second exam: 4,000 brand-new games (seeds from 9,000,001).</pre></div>
-<div class="s"><h2>Slide 6</h2><img src="preview/Slide6.PNG" alt="slide 6"><pre>4 · TEACHING THE BOT TO IMPROVE ITSELF
+0.97 / 1.01
 
-It keeps winning when the rivals change their style
+Monte Carlo vs simple (1.00 = tie)
 
-• cap — rivals bid up to their limit.
-• sniper — everyone bids at the last second.
-• mixed — a bit of both.
-• In every style, long or random-length games, the improved bot scores above 1.0 = better than today's bot.</pre></div>
-<div class="s"><h2>Slide 7</h2><img src="preview/Slide7.PNG" alt="slide 7"><pre>5 · THE BOT THAT PLAYS LIVE
+0.99 / 1.00
 
-Our strategy: one match, start to finish
+learned model vs simple
+
+2.26 vs 0.039
+
+sales error: best neural net vs the exact formula</pre></div>
+<div class="s"><h2>Slide 6</h2><img src="preview/Slide6.PNG" alt="slide 6"><pre>3 · WHAT THE DATA TAUGHT US
+
+Lesson 3 · A shop that always sells out learns nothing
+
+We believed
+
+The bot re-learns demand from its own sales every tick, so after a few ticks it knows its customers.
+
+The data said
+
+In ~12% of games it never learned: the outpost sold out every tick, so every sale only said "at least this much". Knowing the truth was worth +50% in those games.
+
+So we changed
+
+When we sell out, the bot now treats sales as a lower bound and raises its estimate until a tick leaves stock on the shelf.
+
+7.45% → 1.4%
+
+gap to a bot that knows the hidden rules
+
+up to ×3.2
+
+what knowing was worth in a stuck game
+
+~12%
+
+of games affected — invisible in averages</pre></div>
+<div class="s"><h2>Slide 7</h2><img src="preview/Slide7.PNG" alt="slide 7"><pre>3 · WHAT THE DATA TAUGHT US
+
+Lesson 4 · A discount only works next to similar shops
+
+We believed
+
+Cutting our price by 5 credits in long games wins customers — it won big in our practice games.
+
+The data said
+
+It depended on the neighbours: customers follow ratings, and ratings reward being cheaper than the zone average. Next to shops priced like us it paid (×1.064); next to extreme pricers it gave money away (×0.979).
+
+So we changed
+
+A guard: discount only when ≥ 2 rival outposts share our zone and our rating is below 4.5.
+
+×0.979 → ×1.000
+
+where it used to lose: now never worse
+
+×1.079
+
+where it pays, it pays more
+
+×1.147
+
+discount alone vs our old bot, 100k paired games</pre></div>
+<div class="s"><h2>Slide 8</h2><img src="preview/Slide8.PNG" alt="slide 8"><pre>3 · WHAT THE DATA TAUGHT US
+
+Lesson 5 · Which outposts you win beats any price
+
+We believed
+
+Outposts are expensive, and the money is made by pricing well once you have them.
+
+The data said
+
+On the real server every outpost sold for 1–5 credits, yet in one game an outpost earned 0.25M and another 2.5M. We took the first two we won, not the best two.
+
+So we changed
+
+Rank every outpost, want only the best — but always take the first one, so we never end up empty-handed — and win them with one surprise jump bid.
+
+1–5 credits
+
+what outposts really cost live
+
++384
+
+empty-handed seats in our tests if picky without the guard
+
+×1.38–1.41
+
+selection + jump + guard (length unknown)</pre></div>
+<div class="s"><h2>Slide 9</h2><img src="preview/Slide9.PNG" alt="slide 9"><pre>3 · WHAT THE DATA TAUGHT US
+
+Lesson 6 · The right bid depends on what you know
+
+We believed
+
+Bidding an outpost's exact value was our best idea yet: ×1.415, better in 90% of games.
+
+The data said
+
+But the organizers announce the game length. Once our champion knows it, it values outposts properly too — and the exact value bid loses (×0.948).
+
+So we changed
+
+No value bid. We kept what still wins with the length known — selection + jump — and now test with exactly the information we will have on the day.
+
+×1.415 → ×0.948
+
+same idea, one more fact known
+
+×1.048 / ×1.058
+
+what survived (two auction styles)
+
+p10 0.61
+
+the risk we accepted: a bad tenth of games</pre></div>
+<div class="s"><h2>Slide 10</h2><img src="preview/Slide10.PNG" alt="slide 10"><pre>4 · THE BOT THOSE LESSONS BUILT
+
+One match, start to finish
 
 1. Auction
 
-• Values every outpost from its zones' demand, then bids with a 19% safety margin.
-• No outpost yet with ≤ 6 auctions left? It raises its cap to 59% of spendable cash.
-• Bids in the final moments of each auction, timed against the server's clock, so rivals have no time to answer.
+• Ranks every outpost; wants one only if it is in the top ×1.5 of its free slots.
+• Picky only once it owns 1 outpost: never empty-handed.
+• One last-second jump: high + 1,500–3,000 credits.
 
 2. Supply
 
-• Keeps 36,474 credits back, so it can always buy spice.
-• Orders expected sales + 30% buffer: few stock-outs, little waste.
-• Stays out of the market until its first spice arrives.
+• Keeps 36,474 credits back to always afford spice.
+• Orders expected sales + 30% buffer.
 
 3. Pricing
 
-• Rivals' prices are hidden, so it re-learns from its own sales, every tick, how much customers buy and how price-sensitive they are.
-• Then sets the price that earns the most.
+• Re-learns demand every tick, even when it sells out.
+• Discounts in long games only next to similar shops.
 
 4. Endgame
 
-• Finds out how long the game is with one quick test of the contract limit (a 50-tick limit → 500–509 ticks).
-• Plans stock and contracts to land on the last tick with little left over.</pre></div>
-<div class="s"><h2>Slide 8</h2><img src="preview/Slide8.PNG" alt="slide 8"><pre>5 · THE BOT THAT PLAYS LIVE
+• Probes the game length (a 50-tick contract limit → 500–509 ticks).
+• Lands stock and contracts on the last tick.
 
-Live: it thinks in microseconds and keeps itself running
+×1.118 / ×1.129
 
-1.5 µs
-
-to decide a bid
-
-4.9 µs
-
-to plan a whole tick
-
-59 µs
-
-slowest 1% of ticks, out of 2,000 ms
+vs our previous best bot, two auction styles
 
 0 errors
 
 in 160 bot-games on the organizers' server
 
-• Same compiled C++ decision code as our practice arena — what we test is exactly what plays.
-• Self-healing launcher: if anything stops the bot it restarts and rejoins the game (up to 50 times); https-ready through a built-in secure tunnel.
-• Reads the phase (lobby, auction, playing, finished) after every reconnect instead of trusting a timer.</pre></div>
-<div class="s"><h2>Slide 9</h2><img src="preview/Slide9.PNG" alt="slide 9"><pre>6 · READY FOR THE FINAL
+4.9 µs
 
-Between rounds, we adapt in minutes
-
-1. Record
-
-Every action and every price we saw is saved as a flight record of the round.
-
-2. Replay
-
-We load the round's observed map and settings into our fast copy of the game.
-
-3. Re-tune
-
-Thousands of games in minutes (33.8 per second) re-check our settings for that world.
-
-4. Reconnect
-
-Only a change that wins in the simulator and passes our tests goes in — then the bot rejoins the next lobby.
-
-The rules allow it — edit → test → reconnect between rounds — and our fast simulator makes it safe to do in a short break.</pre></div>
-<div class="s"><h2>Slide 10</h2><img src="preview/Slide10.PNG" alt="slide 10"><pre>6 · READY FOR THE FINAL
+to plan a tick (of 2,000 ms); restarts itself</pre></div>
+<div class="s"><h2>Slide 11</h2><img src="preview/Slide11.PNG" alt="slide 11"><pre>5 · THE FINAL
 
 How we played the three rounds
 
@@ -184,102 +257,94 @@ Round | Net worth | Rank | Outposts won | What we adapted afterwards
 2 | — | — | — | —
 3 | — | — | — | —
 
-To be filled after the rounds.</pre></div>
-<div class="s"><h2>Slide 11</h2><img src="preview/Slide11.PNG" alt="slide 11"><pre>6 · READY FOR THE FINAL
+To be filled after the rounds.
 
-We can watch every game — and play more in the cloud
-
-[screenshot: strategy map "watch a game"]
-
-360,000
-
-games ready in 10 cloud experiments
-
-• Strategy map: replay any game on the real map — zones, outposts, owners, score over time.
-• Cloud runs at the lowest priority (nice 19) and resume where they stopped.</pre></div>
-<div class="s"><h2>Slide 12</h2><img src="preview/Slide12.PNG" alt="slide 12"><pre>6 · READY FOR THE FINAL
+Between rounds: record what the bot saw → load that world into our simulator → re-check our settings with thousands of games in minutes (33.8 per second) → reconnect. Lesson 1 applies here too: no untested change goes live.</pre></div>
+<div class="s"><h2>Slide 12</h2><img src="preview/Slide12.PNG" alt="slide 12"><pre>5 · THE FINAL
 
 Why it ranks where it ranks
 
-• It plays an exact copy of the game, practised on thousands of worlds it had never seen.
-• Every setting it carries had to win twice: once in practice, once on fresh games.
-• It values each outpost, buys just enough, learns prices live, and knows when the game ends.
-• Between rounds we adapt fast — and never with an untested change.
+• It is built from lessons, not guesses: six times the data proved us wrong, and the bot changed each time.
+• It picks the outposts that earn, and wins them cheaply.
+• It learns its customers live — even when it sells out — and prices for its neighbours.
+• Everything it does was tested on worlds it had never seen, with the information it will really have.
 
 Thank you! Questions?</pre></div>
 <h2>Every number and its source</h2><table><tr><th>Slide</th><th>Number</th><th>Value</th><th>Source</th></tr>
-<tr><td>0</td><td>A+ vs A sim 500</td><td>1.146</td><td>team/status/X.md</td></tr>
-<tr><td>0</td><td>A+2 vs A sim 500</td><td>1.169</td><td>team/status/X.md</td></tr>
-<tr><td>0</td><td>A+ vs A MC length</td><td>1.029</td><td>team/status/X.md</td></tr>
-<tr><td>0</td><td>A+2 vs A MC length</td><td>1.028</td><td>team/status/X.md</td></tr>
 <tr><td>1</td><td>live runtime</td><td>C++ live bot</td><td>workflow/champion.json</td></tr>
 <tr><td>2</td><td>tick length (s)</td><td>2</td><td>team/ORGANIZER_FACTS.md</td></tr>
 <tr><td>2</td><td>playing ticks</td><td>500</td><td>team/ORGANIZER_FACTS.md</td></tr>
 <tr><td>2</td><td>outposts</td><td>40</td><td>team/ORGANIZER_FACTS.md</td></tr>
 <tr><td>2</td><td>max per team</td><td>2</td><td>team/ORGANIZER_FACTS.md</td></tr>
 <tr><td>2</td><td>final rounds</td><td>3</td><td>team/ORGANIZER_FACTS.md</td></tr>
-<tr><td>3</td><td>parity team-ticks identical</td><td>392</td><td>docs/results/X5/parity.json + docs/results/X5/parity_b.json</td></tr>
-<tr><td>3</td><td>parity team-ticks</td><td>392</td><td>docs/results/X5/parity.json + docs/results/X5/parity_b.json</td></tr>
 <tr><td>3</td><td>parity store-ticks identical</td><td>784</td><td>docs/results/X5/parity.json + docs/results/X5/parity_b.json</td></tr>
 <tr><td>3</td><td>parity store-ticks</td><td>784</td><td>docs/results/X5/parity.json + docs/results/X5/parity_b.json</td></tr>
-<tr><td>3</td><td>auction rounds matching</td><td>48</td><td>docs/results/X5/parity.json + docs/results/X5/parity_b.json</td></tr>
-<tr><td>3</td><td>auction rounds</td><td>48</td><td>docs/results/X5/parity.json + docs/results/X5/parity_b.json</td></tr>
-<tr><td>3</td><td>max score diff</td><td>0</td><td>docs/results/X5/parity.json</td></tr>
-<tr><td>3</td><td>live actions replayed</td><td>1307</td><td>docs/results/X5/charts.json</td></tr>
 <tr><td>3</td><td>final-like games/s</td><td>33.8</td><td>docs/results/X3/charts.json</td></tr>
-<tr><td>3</td><td>thread speed-up</td><td>11.8</td><td>docs/results/X3/charts.json</td></tr>
-<tr><td>3</td><td>hours per 100k</td><td>0.8</td><td>docs/results/X3/charts.json</td></tr>
-<tr><td>4</td><td>LV players min</td><td>13</td><td>team/ORGANIZER_FACTS.md</td></tr>
-<tr><td>4</td><td>LV players max</td><td>14</td><td>team/ORGANIZER_FACTS.md</td></tr>
-<tr><td>4</td><td>LV stores min</td><td>39</td><td>team/ORGANIZER_FACTS.md</td></tr>
-<tr><td>4</td><td>LV stores max</td><td>42</td><td>team/ORGANIZER_FACTS.md</td></tr>
-<tr><td>4</td><td>length prior min</td><td>450</td><td>engine/src/mapgen.cpp</td></tr>
-<tr><td>4</td><td>length prior max</td><td>550</td><td>engine/src/mapgen.cpp</td></tr>
-<tr><td>4</td><td>length prior mean</td><td>500</td><td>engine/src/mapgen.cpp</td></tr>
-<tr><td>5</td><td>LOOP rows</td><td>29</td><td>docs/results/LOOP/hypotheses.jsonl</td></tr>
-<tr><td>5</td><td>LOOP games</td><td>8300</td><td>docs/results/LOOP/hypotheses.jsonl</td></tr>
-<tr><td>5</td><td>LOOP accepted</td><td>1</td><td>docs/results/LOOP/hypotheses.jsonl</td></tr>
-<tr><td>5</td><td>LOOP2 rows</td><td>59</td><td>docs/results/LOOP2/hypotheses.jsonl</td></tr>
-<tr><td>5</td><td>LOOP2 games</td><td>133000</td><td>docs/results/LOOP2/hypotheses.jsonl</td></tr>
-<tr><td>5</td><td>LOOP2 accepted</td><td>2</td><td>docs/results/LOOP2/charts.json</td></tr>
-<tr><td>5</td><td>LOOP3 rows</td><td>32</td><td>docs/results/LOOP3/hypotheses.jsonl</td></tr>
-<tr><td>5</td><td>LOOP3 games</td><td>50000</td><td>docs/results/LOOP3/hypotheses.jsonl</td></tr>
-<tr><td>5</td><td>LOOP3 accepted</td><td>0</td><td>docs/results/LOOP3/hypotheses.jsonl</td></tr>
-<tr><td>5</td><td>LOOP4 rows</td><td>45</td><td>docs/results/LOOP4/hypotheses.jsonl</td></tr>
-<tr><td>5</td><td>LOOP4 games</td><td>85000</td><td>docs/results/LOOP4/hypotheses.jsonl</td></tr>
-<tr><td>5</td><td>LOOP4 accepted</td><td>0</td><td>docs/results/LOOP4/charts.json</td></tr>
-<tr><td>5</td><td>fresh paired games</td><td>4,000</td><td>team/status/X.md</td></tr>
-<tr><td>5</td><td>fresh seed start</td><td>9,000,001</td><td>team/status/X.md</td></tr>
-<tr><td>6</td><td>LOOP4 cap t500</td><td>1.1642</td><td>docs/results/LOOP4/hypotheses.jsonl</td></tr>
-<tr><td>6</td><td>LOOP4 cap mc</td><td>1.023</td><td>docs/results/LOOP4/hypotheses.jsonl</td></tr>
-<tr><td>6</td><td>LOOP4 sniper t500</td><td>1.1416</td><td>docs/results/LOOP4/hypotheses.jsonl</td></tr>
-<tr><td>6</td><td>LOOP4 sniper mc</td><td>1.0254</td><td>docs/results/LOOP4/hypotheses.jsonl</td></tr>
-<tr><td>6</td><td>LOOP4 mixed t500</td><td>1.1501</td><td>docs/results/LOOP4/hypotheses.jsonl</td></tr>
-<tr><td>6</td><td>LOOP4 mixed mc</td><td>1.0293</td><td>docs/results/LOOP4/hypotheses.jsonl</td></tr>
-<tr><td>7</td><td>valuation safety margin %</td><td>19</td><td>workflow/champion.json</td></tr>
-<tr><td>7</td><td>must-win auctions left</td><td>6</td><td>workflow/champion.json</td></tr>
-<tr><td>7</td><td>must-win cash share %</td><td>59</td><td>workflow/champion.json</td></tr>
-<tr><td>7</td><td>cash kept after auction</td><td>36474</td><td>workflow/champion.json</td></tr>
-<tr><td>7</td><td>stock buffer %</td><td>30</td><td>workflow/champion.json</td></tr>
-<tr><td>7</td><td>probe limit ticks</td><td>50</td><td>docs/research/REVIEW_AND_AWS_PLAN.md</td></tr>
-<tr><td>7</td><td>probe T low</td><td>500</td><td>docs/research/REVIEW_AND_AWS_PLAN.md</td></tr>
-<tr><td>7</td><td>probe T high</td><td>509</td><td>docs/research/REVIEW_AND_AWS_PLAN.md</td></tr>
-<tr><td>7</td><td>champion tuned settings</td><td>11</td><td>workflow/champion.json</td></tr>
-<tr><td>8</td><td>µs per bid</td><td>1.5</td><td>docs/research/REVIEW_AND_AWS_PLAN.md</td></tr>
-<tr><td>8</td><td>µs per tick</td><td>4.9</td><td>docs/research/REVIEW_AND_AWS_PLAN.md</td></tr>
-<tr><td>8</td><td>p99 µs</td><td>59</td><td>docs/research/REVIEW_AND_AWS_PLAN.md</td></tr>
-<tr><td>8</td><td>tick budget ms</td><td>2,000</td><td>docs/research/REVIEW_AND_AWS_PLAN.md</td></tr>
-<tr><td>8</td><td>real-server errors</td><td>0</td><td>team/status/X.md</td></tr>
-<tr><td>8</td><td>real-server seat-games</td><td>160</td><td>team/status/X.md</td></tr>
-<tr><td>8</td><td>launcher restarts</td><td>50</td><td>scripts/run-champion.sh</td></tr>
-<tr><td>9</td><td>final-like games/s again</td><td>33.8</td><td>docs/results/X3/charts.json</td></tr>
-<tr><td>10</td><td>round 1 net worth</td><td>—</td><td>deck/rounds.json</td></tr>
-<tr><td>10</td><td>round 1 rank</td><td>—</td><td>deck/rounds.json</td></tr>
-<tr><td>10</td><td>round 2 net worth</td><td>—</td><td>deck/rounds.json</td></tr>
-<tr><td>10</td><td>round 2 rank</td><td>—</td><td>deck/rounds.json</td></tr>
-<tr><td>10</td><td>round 3 net worth</td><td>—</td><td>deck/rounds.json</td></tr>
-<tr><td>10</td><td>round 3 rank</td><td>—</td><td>deck/rounds.json</td></tr>
-<tr><td>11</td><td>AWS games queued</td><td>360000</td><td>deploy/aws/jobs/*.json</td></tr>
-<tr><td>11</td><td>AWS job files</td><td>10</td><td>deploy/aws/jobs/</td></tr>
-<tr><td>11</td><td>AWS nice level</td><td>19</td><td>deploy/aws/run.sh</td></tr>
-<tr><td>11</td><td>AWS job ideas</td><td>13</td><td>docs/research/REVIEW_AND_AWS_PLAN.md</td></tr></table></body></html>
+<tr><td>3</td><td>LV stores min</td><td>39</td><td>team/ORGANIZER_FACTS.md</td></tr>
+<tr><td>3</td><td>LV stores max</td><td>42</td><td>team/ORGANIZER_FACTS.md</td></tr>
+<tr><td>3</td><td>length prior min</td><td>450</td><td>engine/src/mapgen.cpp</td></tr>
+<tr><td>3</td><td>length prior max</td><td>550</td><td>engine/src/mapgen.cpp</td></tr>
+<tr><td>4</td><td>vanished win 1 %</td><td>5.8</td><td>docs/results/LOOP/summary.md</td></tr>
+<tr><td>4</td><td>vanished win 2 %</td><td>3.4</td><td>docs/results/LOOP/summary.md</td></tr>
+<tr><td>4</td><td>A/A old verdict</td><td>REJECT</td><td>docs/results/referee-rule/README.md</td></tr>
+<tr><td>4</td><td>X19 games per test (k)</td><td>100</td><td>team/status/X.md</td></tr>
+<tr><td>4</td><td>fresh keeper ratio</td><td>1.019</td><td>team/status/X.md</td></tr>
+<tr><td>4</td><td>fresh paired games</td><td>4,000</td><td>team/status/X.md</td></tr>
+<tr><td>5</td><td>A2 vs A1 field 1</td><td>0.97</td><td>team/ALGO_DECISIONS.md</td></tr>
+<tr><td>5</td><td>A2 vs A1 field 2</td><td>1.01</td><td>team/ALGO_DECISIONS.md</td></tr>
+<tr><td>5</td><td>A2 slowdown</td><td>20,000</td><td>team/ALGO_DECISIONS.md</td></tr>
+<tr><td>5</td><td>A3 vs A1 field 1</td><td>0.99</td><td>team/ALGO_DECISIONS.md</td></tr>
+<tr><td>5</td><td>A3 vs A1 field 2</td><td>1.00</td><td>team/ALGO_DECISIONS.md</td></tr>
+<tr><td>5</td><td>CfC MAE</td><td>2.26</td><td>team/ALGO_DECISIONS.md</td></tr>
+<tr><td>5</td><td>exact formula MAE</td><td>0.039</td><td>team/ALGO_DECISIONS.md</td></tr>
+<tr><td>6</td><td>stuck estimator %</td><td>12</td><td>docs/results/playing-research/README.md</td></tr>
+<tr><td>6</td><td>worth of true settings %</td><td>50</td><td>docs/results/playing-research/README.md</td></tr>
+<tr><td>6</td><td>oracle gap before %</td><td>7.45</td><td>docs/results/playing-research/README.md</td></tr>
+<tr><td>6</td><td>oracle gap after %</td><td>1.4</td><td>docs/results/playing-research/README.md</td></tr>
+<tr><td>6</td><td>best game gain</td><td>3.2</td><td>docs/results/playing-research/README.md</td></tr>
+<tr><td>7</td><td>discount credits</td><td>5</td><td>workflow/champion.json</td></tr>
+<tr><td>7</td><td>discount next to clones</td><td>1.064</td><td>docs/results/discount-fields/README.md</td></tr>
+<tr><td>7</td><td>discount on zoo field</td><td>0.979</td><td>docs/results/discount-fields/README.md</td></tr>
+<tr><td>7</td><td>discount min rivals</td><td>2</td><td>workflow/champion.json</td></tr>
+<tr><td>7</td><td>discount max rating</td><td>4.5</td><td>workflow/champion.json</td></tr>
+<tr><td>7</td><td>guarded discount on zoo field</td><td>1.000</td><td>docs/results/discount-fields/README.md</td></tr>
+<tr><td>7</td><td>guarded discount next to clones</td><td>1.079</td><td>docs/results/discount-fields/README.md</td></tr>
+<tr><td>7</td><td>X19 discount 500 ticks</td><td>1.147</td><td>team/status/X.md</td></tr>
+<tr><td>7</td><td>auction identical %</td><td>100</td><td>docs/results/discount-fields/README.md</td></tr>
+<tr><td>8</td><td>live clearing min</td><td>1</td><td>docs/results/bidding/README.md</td></tr>
+<tr><td>8</td><td>live clearing max</td><td>5</td><td>docs/results/bidding/README.md</td></tr>
+<tr><td>8</td><td>store profit min M</td><td>0.25</td><td>docs/results/bidding/README.md</td></tr>
+<tr><td>8</td><td>store profit max M</td><td>2.5</td><td>docs/results/bidding/README.md</td></tr>
+<tr><td>8</td><td>selection-only extra DNQ</td><td>384</td><td>docs/results/bidding/README.md</td></tr>
+<tr><td>8</td><td>selection+jump zoo</td><td>1.38</td><td>docs/results/bidding/README.md</td></tr>
+<tr><td>8</td><td>selection+jump self</td><td>1.41</td><td>docs/results/bidding/README.md</td></tr>
+<tr><td>9</td><td>value bid T unknown</td><td>1.415</td><td>docs/results/playing-research/README.md</td></tr>
+<tr><td>9</td><td>value bid better % T unknown</td><td>90</td><td>docs/results/playing-research/README.md</td></tr>
+<tr><td>9</td><td>value bid T known</td><td>0.948</td><td>docs/results/playing-research/README.md</td></tr>
+<tr><td>9</td><td>bidding-v1 sniper</td><td>1.048</td><td>docs/results/playing-research/README.md</td></tr>
+<tr><td>9</td><td>bidding-v1 mixed</td><td>1.058</td><td>docs/results/playing-research/README.md</td></tr>
+<tr><td>9</td><td>bidding-v1 p10</td><td>0.61</td><td>docs/results/playing-research/README.md</td></tr>
+<tr><td>10</td><td>selection multiplier</td><td>1.5</td><td>workflow/champion.json</td></tr>
+<tr><td>10</td><td>never-empty guard</td><td>1</td><td>workflow/champion.json</td></tr>
+<tr><td>10</td><td>jump min</td><td>1500</td><td>workflow/champion.json</td></tr>
+<tr><td>10</td><td>jump max</td><td>3000</td><td>workflow/champion.json</td></tr>
+<tr><td>10</td><td>cash kept after auction</td><td>36474</td><td>workflow/champion.json</td></tr>
+<tr><td>10</td><td>stock buffer %</td><td>30</td><td>workflow/champion.json</td></tr>
+<tr><td>10</td><td>probe limit ticks</td><td>50</td><td>docs/research/REVIEW_AND_AWS_PLAN.md</td></tr>
+<tr><td>10</td><td>probe T low</td><td>500</td><td>docs/research/REVIEW_AND_AWS_PLAN.md</td></tr>
+<tr><td>10</td><td>probe T high</td><td>509</td><td>docs/research/REVIEW_AND_AWS_PLAN.md</td></tr>
+<tr><td>10</td><td>new champion vs previous, sniper</td><td>1.118</td><td>docs/results/playing-research/README.md</td></tr>
+<tr><td>10</td><td>new champion vs previous, mixed</td><td>1.129</td><td>docs/results/playing-research/README.md</td></tr>
+<tr><td>10</td><td>real-server errors</td><td>0</td><td>team/status/X.md</td></tr>
+<tr><td>10</td><td>real-server seat-games</td><td>160</td><td>team/status/X.md</td></tr>
+<tr><td>10</td><td>µs per tick</td><td>4.9</td><td>docs/research/REVIEW_AND_AWS_PLAN.md</td></tr>
+<tr><td>10</td><td>tick budget ms</td><td>2,000</td><td>docs/research/REVIEW_AND_AWS_PLAN.md</td></tr>
+<tr><td>10</td><td>champion tuned settings</td><td>21</td><td>workflow/champion.json</td></tr>
+<tr><td>10</td><td>launcher restarts</td><td>50</td><td>scripts/run-champion.sh</td></tr>
+<tr><td>11</td><td>round 1 net worth</td><td>—</td><td>deck/rounds.json</td></tr>
+<tr><td>11</td><td>round 1 rank</td><td>—</td><td>deck/rounds.json</td></tr>
+<tr><td>11</td><td>round 2 net worth</td><td>—</td><td>deck/rounds.json</td></tr>
+<tr><td>11</td><td>round 2 rank</td><td>—</td><td>deck/rounds.json</td></tr>
+<tr><td>11</td><td>round 3 net worth</td><td>—</td><td>deck/rounds.json</td></tr>
+<tr><td>11</td><td>round 3 rank</td><td>—</td><td>deck/rounds.json</td></tr>
+<tr><td>11</td><td>final-like games/s again</td><td>33.8</td><td>docs/results/X3/charts.json</td></tr></table></body></html>

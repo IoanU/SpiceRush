@@ -1,29 +1,5 @@
 [
  {
-  "slide": 0,
-  "label": "A+ vs A sim 500",
-  "value": "1.146",
-  "src": "team/status/X.md"
- },
- {
-  "slide": 0,
-  "label": "A+2 vs A sim 500",
-  "value": "1.169",
-  "src": "team/status/X.md"
- },
- {
-  "slide": 0,
-  "label": "A+ vs A MC length",
-  "value": "1.029",
-  "src": "team/status/X.md"
- },
- {
-  "slide": 0,
-  "label": "A+2 vs A MC length",
-  "value": "1.028",
-  "src": "team/status/X.md"
- },
- {
   "slide": 1,
   "label": "live runtime",
   "value": "C++ live bot",
@@ -61,18 +37,6 @@
  },
  {
   "slide": 3,
-  "label": "parity team-ticks identical",
-  "value": "392",
-  "src": "docs/results/X5/parity.json + docs/results/X5/parity_b.json"
- },
- {
-  "slide": 3,
-  "label": "parity team-ticks",
-  "value": "392",
-  "src": "docs/results/X5/parity.json + docs/results/X5/parity_b.json"
- },
- {
-  "slide": 3,
   "label": "parity store-ticks identical",
   "value": "784",
   "src": "docs/results/X5/parity.json + docs/results/X5/parity_b.json"
@@ -85,368 +49,416 @@
  },
  {
   "slide": 3,
-  "label": "auction rounds matching",
-  "value": "48",
-  "src": "docs/results/X5/parity.json + docs/results/X5/parity_b.json"
- },
- {
-  "slide": 3,
-  "label": "auction rounds",
-  "value": "48",
-  "src": "docs/results/X5/parity.json + docs/results/X5/parity_b.json"
- },
- {
-  "slide": 3,
-  "label": "max score diff",
-  "value": "0",
-  "src": "docs/results/X5/parity.json"
- },
- {
-  "slide": 3,
-  "label": "live actions replayed",
-  "value": "1307",
-  "src": "docs/results/X5/charts.json"
- },
- {
-  "slide": 3,
   "label": "final-like games/s",
   "value": "33.8",
   "src": "docs/results/X3/charts.json"
  },
  {
   "slide": 3,
-  "label": "thread speed-up",
-  "value": "11.8",
-  "src": "docs/results/X3/charts.json"
- },
- {
-  "slide": 3,
-  "label": "hours per 100k",
-  "value": "0.8",
-  "src": "docs/results/X3/charts.json"
- },
- {
-  "slide": 4,
-  "label": "LV players min",
-  "value": "13",
-  "src": "team/ORGANIZER_FACTS.md"
- },
- {
-  "slide": 4,
-  "label": "LV players max",
-  "value": "14",
-  "src": "team/ORGANIZER_FACTS.md"
- },
- {
-  "slide": 4,
   "label": "LV stores min",
   "value": "39",
   "src": "team/ORGANIZER_FACTS.md"
  },
  {
-  "slide": 4,
+  "slide": 3,
   "label": "LV stores max",
   "value": "42",
   "src": "team/ORGANIZER_FACTS.md"
  },
  {
-  "slide": 4,
+  "slide": 3,
   "label": "length prior min",
   "value": "450",
   "src": "engine/src/mapgen.cpp"
  },
  {
-  "slide": 4,
+  "slide": 3,
   "label": "length prior max",
   "value": "550",
   "src": "engine/src/mapgen.cpp"
  },
  {
   "slide": 4,
-  "label": "length prior mean",
-  "value": "500",
-  "src": "engine/src/mapgen.cpp"
+  "label": "vanished win 1 %",
+  "value": "5.8",
+  "src": "docs/results/LOOP/summary.md"
  },
  {
-  "slide": 5,
-  "label": "LOOP rows",
-  "value": "29",
-  "src": "docs/results/LOOP/hypotheses.jsonl"
+  "slide": 4,
+  "label": "vanished win 2 %",
+  "value": "3.4",
+  "src": "docs/results/LOOP/summary.md"
  },
  {
-  "slide": 5,
-  "label": "LOOP games",
-  "value": "8300",
-  "src": "docs/results/LOOP/hypotheses.jsonl"
+  "slide": 4,
+  "label": "A/A old verdict",
+  "value": "REJECT",
+  "src": "docs/results/referee-rule/README.md"
  },
  {
-  "slide": 5,
-  "label": "LOOP accepted",
-  "value": "1",
-  "src": "docs/results/LOOP/hypotheses.jsonl"
+  "slide": 4,
+  "label": "X19 games per test (k)",
+  "value": "100",
+  "src": "team/status/X.md"
  },
  {
-  "slide": 5,
-  "label": "LOOP2 rows",
-  "value": "59",
-  "src": "docs/results/LOOP2/hypotheses.jsonl"
+  "slide": 4,
+  "label": "fresh keeper ratio",
+  "value": "1.019",
+  "src": "team/status/X.md"
  },
  {
-  "slide": 5,
-  "label": "LOOP2 games",
-  "value": "133000",
-  "src": "docs/results/LOOP2/hypotheses.jsonl"
- },
- {
-  "slide": 5,
-  "label": "LOOP2 accepted",
-  "value": "2",
-  "src": "docs/results/LOOP2/charts.json"
- },
- {
-  "slide": 5,
-  "label": "LOOP3 rows",
-  "value": "32",
-  "src": "docs/results/LOOP3/hypotheses.jsonl"
- },
- {
-  "slide": 5,
-  "label": "LOOP3 games",
-  "value": "50000",
-  "src": "docs/results/LOOP3/hypotheses.jsonl"
- },
- {
-  "slide": 5,
-  "label": "LOOP3 accepted",
-  "value": "0",
-  "src": "docs/results/LOOP3/hypotheses.jsonl"
- },
- {
-  "slide": 5,
-  "label": "LOOP4 rows",
-  "value": "45",
-  "src": "docs/results/LOOP4/hypotheses.jsonl"
- },
- {
-  "slide": 5,
-  "label": "LOOP4 games",
-  "value": "85000",
-  "src": "docs/results/LOOP4/hypotheses.jsonl"
- },
- {
-  "slide": 5,
-  "label": "LOOP4 accepted",
-  "value": "0",
-  "src": "docs/results/LOOP4/charts.json"
- },
- {
-  "slide": 5,
+  "slide": 4,
   "label": "fresh paired games",
   "value": "4,000",
   "src": "team/status/X.md"
  },
  {
   "slide": 5,
-  "label": "fresh seed start",
-  "value": "9,000,001",
+  "label": "A2 vs A1 field 1",
+  "value": "0.97",
+  "src": "team/ALGO_DECISIONS.md"
+ },
+ {
+  "slide": 5,
+  "label": "A2 vs A1 field 2",
+  "value": "1.01",
+  "src": "team/ALGO_DECISIONS.md"
+ },
+ {
+  "slide": 5,
+  "label": "A2 slowdown",
+  "value": "20,000",
+  "src": "team/ALGO_DECISIONS.md"
+ },
+ {
+  "slide": 5,
+  "label": "A3 vs A1 field 1",
+  "value": "0.99",
+  "src": "team/ALGO_DECISIONS.md"
+ },
+ {
+  "slide": 5,
+  "label": "A3 vs A1 field 2",
+  "value": "1.00",
+  "src": "team/ALGO_DECISIONS.md"
+ },
+ {
+  "slide": 5,
+  "label": "CfC MAE",
+  "value": "2.26",
+  "src": "team/ALGO_DECISIONS.md"
+ },
+ {
+  "slide": 5,
+  "label": "exact formula MAE",
+  "value": "0.039",
+  "src": "team/ALGO_DECISIONS.md"
+ },
+ {
+  "slide": 6,
+  "label": "stuck estimator %",
+  "value": "12",
+  "src": "docs/results/playing-research/README.md"
+ },
+ {
+  "slide": 6,
+  "label": "worth of true settings %",
+  "value": "50",
+  "src": "docs/results/playing-research/README.md"
+ },
+ {
+  "slide": 6,
+  "label": "oracle gap before %",
+  "value": "7.45",
+  "src": "docs/results/playing-research/README.md"
+ },
+ {
+  "slide": 6,
+  "label": "oracle gap after %",
+  "value": "1.4",
+  "src": "docs/results/playing-research/README.md"
+ },
+ {
+  "slide": 6,
+  "label": "best game gain",
+  "value": "3.2",
+  "src": "docs/results/playing-research/README.md"
+ },
+ {
+  "slide": 7,
+  "label": "discount credits",
+  "value": "5",
+  "src": "workflow/champion.json"
+ },
+ {
+  "slide": 7,
+  "label": "discount next to clones",
+  "value": "1.064",
+  "src": "docs/results/discount-fields/README.md"
+ },
+ {
+  "slide": 7,
+  "label": "discount on zoo field",
+  "value": "0.979",
+  "src": "docs/results/discount-fields/README.md"
+ },
+ {
+  "slide": 7,
+  "label": "discount min rivals",
+  "value": "2",
+  "src": "workflow/champion.json"
+ },
+ {
+  "slide": 7,
+  "label": "discount max rating",
+  "value": "4.5",
+  "src": "workflow/champion.json"
+ },
+ {
+  "slide": 7,
+  "label": "guarded discount on zoo field",
+  "value": "1.000",
+  "src": "docs/results/discount-fields/README.md"
+ },
+ {
+  "slide": 7,
+  "label": "guarded discount next to clones",
+  "value": "1.079",
+  "src": "docs/results/discount-fields/README.md"
+ },
+ {
+  "slide": 7,
+  "label": "X19 discount 500 ticks",
+  "value": "1.147",
   "src": "team/status/X.md"
  },
  {
-  "slide": 6,
-  "label": "LOOP4 cap t500",
-  "value": "1.1642",
-  "src": "docs/results/LOOP4/hypotheses.jsonl"
- },
- {
-  "slide": 6,
-  "label": "LOOP4 cap mc",
-  "value": "1.023",
-  "src": "docs/results/LOOP4/hypotheses.jsonl"
- },
- {
-  "slide": 6,
-  "label": "LOOP4 sniper t500",
-  "value": "1.1416",
-  "src": "docs/results/LOOP4/hypotheses.jsonl"
- },
- {
-  "slide": 6,
-  "label": "LOOP4 sniper mc",
-  "value": "1.0254",
-  "src": "docs/results/LOOP4/hypotheses.jsonl"
- },
- {
-  "slide": 6,
-  "label": "LOOP4 mixed t500",
-  "value": "1.1501",
-  "src": "docs/results/LOOP4/hypotheses.jsonl"
- },
- {
-  "slide": 6,
-  "label": "LOOP4 mixed mc",
-  "value": "1.0293",
-  "src": "docs/results/LOOP4/hypotheses.jsonl"
- },
- {
   "slide": 7,
-  "label": "valuation safety margin %",
-  "value": "19",
+  "label": "auction identical %",
+  "value": "100",
+  "src": "docs/results/discount-fields/README.md"
+ },
+ {
+  "slide": 8,
+  "label": "live clearing min",
+  "value": "1",
+  "src": "docs/results/bidding/README.md"
+ },
+ {
+  "slide": 8,
+  "label": "live clearing max",
+  "value": "5",
+  "src": "docs/results/bidding/README.md"
+ },
+ {
+  "slide": 8,
+  "label": "store profit min M",
+  "value": "0.25",
+  "src": "docs/results/bidding/README.md"
+ },
+ {
+  "slide": 8,
+  "label": "store profit max M",
+  "value": "2.5",
+  "src": "docs/results/bidding/README.md"
+ },
+ {
+  "slide": 8,
+  "label": "selection-only extra DNQ",
+  "value": "384",
+  "src": "docs/results/bidding/README.md"
+ },
+ {
+  "slide": 8,
+  "label": "selection+jump zoo",
+  "value": "1.38",
+  "src": "docs/results/bidding/README.md"
+ },
+ {
+  "slide": 8,
+  "label": "selection+jump self",
+  "value": "1.41",
+  "src": "docs/results/bidding/README.md"
+ },
+ {
+  "slide": 9,
+  "label": "value bid T unknown",
+  "value": "1.415",
+  "src": "docs/results/playing-research/README.md"
+ },
+ {
+  "slide": 9,
+  "label": "value bid better % T unknown",
+  "value": "90",
+  "src": "docs/results/playing-research/README.md"
+ },
+ {
+  "slide": 9,
+  "label": "value bid T known",
+  "value": "0.948",
+  "src": "docs/results/playing-research/README.md"
+ },
+ {
+  "slide": 9,
+  "label": "bidding-v1 sniper",
+  "value": "1.048",
+  "src": "docs/results/playing-research/README.md"
+ },
+ {
+  "slide": 9,
+  "label": "bidding-v1 mixed",
+  "value": "1.058",
+  "src": "docs/results/playing-research/README.md"
+ },
+ {
+  "slide": 9,
+  "label": "bidding-v1 p10",
+  "value": "0.61",
+  "src": "docs/results/playing-research/README.md"
+ },
+ {
+  "slide": 10,
+  "label": "selection multiplier",
+  "value": "1.5",
   "src": "workflow/champion.json"
  },
  {
-  "slide": 7,
-  "label": "must-win auctions left",
-  "value": "6",
+  "slide": 10,
+  "label": "never-empty guard",
+  "value": "1",
   "src": "workflow/champion.json"
  },
  {
-  "slide": 7,
-  "label": "must-win cash share %",
-  "value": "59",
+  "slide": 10,
+  "label": "jump min",
+  "value": "1500",
   "src": "workflow/champion.json"
  },
  {
-  "slide": 7,
+  "slide": 10,
+  "label": "jump max",
+  "value": "3000",
+  "src": "workflow/champion.json"
+ },
+ {
+  "slide": 10,
   "label": "cash kept after auction",
   "value": "36474",
   "src": "workflow/champion.json"
  },
  {
-  "slide": 7,
+  "slide": 10,
   "label": "stock buffer %",
   "value": "30",
   "src": "workflow/champion.json"
  },
  {
-  "slide": 7,
+  "slide": 10,
   "label": "probe limit ticks",
   "value": "50",
   "src": "docs/research/REVIEW_AND_AWS_PLAN.md"
  },
  {
-  "slide": 7,
+  "slide": 10,
   "label": "probe T low",
   "value": "500",
   "src": "docs/research/REVIEW_AND_AWS_PLAN.md"
  },
  {
-  "slide": 7,
+  "slide": 10,
   "label": "probe T high",
   "value": "509",
   "src": "docs/research/REVIEW_AND_AWS_PLAN.md"
  },
  {
-  "slide": 7,
-  "label": "champion tuned settings",
-  "value": "11",
-  "src": "workflow/champion.json"
+  "slide": 10,
+  "label": "new champion vs previous, sniper",
+  "value": "1.118",
+  "src": "docs/results/playing-research/README.md"
  },
  {
-  "slide": 8,
-  "label": "µs per bid",
-  "value": "1.5",
-  "src": "docs/research/REVIEW_AND_AWS_PLAN.md"
+  "slide": 10,
+  "label": "new champion vs previous, mixed",
+  "value": "1.129",
+  "src": "docs/results/playing-research/README.md"
  },
  {
-  "slide": 8,
-  "label": "µs per tick",
-  "value": "4.9",
-  "src": "docs/research/REVIEW_AND_AWS_PLAN.md"
- },
- {
-  "slide": 8,
-  "label": "p99 µs",
-  "value": "59",
-  "src": "docs/research/REVIEW_AND_AWS_PLAN.md"
- },
- {
-  "slide": 8,
-  "label": "tick budget ms",
-  "value": "2,000",
-  "src": "docs/research/REVIEW_AND_AWS_PLAN.md"
- },
- {
-  "slide": 8,
+  "slide": 10,
   "label": "real-server errors",
   "value": "0",
   "src": "team/status/X.md"
  },
  {
-  "slide": 8,
+  "slide": 10,
   "label": "real-server seat-games",
   "value": "160",
   "src": "team/status/X.md"
  },
  {
-  "slide": 8,
+  "slide": 10,
+  "label": "µs per tick",
+  "value": "4.9",
+  "src": "docs/research/REVIEW_AND_AWS_PLAN.md"
+ },
+ {
+  "slide": 10,
+  "label": "tick budget ms",
+  "value": "2,000",
+  "src": "docs/research/REVIEW_AND_AWS_PLAN.md"
+ },
+ {
+  "slide": 10,
+  "label": "champion tuned settings",
+  "value": "21",
+  "src": "workflow/champion.json"
+ },
+ {
+  "slide": 10,
   "label": "launcher restarts",
   "value": "50",
   "src": "scripts/run-champion.sh"
  },
  {
-  "slide": 9,
-  "label": "final-like games/s again",
-  "value": "33.8",
-  "src": "docs/results/X3/charts.json"
- },
- {
-  "slide": 10,
+  "slide": 11,
   "label": "round 1 net worth",
   "value": "—",
   "src": "deck/rounds.json"
  },
  {
-  "slide": 10,
+  "slide": 11,
   "label": "round 1 rank",
   "value": "—",
   "src": "deck/rounds.json"
  },
  {
-  "slide": 10,
+  "slide": 11,
   "label": "round 2 net worth",
   "value": "—",
   "src": "deck/rounds.json"
  },
  {
-  "slide": 10,
+  "slide": 11,
   "label": "round 2 rank",
   "value": "—",
   "src": "deck/rounds.json"
  },
  {
-  "slide": 10,
+  "slide": 11,
   "label": "round 3 net worth",
   "value": "—",
   "src": "deck/rounds.json"
  },
  {
-  "slide": 10,
+  "slide": 11,
   "label": "round 3 rank",
   "value": "—",
   "src": "deck/rounds.json"
  },
  {
   "slide": 11,
-  "label": "AWS games queued",
-  "value": "360000",
-  "src": "deploy/aws/jobs/*.json"
- },
- {
-  "slide": 11,
-  "label": "AWS job files",
-  "value": "10",
-  "src": "deploy/aws/jobs/"
- },
- {
-  "slide": 11,
-  "label": "AWS nice level",
-  "value": "19",
-  "src": "deploy/aws/run.sh"
- },
- {
-  "slide": 11,
-  "label": "AWS job ideas",
-  "value": "13",
-  "src": "docs/research/REVIEW_AND_AWS_PLAN.md"
+  "label": "final-like games/s again",
+  "value": "33.8",
+  "src": "docs/results/X3/charts.json"
  }
 ]
