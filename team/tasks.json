@@ -664,10 +664,10 @@
    "ref": "X21, docs/results/playing-research §2b"
   },
   {
-   "kind": "RISK",
+   "kind": "DECISION",
    "who": "humans",
-   "text": "The new champion was measured with the game length KNOWN (500). Our launch command passes no length, and champion.json has no prior_playing_ticks, so at auction time the bot values stores on a 50-tick horizon (Ioan: 'bid ~10x too little'). Fix options: pass --playing-ticks 500 (humans' rule) or add prior_playing_ticks 500 to champion.json (a prior the cap probe still corrects). Humans pick one.",
-   "ref": "run-champion.sh, COMPETITION_DAY.md l.46, playing-research §2b"
+   "text": "Ioan fixed the auction-time length (champion assumes 500). But it is treated as exact: an unannounced 450/550-tick round would plan its endgame for 500. Proposal: prior_playing_ticks 500 instead of playing_ticks 500 (identical when T = 500 or announced; follows the contract cap otherwise).",
+   "ref": "X.md SIGNAL IOAN_REGELE, estimate.hpp HorizonBelief"
   },
   {
    "kind": "DECISION",
