@@ -1,14 +1,32 @@
 [
  {
-  "slide": 1,
-  "label": "live runtime / strategy",
-  "value": "C++ live bot · auction_a1",
-  "src": "workflow/champion.json"
+  "slide": 0,
+  "label": "A+ vs A sim 500",
+  "value": "1.146",
+  "src": "team/status/X.md"
+ },
+ {
+  "slide": 0,
+  "label": "A+2 vs A sim 500",
+  "value": "1.169",
+  "src": "team/status/X.md"
+ },
+ {
+  "slide": 0,
+  "label": "A+ vs A MC length",
+  "value": "1.029",
+  "src": "team/status/X.md"
+ },
+ {
+  "slide": 0,
+  "label": "A+2 vs A MC length",
+  "value": "1.028",
+  "src": "team/status/X.md"
  },
  {
   "slide": 1,
-  "label": "champion tuned settings",
-  "value": "11",
+  "label": "live runtime",
+  "value": "C++ live bot",
   "src": "workflow/champion.json"
  },
  {
@@ -40,12 +58,6 @@
   "label": "final rounds",
   "value": "3",
   "src": "team/ORGANIZER_FACTS.md"
- },
- {
-  "slide": 2,
-  "label": "referee teams",
-  "value": "20",
-  "src": "docs/results/referee/scenarios_final500.json"
  },
  {
   "slide": 3,
@@ -85,15 +97,33 @@
  },
  {
   "slide": 3,
+  "label": "max score diff",
+  "value": "0",
+  "src": "docs/results/X5/parity.json"
+ },
+ {
+  "slide": 3,
   "label": "live actions replayed",
   "value": "1307",
   "src": "docs/results/X5/charts.json"
  },
  {
   "slide": 3,
-  "label": "max score diff",
-  "value": "0",
-  "src": "docs/results/X5/parity.json"
+  "label": "final-like games/s",
+  "value": "33.8",
+  "src": "docs/results/X3/charts.json"
+ },
+ {
+  "slide": 3,
+  "label": "thread speed-up",
+  "value": "11.8",
+  "src": "docs/results/X3/charts.json"
+ },
+ {
+  "slide": 3,
+  "label": "hours per 100k",
+  "value": "0.8",
+  "src": "docs/results/X3/charts.json"
  },
  {
   "slide": 4,
@@ -121,18 +151,6 @@
  },
  {
   "slide": 4,
-  "label": "length prior mean",
-  "value": "500",
-  "src": "engine/src/mapgen.cpp"
- },
- {
-  "slide": 4,
-  "label": "length prior sd",
-  "value": "25",
-  "src": "engine/src/mapgen.cpp"
- },
- {
-  "slide": 4,
   "label": "length prior min",
   "value": "450",
   "src": "engine/src/mapgen.cpp"
@@ -145,63 +163,15 @@
  },
  {
   "slide": 4,
-  "label": "old prior min",
-  "value": "30",
-  "src": "team/ORGANIZER_FACTS.md"
- },
- {
-  "slide": 4,
-  "label": "old prior max",
-  "value": "600",
-  "src": "team/ORGANIZER_FACTS.md"
- },
- {
-  "slide": 4,
-  "label": "final-like games/s",
-  "value": "33.8",
-  "src": "docs/results/X3/charts.json"
- },
- {
-  "slide": 4,
-  "label": "thread speed-up",
-  "value": "11.8",
-  "src": "docs/results/X3/charts.json"
- },
- {
-  "slide": 4,
-  "label": "short games/s",
-  "value": "832",
-  "src": "docs/results/X3/charts.json"
- },
- {
-  "slide": 4,
-  "label": "hours per 100k",
-  "value": "0.8",
-  "src": "docs/results/X3/charts.json"
+  "label": "length prior mean",
+  "value": "500",
+  "src": "engine/src/mapgen.cpp"
  },
  {
   "slide": 5,
   "label": "LOOP rows",
   "value": "29",
   "src": "docs/results/LOOP/hypotheses.jsonl"
- },
- {
-  "slide": 5,
-  "label": "LOOP2 rows",
-  "value": "59",
-  "src": "docs/results/LOOP2/hypotheses.jsonl"
- },
- {
-  "slide": 5,
-  "label": "LOOP3 rows",
-  "value": "32",
-  "src": "docs/results/LOOP3/hypotheses.jsonl"
- },
- {
-  "slide": 5,
-  "label": "LOOP4 rows",
-  "value": "45",
-  "src": "docs/results/LOOP4/hypotheses.jsonl"
  },
  {
   "slide": 5,
@@ -217,6 +187,12 @@
  },
  {
   "slide": 5,
+  "label": "LOOP2 rows",
+  "value": "59",
+  "src": "docs/results/LOOP2/hypotheses.jsonl"
+ },
+ {
+  "slide": 5,
   "label": "LOOP2 games",
   "value": "133000",
   "src": "docs/results/LOOP2/hypotheses.jsonl"
@@ -226,6 +202,12 @@
   "label": "LOOP2 accepted",
   "value": "2",
   "src": "docs/results/LOOP2/charts.json"
+ },
+ {
+  "slide": 5,
+  "label": "LOOP3 rows",
+  "value": "32",
+  "src": "docs/results/LOOP3/hypotheses.jsonl"
  },
  {
   "slide": 5,
@@ -241,6 +223,12 @@
  },
  {
   "slide": 5,
+  "label": "LOOP4 rows",
+  "value": "45",
+  "src": "docs/results/LOOP4/hypotheses.jsonl"
+ },
+ {
+  "slide": 5,
   "label": "LOOP4 games",
   "value": "85000",
   "src": "docs/results/LOOP4/hypotheses.jsonl"
@@ -253,482 +241,212 @@
  },
  {
   "slide": 5,
-  "label": "vanished win 1 %",
-  "value": "5.8",
-  "src": "docs/results/LOOP/summary.md"
+  "label": "fresh paired games",
+  "value": "4,000",
+  "src": "team/status/X.md"
  },
  {
   "slide": 5,
-  "label": "vanished win 2 %",
-  "value": "3.4",
-  "src": "docs/results/LOOP/summary.md"
- },
- {
-  "slide": 6,
-  "label": "A+ vs A sim 500",
-  "value": "1.146",
-  "src": "team/status/X.md"
- },
- {
-  "slide": 6,
-  "label": "A+2 vs A sim 500",
-  "value": "1.169",
-  "src": "team/status/X.md"
- },
- {
-  "slide": 6,
-  "label": "A+ vs A MC length",
-  "value": "1.029",
-  "src": "team/status/X.md"
- },
- {
-  "slide": 6,
-  "label": "A+2 vs A MC length",
-  "value": "1.028",
-  "src": "team/status/X.md"
- },
- {
-  "slide": 6,
   "label": "fresh seed start",
   "value": "9,000,001",
   "src": "team/status/X.md"
  },
  {
   "slide": 6,
-  "label": "fresh paired games",
-  "value": "4,000",
-  "src": "team/status/X.md"
- },
- {
-  "slide": 6,
-  "label": "vanished win 1 %",
-  "value": "5.8",
-  "src": "docs/results/LOOP/summary.md"
- },
- {
-  "slide": 6,
-  "label": "vanished win 2 %",
-  "value": "3.4",
-  "src": "docs/results/LOOP/summary.md"
- },
- {
-  "slide": 7,
-  "label": "combo A referee gain",
-  "value": "+12.36%",
-  "src": "workflow/champion.json"
- },
- {
-  "slide": 7,
-  "label": "A+ vs A sim 500",
-  "value": "1.146",
-  "src": "team/status/X.md"
- },
- {
-  "slide": 7,
-  "label": "A+2 vs A sim 500",
-  "value": "1.169",
-  "src": "team/status/X.md"
- },
- {
-  "slide": 7,
-  "label": "A+ vs A MC length",
-  "value": "1.029",
-  "src": "team/status/X.md"
- },
- {
-  "slide": 7,
-  "label": "A+2 vs A MC length",
-  "value": "1.028",
-  "src": "team/status/X.md"
- },
- {
-  "slide": 7,
-  "label": "long_game_ticks",
-  "value": "250",
-  "src": "workflow/reports/Adisc-vs-A-20261205-003527-025de676.json"
- },
- {
-  "slide": 8,
-  "label": "A+2 final-500 candidate median",
-  "value": "2054758",
-  "src": "workflow/reports/Aplus2-vs-A-fixed-20261204-213641-1e4dd53e.json"
- },
- {
-  "slide": 8,
-  "label": "A+2 final-500 champion median",
-  "value": "1731867.5",
-  "src": "workflow/reports/Aplus2-vs-A-fixed-20261204-213641-1e4dd53e.json"
- },
- {
-  "slide": 8,
-  "label": "A+2 default-50 candidate median",
-  "value": "244179",
-  "src": "workflow/reports/Aplus2-vs-A-fixed-20261204-213641-1e4dd53e.json"
- },
- {
-  "slide": 8,
-  "label": "A+2 default-50 champion median",
-  "value": "262517",
-  "src": "workflow/reports/Aplus2-vs-A-fixed-20261204-213641-1e4dd53e.json"
- },
- {
-  "slide": 8,
-  "label": "A + discount final-500 candidate median",
-  "value": "3097614.5",
-  "src": "workflow/reports/Adisc-vs-A-20261205-003527-025de676.json"
- },
- {
-  "slide": 8,
-  "label": "A + discount final-500 champion median",
-  "value": "2260140.5",
-  "src": "workflow/reports/Adisc-vs-A-20261205-003527-025de676.json"
- },
- {
-  "slide": 8,
-  "label": "A + discount default-50 candidate median",
-  "value": "274245.5",
-  "src": "workflow/reports/Adisc-vs-A-20261205-003527-025de676.json"
- },
- {
-  "slide": 8,
-  "label": "A + discount default-50 champion median",
-  "value": "291596",
-  "src": "workflow/reports/Adisc-vs-A-20261205-003527-025de676.json"
- },
- {
-  "slide": 8,
-  "label": "A+2 final-500 ratio",
-  "value": "1.1864406486062011",
-  "src": "workflow/reports/Aplus2-vs-A-fixed-20261204-213641-1e4dd53e.json"
- },
- {
-  "slide": 8,
-  "label": "A+2 final-500 CI low",
-  "value": "0.97",
-  "src": "workflow/reports/Aplus2-vs-A-fixed-20261204-213641-1e4dd53e.json"
- },
- {
-  "slide": 8,
-  "label": "A+2 final-500 CI high",
-  "value": "1.52",
-  "src": "workflow/reports/Aplus2-vs-A-fixed-20261204-213641-1e4dd53e.json"
- },
- {
-  "slide": 8,
-  "label": "A+2 default-50 ratio",
-  "value": "0.9301454762929638",
-  "src": "workflow/reports/Aplus2-vs-A-fixed-20261204-213641-1e4dd53e.json"
- },
- {
-  "slide": 8,
-  "label": "A+2 default-50 CI low",
-  "value": "0.83",
-  "src": "workflow/reports/Aplus2-vs-A-fixed-20261204-213641-1e4dd53e.json"
- },
- {
-  "slide": 8,
-  "label": "A+2 default-50 CI high",
-  "value": "1.06",
-  "src": "workflow/reports/Aplus2-vs-A-fixed-20261204-213641-1e4dd53e.json"
- },
- {
-  "slide": 8,
-  "label": "A + discount final-500 ratio",
-  "value": "1.3705406809886376",
-  "src": "workflow/reports/Adisc-vs-A-20261205-003527-025de676.json"
- },
- {
-  "slide": 8,
-  "label": "A + discount final-500 CI low",
-  "value": "0.73",
-  "src": "workflow/reports/Adisc-vs-A-20261205-003527-025de676.json"
- },
- {
-  "slide": 8,
-  "label": "A + discount final-500 CI high",
-  "value": "1.81",
-  "src": "workflow/reports/Adisc-vs-A-20261205-003527-025de676.json"
- },
- {
-  "slide": 8,
-  "label": "A + discount default-50 ratio",
-  "value": "0.9404981549815498",
-  "src": "workflow/reports/Adisc-vs-A-20261205-003527-025de676.json"
- },
- {
-  "slide": 8,
-  "label": "A + discount default-50 CI low",
-  "value": "0.77",
-  "src": "workflow/reports/Adisc-vs-A-20261205-003527-025de676.json"
- },
- {
-  "slide": 8,
-  "label": "A + discount default-50 CI high",
-  "value": "1.20",
-  "src": "workflow/reports/Adisc-vs-A-20261205-003527-025de676.json"
- },
- {
-  "slide": 8,
-  "label": "games per scenario",
-  "value": "4",
-  "src": "workflow/reports/Aplus2-vs-A-fixed-20261204-213641-1e4dd53e.json"
- },
- {
-  "slide": 8,
-  "label": "referee errors (both reports)",
-  "value": "0",
-  "src": "workflow/reports/Aplus2-vs-A-fixed-20261204-213641-1e4dd53e.json + workflow/reports/Adisc-vs-A-20261205-003527-025de676.json"
- },
- {
-  "slide": 8,
-  "label": "scenario regression limit %",
-  "value": "3",
-  "src": "bots/arena/evaluate.py"
- },
- {
-  "slide": 9,
-  "label": "A/A probed cap",
-  "value": "5",
-  "src": "team/status/X.md"
- },
- {
-  "slide": 9,
-  "label": "discount threshold",
-  "value": "250",
-  "src": "team/status/X.md"
- },
- {
-  "slide": 9,
-  "label": "A/A noise half-width %",
-  "value": "23",
-  "src": "workflow/reports/Adisc-vs-A-20261205-003527-025de676.json"
- },
- {
-  "slide": 10,
   "label": "LOOP4 cap t500",
   "value": "1.1642",
   "src": "docs/results/LOOP4/hypotheses.jsonl"
  },
  {
-  "slide": 10,
+  "slide": 6,
   "label": "LOOP4 cap mc",
   "value": "1.023",
   "src": "docs/results/LOOP4/hypotheses.jsonl"
  },
  {
-  "slide": 10,
+  "slide": 6,
   "label": "LOOP4 sniper t500",
   "value": "1.1416",
   "src": "docs/results/LOOP4/hypotheses.jsonl"
  },
  {
-  "slide": 10,
+  "slide": 6,
   "label": "LOOP4 sniper mc",
   "value": "1.0254",
   "src": "docs/results/LOOP4/hypotheses.jsonl"
  },
  {
-  "slide": 10,
+  "slide": 6,
   "label": "LOOP4 mixed t500",
   "value": "1.1501",
   "src": "docs/results/LOOP4/hypotheses.jsonl"
  },
  {
-  "slide": 10,
+  "slide": 6,
   "label": "LOOP4 mixed mc",
   "value": "1.0293",
   "src": "docs/results/LOOP4/hypotheses.jsonl"
  },
  {
-  "slide": 10,
-  "label": "LOOP4 kpi A+2 vs champion, all bots sniping, 500 ticks",
-  "value": "1.142",
-  "src": "docs/results/LOOP4/charts.json"
+  "slide": 7,
+  "label": "valuation safety margin %",
+  "value": "19",
+  "src": "workflow/champion.json"
  },
  {
-  "slide": 10,
-  "label": "LOOP4 kpi A+2 vs champion, 12 copies of the champion as rivals",
-  "value": "1.115",
-  "src": "docs/results/LOOP4/charts.json"
- },
- {
-  "slide": 10,
-  "label": "LOOP4 kpi fields tested, A+2 ahead in",
-  "value": "10/10",
-  "src": "docs/results/LOOP4/charts.json"
- },
- {
-  "slide": 10,
-  "label": "LOOP4 kpi new ideas accepted",
-  "value": "0/5",
-  "src": "docs/results/LOOP4/charts.json"
- },
- {
-  "slide": 11,
-  "label": "crash old g1",
+  "slide": 7,
+  "label": "must-win auctions left",
   "value": "6",
-  "src": "team/status/X.md"
+  "src": "workflow/champion.json"
  },
  {
-  "slide": 11,
-  "label": "crash guard g1",
-  "value": "2",
-  "src": "team/status/X.md"
+  "slide": 7,
+  "label": "must-win cash share %",
+  "value": "59",
+  "src": "workflow/champion.json"
  },
  {
-  "slide": 11,
-  "label": "crash fix",
-  "value": "0",
-  "src": "team/status/X.md"
+  "slide": 7,
+  "label": "cash kept after auction",
+  "value": "36474",
+  "src": "workflow/champion.json"
  },
  {
-  "slide": 11,
-  "label": "crash old g2",
-  "value": "12",
-  "src": "team/status/X.md"
+  "slide": 7,
+  "label": "stock buffer %",
+  "value": "30",
+  "src": "workflow/champion.json"
  },
  {
-  "slide": 11,
-  "label": "crash guard g2",
-  "value": "4",
-  "src": "team/status/X.md"
- },
- {
-  "slide": 11,
-  "label": "finished after fix",
-  "value": "80",
-  "src": "team/status/X.md"
- },
- {
-  "slide": 11,
-  "label": "bots after fix",
-  "value": "80",
-  "src": "team/status/X.md"
- },
- {
-  "slide": 11,
-  "label": "referee seat-games",
-  "value": "160",
-  "src": "team/status/X.md"
- },
- {
-  "slide": 11,
-  "label": "referee errors",
-  "value": "0",
-  "src": "team/status/X.md"
- },
- {
-  "slide": 11,
-  "label": "TLS test bots",
-  "value": "4",
-  "src": "team/status/X.md"
- },
- {
-  "slide": 11,
-  "label": "snipes accepted",
-  "value": "24",
-  "src": "team/status/X.md"
- },
- {
-  "slide": 11,
-  "label": "snipes sent",
-  "value": "36",
-  "src": "team/status/X.md"
- },
- {
-  "slide": 11,
-  "label": "TLS errors",
-  "value": "0",
-  "src": "team/status/X.md"
- },
- {
-  "slide": 11,
-  "label": "snipe RTT ms",
-  "value": "4",
-  "src": "team/status/X.md"
- },
- {
-  "slide": 12,
-  "label": "games/s -O3 (today) low",
-  "value": "24.3",
+  "slide": 7,
+  "label": "probe limit ticks",
+  "value": "50",
   "src": "docs/research/REVIEW_AND_AWS_PLAN.md"
  },
  {
-  "slide": 12,
-  "label": "games/s LTO + native low",
-  "value": "23.3",
+  "slide": 7,
+  "label": "probe T low",
+  "value": "500",
   "src": "docs/research/REVIEW_AND_AWS_PLAN.md"
  },
  {
-  "slide": 12,
-  "label": "games/s PGO + LTO + native low",
-  "value": "23.7",
+  "slide": 7,
+  "label": "probe T high",
+  "value": "509",
   "src": "docs/research/REVIEW_AND_AWS_PLAN.md"
  },
  {
-  "slide": 12,
-  "label": "games/s -O3 (today) high",
-  "value": "24.9",
-  "src": "docs/research/REVIEW_AND_AWS_PLAN.md"
+  "slide": 7,
+  "label": "champion tuned settings",
+  "value": "11",
+  "src": "workflow/champion.json"
  },
  {
-  "slide": 12,
-  "label": "games/s LTO + native high",
-  "value": "24.6",
-  "src": "docs/research/REVIEW_AND_AWS_PLAN.md"
- },
- {
-  "slide": 12,
-  "label": "games/s PGO + LTO + native high",
-  "value": "24.0",
-  "src": "docs/research/REVIEW_AND_AWS_PLAN.md"
- },
- {
-  "slide": 12,
-  "label": "estimator share %",
-  "value": "70",
-  "src": "docs/research/REVIEW_AND_AWS_PLAN.md"
- },
- {
-  "slide": 12,
-  "label": "engine share %",
-  "value": "8",
-  "src": "docs/research/REVIEW_AND_AWS_PLAN.md"
- },
- {
-  "slide": 12,
-  "label": "warm-start low ×",
-  "value": "3",
-  "src": "docs/research/REVIEW_AND_AWS_PLAN.md"
- },
- {
-  "slide": 12,
-  "label": "warm-start high ×",
-  "value": "10",
-  "src": "docs/research/REVIEW_AND_AWS_PLAN.md"
- },
- {
-  "slide": 12,
+  "slide": 8,
   "label": "µs per bid",
   "value": "1.5",
   "src": "docs/research/REVIEW_AND_AWS_PLAN.md"
  },
  {
-  "slide": 12,
+  "slide": 8,
   "label": "µs per tick",
   "value": "4.9",
   "src": "docs/research/REVIEW_AND_AWS_PLAN.md"
  },
  {
-  "slide": 12,
+  "slide": 8,
   "label": "p99 µs",
   "value": "59",
   "src": "docs/research/REVIEW_AND_AWS_PLAN.md"
  },
  {
-  "slide": 12,
+  "slide": 8,
   "label": "tick budget ms",
   "value": "2,000",
+  "src": "docs/research/REVIEW_AND_AWS_PLAN.md"
+ },
+ {
+  "slide": 8,
+  "label": "real-server errors",
+  "value": "0",
+  "src": "team/status/X.md"
+ },
+ {
+  "slide": 8,
+  "label": "real-server seat-games",
+  "value": "160",
+  "src": "team/status/X.md"
+ },
+ {
+  "slide": 8,
+  "label": "launcher restarts",
+  "value": "50",
+  "src": "scripts/run-champion.sh"
+ },
+ {
+  "slide": 9,
+  "label": "final-like games/s again",
+  "value": "33.8",
+  "src": "docs/results/X3/charts.json"
+ },
+ {
+  "slide": 10,
+  "label": "round 1 net worth",
+  "value": "—",
+  "src": "deck/rounds.json"
+ },
+ {
+  "slide": 10,
+  "label": "round 1 rank",
+  "value": "—",
+  "src": "deck/rounds.json"
+ },
+ {
+  "slide": 10,
+  "label": "round 2 net worth",
+  "value": "—",
+  "src": "deck/rounds.json"
+ },
+ {
+  "slide": 10,
+  "label": "round 2 rank",
+  "value": "—",
+  "src": "deck/rounds.json"
+ },
+ {
+  "slide": 10,
+  "label": "round 3 net worth",
+  "value": "—",
+  "src": "deck/rounds.json"
+ },
+ {
+  "slide": 10,
+  "label": "round 3 rank",
+  "value": "—",
+  "src": "deck/rounds.json"
+ },
+ {
+  "slide": 11,
+  "label": "AWS games queued",
+  "value": "360000",
+  "src": "deploy/aws/jobs/*.json"
+ },
+ {
+  "slide": 11,
+  "label": "AWS job files",
+  "value": "10",
+  "src": "deploy/aws/jobs/"
+ },
+ {
+  "slide": 11,
+  "label": "AWS nice level",
+  "value": "19",
+  "src": "deploy/aws/run.sh"
+ },
+ {
+  "slide": 11,
+  "label": "AWS job ideas",
+  "value": "13",
   "src": "docs/research/REVIEW_AND_AWS_PLAN.md"
  }
 ]
