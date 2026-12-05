@@ -55,6 +55,23 @@ struct BaselineParams {
   // customers it can serve from a discount, and fulfilment below the target costs rating. With f > 0 the
   // discount shrinks until stock >= f x willing demand at the discounted price.
   double disc_fill_guard = 0;
+  // C++-only RATING RACE pricing (X25, default 0 = off). Customers split by rating, and a store's rating
+  // moves by fulfilment (reward / penalty around the 0.8 target) + 0.05 x (zone average - price) / average.
+  // With rr_lambda > 0 the price maximises  profit(p) + rr_lambda x V x rating_delta(p),  where
+  // V = value of one rating point = sum over our zones of d(customers)/d(rating) x profit per customer x
+  // H (H = min(ticks left, rr_horizon)); d(customers)/d(rating) = pop x R_rivals / (r + R_rivals)^2 is 0
+  // when we are alone in a zone (rating cannot win customers there) and V = 0 at the ceiling. The zone
+  // average is taken as the myopic optimum (rivals price near it). Replaces the fixed discount.
+  double rr_lambda = 0;
+  int rr_horizon = 150;
+  double rr_ceiling = 5.0;
+  int rr_max_disc = 8;  // the rating-race price stays within rr_max_disc credits of the myopic optimum, above unit cost
+  // X25 endgame run-down (default 0 = off): in the last eg_ticks planned ticks an unsold unit is valued at the
+  // cheapest supplier price (what the final score counts), so the price clears the shelf instead of keeping it
+  int eg_ticks = 0;
+  // X25 aggressive term (default 0 = off, needs rr_lambda > 0): also value that our low price lowers the zone
+  // average, which lowers every rival store rated against it (their customers come to us)
+  double rr_push = 0;
   // C++-only store selection (MATEI bidding system, default off). Live rounds clear at a few credits
   // (last-second +1 races), so WHICH stores we pursue matters more than the bid level: want the store
   // on sale only if fewer than ceil(free slots x select_top_mult) not-yet-auctioned stores are worth more
@@ -206,6 +223,9 @@ class BaselinePolicy : public Policy {
   };
   virtual int tick_price(const PriceCtx& c);                    // price for the next shopping
   virtual int supply_price(const PriceCtx& c, int price) const;  // price the supply target assumes
+  double rating_value(const TickObs& o, int si, double rating) const;  // X25: d(customers)/d(rating)
+  int rating_race_price(const PriceCtx& c) const;                     // X25: rr_lambda pricing
+  double push_value(const TickObs& o, int si, double rating) const;    // X25: rr_push
   virtual void on_observe(const TickObs&) {}                    // after the learners, every tick
   bool trick_applies(const LiveC& c) const;
   int planned_last_delivery(const LiveC& c) const { return trick_applies(c) ? c.end_tick - 1 : c.end_tick; }

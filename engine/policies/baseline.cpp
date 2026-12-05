@@ -93,6 +93,12 @@ BaselineParams BaselineParams::from_json(const std::string& params_json) {
     set("cash_shrink_qty", p.cash_shrink_qty);
     set("s2_min_margin", p.s2_min_margin);
     set("s2_frontload", p.s2_frontload);
+    set("rr_lambda", p.rr_lambda);
+    set("rr_horizon", p.rr_horizon);
+    set("rr_ceiling", p.rr_ceiling);
+    set("rr_max_disc", p.rr_max_disc);
+    set("eg_ticks", p.eg_ticks);
+    set("rr_push", p.rr_push);
     if (!found) throw std::invalid_argument("unknown baseline param: " + k);
   }
   return p;
@@ -735,6 +741,8 @@ int BaselinePolicy::tick_price(const PriceCtx& c) {
   int price;
   if (p_.fixed_price_frac > 0) {
     price = std::max(1, static_cast<int>(p_.fixed_price_frac * reservation_price(c.aw, k_)));
+  } else if (c.stock_next > 0 && p_.rr_lambda > 0 && !c.final_tick) {
+    price = explore(rating_race_price(c));
   } else if (c.stock_next > 0) {
     price = choose_price(c.pools, c.stock_next, true, c.unit_value, c.aw);
     if (!c.final_tick) price = explore(price);
@@ -744,8 +752,83 @@ int BaselinePolicy::tick_price(const PriceCtx& c) {
   return price;
 }
 
+double BaselinePolicy::rating_value(const TickObs& o, int si, double r) const {
+  // d(customers)/d(rating), summed over our zones (0 when alone in every zone or at the ceiling)
+  if (r >= p_.rr_ceiling - 1e-9) return 0.0;
+  const MapSpec& m = *o.map;
+  double dcust = 0.0;
+  for (int zid : m.stores[si].zones) {
+    auto zp = zone_pop_.find(zid);
+    auto zm = zone_members_.find(zid);
+    if (zp == zone_pop_.end() || zm == zone_members_.end()) continue;
+    double others = 0.0;
+    for (int j : zm->second)
+      if (j != si && j < static_cast<int>(o.store_owner.size()) && o.store_owner[j] >= 0) others += o.store_rating[j];
+    if (others <= 0) continue;
+    dcust += static_cast<double>(zp->second) * others / ((r + others) * (r + others));
+  }
+  return dcust;
+}
+
+double BaselinePolicy::push_value(const TickObs& o, int si, double r) const {
+  // customers we gain per rating point the rivals lose, x our share of the zone's sales (how much our price
+  // moves the sales-weighted zone average that rates them), x the number of rival stores it rates
+  const MapSpec& m = *o.map;
+  double v = 0.0;
+  for (int zid : m.stores[si].zones) {
+    auto zp = zone_pop_.find(zid);
+    auto zm = zone_members_.find(zid);
+    if (zp == zone_pop_.end() || zm == zone_members_.end()) continue;
+    double others = 0.0;
+    int rivals = 0;
+    for (int j : zm->second)
+      if (j != si && j < static_cast<int>(o.store_owner.size()) && o.store_owner[j] >= 0) {
+        others += o.store_rating[j];
+        if (o.store_owner[j] != o.my_team) ++rivals;
+      }
+    if (others <= 0 || rivals == 0) continue;
+    const double share = r / (r + others);
+    v += static_cast<double>(zp->second) * r / ((r + others) * (r + others)) * share * rivals;
+  }
+  return v;
+}
+
+int BaselinePolicy::rating_race_price(const PriceCtx& c) const {
+  const TickObs& o = *c.o;
+  const double dcust = rating_value(o, c.si, c.so->rating);
+  const double dpush = p_.rr_push > 0 ? push_value(o, c.si, c.so->rating) : 0.0;
+  if (dcust <= 0 && dpush <= 0) return choose_price(c.pools, c.stock_next, true, c.unit_value, c.aw);
+  const double R = reservation_price(c.aw, k_);
+  const double ideal = static_cast<double>(c.ideal);
+  // profit per customer at the myopic optimum
+  const double pi = std::max(0.0, (ideal - c.unit_cost) * dpc_ * std::max(0.0, 1.0 - ideal / R));
+  const int H = std::max(0, std::min(p_.rr_horizon, c.T - o.tick - 1));
+  const double V = p_.rr_lambda * dcust * pi * H;
+  const double VP = p_.rr_push * dpush * pi * H;  // aggressive: our low price lowers the zone average
+  const double avg = std::max(1.0, ideal);  // rivals price near the myopic optimum
+  int best = 1;
+  double best_val = -kInf;
+  const int hi = std::max(2, static_cast<int>(R));
+  const int lo = std::max({1, static_cast<int>(std::ceil(c.unit_cost)) + 1, c.ideal - p_.rr_max_disc});
+  for (int price = lo; price <= hi; ++price) {
+    const int64_t w = willing(c.pools, price, c.aw);
+    const int64_t sold = std::min(w, c.stock_next);
+    double fr = w > 0 ? static_cast<double>(sold) / static_cast<double>(w) - 0.8 : 0.0;
+    fr = fr >= 0 ? 0.02 * fr : 0.05 * fr;  // manual: 100 % -> +0.004, 50 % -> -0.015
+    const double pr = sold > 0 ? 0.05 * (avg - price) / avg : 0.0;
+    const double val = (price - c.unit_cost) * static_cast<double>(sold) + V * (fr + pr) + VP * pr;
+    if (val > best_val) {
+      best = price;
+      best_val = val;
+    }
+  }
+  return best;
+}
+
 int BaselinePolicy::supply_price(const PriceCtx& c, int price) const {
-  return p_.fixed_price_frac > 0 ? price : c.ideal;
+  if (p_.fixed_price_frac > 0) return price;
+  if (p_.rr_lambda > 0) return std::min(price, c.ideal);  // X25: stock for the rating-race price
+  return c.ideal;
 }
 
 void BaselinePolicy::on_tick(const TickObs& o, TickAction& out) {
@@ -810,7 +893,8 @@ void BaselinePolicy::on_tick(const TickObs& o, TickAction& out) {
     const int64_t stock_next = so.inventory + std::max<int64_t>(0, std::min<int64_t>(q, so.shelf_capacity - so.inventory));
     const bool final_tick = t + 1 >= T;
     const double uc = unit_cost(m);
-    const double unit_value = final_tick ? static_cast<double>(min_price) : uc;
+    const bool endgame = final_tick || (p_.eg_ticks > 0 && t + 1 > T - p_.eg_ticks);  // X25 stock run-down
+    const double unit_value = endgame ? static_cast<double>(min_price) : uc;
     const int ideal = choose_price(pools, 0, false, uc, aw);
     const PriceCtx pc{&o, si, &so, customers, pools, stock_next, final_tick, unit_value, uc, ideal, aw, T};
     int price = tick_price(pc);
