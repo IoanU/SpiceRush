@@ -646,3 +646,34 @@ TEST_CASE("bid models 1/2/3: who gets a bid at the lobby, reserve = 1.5 x full s
   CHECK(positive(b1g) == 4);
   CHECK(BaselineParams::from_json(R"({"bid_model": 3, "stock_reserve_mult": 1.5, "bid_model_minus": 0, "bid_model_exact": true})").bid_model_exact);
 }
+
+TEST_CASE("bid model 4 (live top-k): only the top-k remaining stores by D get a bid; rivals counted per TEAM") {
+  const MapSpec m = tiny_map();  // zone 1: stores 11, 12, 14 (idx 0, 1, 3); zone 2: stores 13, 14 (idx 2, 3)
+  auto bids = [&](const char* params, std::vector<int> closed) {
+    std::vector<int64_t> out;
+    for (int s = 0; s < 4; ++s) {
+      auto pol = make_policy("auction_a1", params);
+      pol->reset(1, 0);
+      AuctionObs o = auction_obs(m, s, 100000, 0, 10);
+      for (size_t i = 0; i < closed.size(); ++i) o.closed_winner[i] = closed[i];
+      out.push_back(o.closed_winner[s] == -2 ? pol->bid_cap(o) : -1);
+    }
+    return out;
+  };
+  auto positive = [](const std::vector<int64_t>& b) { int n = 0; for (auto x : b) n += x > 0; return n; };
+  CHECK(positive(bids(R"({"playing_ticks": 500, "must_win_rounds_left": 3, "bid_model": 4})", {})) == 3);
+  CHECK(positive(bids(R"({"playing_ticks": 500, "must_win_rounds_left": 3, "bid_model": 4, "live_top_k": 1})", {})) == 1);
+  // distinct rival teams: one rival owning two stores of zone 1 counts once, two rivals count twice
+  BaselinePolicy p;
+  p.reset(1, 0);
+  AuctionObs o = auction_obs(m, 0, 100000, 0, 10);
+  p.bid_cap(o);  // builds the map index
+  o.closed_winner = {-2, 1, -2, 1};  // team 1 owns stores 12 and 14 (both in zone 1)
+  const double one_team = p.live_rivals(o, 0);
+  o.closed_winner = {-2, 1, -2, 2};  // teams 1 and 2
+  const double two_teams = p.live_rivals(o, 0);
+  CHECK(one_team == doctest::Approx(1.0));
+  CHECK(two_teams == doctest::Approx(2.0));
+  CHECK(p.live_desirability(o, 0) < p.rank_value_of(o, 0));  // rivals lower the desirability
+  CHECK(BaselineParams::from_json(R"({"bid_model": 4, "live_rival_lambda": 0.5, "live_top_k": 2})").live_top_k == 2);
+}

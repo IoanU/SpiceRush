@@ -91,7 +91,13 @@ struct BaselineParams {
   // false (default, Ioan's finding 2026-12-05: with T known, paying our full value loses x0.948 while the jump
   // wins): the model amount is the CAP and the runtime sends min(cap, high + J) (snipe_jump_min/max);
   // true: the model amount is sent as is (exact first-price bid)
-  bool bid_model_exact = false;  // the stock reserve never takes more than this share of cash
+  bool bid_model_exact = false;
+  // bid_model 4 "live top-3" (MATEI): desirability D = rank_value / (1 + live_rival_lambda x R), R = pop-weighted
+  // number of DISTINCT rival teams with access to the store's zones (sold stores: one per rival team; not yet
+  // auctioned: q each), re-ranked every round; if the store on sale is in the top live_top_k of the remaining
+  // stores by D: cap as M3 (B x D / (D + best other remaining D) with 2 free slots, B with 1), else no bid.
+  double live_rival_lambda = 0.25;
+  int live_top_k = 3;  // the stock reserve never takes more than this share of cash
                                             // (a reserve eating all cash made the bid 1 credit -> DNQ)           // be selective only once we own >= this many stores (1 = never risk DNQ)            // > 0: no discount unless >= this many rival-owned stores share a zone
   // supply
   bool use_cancel_trick = true;
@@ -170,6 +176,13 @@ class BaselinePolicy : public Policy {
   int64_t value_bid_amount(const AuctionObs& o, int si, double value) const;
   int64_t model_bid(const AuctionObs& o, int si) const;
   const std::vector<int>& lobby_ranking(const AuctionObs& o) const;  // stores by rank_value, best first
+
+ public:  // M4 inputs (also used by tests / diagnostics)
+  double live_rivals(const AuctionObs& o, int si) const;              // R: distinct rival teams per zone
+  double live_desirability(const AuctionObs& o, int si) const;        // D = rank_value / (1 + lambda R)
+  double rank_value_of(const AuctionObs& o, int si) const { return rank_value(o, si); }
+
+ protected:
   int64_t single_cap(const AuctionObs& o, int store_index) const;
 
   struct LiveC {  // live contract as the Python sees it (end = submitted + duration)
