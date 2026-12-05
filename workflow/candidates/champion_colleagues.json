@@ -1,0 +1,10 @@
+{
+  "label": "Champion (colleagues' server)",
+  "base": "champion",
+  "description": "matei champion tuned on the colleagues' server (24 stores, 20 teams, 150 ticks, contract cap 15): playing_ticks 150, working capital of an AVERAGE store (a1_wc_flat) at 0.15 contract cycles so the best (two-zone, high-volume) stores are no longer capped lowest",
+  "params": {
+    "playing_ticks": 150,
+    "a1_wc_flat": true,
+    "a1_wc_cycles": 0.15
+  }
+}

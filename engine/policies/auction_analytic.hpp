@@ -16,6 +16,11 @@ struct A1Params {
   double haircut = 0.5;
   double wait = 0.0;
   double wc_cycles = 1.0;  // keep cash to prepay this many full contract cycles for the store
+  // true: the working capital is that of an AVERAGE store of the map (population / stores x dpc x the optimal
+  // fill), not of the store on sale. Per-store working capital lowered the cap of the best (highest-volume)
+  // stores: colleagues' game 2026-12-05, every two-zone store ranked last (caps 17-28k vs 40-51k) while the
+  // winners bought them for 24-29k. Default false (champion unchanged).
+  bool wc_flat = false;
   // removes the a1_* keys from j (the rest are baseline params); A1 on -> batch-aware guard on
   static A1Params take(nlohmann::json& j);
 };

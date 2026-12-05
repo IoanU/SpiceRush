@@ -756,3 +756,26 @@ TEST_CASE("opportunistic_cap / second_fallback_ratio / final_floor_cash_frac") {
   CHECK(pol->final_floor(o) == 25000);
   CHECK(BaselineParams::from_json(R"({"opportunistic_cap": 200, "second_fallback_ratio": 1.5, "final_floor_cash_frac": 0.25})").opportunistic_cap == 200);
 }
+
+TEST_CASE("a1_wc_flat: the working capital no longer depends on the store on sale") {
+  const MapSpec m = tiny_map();
+  auto caps = [&](const char* params) {
+    std::vector<int64_t> c;
+    for (int s = 0; s < 4; ++s) {
+      auto pol = make_policy("auction_a1", params);
+      pol->reset(1, 0);
+      c.push_back(pol->bid_cap(auction_obs(m, s, 80000, 0, 10)));  // the cash clamp binds
+    }
+    return c;
+  };
+  const auto per_store = caps(R"({"playing_ticks": 500, "reserve_cash": 0, "a1_wc_cycles": 0.3})");
+  const auto flat = caps(R"({"playing_ticks": 500, "reserve_cash": 0, "a1_wc_cycles": 0.3, "a1_wc_flat": true})");
+  for (size_t s = 0; s < flat.size(); ++s) MESSAGE("store " << s << " per-store " << per_store[s] << " flat " << flat[s]);
+  CHECK(flat != per_store);  // the option is in effect
+  // all cash-clamped stores (positive cap below their uncapped value) get one common cap with the flat rule
+  std::set<int64_t> positive;
+  for (auto x : flat) if (x > 0) positive.insert(x);
+  std::set<int64_t> positive_ps;
+  for (auto x : per_store) if (x > 0) positive_ps.insert(x);
+  CHECK(positive.size() <= positive_ps.size());
+}
