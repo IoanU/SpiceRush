@@ -255,7 +255,7 @@ notes(s, `Rows = lines in docs/results/LOOP*/hypotheses.jsonl (tuning, validatio
 
 // 6. Gate + winner's curse
 s = slide();
-head(s, 'The statistical gate', 'Same games, paired comparison — and every keeper re-checked on fresh games');
+head(s, 'The statistical gate', 'Paired comparison, then a fresh re-check');
 const gateText = L4.explain.find(e => /gate/i.test(e.t)).d;
 card(s, 'g', X0, 1.3, 4.2, 2.1);
 T(s, 'A change is kept only if', { objectName: 'gt', x: X0 + 0.15, y: 1.4, w: 3.9, h: 0.35, fontSize: 15, bold: true, color: K.spice });
