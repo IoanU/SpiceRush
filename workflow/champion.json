@@ -29,8 +29,8 @@
     "reserve_cash": 36474,
     "s2_frontload": true,
     "s2_min_margin": -0.046585569155815076,
-    "second_fallback_ratio": 1.5,
-    "second_fallback_rounds": 8,
+    "second_fallback_ratio": 0,
+    "second_fallback_rounds": 4,
     "select_min_owned": 1,
     "select_top_mult": 1.5,
     "snipe_attempts": 1,
@@ -132,6 +132,13 @@
       "gain": "sim, final shape, paired (identical auctions), fresh seeds: EV +52k/game (+1.5 % mean, median +0.9 %, better in 73 %, p10 0.984; 1 800 pairs); 250 ticks +1.9 %, 1000 ticks +1.2 %; starting cash 40k/60k positive; value bidder +1.1 %",
       "report": "docs/results/econ-verify/README.md#7",
       "note": "stock_buffer_frac 0.300 -> 0.05: the buffer tied cash and left unsold stock; the rating guard and cash_shrink_qty already cover short stock (monotone: 0.40 < 0.30 < 0.25 < 0.20 < 0.15 < 0.10 < 0.05 ~ 0)"
+    },
+    {
+      "date": "2026-12-05",
+      "card": null,
+      "gain": "sim, final shape, full games, fresh seeds: EV +264k/game (mean +8.5 %, median +3.7 %, better in 63 %, p10 0.92; 1 800 pairs); 250 ticks +9.2 %, 1000 ticks +9.1 %; starting cash 40k neutral",
+      "report": "docs/results/econ-verify/README.md#8",
+      "note": "second_fallback_ratio 1.5 -> 0, second_fallback_rounds 8 -> 4: on a 40-store / 20-team map remaining stores <= 1.5 x free slots of all teams is always true, so the 2nd-store selection never applied (ablation: no_selection identical); any store only in the last 4 rounds"
     }
   ],
   "runtime": "cpp"
