@@ -47,6 +47,15 @@ def read_ref(path: str) -> str:
     return out
 
 
+def list_ref(folder: str) -> list[str]:
+    """Files directly in a repo folder: pushed (origin/main) plus not-yet-pushed working-copy files."""
+    names = {ln.strip() for ln in git("ls-tree", "--name-only", f"{REF}:{folder}").splitlines() if ln.strip()}
+    d = REPO / folder
+    if d.is_dir():
+        names |= {p.name for p in d.iterdir() if p.is_file()}
+    return sorted(f"{folder}/{n}" for n in names)
+
+
 def build(fetch: bool) -> dict:
     if fetch:
         git("fetch", "-q", "origin")
@@ -375,6 +384,25 @@ class Handler(BaseHTTPRequestHandler):
             self._send(200, {"json": "application/json", "png": "image/png",
                              "pptx": "application/vnd.openxmlformats-officedocument.presentationml.presentation"}
                        .get(ext, "application/octet-stream"), f.read_bytes())
+        elif self.path.startswith("/api/journey"):
+            try:
+                import journey
+                out = journey.journey(read_ref, list_ref)
+            except Exception as e:  # a missing / malformed result file
+                out = {"error": f"journey failed: {e}"}
+            self._send(200, "application/json", json.dumps(out).encode())
+        elif self.path.startswith("/api/compare"):
+            from urllib.parse import parse_qs, urlparse
+            q = parse_qs(urlparse(self.path).query)
+            try:
+                import journey
+                seed, ticks = int(q.get("seed", ["1"])[0]), max(20, min(600, int(q.get("ticks", ["500"])[0])))
+                step, n = q.get("step", ["Adisc"])[0], int(q.get("games", ["1"])[0])
+                out = (journey.compare_many(seed, max(2, min(40, n)), ticks, step, read_ref, list_ref) if n > 1
+                       else journey.compare(seed, ticks, step, read_ref, list_ref))
+            except Exception as e:  # engine not built, unknown step, ...
+                out = {"error": f"compare failed: {e}"}
+            self._send(200, "application/json", json.dumps(out).encode())
         elif self.path.startswith("/api/replay"):
             from urllib.parse import parse_qs, urlparse
             q = parse_qs(urlparse(self.path).query)
