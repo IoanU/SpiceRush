@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Spice Rush · presentation</title>
+<link rel="icon" href="data:,">
 <style>
   :root { --bg:#0d0f12; --ink:#e8e6e1; --mut:#9aa0a8; --acc:#d97706; --line:#2a2e35; }
   * { box-sizing: border-box; }
@@ -16,14 +17,28 @@
   header a.acc { background: var(--acc); border-color: var(--acc); color: #fff; font-weight: 600; }
   header .sp { flex: 1; }
   #count { color: var(--mut); font-variant-numeric: tabular-nums; font-size: 13px; }
+  #chap { color: var(--acc); font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
+          transition: opacity .35s ease; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #bar { position: fixed; top: 0; left: 0; height: 3px; background: var(--acc); width: 0; z-index: 6; transition: width .2s; }
-  main { height: 100vh; overflow-y: auto; scroll-snap-type: y mandatory; scroll-behavior: smooth; }
-  section { scroll-snap-align: start; min-height: 100vh; display: flex; flex-direction: column; align-items: center;
+  main { height: 100vh; overflow-y: auto; scroll-snap-type: y proximity; scroll-behavior: smooth; }
+  section { position: relative; scroll-snap-align: center; min-height: 100vh; display: flex; flex-direction: column; align-items: center;
             justify-content: center; padding: 58px 18px 18px; }
-  .frame { width: min(100%, calc((100vh - 96px) * 16 / 9)); aspect-ratio: 16 / 9; border-radius: 8px; overflow: hidden;
-           box-shadow: 0 10px 40px rgba(0,0,0,.45); background: #faf7f2; opacity: 0; transform: translateY(12px);
-           transition: opacity .5s ease, transform .5s ease; }
-  section.in .frame { opacity: 1; transform: none; }
+  /* scroll-driven entrance: --p (0 far away … 1 centred) is set per section from the scroll position */
+  .frame { --p: 1; width: min(100%, calc((100vh - 96px) * 16 / 9)); aspect-ratio: 16 / 9; border-radius: 8px; overflow: hidden;
+           box-shadow: 0 10px 40px rgba(0,0,0,.45); background: #faf7f2; will-change: transform, opacity;
+           opacity: calc(.25 + .75 * var(--p)); transform: scale(calc(.92 + .08 * var(--p))); }
+  /* chapter label: rides slower than the page (parallax) and fades with the slide */
+  .chap { position: absolute; left: 22px; top: 50%; z-index: 1; pointer-events: none; color: var(--acc); font-size: 12px; font-weight: 700;
+          letter-spacing: .14em; text-transform: uppercase; writing-mode: vertical-rl; transform: rotate(180deg) translateY(var(--py, 0px));
+          opacity: calc(var(--p, 1) * .9); white-space: nowrap; }
+  .chap.first::after { content: ''; display: inline-block; width: 1px; height: 46px; margin-top: 10px; background: currentColor; opacity: .6; }
+  @media (max-width: 900px) { .chap { display: none; } }
+  @media (prefers-reduced-motion: reduce) {
+    main { scroll-behavior: auto; }
+    .frame { opacity: 1 !important; transform: none !important; }
+    .chap { transform: rotate(180deg) !important; opacity: .9 !important; }
+    #bar, #chap { transition: none; }
+  }
   .frame img { width: 100%; height: 100%; display: block; object-fit: contain; }
   .frame .txt { color: #222; padding: 4% 5%; height: 100%; overflow: auto; }
   .frame .txt .k { color: #c2410c; font-weight: 700; letter-spacing: .12em; font-size: 12px; }
@@ -42,6 +57,7 @@
   <h1>SPICE RUSH · PRESENTATION</h1>
   <a href="/">← team tree</a><a href="/map">Live map</a>
   <span class="sp"></span>
+  <span id="chap"></span>
   <span id="count"></span>
   <button id="nb" title="speaker notes (N)">Notes</button>
   <a class="acc" href="/deck/SpiceRush.pptx" download>Download .pptx</a>
@@ -54,19 +70,44 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 const m = document.getElementById('m');
 fetch('/deck/slides.json').then(r => { if (!r.ok) throw new Error('deck/slides.json missing: cd deck && node build_deck.js'); return r.json(); })
 .then(slides => {
-  m.innerHTML = slides.map(s => `<section id="s${s.n}" data-n="${s.n}">
+  // chapter = the slide's kicker ("3 · Practising on …"); the title slide has no chapter number
+  const chapOf = s => /^\d+\s*·/.test(s.kicker || '') ? s.kicker : '';
+  m.innerHTML = slides.map((s, i) => `<section id="s${s.n}" data-n="${s.n}" data-chap="${esc(chapOf(s))}">
+    ${chapOf(s) ? `<div class="chap${i === 0 || chapOf(slides[i - 1]) !== chapOf(s) ? ' first' : ''}" aria-hidden="true">${esc(chapOf(s))}</div>` : ''}
     <div class="frame">${s.img
       ? `<img src="/deck/${esc(s.img)}" alt="${esc(s.text.join(' — '))}" loading="${s.n < 3 ? 'eager' : 'lazy'}">`
       : `<div class="txt"><div class="k">${esc(s.kicker)}</div><h2>${esc(s.title)}</h2>${s.text.slice(s.kicker ? 2 : 0).map(t => `<p>${esc(t)}</p>`).join('')}</div>`}</div>
     ${s.notes ? `<div class="notes">${esc(s.notes)}</div>` : ''}</section>`).join('');
   const secs = [...m.querySelectorAll('section')], N = secs.length;
-  let cur = 1;
-  const show = n => { cur = n; document.getElementById('count').textContent = `${n} / ${N}`;
-    document.getElementById('bar').style.width = `${100 * n / N}%`; history.replaceState(null, '', `#s${n}`); };
-  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); show(+e.target.dataset.n); } }),
-    { root: m, threshold: 0.55 });
-  secs.forEach(s => io.observe(s));
-  const go = n => secs[Math.max(0, Math.min(N - 1, n - 1))].scrollIntoView();
+  let cur = 0;
+  const chapEl = document.getElementById('chap'), bar = document.getElementById('bar');
+  const show = n => { if (n === cur) return; cur = n; document.getElementById('count').textContent = `${n} / ${N}`;
+    const c = secs[n - 1].dataset.chap;
+    if (chapEl.textContent !== c) { chapEl.style.opacity = 0; setTimeout(() => { chapEl.textContent = c; chapEl.style.opacity = 1; }, 180); }
+    history.replaceState(null, '', `#s${n}`); };
+  // one rAF per scroll: progress bar follows the scroll continuously; each visible slide gets --p from its distance to the centre
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  let queued = false;
+  const frame = () => {
+    queued = false;
+    const vh = m.clientHeight, max = m.scrollHeight - vh;
+    bar.style.width = `${max > 0 ? 100 * m.scrollTop / max : 100}%`;
+    let best = 1, bestD = Infinity;
+    secs.forEach((sec, i) => {
+      const r = sec.getBoundingClientRect(), d = (r.top + r.height / 2 - vh / 2) / vh;   // 0 = centred, ±1 = one screen away
+      if (Math.abs(d) < bestD) { bestD = Math.abs(d); best = i + 1; }
+      if (Math.abs(d) > 1.2) return;
+      const p = still.matches ? 1 : Math.max(0, 1 - Math.abs(d) * 1.4);
+      const eased = p * p * (3 - 2 * p);
+      sec.querySelector('.frame').style.setProperty('--p', eased.toFixed(3));
+      const ch = sec.querySelector('.chap');
+      if (ch) { ch.style.setProperty('--p', eased.toFixed(3)); ch.style.setProperty('--py', `${(still.matches ? 0 : d * 0.35 * vh).toFixed(1)}px`); }
+    });
+    show(best);
+  };
+  const tick = () => { if (!queued) { queued = true; requestAnimationFrame(frame); } };
+  m.addEventListener('scroll', tick, { passive: true }); addEventListener('resize', tick); still.addEventListener?.('change', tick);
+  const go = n => secs[Math.max(0, Math.min(N - 1, n - 1))].scrollIntoView({ behavior: still.matches ? 'instant' : 'smooth', block: 'center' });
   addEventListener('keydown', e => {
     if (['ArrowDown', 'ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); go(cur + 1); }
     else if (['ArrowUp', 'ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); go(cur - 1); }
@@ -75,8 +116,8 @@ fetch('/deck/slides.json').then(r => { if (!r.ok) throw new Error('deck/slides.j
   });
   document.getElementById('nb').onclick = () => document.body.classList.toggle('shownotes');
   const h = +(location.hash.match(/^#s(\d+)$/) || [])[1];
-  show(h || 1);
-  if (h) requestAnimationFrame(() => secs[Math.min(N, h) - 1].scrollIntoView({ behavior: 'instant' }));
+  if (h) secs[Math.min(N, h) - 1].scrollIntoView({ behavior: 'instant', block: 'center' });
+  frame();
 }).catch(e => { m.innerHTML = `<div id="err">${esc(e.message)}</div>`; });
 </script>
 </body>
