@@ -400,6 +400,25 @@ TEST_CASE("discount guards: disc_max_rating / disc_min_rivals switch the discoun
   CHECK(p.disc_min_rivals == 3);
 }
 
+TEST_CASE("cap_rel_gamma: the cap scales with the store's value relative to the best one left (default off)") {
+  const MapSpec m = tiny_map();
+  auto cap_of = [&](const char* params, int store) {
+    auto pol = make_policy("auction_a1", params);
+    pol->reset(1, 0);
+    return pol->bid_cap(auction_obs(m, store, 100000, 1, 10));
+  };
+  const char* plain = R"({"playing_ticks": 50})";
+  const char* rel = R"({"playing_ticks": 50, "cap_rel_gamma": 2})";
+  std::vector<std::pair<int64_t, int>> caps;
+  for (int s = 0; s < 4; ++s) caps.push_back({cap_of(rel, s), s});
+  std::sort(caps.begin(), caps.end());
+  const int64_t spendable = 100000 - BaselineParams{}.reserve_cash;
+  CHECK(caps.back().first == spendable);         // the best store left may take all the spendable cash
+  CHECK(caps.front().first < caps.back().first);  // weaker stores get proportionally less
+  for (int s = 0; s < 4; ++s) CHECK(cap_of(plain, s) <= spendable);
+  CHECK(BaselineParams::from_json(R"({"cap_rel_gamma": 3})").cap_rel_gamma == doctest::Approx(3));
+}
+
 TEST_CASE("disc_fill_guard: no discount a rationing store cannot serve (default off = unchanged)") {
   const MapSpec m = tiny_map();
   auto price_at = [&](const char* params, int inventory) {

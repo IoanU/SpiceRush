@@ -61,6 +61,12 @@ struct BaselineParams {
   // to us (store_value). Never-DNQ guard (must_win_*) still overrides.
   double select_top_mult = 0;
   int select_min_owned = 0;
+  // C++-only value-relative cap (default off): a wanted store's cap = spendable x min(1, V / V_best)^gamma,
+  // V = rank value of the store on sale, V_best = the best not-yet-auctioned store (incl. this one). In the
+  // ascending auction the cap is how far we climb: the best store left may take all the spendable cash, weaker
+  // ones much less (UI game 4: average first stores for 13-16k, two-zone stores lost at ~2.5k). The never-DNQ
+  // escalation still overrides.
+  double cap_rel_gamma = 0;
   // never finish with one store while stores go unsold (UI sim 14:21: every selective champion kept ONE store):
   // with >= 1 store owned and <= second_fallback_rounds rounds left (incl. the open one), any store is wanted
   // (selection and bid-model targets no longer filter); 0 = off
