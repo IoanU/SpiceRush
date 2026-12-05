@@ -1,0 +1,21 @@
+{
+  "_about": "Fill after each scored round, then rebuild: cd deck && node build_deck.js (and powershell -File deck/render_preview.ps1, then build again for the PNGs). null = not played yet; while every net_worth is null the slide says 'To be filled after the rounds'. Standings = sum of net worth over the 3 rounds.",
+  "_schema": {
+    "round": "1 | 2 | 3",
+    "map": "string or null: map name / short description as shown by the server",
+    "net_worth": "number or null: our final net worth in this round (the round's score)",
+    "rank": "number or null: our rank in this round",
+    "teams": "number or null: teams in the round",
+    "outposts_won": "number or null",
+    "adapted_after": "string or null: what we changed before the next round (or 'nothing — kept the bot')",
+    "standing.total_net_worth": "number or null: sum over the rounds played",
+    "standing.rank": "number or null: overall rank after the rounds played",
+    "standing.takeaway": "string or null: one sentence for the jury"
+  },
+  "rounds": [
+    { "round": 1, "map": null, "net_worth": null, "rank": null, "teams": null, "outposts_won": null, "adapted_after": null },
+    { "round": 2, "map": null, "net_worth": null, "rank": null, "teams": null, "outposts_won": null, "adapted_after": null },
+    { "round": 3, "map": null, "net_worth": null, "rank": null, "teams": null, "outposts_won": null, "adapted_after": null }
+  ],
+  "standing": { "total_net_worth": null, "rank": null, "takeaway": null }
+}

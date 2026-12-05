@@ -1,5 +1,5 @@
 // Fresh 1600×900 screenshots of our own dashboard for the deck (headless Edge/Chrome over CDP).
-//   node deck/shots.mjs [baseUrl]      default http://127.0.0.1:8090  → deck/assets/{game,tree}.png
+//   node deck/shots.mjs [baseUrl]      default http://127.0.0.1:8090  → deck/assets/game.png
 // Reads the running dashboard only (team/dashboard.py); never stops it.
 import { spawn } from 'node:child_process';
 import { mkdirSync, writeFileSync, existsSync } from 'node:fs';
@@ -39,7 +39,6 @@ try {
   const waitFor = async (e, ms = 120000) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { if (await js(e)) return true; await sleep(500); } return false; };
   const shot = async name => { const s = await c.send('Page.captureScreenshot', { format: 'png' }); writeFileSync(join(OUT, name + '.png'), Buffer.from(s.result.data, 'base64')); console.log('shot', name); };
 
-  await go('/'); await shot('tree');
   await go('/map');
   // "Watch a game": third tab, run one game, park the slider late in the game
   await js(`document.querySelectorAll('nav button')[2]?.click()`); await sleep(800);

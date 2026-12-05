@@ -8,7 +8,7 @@
    "How we taught a bot to run spice outposts",
    "Six steps, in the order we took them — from reading the rules to a C++ live bot that plays the final on its own."
   ],
-  "notes": "Hi! This is SpiceRush. We will walk you through what we built, in the order we built it: understand the game, copy it exactly, practise on unseen worlds, let the bot improve itself, play live, and get ready for the final.",
+  "notes": "[0:00–0:30] Hi! We are SpiceRush. In ten minutes: how our bot thinks, how we made sure it thinks well, and how it played the three rounds. The story goes in the order we built it — six short chapters. (Pitch rules: docs/slides-competitors.html.)",
   "img": "preview/Slide1.PNG"
  },
  {
@@ -25,55 +25,43 @@
    "40 · max 2",
    "outposts, won at auction one by one",
    "3 maps",
-   "3 final rounds, 3 different maps",
+   "3 scored rounds, 3 different maps",
    "• Your score is your cash plus what your stock and supplier contracts are worth.\n• An outpost only earns if you win it at the auction — so every bid matters.\n• Rivals' prices are hidden. We see ratings and the leaderboard, and we learn demand from our own sales.\n• So we set ourselves one goal: a bot that plays all 3 rounds well on maps it has never seen."
   ],
-  "notes": "First we read every rule and asked the organizers about the rest. Sources: team/ORGANIZER_FACTS.md.",
+  "notes": "[0:30–1:15] First we read every rule and asked the organizers about the rest. The point to land: the map is new each round, so memorising is useless — the bot has to understand. Sources: team/ORGANIZER_FACTS.md.",
   "img": "preview/Slide2.PNG"
  },
  {
   "n": 3,
   "kicker": "2 · A perfect copy of the game",
-  "title": "We rebuilt the game server in C++ — exactly",
+  "title": "We rebuilt the game in C++ — exactly — and made it fast",
   "text": [
    "2 · A PERFECT COPY OF THE GAME",
-   "We rebuilt the game server in C++ — exactly",
-   "To practise thousands of times, we needed the game on our laptops. We rewrote the organizers' server rules in C++, then proved it: we recorded real games and replayed every action in our copy.",
+   "We rebuilt the game in C++ — exactly — and made it fast",
+   "We rewrote the server's rules in C++, recorded real games, and replayed every action in our copy:",
    "392/392",
    "team-ticks identical (cash, score)",
    "784/784",
-   "outpost-ticks identical (rating, stock)",
+   "outpost-ticks identical",
    "48/48",
    "auction rounds, same winner",
    "0",
-   "score difference after 1307 live actions",
-   "Every number matched. From here on, a game on our laptop is a game on their server."
+   "score gap after 1307 live actions",
+   "Then we made it fast enough to practise for real:",
+   "33.8",
+   "final-size games per second, one laptop",
+   "×11.8",
+   "faster by using every core",
+   "0.8 h",
+   "for 100,000 final-size games",
+   "same dice",
+   "every strategy gets the same map and luck"
   ],
-  "notes": "Two recorded games on the organizers' Java server, replayed action by action. Sources: docs/results/X5/parity.json, docs/results/X5/parity_b.json, docs/results/X5/charts.json.",
+  "notes": "[1:15–2:15] Everything else rests on this: a game on our laptop is a game on their server — every number matched. Then speed: common random numbers (same map, settings and dice per game number), rotated seats, resumable shards. Sources: docs/results/X5/parity.json, docs/results/X5/parity_b.json, docs/results/X5/charts.json, docs/results/X3/charts.json.",
   "img": "preview/Slide3.PNG"
  },
  {
   "n": 4,
-  "kicker": "2 · A perfect copy of the game",
-  "title": "A practice arena that plays games by the thousand",
-  "text": [
-   "2 · A PERFECT COPY OF THE GAME",
-   "A practice arena that plays games by the thousand",
-   "33.8",
-   "final-size games per second on one laptop",
-   "×11.8",
-   "faster by using every core",
-   "832",
-   "short games per second",
-   "0.8 h",
-   "for 100,000 final-size games",
-   "• Fair by design: in game number N every strategy meets the same map, the same hidden settings and the same dice — so a difference in score comes from the strategy, not from luck.\n• Strategies rotate through the seats, so nobody keeps the \"good chair\".\n• Results are saved in small pieces: a long run can stop and pick up exactly where it left off."
-  ],
-  "notes": "Batch runner: spicesim batch (common random numbers, rotated seats, resumable shards). Source: docs/results/X3/charts.json.",
-  "img": "preview/Slide4.PNG"
- },
- {
-  "n": 5,
   "kicker": "3 · Practising on worlds nobody has seen",
   "title": "New maps and new hidden rules, every single game",
   "text": [
@@ -85,38 +73,25 @@
    "What we can't see — how much customers buy, how price-sensitive they are, penalties, even the game length (450–550 ticks around 500) — is drawn at random each game.",
    "A strategy only counts as good if it wins across all of these worlds — not on one lucky map."
   ],
-  "notes": "Sources: team/ORGANIZER_FACTS.md (map sizes of the final), engine/src/mapgen.cpp (generator and priors).",
+  "notes": "[2:15–3:00] This is why our ranking should hold on any map: we never trained on one map. Sources: team/ORGANIZER_FACTS.md (final map sizes), engine/src/mapgen.cpp (generator and priors).",
+  "img": "preview/Slide4.PNG"
+ },
+ {
+  "n": 5,
+  "kicker": "4 · Teaching the bot to improve itself",
+  "title": "The bot tries ideas on itself — a strict judge keeps the good ones",
+  "text": [
+   "4 · TEACHING THE BOT TO IMPROVE ITSELF",
+   "The bot tries ideas on itself — a strict judge keeps the good ones",
+   "Round | Ideas tried | Games | Kept\n1 | 29 | ≥ 8,300 | 1\n2 | 59 | 133,000 | 2\n3 | 32 | 50,000 | 0\n4 | 45 | 85,000 | 0",
+   "Kept only if: A change counts only if the 95% confidence interval of its per-game score ratio stays above 1, the gain is at least 1.5%, the worst 10% of games do not get worse and no extra zero-store games appear.",
+   "Second exam: 4,000 brand-new games (seeds from 9,000,001)."
+  ],
+  "notes": "[3:00–4:15] Each round: take today's best bot, change one thing, play the same games with and without it. Most ideas lose — that is the point. Whatever passes must pass again on fresh games. Improvement 1 = long-game discount + supplier-price cap (A+); 2 = stronger discount from 250 ticks + cap (A+2). Round 1 logs no per-row game count, hence ≥. Sources: docs/results/LOOP*/hypotheses.jsonl, docs/results/LOOP4/charts.json (gate), team/status/X.md (fresh seeds).",
   "img": "preview/Slide5.PNG"
  },
  {
   "n": 6,
-  "kicker": "4 · Teaching the bot to improve itself",
-  "title": "The bot tries ideas on itself — and keeps only the good ones",
-  "text": [
-   "4 · TEACHING THE BOT TO IMPROVE ITSELF",
-   "The bot tries ideas on itself — and keeps only the good ones",
-   "Round | Games played | Kept\nRound 1 | ≥ 8,300 | 1\nRound 2 | 133,000 | 2\nRound 3 | 50,000 | 0\nRound 4 | 85,000 | 0",
-   "Each round: take today's best bot, change one thing, play the same games with and without it. Most ideas lose — and that is the point: only what clearly helps survives."
-  ],
-  "notes": "Rounds = docs/results/LOOP*/hypotheses.jsonl. Round 1 logs no per-row game count (200 per tuning run, 300 per validation length, from docs/results/LOOP/summary.md), hence ≥.",
-  "img": "preview/Slide6.PNG"
- },
- {
-  "n": 7,
-  "kicker": "4 · Teaching the bot to improve itself",
-  "title": "A strict judge decides what stays",
-  "text": [
-   "4 · TEACHING THE BOT TO IMPROVE ITSELF",
-   "A strict judge decides what stays",
-   "A change is kept only if",
-   "A change counts only if the 95% confidence interval of its per-game score ratio stays above 1, the gain is at least 1.5%, the worst 10% of games do not get worse and no extra zero-store games appear.",
-   "Then a second, independent exam: 4,000 brand-new games (seeds from 9,000,001). The two improvements that passed held up: +14.6% and +16.9% in final-length games."
-  ],
-  "notes": "Improvement 1 = long-game discount 4 + supplier-price cap 6 (A+); improvement 2 = stronger discount from 250 ticks + cap (A+2), both on top of the champion. Sources: docs/results/LOOP4/charts.json (gate wording), team/status/X.md (independent fresh-seed check).",
-  "img": "preview/Slide7.PNG"
- },
- {
-  "n": 8,
   "kicker": "4 · Teaching the bot to improve itself",
   "title": "It keeps winning when the rivals change their style",
   "text": [
@@ -124,119 +99,107 @@
    "It keeps winning when the rivals change their style",
    "• cap — rivals bid up to their limit.\n• sniper — everyone bids at the last second.\n• mixed — a bit of both.\n• In every style, long or random-length games, the improved bot scores above 1.0 = better than today's bot."
   ],
-  "notes": "Bars = round-4 robustness runs (kind=robust), docs/results/LOOP4/hypotheses.jsonl; 2000 games per bar.",
-  "img": "preview/Slide8.PNG"
+  "notes": "[4:15–5:00] Our answer to \"what if the other teams play differently\": we simulated three rival styles. Bars = round-4 robustness runs (kind=robust), docs/results/LOOP4/hypotheses.jsonl; 2000 games per bar.",
+  "img": "preview/Slide6.PNG"
  },
  {
-  "n": 9,
+  "n": 7,
   "kicker": "5 · The bot that plays live",
-  "title": "Inside the bot that plays for us",
+  "title": "Our strategy: one match, start to finish",
   "text": [
    "5 · THE BOT THAT PLAYS LIVE",
-   "Inside the bot that plays for us",
-   "Values every outpost",
-   "Before each auction it estimates what an outpost will earn, then bids with a 19% safety margin.",
-   "Keeps cash to trade",
-   "It holds back 36,474 credits after the auctions, so it can always buy spice.",
-   "Learns demand live",
-   "Rivals' prices are hidden, so it re-learns how much customers buy — and how price-sensitive they are — from its own sales, every tick.",
-   "Knows the game length",
-   "One quick test of the contract limit tells it how long the game is (a 50-tick limit → 500–509 ticks) and it plans for that.",
-   "Bids at the last second",
-   "A separate \"sniper\" thread places the final bid just before the auction closes (4 ms round trip).",
-   "Tuned, not guessed",
-   "11 settings, each chosen by the practice loops on unseen worlds."
+   "Our strategy: one match, start to finish",
+   "1. Auction",
+   "• Values every outpost from its zones' demand, then bids with a 19% safety margin.\n• No outpost yet with ≤ 6 auctions left? It raises its cap to 59% of spendable cash.\n• Bids at the last second (4 ms round trip), so rivals can't react.",
+   "2. Supply",
+   "• Keeps 36,474 credits back, so it can always buy spice.\n• Orders expected sales + 30% buffer: few stock-outs, little waste.\n• Stays out of the market until its first spice arrives.",
+   "3. Pricing",
+   "• Rivals' prices are hidden, so it re-learns from its own sales, every tick, how much customers buy and how price-sensitive they are.\n• Then sets the price that earns the most.",
+   "4. Endgame",
+   "• Finds out how long the game is with one quick test of the contract limit (a 50-tick limit → 500–509 ticks).\n• Plans stock and contracts to land on the last tick with little left over."
   ],
-  "notes": "Settings from workflow/champion.json; game-length probe from docs/research/REVIEW_AND_AWS_PLAN.md; snipe round trip from team/status/X.md.",
-  "img": "preview/Slide9.PNG"
+  "notes": "[5:00–6:45] This is the slide to take your time on — what all that practice produced. Walk left to right through a match: auction → supply → pricing → endgame. Every number here is one of the 11 settings the practice loops chose (workflow/champion.json); the game-length probe is from docs/research/REVIEW_AND_AWS_PLAN.md; the snipe round trip from team/status/X.md.",
+  "img": "preview/Slide7.PNG"
  },
  {
-  "n": 10,
+  "n": 8,
   "kicker": "5 · The bot that plays live",
-  "title": "It thinks in microseconds",
+  "title": "Live: it thinks in microseconds and keeps itself running",
   "text": [
    "5 · THE BOT THAT PLAYS LIVE",
-   "It thinks in microseconds",
+   "Live: it thinks in microseconds and keeps itself running",
    "1.5 µs",
    "to decide a bid",
    "4.9 µs",
    "to plan a whole tick",
    "59 µs",
-   "even in the slowest 1% of ticks",
-   "2,000 ms",
-   "time available per tick",
-   "• The decision code is plain, compiled C++ — the very same code that runs in our practice arena, so what we test is exactly what plays.\n• Three connections stay open all game (orders, live events, last-second bids), so nothing waits on a handshake.\n• Its thinking takes about 0.0002% of each tick. The rest of the time it simply waits for the market."
+   "slowest 1% of ticks, out of 2,000 ms",
+   "0 errors",
+   "in 160 bot-games on the organizers' server",
+   "• Same compiled C++ decision code as our practice arena — what we test is exactly what plays.\n• Self-healing launcher: if anything stops the bot it restarts and rejoins the game (up to 50 times); https-ready through a built-in secure tunnel.\n• Reads the phase (lobby, auction, playing, finished) after every reconnect instead of trusting a timer."
   ],
-  "notes": "Source: docs/research/REVIEW_AND_AWS_PLAN.md (measured decision times).",
+  "notes": "[6:45–7:30] Speed is not the strategy, but it frees all the time for the market. Sources: docs/research/REVIEW_AND_AWS_PLAN.md (decision times), team/status/X.md (real-server runs), scripts/run-champion.sh (supervisor, tunnel).",
+  "img": "preview/Slide8.PNG"
+ },
+ {
+  "n": 9,
+  "kicker": "6 · Ready for the final",
+  "title": "Between rounds, we adapt in minutes",
+  "text": [
+   "6 · READY FOR THE FINAL",
+   "Between rounds, we adapt in minutes",
+   "1. Record",
+   "Every action and every price we saw is saved as a flight record of the round.",
+   "2. Replay",
+   "We load the round's observed map and settings into our fast copy of the game.",
+   "3. Re-tune",
+   "Thousands of games in minutes (33.8 per second) re-check our settings for that world.",
+   "4. Reconnect",
+   "Only a change that wins in the simulator and passes our tests goes in — then the bot rejoins the next lobby.",
+   "The rules allow it — edit → test → reconnect between rounds — and our fast simulator makes it safe to do in a short break."
+  ],
+  "notes": "[7:30–8:15] The rule is from the organizers' kick-off deck (docs/slides-competitors.html). Our discipline: the break is short, so no untested change ever goes live — if nothing clearly helps, we keep the bot as it is (team/COMPETITION_DAY.md).",
+  "img": "preview/Slide9.PNG"
+ },
+ {
+  "n": 10,
+  "kicker": "6 · Ready for the final",
+  "title": "How we played the three rounds",
+  "text": [
+   "6 · READY FOR THE FINAL",
+   "How we played the three rounds",
+   "Round | Net worth | Rank | Outposts won | What we adapted afterwards\n1 | — | — | — | —\n2 | — | — | — | —\n3 | — | — | — | —",
+   "To be filled after the rounds."
+  ],
+  "notes": "[8:15–9:15] (Fill deck/rounds.json after the rounds, then: cd deck && node build_deck.js.) Standings = sum of net worth over the three rounds (docs/slides-competitors.html). Source: deck/rounds.json.",
   "img": "preview/Slide10.PNG"
  },
  {
   "n": 11,
-  "kicker": "5 · The bot that plays live",
-  "title": "Built to keep playing, whatever happens",
+  "kicker": "6 · Ready for the final",
+  "title": "We can watch every game — and play more in the cloud",
   "text": [
-   "5 · THE BOT THAT PLAYS LIVE",
-   "Built to keep playing, whatever happens",
-   "Self-healing launcher",
-   "One command starts the bot; if anything stops it, it restarts and picks the game back up (up to 50 times). A wrong key stops it cleanly instead.",
-   "https-ready",
-   "If the final server uses https, the launcher opens a small secure tunnel by itself — nothing to set up on the day.",
-   "Proven on the real server",
-   "160 bot-games on the organizers' own server software, 0 errors.",
-   "A checklist for the day",
-   "Build, health check, launch, watch — written down step by step so the day is calm."
+   "6 · READY FOR THE FINAL",
+   "We can watch every game — and play more in the cloud",
+   "[screenshot: strategy map \"watch a game\"]",
+   "360,000",
+   "games ready in 10 cloud experiments",
+   "• Strategy map: replay any game on the real map — zones, outposts, owners, score over time.\n• Cloud runs at the lowest priority (nice 19) and resume where they stopped."
   ],
-  "notes": "Sources: scripts/run-champion.sh (supervisor, tunnel), team/status/X.md (real-server runs), team/COMPETITION_DAY.md.",
+  "notes": "[9:15–9:45] Optional if time is short. Screenshot taken from our own dashboard (team/dashboard.py) by deck/shots.mjs. Cloud jobs: deploy/aws/jobs/*.json; plan of 13 experiments in docs/research/REVIEW_AND_AWS_PLAN.md §3.",
   "img": "preview/Slide11.PNG"
  },
  {
   "n": 12,
   "kicker": "6 · Ready for the final",
-  "title": "We can watch every game it plays",
+  "title": "Why it ranks where it ranks",
   "text": [
    "6 · READY FOR THE FINAL",
-   "We can watch every game it plays",
-   "[screenshots: strategy map \"watch a game\", team dashboard]",
-   "• Strategy map: replay any game on the real map — zones, outposts, owners, score over time.\n• Team dashboard: who is doing what, live.\n• This presentation is also on the dashboard, built from the same data."
+   "Why it ranks where it ranks",
+   "• It plays an exact copy of the game, practised on thousands of worlds it had never seen.\n• Every setting it carries had to win twice: once in practice, once on fresh games.\n• It values each outpost, buys just enough, learns prices live, and knows when the game ends.\n• Between rounds we adapt fast — and never with an untested change.",
+   "Thank you! Questions?"
   ],
-  "notes": "Screenshots taken from our own dashboard (team/dashboard.py) by deck/shots.mjs.",
+  "notes": "[9:45–10:00] Close on the four reasons, then open Q&A (5 minutes). Backup numbers for questions: deck/numbers.json; the full record is docs/DESIGN_RECORD.html. Next improvement in the pipeline: +16.9% in practice games (A+2, team/status/X.md).",
   "img": "preview/Slide12.PNG"
- },
- {
-  "n": 13,
-  "kicker": "6 · Ready for the final",
-  "title": "More games than a laptop can play: the cloud",
-  "text": [
-   "6 · READY FOR THE FINAL",
-   "More games than a laptop can play: the cloud",
-   "360,000",
-   "games ready to run in the cloud",
-   "10",
-   "experiments, each made from our current champion",
-   "13",
-   "cloud experiments planned in total",
-   "• One command ships the engine, builds it on the server and starts a run that survives a dropped connection.\n• It runs at the lowest priority (nice 19), next to the server's other work, and resumes where it stopped.\n• First up: real-server referee at scale; 1m final-like sim games; big self-improvement loop (loop5)."
-  ],
-  "notes": "Job configs: deploy/aws/jobs/*.json (python deploy/aws/make_jobs.py). Plan: docs/research/REVIEW_AND_AWS_PLAN.md §3.",
-  "img": "preview/Slide13.PNG"
- },
- {
-  "n": 14,
-  "kicker": "6 · Ready for the final",
-  "title": "Ready for the final",
-  "text": [
-   "6 · READY FOR THE FINAL",
-   "Ready for the final",
-   "C++",
-   "our champion, the auction_a1 bot",
-   "+16.9%",
-   "next improvement in practice games, being confirmed at scale",
-   "3 maps",
-   "unseen maps — exactly what it trained for",
-   "• It plays an exact copy of the game, learned on thousands of worlds it had never seen.\n• Every change it carries had to win twice: once in practice, once on fresh games.\n• On the day, one command starts it — and it keeps itself running.",
-   "Thank you!"
-  ],
-  "notes": "Next improvement = A+2 vs champion on fresh seeds (team/status/X.md); it becomes the champion only if the large cloud test agrees.",
-  "img": "preview/Slide14.PNG"
  }
 ]

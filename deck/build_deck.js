@@ -176,8 +176,9 @@ const notes = (s, ...lines) => { s.addNotes(lines.join('\n\n')); MODEL[MODEL.len
 const chartBase = { fontFace: BODY, catAxisLabelFontSize: 11, valAxisLabelFontSize: 10, catAxisLabelColor: K.ink, valAxisLabelColor: K.muted, valGridLine: { color: 'E8E2D8', size: 0.5 }, showLegend: true, legendPos: 'b', legendFontSize: 11, dataLabelFontSize: 10, showValue: true };
 
 // ================================================================================================================
-// THE STORY — what our solution does, told in the order we built it. No agenda slide: each slide's kicker names
-// its chapter, so the chapters show up as you go (and as section labels on the dashboard's /deck page).
+// THE STORY — a 10-minute pitch (+5 min Q&A) for the organizers' jury: what our solution does, told in the order we
+// built it, with the strategy at the centre. No agenda slide: each slide's kicker names its chapter, so the chapters
+// show up as you go (and as section labels on the dashboard's /deck page). Speaker notes start with a timing cue.
 const CHAP = ['1 · Understanding the game', '2 · A perfect copy of the game', '3 · Practising on worlds nobody has seen',
   '4 · Teaching the bot to improve itself', '5 · The bot that plays live', '6 · Ready for the final'];
 // derived facts shared with facts.json / build_record.js
@@ -196,10 +197,20 @@ const niceLvl = must(RUNSH, /nice -n (\d+)/, 'AWS nice level')[1];
 const jobFiles = fs.readdirSync(path.join(ROOT, 'deploy/aws/jobs')).filter(f => f.endsWith('.json'));
 if (!jobFiles.length) throw new Error('build_deck: no deploy/aws/jobs/*.json (python deploy/aws/make_jobs.py)');
 const jobGames = jobFiles.reduce((t, f) => t + js(`deploy/aws/jobs/${f}`).games, 0);
+const ORG = 'docs/slides-competitors.html', ORGT = rd(ORG);
+must(ORGT, /Between rounds: edit → test → reconnect/, 'organizers: between-rounds rule');
+must(ORGT, /concurs 70% \+ pitch 30%/, 'organizers: final = 70% competition + 30% pitch');
 const IMG = name => { const p = path.join(__dirname, 'assets', name); if (!fs.existsSync(p)) throw new Error(`build_deck: missing deck/assets/${name} (node deck/shots.mjs)`); return p; };
 const live = `${CH.runtime === 'cpp' ? 'C++' : 'Python'} live bot`;
+const P = CH.params, pc = x => Math.round(x * 100);
+// deck/rounds.json: filled in after each scored round (null = not played yet); the slide says so until then
+const RJ = 'deck/rounds.json', RND = js(RJ);
+if (!Array.isArray(RND.rounds) || RND.rounds.length !== 3) throw new Error(`build_deck: ${RJ} must hold "rounds": [3 objects]`);
+const played = RND.rounds.filter(r => r.net_worth != null);
+const fresh500 = { A: reg('A+ vs A sim 500', num(fresh[3]), SRC.status), A2: reg('A+2 vs A sim 500', num(fresh[6]), SRC.status) };
+const freshMC = { A: reg('A+ vs A MC length', num(fresh[9]), SRC.status), A2: reg('A+2 vs A MC length', num(fresh[10]), SRC.status) };
 
-// 1. Title -------------------------------------------------------------------------------------------------------
+// 1. Title (0:30) ------------------------------------------------------------------------------------------------
 let s = slide('TITLE');
 Object.assign(MODEL[MODEL.length - 1], { kicker: 'SpiceRush', title: 'How we taught a bot to run spice outposts' });
 T(s, 'SpiceRush', { objectName: 'logo', x: X0, y: 1.25, w: CW, h: 0.9, fontSize: 48, bold: true, color: 'FFFFFF' });
@@ -207,15 +218,15 @@ T(s, 'How we taught a bot to run spice outposts', { objectName: 'sub', x: X0, y:
 T(s, `Six steps, in the order we took them — from reading the rules to a ${reg('live runtime', live, SRC.champ)} that plays the final on its own.`,
   { objectName: 'champ', x: X0, y: 2.95, w: 7.6, h: 0.7, fontSize: 15, color: 'D9D4CC' });
 ['logo', 'sub', 'champ'].forEach((k, i) => appear(k, 150 + i * 350));
-notes(s, 'Hi! This is SpiceRush. We will walk you through what we built, in the order we built it: understand the game, copy it exactly, practise on unseen worlds, let the bot improve itself, play live, and get ready for the final.');
+notes(s, `[0:00–0:30] Hi! We are SpiceRush. In ten minutes: how our bot thinks, how we made sure it thinks well, and how it played the three rounds. The story goes in the order we built it — six short chapters. (Pitch rules: ${ORG}.)`);
 
-// 2. The game -------------------------------------------------------------------------------------------------------
+// 2. The game (0:45) -----------------------------------------------------------------------------------------------
 s = slide();
 head(s, CHAP[0], 'A trading game against ~20 other teams');
 [[reg('tick length (s)', fact.tick, SRC.facts) + ' s', 'per tick: buy spice, set prices, sell'],
  ['≈ ' + reg('playing ticks', fact.ticks, SRC.facts), 'ticks in a match'],
  [reg('outposts', fact.stores[1], SRC.facts) + ' · max ' + reg('max per team', fact.stores[2], SRC.facts), 'outposts, won at auction one by one'],
- [reg('final rounds', fact.rounds[1], SRC.facts) + ' maps', `${fact.rounds[1]} final rounds, ${fact.rounds[2]} different maps`],
+ [reg('final rounds', fact.rounds[1], SRC.facts) + ' maps', `${fact.rounds[1]} scored rounds, ${fact.rounds[2]} different maps`],
 ].forEach(([v, l], i) => { kpi(s, `k${i}`, X0 + i * 2.25, 1.35, 2.1, v, l); ['c', 'v', 'l'].forEach(q => appear(`k${i}${q}`, 200 + i * 150)); });
 bullets(s, 'b', [
   'Your score is your cash plus what your stock and supplier contracts are worth.',
@@ -224,37 +235,26 @@ bullets(s, 'b', [
   `So we set ourselves one goal: a bot that plays all ${fact.rounds[1]} rounds well on maps it has never seen.`,
 ], X0, 2.65, CW, 2.35, 15);
 appear('b', 900);
-notes(s, `First we read every rule and asked the organizers about the rest. Sources: ${SRC.facts}.`);
+notes(s, `[0:30–1:15] First we read every rule and asked the organizers about the rest. The point to land: the map is new each round, so memorising is useless — the bot has to understand. Sources: ${SRC.facts}.`);
 
-// 3. The twin -------------------------------------------------------------------------------------------------------
+// 3. Exact copy + practice arena (1:00) ------------------------------------------------------------------------------
 s = slide();
-head(s, CHAP[1], 'We rebuilt the game server in C++ — exactly');
-T(s, 'To practise thousands of times, we needed the game on our laptops. We rewrote the organizers\' server rules in C++, then proved it: we recorded real games and replayed every action in our copy.',
-  { objectName: 'i', x: X0, y: 1.3, w: CW, h: 0.8, fontSize: 15 });
-kpi(s, 'p0', X0, 2.35, 2.1, `${reg('parity team-ticks identical', par.teamOk, SRC.x5a + ' + ' + SRC.x5b)}/${reg('parity team-ticks', par.teamN, SRC.x5a + ' + ' + SRC.x5b)}`, 'team-ticks identical (cash, score)', K.green);
-kpi(s, 'p1', X0 + 2.25, 2.35, 2.1, `${reg('parity store-ticks identical', par.storeOk, SRC.x5a + ' + ' + SRC.x5b)}/${reg('parity store-ticks', par.storeN, SRC.x5a + ' + ' + SRC.x5b)}`, 'outpost-ticks identical (rating, stock)', K.green);
-kpi(s, 'p2', X0 + 4.5, 2.35, 2.1, `${reg('auction rounds matching', par.aucOk, SRC.x5a + ' + ' + SRC.x5b)}/${reg('auction rounds', par.aucN, SRC.x5a + ' + ' + SRC.x5b)}`, 'auction rounds, same winner', K.green);
-kpi(s, 'p3', X0 + 6.75, 2.35, 2.1, `${reg('max score diff', par.maxDiff, SRC.x5a)}`, `score difference after ${reg('live actions replayed', par.actions, SRC.x5c)} live actions`, K.teal);
-T(s, 'Every number matched. From here on, a game on our laptop is a game on their server.', { objectName: 'o', x: X0, y: 3.75, w: CW, h: 0.5, fontSize: 15, bold: true, color: K.spice });
-appear('i', 150); ['p0', 'p1', 'p2', 'p3'].forEach((p, i) => ['c', 'v', 'l'].forEach(q => appear(p + q, 600 + i * 200))); appear('o', 1600);
-notes(s, `Two recorded games on the organizers' Java server, replayed action by action. Sources: ${SRC.x5a}, ${SRC.x5b}, ${SRC.x5c}.`);
+head(s, CHAP[1], 'We rebuilt the game in C++ — exactly — and made it fast');
+T(s, 'We rewrote the server\'s rules in C++, recorded real games, and replayed every action in our copy:', { objectName: 'i', x: X0, y: 1.25, w: CW, h: 0.4, fontSize: 14 });
+kpi(s, 'p0', X0, 1.7, 2.1, `${reg('parity team-ticks identical', par.teamOk, SRC.x5a + ' + ' + SRC.x5b)}/${reg('parity team-ticks', par.teamN, SRC.x5a + ' + ' + SRC.x5b)}`, 'team-ticks identical (cash, score)', K.green);
+kpi(s, 'p1', X0 + 2.25, 1.7, 2.1, `${reg('parity store-ticks identical', par.storeOk, SRC.x5a + ' + ' + SRC.x5b)}/${reg('parity store-ticks', par.storeN, SRC.x5a + ' + ' + SRC.x5b)}`, 'outpost-ticks identical', K.green);
+kpi(s, 'p2', X0 + 4.5, 1.7, 2.1, `${reg('auction rounds matching', par.aucOk, SRC.x5a + ' + ' + SRC.x5b)}/${reg('auction rounds', par.aucN, SRC.x5a + ' + ' + SRC.x5b)}`, 'auction rounds, same winner', K.green);
+kpi(s, 'p3', X0 + 6.75, 1.7, 2.1, `${reg('max score diff', par.maxDiff, SRC.x5a)}`, `score gap after ${reg('live actions replayed', par.actions, SRC.x5c)} live actions`, K.green);
+T(s, 'Then we made it fast enough to practise for real:', { objectName: 'j', x: X0, y: 3.15, w: CW, h: 0.4, fontSize: 14 });
+kpi(s, 'x0', X0, 3.6, 2.1, `${reg('final-like games/s', k3(/final-like games\/s/), SRC.x3)}`, 'final-size games per second, one laptop', K.teal);
+kpi(s, 'x1', X0 + 2.25, 3.6, 2.1, `×${reg('thread speed-up', k3(/speed-up/), SRC.x3)}`, 'faster by using every core', K.teal);
+kpi(s, 'x2', X0 + 4.5, 3.6, 2.1, `${reg('hours per 100k', k3(/hours for 100k/), SRC.x3)} h`, 'for 100,000 final-size games', K.teal);
+kpi(s, 'x3', X0 + 6.75, 3.6, 2.1, 'same dice', 'every strategy gets the same map and luck', K.teal);
+appear('i', 100); ['p0', 'p1', 'p2', 'p3'].forEach((p, i) => ['c', 'v', 'l'].forEach(q => appear(p + q, 300 + i * 150)));
+appear('j', 1000); ['x0', 'x1', 'x2', 'x3'].forEach((p, i) => ['c', 'v', 'l'].forEach(q => appear(p + q, 1200 + i * 150)));
+notes(s, `[1:15–2:15] Everything else rests on this: a game on our laptop is a game on their server — every number matched. Then speed: common random numbers (same map, settings and dice per game number), rotated seats, resumable shards. Sources: ${SRC.x5a}, ${SRC.x5b}, ${SRC.x5c}, ${SRC.x3}.`);
 
-// 4. Practice arena ---------------------------------------------------------------------------------------------------
-s = slide();
-head(s, CHAP[1], 'A practice arena that plays games by the thousand');
-kpi(s, 'x0', X0, 1.35, 2.1, `${reg('final-like games/s', k3(/final-like games\/s/), SRC.x3)}`, 'final-size games per second on one laptop', K.teal);
-kpi(s, 'x1', X0 + 2.25, 1.35, 2.1, `×${reg('thread speed-up', k3(/speed-up/), SRC.x3)}`, 'faster by using every core', K.teal);
-kpi(s, 'x2', X0 + 4.5, 1.35, 2.1, `${reg('short games/s', k3(/short games/), SRC.x3)}`, 'short games per second', K.teal);
-kpi(s, 'x3', X0 + 6.75, 1.35, 2.1, `${reg('hours per 100k', k3(/hours for 100k/), SRC.x3)} h`, 'for 100,000 final-size games', K.teal);
-bullets(s, 'b', [
-  'Fair by design: in game number N every strategy meets the same map, the same hidden settings and the same dice — so a difference in score comes from the strategy, not from luck.',
-  'Strategies rotate through the seats, so nobody keeps the "good chair".',
-  'Results are saved in small pieces: a long run can stop and pick up exactly where it left off.',
-], X0, 2.7, CW, 2.3, 15);
-['x0', 'x1', 'x2', 'x3'].forEach((p, i) => ['c', 'v', 'l'].forEach(q => appear(p + q, 200 + i * 150))); appear('b', 1000);
-notes(s, `Batch runner: spicesim batch (common random numbers, rotated seats, resumable shards). Source: ${SRC.x3}.`);
-
-// 5. Unseen worlds ---------------------------------------------------------------------------------------------------
+// 4. Unseen worlds (0:45) ---------------------------------------------------------------------------------------------
 s = slide();
 head(s, CHAP[2], 'New maps and new hidden rules, every single game');
 card(s, 'lv', X0, 1.3, 4.3, 2.2);
@@ -267,39 +267,24 @@ T(s, `What we can't see — how much customers buy, how price-sensitive they are
   { objectName: 'mcd', x: X0 + 4.75, y: 1.85, w: 4, h: 1.55, fontSize: 14 });
 T(s, 'A strategy only counts as good if it wins across all of these worlds — not on one lucky map.', { objectName: 'o', x: X0, y: 3.85, w: CW, h: 0.6, fontSize: 16, bold: true, color: K.ink });
 ['lv', 'lvt', 'lvd'].forEach(k => appear(k, 200)); ['mc', 'mct', 'mcd'].forEach(k => appear(k, 600)); appear('o', 1100);
-notes(s, `Sources: ${SRC.facts} (map sizes of the final), ${SRC.mapgen} (generator and priors).`);
+notes(s, `[2:15–3:00] This is why our ranking should hold on any map: we never trained on one map. Sources: ${SRC.facts} (final map sizes), ${SRC.mapgen} (generator and priors).`);
 
-// 6. Self-improvement loops --------------------------------------------------------------------------------------------
+// 5. Self-improvement (1:15) ------------------------------------------------------------------------------------------
 s = slide();
-head(s, CHAP[3], 'The bot tries ideas on itself — and keeps only the good ones');
-s.addChart(pres.charts.BAR, [{ name: 'ideas and checks', labels: loops.map((l, i) => `Round ${i + 1}`), values: loops.map(l => reg(`${l.L} rows`, l.rows, l.f)) }],
-  { ...chartBase, objectName: 'ch', x: X0, y: 1.25, w: 4.3, h: 3.75, barDir: 'col', chartColors: [K.teal], showLegend: false, showTitle: true, title: 'Ideas and checks per round', titleFontSize: 13, titleColor: K.ink });
-const lrows = [[{ text: 'Round', options: { bold: true } }, { text: 'Games played', options: { bold: true } }, { text: 'Kept', options: { bold: true } }]]
-  .concat(loops.map((l, i) => [`Round ${i + 1}`, (l.partial ? '≥ ' : '') + nf(reg(`${l.L} games`, l.games, l.f)), String(reg(`${l.L} accepted`, accepted[l.L], i === 1 ? SRC.l2c : i === 3 ? SRC.l4c : l.f))]));
-s.addTable(lrows, { objectName: 'tb', x: X0 + 4.6, y: 1.3, w: 4.3, colW: [1.2, 1.9, 1.2], fontFace: BODY, fontSize: 13, color: K.ink, border: { type: 'solid', color: K.line, pt: 0.75 }, fill: { color: K.card }, rowH: 0.36 });
+head(s, CHAP[3], 'The bot tries ideas on itself — a strict judge keeps the good ones');
+const lrows = [[{ text: 'Round', options: { bold: true } }, { text: 'Ideas tried', options: { bold: true } }, { text: 'Games', options: { bold: true } }, { text: 'Kept', options: { bold: true } }]]
+  .concat(loops.map((l, i) => [`${i + 1}`, String(reg(`${l.L} rows`, l.rows, l.f)), (l.partial ? '≥ ' : '') + nf(reg(`${l.L} games`, l.games, l.f)), String(reg(`${l.L} accepted`, accepted[l.L], i === 1 ? SRC.l2c : i === 3 ? SRC.l4c : l.f))]));
+s.addTable(lrows, { objectName: 'tb', x: X0, y: 1.3, w: 4.3, colW: [0.8, 1.2, 1.4, 0.9], fontFace: BODY, fontSize: 12, color: K.ink, border: { type: 'solid', color: K.line, pt: 0.75 }, fill: { color: K.card }, rowH: 0.32 });
 log(lrows.map(r => r.map(c => (typeof c === 'string' ? c : c.text)).join(' | ')).join('\n'));
-T(s, 'Each round: take today\'s best bot, change one thing, play the same games with and without it. Most ideas lose — and that is the point: only what clearly helps survives.',
-  { objectName: 'tx', x: X0 + 4.6, y: 3.3, w: 4.3, h: 1.7, fontSize: 13 });
-appear('ch', 200); appear('tb', 700); appear('tx', 1200);
-notes(s, `Rounds = docs/results/LOOP*/hypotheses.jsonl. Round 1 logs no per-row game count (200 per tuning run, 300 per validation length, from ${SRC.loop1}), hence ≥.`);
+T(s, [{ text: 'Kept only if: ', options: { bold: true, color: K.spice } }, { text: gateText }], { objectName: 'gd', x: X0, y: 3.1, w: 4.3, h: 1.9, fontSize: 12 });
+s.addChart(pres.charts.BAR, [{ name: '500 ticks', labels: ['Improvement 1', 'Improvement 2'], values: [+((fresh500.A - 1) * 100).toFixed(1), +((fresh500.A2 - 1) * 100).toFixed(1)] },
+  { name: 'random length', labels: ['Improvement 1', 'Improvement 2'], values: [+((freshMC.A - 1) * 100).toFixed(1), +((freshMC.A2 - 1) * 100).toFixed(1)] }],
+  { ...chartBase, objectName: 'wc', x: X0 + 4.55, y: 1.25, w: 4.35, h: 3.0, barDir: 'col', chartColors: [K.gold, K.spice], showLegend: true, legendPos: 'b', valAxisTitle: 'score gain %', showValAxisTitle: true, valAxisTitleFontSize: 10, dataLabelFormatCode: '+0.0"%"', valAxisMinVal: 0, showTitle: true, title: 'Re-tested on games it had never seen', titleFontSize: 13 });
+T(s, `Second exam: ${reg('fresh paired games', fresh[2], SRC.status)} brand-new games (seeds from ${reg('fresh seed start', fresh[1], SRC.status)}).`, { objectName: 'wct', x: X0 + 4.55, y: 4.35, w: 4.35, h: 0.6, fontSize: 12 });
+appear('tb', 200); appear('gd', 700); appear('wc', 1200); appear('wct', 1500);
+notes(s, `[3:00–4:15] Each round: take today's best bot, change one thing, play the same games with and without it. Most ideas lose — that is the point. Whatever passes must pass again on fresh games. Improvement 1 = long-game discount + supplier-price cap (A+); 2 = stronger discount from 250 ticks + cap (A+2). Round 1 logs no per-row game count, hence ≥. Sources: docs/results/LOOP*/hypotheses.jsonl, ${SRC.l4c} (gate), ${SRC.status} (fresh seeds).`);
 
-// 7. The gate ---------------------------------------------------------------------------------------------------------
-s = slide();
-head(s, CHAP[3], 'A strict judge decides what stays');
-card(s, 'g', X0, 1.3, 4.2, 2.3);
-T(s, 'A change is kept only if', { objectName: 'gt', x: X0 + 0.15, y: 1.4, w: 3.9, h: 0.35, fontSize: 15, bold: true, color: K.spice });
-T(s, gateText, { objectName: 'gd', x: X0 + 0.15, y: 1.8, w: 3.9, h: 1.7, fontSize: 13 });
-const fA = reg('A+ vs A sim 500', num(fresh[3]), SRC.status), fA2 = reg('A+2 vs A sim 500', num(fresh[6]), SRC.status);
-const mA = reg('A+ vs A MC length', num(fresh[9]), SRC.status), mA2 = reg('A+2 vs A MC length', num(fresh[10]), SRC.status);
-s.addChart(pres.charts.BAR, [{ name: '500 ticks', labels: ['Improvement 1', 'Improvement 2'], values: [+((fA - 1) * 100).toFixed(1), +((fA2 - 1) * 100).toFixed(1)] },
-  { name: 'random length', labels: ['Improvement 1', 'Improvement 2'], values: [+((mA - 1) * 100).toFixed(1), +((mA2 - 1) * 100).toFixed(1)] }],
-  { ...chartBase, objectName: 'wc', x: X0 + 4.5, y: 1.25, w: 4.4, h: 2.6, barDir: 'col', chartColors: [K.gold, K.spice], showLegend: true, legendPos: 'b', valAxisTitle: 'score gain %', showValAxisTitle: true, valAxisTitleFontSize: 10, dataLabelFormatCode: '+0.0"%"', valAxisMinVal: 0, showTitle: true, title: 'Re-tested on games it had never seen', titleFontSize: 13 });
-T(s, `Then a second, independent exam: ${reg('fresh paired games', fresh[2], SRC.status)} brand-new games (seeds from ${reg('fresh seed start', fresh[1], SRC.status)}). The two improvements that passed held up: ${pct(fA)} and ${pct(fA2)} in final-length games.`,
-  { objectName: 'wct', x: X0, y: 3.95, w: CW, h: 0.9, fontSize: 13 });
-appear('g', 200); appear('gt', 200); appear('gd', 200); appear('wc', 800); appear('wct', 1300);
-notes(s, `Improvement 1 = long-game discount 4 + supplier-price cap 6 (A+); improvement 2 = stronger discount from 250 ticks + cap (A+2), both on top of the champion. Sources: ${SRC.l4c} (gate wording), ${SRC.status} (independent fresh-seed check).`);
-
-// 8. Robustness -------------------------------------------------------------------------------------------------------
+// 6. Robustness (0:45) -------------------------------------------------------------------------------------------------
 s = slide();
 head(s, CHAP[3], 'It keeps winning when the rivals change their style');
 const rlabels = robust.map(r => `${r.regime} · ${r.length === 't500' ? '500 ticks' : 'random length'}`);
@@ -312,103 +297,111 @@ bullets(s, 'rk', [
   'In every style, long or random-length games, the improved bot scores above 1.0 = better than today\'s bot.',
 ], X0 + 5.8, 1.3, 3.1, 3.7, 13);
 appear('rb', 200); appear('rk', 900);
-notes(s, `Bars = round-4 robustness runs (kind=robust), ${loops[3].f}; ${robust[0].games} games per bar.`);
+notes(s, `[4:15–5:00] Our answer to "what if the other teams play differently": we simulated three rival styles. Bars = round-4 robustness runs (kind=robust), ${loops[3].f}; ${robust[0].games} games per bar.`);
 
-// 9. Anatomy of the champion -------------------------------------------------------------------------------------------
+// 7. The strategy (1:45) — the heart of the pitch ------------------------------------------------------------------------
 s = slide();
-head(s, CHAP[4], 'Inside the bot that plays for us');
-const feats = [
-  ['Values every outpost', `Before each auction it estimates what an outpost will earn, then bids with a ${reg('valuation safety margin %', Math.round(CH.params.a1_haircut * 100), SRC.champ)}% safety margin.`],
-  ['Keeps cash to trade', `It holds back ${nf(reg('cash kept after auction', CH.params.reserve_cash, SRC.champ))} credits after the auctions, so it can always buy spice.`],
-  ['Learns demand live', 'Rivals\' prices are hidden, so it re-learns how much customers buy — and how price-sensitive they are — from its own sales, every tick.'],
-  ['Knows the game length', `One quick test of the contract limit tells it how long the game is (a ${reg('probe limit ticks', probe[1], SRC.review)}-tick limit → ${reg('probe T low', probe[2], SRC.review)}–${reg('probe T high', probe[3], SRC.review)} ticks) and it plans for that.`],
-  ['Bids at the last second', `A separate "sniper" thread places the final bid just before the auction closes (${reg('snipe round trip ms', tls[5], SRC.status)} ms round trip).`],
-  ['Tuned, not guessed', `${reg('champion tuned settings', Object.keys(CH.params).length, SRC.champ)} settings, each chosen by the practice loops on unseen worlds.`],
+head(s, CHAP[4], 'Our strategy: one match, start to finish');
+const steps = [
+  ['Auction', K.spice, [
+    `Values every outpost from its zones' demand, then bids with a ${reg('valuation safety margin %', pc(P.a1_haircut), SRC.champ)}% safety margin.`,
+    `No outpost yet with ≤ ${reg('must-win auctions left', P.must_win_rounds_left, SRC.champ)} auctions left? It raises its cap to ${reg('must-win cash share %', pc(P.must_win_cap_frac), SRC.champ)}% of spendable cash.`,
+    `Bids at the last second (${reg('snipe round trip ms', tls[5], SRC.status)} ms round trip), so rivals can't react.`]],
+  ['Supply', K.teal, [
+    `Keeps ${nf(reg('cash kept after auction', P.reserve_cash, SRC.champ))} credits back, so it can always buy spice.`,
+    `Orders expected sales + ${reg('stock buffer %', pc(P.stock_buffer_frac), SRC.champ)}% buffer: few stock-outs, little waste.`,
+    'Stays out of the market until its first spice arrives.']],
+  ['Pricing', K.gold, [
+    'Rivals\' prices are hidden, so it re-learns from its own sales, every tick, how much customers buy and how price-sensitive they are.',
+    'Then sets the price that earns the most.']],
+  ['Endgame', K.green, [
+    `Finds out how long the game is with one quick test of the contract limit (a ${reg('probe limit ticks', probe[1], SRC.review)}-tick limit → ${reg('probe T low', probe[2], SRC.review)}–${reg('probe T high', probe[3], SRC.review)} ticks).`,
+    'Plans stock and contracts to land on the last tick with little left over.']],
 ];
-feats.forEach(([t, d], i) => {
-  const x = X0 + (i % 3) * 2.98, y = 1.3 + Math.floor(i / 3) * 1.85;
-  card(s, `f${i}`, x, y, 2.8, 1.7, i === 5 ? K.soft : K.card);
-  T(s, t, { objectName: `ft${i}`, x: x + 0.13, y: y + 0.1, w: 2.55, h: 0.35, fontSize: 14, bold: true, color: K.spice });
-  T(s, d, { objectName: `fd${i}`, x: x + 0.13, y: y + 0.5, w: 2.55, h: 1.15, fontSize: 12 });
-  [`f${i}`, `ft${i}`, `fd${i}`].forEach(k => appear(k, 200 + i * 200));
+steps.forEach(([t, col, lines], i) => {
+  const x = X0 + i * 2.25;
+  card(s, `st${i}`, x, 1.3, 2.1, 3.75);
+  s.addShape(pres.shapes.RECTANGLE, { objectName: `sb${i}`, x, y: 1.3, w: 2.1, h: 0.07, fill: { color: col }, line: { color: col, width: 0 } });
+  T(s, `${i + 1}. ${t}`, { objectName: `stt${i}`, x: x + 0.12, y: 1.45, w: 1.9, h: 0.35, fontSize: 15, bold: true, color: col });
+  bullets(s, `std${i}`, lines, x + 0.06, 1.85, 1.98, 3.15, 12);
+  [`st${i}`, `sb${i}`, `stt${i}`, `std${i}`].forEach(k => appear(k, 200 + i * 400));
 });
-notes(s, `Settings from ${SRC.champ}; game-length probe from ${SRC.review}; snipe round trip from ${SRC.status}.`);
+notes(s, `[5:00–6:45] This is the slide to take your time on — what all that practice produced. Walk left to right through a match: auction → supply → pricing → endgame. Every number here is one of the ${reg('champion tuned settings', Object.keys(P).length, SRC.champ)} settings the practice loops chose (${SRC.champ}); the game-length probe is from ${SRC.review}; the snipe round trip from ${SRC.status}.`);
 
-// 10. Fast where it matters --------------------------------------------------------------------------------------------
+// 8. Live: fast + reliable (0:45) ---------------------------------------------------------------------------------------
 s = slide();
-head(s, CHAP[4], 'It thinks in microseconds');
+head(s, CHAP[4], 'Live: it thinks in microseconds and keeps itself running');
 kpi(s, 'q0', X0, 1.35, 2.1, `${reg('µs per bid', sp.bid[1], SRC.review)} µs`, 'to decide a bid', K.teal);
 kpi(s, 'q1', X0 + 2.25, 1.35, 2.1, `${reg('µs per tick', sp.bid[2], SRC.review)} µs`, 'to plan a whole tick', K.teal);
-kpi(s, 'q2', X0 + 4.5, 1.35, 2.1, `${reg('p99 µs', sp.bid[3], SRC.review)} µs`, 'even in the slowest 1% of ticks', K.teal);
-kpi(s, 'q3', X0 + 6.75, 1.35, 2.1, `${nf(num(reg('tick budget ms', sp.bid[4], SRC.review)))} ms`, 'time available per tick', K.spice);
+kpi(s, 'q2', X0 + 4.5, 1.35, 2.1, `${reg('p99 µs', sp.bid[3], SRC.review)} µs`, `slowest 1% of ticks, out of ${nf(num(reg('tick budget ms', sp.bid[4], SRC.review)))} ms`, K.teal);
+kpi(s, 'q3', X0 + 6.75, 1.35, 2.1, `${reg('real-server errors', refErr[1], SRC.status)} errors`, `in ${reg('real-server seat-games', refErr[3], SRC.status)} bot-games on the organizers' server`, K.green);
 bullets(s, 'b', [
-  'The decision code is plain, compiled C++ — the very same code that runs in our practice arena, so what we test is exactly what plays.',
-  'Three connections stay open all game (orders, live events, last-second bids), so nothing waits on a handshake.',
-  `Its thinking takes about ${(num(sp.bid[2]) / (num(sp.bid[4]) * 1000) * 100).toFixed(4)}% of each tick. The rest of the time it simply waits for the market.`,
-], X0, 2.7, CW, 2.3, 15);
+  'Same compiled C++ decision code as our practice arena — what we test is exactly what plays.',
+  `Self-healing launcher: if anything stops the bot it restarts and rejoins the game (up to ${reg('launcher restarts', maxRestarts, 'scripts/run-champion.sh')} times); https-ready through a built-in secure tunnel.`,
+  'Reads the phase (lobby, auction, playing, finished) after every reconnect instead of trusting a timer.',
+], X0, 2.7, CW, 2.3, 14);
 ['q0', 'q1', 'q2', 'q3'].forEach((p, i) => ['c', 'v', 'l'].forEach(q => appear(p + q, 200 + i * 150))); appear('b', 1000);
-notes(s, `Source: ${SRC.review} (measured decision times).`);
+notes(s, `[6:45–7:30] Speed is not the strategy, but it frees all the time for the market. Sources: ${SRC.review} (decision times), ${SRC.status} (real-server runs), scripts/run-champion.sh (supervisor, tunnel).`);
 
-// 11. Ready for anything on the day -------------------------------------------------------------------------------------
+// 9. Between rounds (0:45) ----------------------------------------------------------------------------------------------
 s = slide();
-head(s, CHAP[4], 'Built to keep playing, whatever happens');
-const rel = [
-  ['Self-healing launcher', `One command starts the bot; if anything stops it, it restarts and picks the game back up (up to ${reg('launcher restarts', maxRestarts, 'scripts/run-champion.sh')} times). A wrong key stops it cleanly instead.`],
-  ['https-ready', 'If the final server uses https, the launcher opens a small secure tunnel by itself — nothing to set up on the day.'],
-  ['Proven on the real server', `${reg('real-server seat-games', refErr[3], SRC.status)} bot-games on the organizers' own server software, ${reg('real-server errors', refErr[1], SRC.status)} errors.`],
-  ['A checklist for the day', 'Build, health check, launch, watch — written down step by step so the day is calm.'],
-];
-rel.forEach(([t, d], i) => {
-  const x = X0 + (i % 2) * 4.5, y = 1.3 + Math.floor(i / 2) * 1.85;
-  card(s, `r${i}`, x, y, 4.35, 1.7);
-  T(s, t, { objectName: `rt${i}`, x: x + 0.15, y: y + 0.1, w: 4.05, h: 0.35, fontSize: 15, bold: true, color: i === 2 ? K.green : K.spice });
-  T(s, d, { objectName: `rd${i}`, x: x + 0.15, y: y + 0.5, w: 4.05, h: 1.15, fontSize: 13 });
-  [`r${i}`, `rt${i}`, `rd${i}`].forEach(k => appear(k, 200 + i * 250));
+head(s, CHAP[5], 'Between rounds, we adapt in minutes');
+const loopSteps = [['Record', 'Every action and every price we saw is saved as a flight record of the round.'],
+  ['Replay', 'We load the round\'s observed map and settings into our fast copy of the game.'],
+  ['Re-tune', `Thousands of games in minutes (${reg('final-like games/s again', k3(/final-like games\/s/), SRC.x3)} per second) re-check our settings for that world.`],
+  ['Reconnect', 'Only a change that wins in the simulator and passes our tests goes in — then the bot rejoins the next lobby.']];
+loopSteps.forEach(([t, d], i) => {
+  const x = X0 + i * 2.25;
+  card(s, `bs${i}`, x, 1.4, 2.1, 2.3);
+  T(s, `${i + 1}. ${t}`, { objectName: `bst${i}`, x: x + 0.12, y: 1.5, w: 1.9, h: 0.35, fontSize: 15, bold: true, color: K.spice });
+  T(s, d, { objectName: `bsd${i}`, x: x + 0.12, y: 1.9, w: 1.88, h: 1.75, fontSize: 12 });
+  [`bs${i}`, `bst${i}`, `bsd${i}`].forEach(k => appear(k, 200 + i * 300));
 });
-notes(s, `Sources: scripts/run-champion.sh (supervisor, tunnel), ${SRC.status} (real-server runs), team/COMPETITION_DAY.md.`);
+T(s, 'The rules allow it — edit → test → reconnect between rounds — and our fast simulator makes it safe to do in a short break.', { objectName: 'o', x: X0, y: 3.95, w: CW, h: 0.6, fontSize: 15, bold: true, color: K.ink });
+appear('o', 1500);
+notes(s, `[7:30–8:15] The rule is from the organizers' kick-off deck (${ORG}). Our discipline: the break is short, so no untested change ever goes live — if nothing clearly helps, we keep the bot as it is (team/COMPETITION_DAY.md).`);
 
-// 12. Watching it think ------------------------------------------------------------------------------------------------
+// 10. How we played the three rounds (1:00) ------------------------------------------------------------------------------
 s = slide();
-head(s, CHAP[5], 'We can watch every game it plays');
+head(s, CHAP[5], 'How we played the three rounds');
+const dash = v => (v == null || v === '' ? '—' : typeof v === 'number' ? nf(v) : String(v));
+const rrows = [[{ text: 'Round', options: { bold: true } }, { text: 'Net worth', options: { bold: true } }, { text: 'Rank', options: { bold: true } }, { text: 'Outposts won', options: { bold: true } }, { text: 'What we adapted afterwards', options: { bold: true } }]]
+  .concat(RND.rounds.map(r => [String(r.round), dash(reg(`round ${r.round} net worth`, r.net_worth ?? '—', RJ)), dash(reg(`round ${r.round} rank`, r.rank ?? '—', RJ)) + (r.rank != null && r.teams ? ` / ${r.teams}` : ''), dash(r.outposts_won), dash(r.adapted_after)]));
+s.addTable(rrows, { objectName: 'rt', x: X0, y: 1.3, w: CW, colW: [0.8, 1.6, 0.9, 1.4, 4.2], fontFace: BODY, fontSize: 13, color: K.ink, border: { type: 'solid', color: K.line, pt: 0.75 }, fill: { color: K.card }, rowH: 0.45 });
+log(rrows.map(r => r.map(c => (typeof c === 'string' ? c : c.text)).join(' | ')).join('\n'));
+const st = RND.standing || {};
+T(s, played.length
+  ? `Standing after ${played.length} round${played.length > 1 ? 's' : ''}: ${dash(st.total_net_worth)} total net worth, rank ${dash(st.rank)}.${st.takeaway ? ' ' + st.takeaway : ''}`
+  : 'To be filled after the rounds.',
+  { objectName: 'rs', x: X0, y: 3.45, w: CW, h: 0.9, fontSize: played.length ? 15 : 18, bold: true, color: played.length ? K.ink : K.spice });
+appear('rt', 200); appear('rs', 800);
+notes(s, `[8:15–9:15] ${played.length ? 'Walk through each round: score, rank, and why — then what we changed and whether it paid off.' : '(Fill deck/rounds.json after the rounds, then: cd deck && node build_deck.js.)'} Standings = sum of net worth over the three rounds (${ORG}). Source: ${RJ}.`);
+
+// 11. Watch + scale (0:30) -------------------------------------------------------------------------------------------------
+s = slide();
+head(s, CHAP[5], 'We can watch every game — and play more in the cloud');
 s.addImage({ objectName: 'im0', path: IMG('game.png'), x: X0, y: 1.25, w: 5.35, h: 3.01 });
-s.addImage({ objectName: 'im1', path: IMG('tree.png'), x: X0 + 5.55, y: 1.25, w: 3.35, h: 1.88 });
-log('[screenshots: strategy map "watch a game", team dashboard]');
+log('[screenshot: strategy map "watch a game"]');
+kpi(s, 'w0', X0 + 5.55, 1.25, 3.35, nf(reg('AWS games queued', jobGames, 'deploy/aws/jobs/*.json')), `games ready in ${reg('AWS job files', jobFiles.length, 'deploy/aws/jobs/')} cloud experiments`, K.teal);
 bullets(s, 'b', [
   'Strategy map: replay any game on the real map — zones, outposts, owners, score over time.',
-  'Team dashboard: who is doing what, live.',
-  'This presentation is also on the dashboard, built from the same data.',
-], X0 + 5.55, 3.25, 3.35, 1.8, 12);
-appear('im0', 200); appear('im1', 600); appear('b', 1000);
-notes(s, 'Screenshots taken from our own dashboard (team/dashboard.py) by deck/shots.mjs.');
+  `Cloud runs at the lowest priority (nice ${reg('AWS nice level', niceLvl, 'deploy/aws/run.sh')}) and resume where they stopped.`,
+], X0 + 5.55, 2.65, 3.35, 2.4, 12);
+appear('im0', 200); ['w0c', 'w0v', 'w0l'].forEach(k => appear(k, 600)); appear('b', 1000);
+notes(s, `[9:15–9:45] Optional if time is short. Screenshot taken from our own dashboard (team/dashboard.py) by deck/shots.mjs. Cloud jobs: deploy/aws/jobs/*.json; plan of ${reg('AWS job ideas', JOBS.length, SRC.review)} experiments in ${SRC.review} §3.`);
 
-// 13. Scale out ---------------------------------------------------------------------------------------------------------
+// 12. Close (0:15) ---------------------------------------------------------------------------------------------------------
 s = slide();
-head(s, CHAP[5], 'More games than a laptop can play: the cloud');
-kpi(s, 'w0', X0, 1.35, 2.85, nf(reg('AWS games queued', jobGames, 'deploy/aws/jobs/*.json')), 'games ready to run in the cloud', K.teal);
-kpi(s, 'w1', X0 + 3.0, 1.35, 2.85, `${reg('AWS job files', jobFiles.length, 'deploy/aws/jobs/')}`, 'experiments, each made from our current champion', K.teal);
-kpi(s, 'w2', X0 + 6.0, 1.35, 2.85, `${reg('AWS job ideas', JOBS.length, SRC.review)}`, 'cloud experiments planned in total', K.teal);
+head(s, CHAP[5], 'Why it ranks where it ranks');
 bullets(s, 'b', [
-  'One command ships the engine, builds it on the server and starts a run that survives a dropped connection.',
-  `It runs at the lowest priority (nice ${reg('AWS nice level', niceLvl, 'deploy/aws/run.sh')}), next to the server's other work, and resumes where it stopped.`,
-  `First up: ${JOBS.slice(0, 3).map(j => j.name.toLowerCase()).join('; ')}.`,
-], X0, 2.7, CW, 2.3, 14);
-['w0', 'w1', 'w2'].forEach((p, i) => ['c', 'v', 'l'].forEach(q => appear(p + q, 200 + i * 150))); appear('b', 900);
-notes(s, `Job configs: deploy/aws/jobs/*.json (python deploy/aws/make_jobs.py). Plan: ${SRC.review} §3.`);
-
-// 14. Ready ---------------------------------------------------------------------------------------------------------------
-s = slide();
-head(s, CHAP[5], 'Ready for the final');
-kpi(s, 'z0', X0, 1.35, 2.85, reg('live runtime short', CH.runtime === 'cpp' ? 'C++' : 'Python', SRC.champ), `our champion, the ${CH.strategy} bot`, K.spice);
-kpi(s, 'z1', X0 + 3.0, 1.35, 2.85, `${pct(fA2)}`, 'next improvement in practice games, being confirmed at scale', K.green);
-kpi(s, 'z2', X0 + 6.0, 1.35, 2.85, `${reg('final rounds again', fact.rounds[1], SRC.facts)} maps`, 'unseen maps — exactly what it trained for', K.teal);
-bullets(s, 'b', [
-  'It plays an exact copy of the game, learned on thousands of worlds it had never seen.',
-  'Every change it carries had to win twice: once in practice, once on fresh games.',
-  'On the day, one command starts it — and it keeps itself running.',
-], X0, 2.7, CW, 2.0, 16);
-T(s, 'Thank you!', { objectName: 'ty', x: X0, y: 4.55, w: CW, h: 0.5, fontSize: 22, bold: true, color: K.spice });
-['z0', 'z1', 'z2'].forEach((p, i) => ['c', 'v', 'l'].forEach(q => appear(p + q, 200 + i * 150))); appear('b', 900); appear('ty', 1500);
-notes(s, `Next improvement = A+2 vs champion on fresh seeds (${SRC.status}); it becomes the champion only if the large cloud test agrees.`);
+  'It plays an exact copy of the game, practised on thousands of worlds it had never seen.',
+  'Every setting it carries had to win twice: once in practice, once on fresh games.',
+  'It values each outpost, buys just enough, learns prices live, and knows when the game ends.',
+  'Between rounds we adapt fast — and never with an untested change.',
+], X0, 1.35, CW, 2.6, 17);
+T(s, 'Thank you! Questions?', { objectName: 'ty', x: X0, y: 4.2, w: CW, h: 0.6, fontSize: 26, bold: true, color: K.spice });
+appear('b', 200); appear('ty', 1100);
+notes(s, `[9:45–10:00] Close on the four reasons, then open Q&A (5 minutes). Backup numbers for questions: deck/numbers.json; the full record is docs/DESIGN_RECORD.html. Next improvement in the pipeline: ${pct(fresh500.A2)} in practice games (A+2, ${SRC.status}).`);
 
 // ================================================================================================================
 (async () => {
