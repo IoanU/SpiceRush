@@ -13,6 +13,8 @@
     "final_floor_cash_frac": 0.25,
     "final_frac_mustwin": 0.5,
     "final_frac_target": 0.2,
+    "first_pick_fallback_rounds": 10,
+    "first_pick_top": 8,
     "hold_price_until_stock": true,
     "long_game_ticks": 250,
     "must_win_cap_frac": 0.5907087906861901,
@@ -106,6 +108,13 @@
       "gain": "real server (X24, X): length_robust vs the 500-tick champion, final-500, 8 games, paired rule ACCEPT +51.1 % [+33.7, +104.5] (median 3.63M vs 1.97M); sim X24: x1.07 at T=500, x1.70 at T=800",
       "report": "workflow/reports/x24-live-final-500-20261205-163558-f93fd98a.md",
       "note": "no fixed playing_ticks: the auction uses prior_playing_ticks 200 and the contract-cap probe at tick 1 gives the real length (a fixed 500 overbids at the auction and stops supplying after tick 500 in longer games)"
+    },
+    {
+      "date": "2026-12-05",
+      "card": null,
+      "gain": "not measured (colleagues' games: score tracked customer potential)",
+      "report": "docs/results/colleagues-game-1.md",
+      "note": "first_pick_top 8: the first store only among the 8 not-yet-auctioned stores with the highest customer potential (sum of zone population / stores per zone); any store in the last 10 rounds and under the never-DNQ guard"
     }
   ],
   "runtime": "cpp"

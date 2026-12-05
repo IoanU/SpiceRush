@@ -795,3 +795,17 @@ TEST_CASE("a1_wc_flat: the working capital no longer depends on the store on sal
   for (auto x : per_store) if (x > 0) positive_ps.insert(x);
   CHECK(positive.size() <= positive_ps.size());
 }
+
+TEST_CASE("first_pick_top: the first store only among the top-K by customer potential, any store at the end") {
+  const MapSpec m = tiny_map();  // potential: zone 1 pop 1000 / 3 stores, zone 2 pop 600 / 2 -> store 14 (both) best
+  auto cap_of = [&](const char* params, int store, int rounds_left) {
+    auto pol = make_policy("auction_a1", params);
+    pol->reset(1, 0);
+    return pol->bid_cap(auction_obs(m, store, 100000, 0, rounds_left));
+  };
+  const char* top1 = R"({"playing_ticks": 500, "a1_wc_ticks": 2.4, "must_win_rounds_left": 1, "first_pick_top": 1, "first_pick_fallback_rounds": 3})";
+  CHECK(cap_of(top1, 3, 10) > 0);   // store 14: highest potential (two zones)
+  CHECK(cap_of(top1, 0, 10) == 0);  // single-zone store while a better one is still to come: skip
+  CHECK(cap_of(top1, 0, 2) > 0);    // last rounds: any store (fallback)
+  CHECK(cap_of(R"({"playing_ticks": 500, "a1_wc_ticks": 2.4, "must_win_rounds_left": 1})", 0, 10) > 0);  // default off: unchanged
+}

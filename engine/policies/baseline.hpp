@@ -75,6 +75,12 @@ struct BaselineParams {
   // also want any store once the not-yet-auctioned stores <= second_fallback_ratio x the free slots of ALL
   // teams (waiting is pointless when every remaining store will be contested); 0 = off
   double second_fallback_ratio = 0;
+  // FIRST store: want it only if fewer than first_pick_top not-yet-auctioned stores have a higher customer
+  // potential (sum over its zones of population / stores in the zone; two-zone stores rank high); in the last
+  // first_pick_fallback_rounds rounds (and under the never-DNQ guard) any store. 0 = off. Colleagues' games
+  // 2026-12-05: the score tracked the customer potential (300 customers -> 400-480k, ~97 -> 180-210k).
+  int first_pick_top = 0;
+  int first_pick_fallback_rounds = 10;
   // a store nobody is bidding on (high bid 0) that selection / the model would skip: still take it for
   // opportunistic_cap credits if a slot is free (it would otherwise go unsold); 0 = off
   int64_t opportunistic_cap = 0;
@@ -180,6 +186,7 @@ class BaselinePolicy : public Policy {
   // clamp (clamped values tie at the cash limit and hide which store is better). Default = store_value.
   virtual double rank_value(const AuctionObs& o, int store_index) const { return store_value(o, store_index); }
   bool second_fallback(const AuctionObs& o) const;
+  double customer_potential(int si) const;
   int64_t model_bid(const AuctionObs& o, int si) const;
   const std::vector<int>& lobby_ranking(const AuctionObs& o) const;  // stores by rank_value, best first
 

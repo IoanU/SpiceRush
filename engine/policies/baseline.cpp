@@ -60,6 +60,8 @@ BaselineParams BaselineParams::from_json(const std::string& params_json) {
     set("cap_rel_gamma", p.cap_rel_gamma);
     set("second_fallback_rounds", p.second_fallback_rounds);
     set("second_fallback_ratio", p.second_fallback_ratio);
+    set("first_pick_top", p.first_pick_top);
+    set("first_pick_fallback_rounds", p.first_pick_fallback_rounds);
     set("opportunistic_cap", p.opportunistic_cap);
     set("final_frac_mustwin", p.final_frac_mustwin);
     set("final_frac_target", p.final_frac_target);
@@ -258,6 +260,17 @@ int64_t BaselinePolicy::single_cap(const AuctionObs& o, int si) const {
   if (p_.bid_model > 0) return model_bid(o, si);
   double value = store_value(o, si);
   const double raw_value = value;
+  if (p_.first_pick_top > 0 && o.owned == 0 && value > 0 && o.rounds_left + 1 > p_.first_pick_fallback_rounds &&
+      o.rounds_left + 1 > p_.must_win_rounds_left && !o.closed_winner.empty()) {
+    const double mine = customer_potential(si);
+    int better = 0;
+    for (int j = 0; j < static_cast<int>(o.closed_winner.size()) && better < p_.first_pick_top; ++j)
+      if (j != si && o.closed_winner[j] == -2) {
+        const double pj = customer_potential(j);
+        if (pj > mine || (pj == mine && j < si)) ++better;
+      }
+    if (better >= p_.first_pick_top) value = 0;
+  }
   const double spendable = static_cast<double>(o.cash - p_.reserve_cash);
   if (p_.select_top_mult > 0 && value > 0 && o.owned >= p_.select_min_owned && !second_fallback(o) &&
       !o.closed_winner.empty()) {
@@ -447,6 +460,19 @@ int64_t BaselinePolicy::model_bid(const AuctionObs& o, int si) const {
   vb_share_ = B > 0 ? bid / B : 0;
   vb_bid_ = bid;
   return bid >= 1 ? static_cast<int64_t>(bid) : 0;
+}
+
+double BaselinePolicy::customer_potential(int si) const {
+  double s = 0;
+  if (!map_ || si < 0 || si >= static_cast<int>(map_->stores.size())) return 0;
+  for (int zid : map_->stores[si].zones) {
+    auto zp = zone_pop_.find(zid);
+    auto zm = zone_members_.find(zid);
+    if (zp == zone_pop_.end()) continue;
+    const size_t n = zm == zone_members_.end() ? 1 : std::max<size_t>(1, zm->second.size());
+    s += static_cast<double>(zp->second) / static_cast<double>(n);
+  }
+  return s;
 }
 
 bool BaselinePolicy::second_fallback(const AuctionObs& o) const {
