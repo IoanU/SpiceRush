@@ -6,14 +6,12 @@ import { el, fmt, toast } from './dom.mjs';
 
 export const MAX_SEATS = 20;
 export const BOT_PRESETS = {
-  'Competition field · 20': { champion: 2, cpp_baseline: 2, py_baseline: 2, go_reference: 2, zoo_aggressive: 2, zoo_passive: 2,
-    zoo_undercut: 2, zoo_premium: 2, zoo_go: 2, zoo_random: 2 },
-  'Bidding vs champion · 20': { bidding: 4, champion: 4, cpp_baseline: 2, zoo_aggressive: 2, zoo_passive: 2,
-    zoo_undercut: 2, zoo_premium: 2, zoo_random: 2 },
+  'Competition field · 20': { champion: 4, bidding: 4, cpp_baseline: 4, py_baseline: 4, zoo_aggressive: 4 },
+  'Bidding vs champion · 20': { bidding: 6, champion: 6, cpp_baseline: 3, py_baseline: 2, zoo_aggressive: 3 },
   'Bid models vs champion · 20': { bid_uniform: 3, bid_global: 3, bid_top2: 3, champion: 3, cpp_baseline: 2,
-    zoo_aggressive: 2, zoo_passive: 1, zoo_undercut: 1, zoo_premium: 1, zoo_random: 1 },
-  'Champion vs zoo · 7': { champion: 1, zoo_aggressive: 1, zoo_passive: 1, zoo_undercut: 1, zoo_premium: 1, zoo_go: 1, zoo_random: 1 },
-  'Quick test · 4': { champion: 1, zoo_aggressive: 1, zoo_undercut: 1, go_reference: 1 },
+    py_baseline: 2, zoo_aggressive: 4 },
+  'Champion vs rivals · 7': { champion: 2, bidding: 1, cpp_baseline: 1, py_baseline: 1, zoo_aggressive: 2 },
+  'Quick test · 4': { champion: 1, bidding: 1, cpp_baseline: 1, zoo_aggressive: 1 },
 };
 export const GAME_PRESETS = {
   'Competition day': { playingTicks: 500, tickIntervalMs: 2000, auctionRoundDurationSeconds: 10 },
