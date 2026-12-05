@@ -311,3 +311,15 @@ ascending-auction prices; (4) real-server referee for the winner (paired rule, â
 * How much cash will teams keep after the ascending auction (store prices observed today 1-90k)?
 * Are the opponents' bots like-priced (discount pays) or extreme (discount hurts)? The first round's
   observed zone averages (via our rating) answer this for rounds 2-3.
+
+---
+
+## Errata and measurements (2026-12-05 evening) â€” see `docs/results/econ-verify/README.md`
+
+* "Potentially flawed #2" (supply sized for an uncapped price that ignores the discount) is **wrong**: `ideal`
+  already includes the discount; measured shortages are rare (2.2 % of store-ticks), no supply change needed.
+* "Exact one tick ahead" holds for the formula, not the prediction (dpc/k estimates, arriving stock).
+* Rating spiral: 1.6 % of champion stores in final-shape sims (-1M profit each); the experimental rating guard
+  (`rating_guard_*`, default off) cuts it to 0.25 %, mean score +0.1 to +0.6 %, median unchanged.
+* Amazon: measured on final score, discounts of 15 (with or without a rating stop) lose ~5 % (p10 0.77-0.84);
+  10 helps only vs like-priced rivals and loses at 250 ticks. The analytic table of section 5 is not confirmed.

@@ -1,0 +1,28 @@
+{
+ "label": "champion_guard",
+ "games": 600,
+ "stores": 2383,
+ "spiral_share": 0.002517834662190516,
+ "spiral_profit_per_tick": 718.0122869898762,
+ "other_profit_per_tick": 2813.5548245614036,
+ "rating_end_median": 5.0,
+ "share_ticks_stockout": 0.026202231596021756,
+ "share_ticks_fill_below_80": 0.004697304777153941,
+ "share_ticks_rating_fall_with_stock": 0.03147562092131722,
+ "price_median": 40,
+ "idle_cash_mean_mid_game": 1400975.3597623354,
+ "by_field": {
+  "zoo": {
+   "spiral_share": 0.00375,
+   "rating_end": 4.8999725815621735
+  },
+  "self": {
+   "spiral_share": 0.0,
+   "rating_end": 5.0
+  },
+  "mix": {
+   "spiral_share": 0.00375,
+   "rating_end": 4.994619622443707
+  }
+ }
+}
