@@ -166,3 +166,12 @@ LightGBM 2.42), GRU/MLP tie, LIF SNN and ESN worse; the exact formula the bot us
 
 * Learn the rating price-sensitivity online (makes P2 useful if the organizers raise it).
 * M7: tune the stack (a1_haircut, s2_min_margin, stock buffer, must-win) on search maps, check held-out.
+
+## Addendum 2026-12-05 — long-game discount: field dependence and a guard (MATEI item 3)
+The 5-credit long-game discount (A-disc) is a rating purchase through the zone relative-price term. It pays
+when neighbouring stores price like ours (A/baseline clones: x1.06-1.08 in 20-team fields) and loses next to
+zoo-style extremes (8 teams zoo x0.979, X's /api/compare field x0.986) or once a store is near the 5.0 rating
+ceiling. Guard params (C++, default off): `disc_max_rating` 4.5 + `disc_min_rivals` 2 -> never significantly
+worse than A in any field, PASSes `learn.gates` wherever active (fresh seeds, 800 paired games per field).
+Details, table and figure: `docs/results/discount-fields/README.md`. Related live finding: rating death spiral
+next to an undercutter (`docs/results/linux-check/README.md`).
