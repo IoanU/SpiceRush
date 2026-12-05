@@ -36,7 +36,7 @@
     "snipe_attempts": 1,
     "snipe_jump_max": 3000,
     "snipe_jump_min": 1500,
-    "stock_buffer_frac": 0.29971277193888446
+    "stock_buffer_frac": 0.05
   },
   "zoo": [],
   "history": [
@@ -125,6 +125,13 @@
       "gain": "sim, final shape, fresh seeds, paired (identical auctions): mean +0.22 % (champion, 1 800 pairs) / +0.13 % (value bidder); 250 / 1000 ticks +0.04 / +0.58 %; median 1.000; rating spirals 1.6 % -> 0.25 % of stores",
       "report": "docs/results/econ-verify/README.md",
       "note": "rating guard: a store whose rating fell over 5 ticks while it never ran out of stock is priced above its zones' average -> price -1 credit per step (max -8), backed off when the rating rises again; tail protection against the live 2.96 -> 0.5 spiral next to an undercutter"
+    },
+    {
+      "date": "2026-12-05",
+      "card": null,
+      "gain": "sim, final shape, paired (identical auctions), fresh seeds: EV +52k/game (+1.5 % mean, median +0.9 %, better in 73 %, p10 0.984; 1 800 pairs); 250 ticks +1.9 %, 1000 ticks +1.2 %; starting cash 40k/60k positive; value bidder +1.1 %",
+      "report": "docs/results/econ-verify/README.md#7",
+      "note": "stock_buffer_frac 0.300 -> 0.05: the buffer tied cash and left unsold stock; the rating guard and cash_shrink_qty already cover short stock (monotone: 0.40 < 0.30 < 0.25 < 0.20 < 0.15 < 0.10 < 0.05 ~ 0)"
     }
   ],
   "runtime": "cpp"
