@@ -7,7 +7,10 @@
 set -euo pipefail
 source "$(dirname "$0")/env.sh"
 cd "$SPICERUSH_ROOT/bots"
-read -r RUNTIME STRATEGY PARAMS < <(uv run python -c "import json;c=json.load(open('../workflow/champion.json'));print(c.get('runtime','py'), c['strategy'], json.dumps(c['params'],separators=(',',':')))")
+# CHAMPION_FILE: another champion file (e.g. one written by bots/learn/between_rounds.py); default = the real one
+CHAMPION_FILE="${CHAMPION_FILE:-../workflow/champion.json}"
+read -r RUNTIME STRATEGY PARAMS < <(uv run python -c "import json,sys;c=json.load(open(sys.argv[1]));print(c.get('runtime','py'), c['strategy'], json.dumps(c['params'],separators=(',',':')))" "$CHAMPION_FILE")
+echo "[run-champion] $CHAMPION_FILE: $RUNTIME $STRATEGY" >&2
 mkdir -p ../runs/live
 # https:// server + C++ bot (no OpenSSL in the build): start the local TLS tunnel and point the bot at it,
 # with the real host in the Host header. TUNNEL_PORT (default 18443), TUNNEL_ARGS (e.g. --cafile X).

@@ -63,6 +63,7 @@ class Runtime {
   void run_tick(int tick);
   void apply_action(const spice::TickAction& a, int tick);
   void finish();
+  void note_explain(int tick);
   void refresh_balance();
   void ensure_policy_reset();
   void log_lobby_values();
