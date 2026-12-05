@@ -112,3 +112,11 @@ TEST_CASE("proportional jump: J = max(drawn J, headroom x (cap - high)); param c
   apply_sniper_params(hi, R"({"snipe_jump_headroom": 3})");
   CHECK(hi.jump_headroom == doctest::Approx(1.0));
 }
+
+TEST_CASE("X23 shot_amount with a policy shot: replaces the jump, never below high + increment, capped") {
+  CHECK(shot_amount(2, 1, 0.02, 2000, 100000, 0, -1) == 2002);  // -1 = the jump as before
+  CHECK(shot_amount(2, 1, 0.02, 2000, 100000, 0, 3) == 3);      // nobody can follow: +1
+  CHECK(shot_amount(2, 1, 0.02, 2000, 100000, 0, 3301) == 3301);
+  CHECK(shot_amount(5000, 1, 0.02, 2000, 100000, 0, 3301) == 5100);  // high moved: at least high + 2 %
+  CHECK(shot_amount(2, 1, 0.02, 2000, 900, 0, 3301) == 900);    // capped by our value
+}

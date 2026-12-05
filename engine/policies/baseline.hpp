@@ -99,6 +99,30 @@ struct BaselineParams {
   int bid_model_minus = 0;  // optional: subtract this from every model cap
   double live_rival_lambda = 0.25;
   int live_top_k = 3;
+  // C++-only RIVAL-AWARE AUCTION (X23, default off = champion). Rivals = other teams with a free slot (< max
+  // stores), not flagged as failed payers (#7, rv_ignore_failed), and active (#8: seen leading/winning once
+  // rv_active_after rounds have closed; 0 = everyone counts). Their balances come from the leaderboard (sim:
+  // exact cash), their bidding level from the closing prices of the rounds they won (#5; ascending auction:
+  // a close is the winner's last accepted bid).
+  //  rv_shot  (#1/#5/#6): the LAST shot of a round is set from the rivals instead of high + random jump:
+  //     no rival can follow (none left, or none has more than the visible high) -> high + 1 (#6);
+  //     G = max rival min(balance, max bid) + 1 <= rv_guarantee_max -> G (guaranteed win, #1);
+  //     else S = highest price a current rival paid (needs rv_obs_min rival wins) -> S x (1 + rv_margin) + 1
+  //     if that is <= rv_max_shot (beat the field's style), otherwise -1 (the champion's jump).
+  //  rv_wait  (#2): bidder slots (free slots of rivals that can pay) < stores left after this one ->
+  //     late stores go uncontested: want only the top `free slots` remaining stores (select mult 1).
+  //  rv_rerank (#3): selection ranks stores by rank_value / (1 + rv_lambda x distinct rival teams in the
+  //     store's zones) x (1 - rv_overlap x population share of zones we already serve).
+  bool rv_shot = false;
+  int64_t rv_guarantee_max = 0;  // 0 = never pay a wallet-guaranteed price
+  int64_t rv_max_shot = 5000;
+  double rv_margin = 0.1;
+  int rv_obs_min = 1;
+  bool rv_ignore_failed = true;
+  int rv_active_after = 0;
+  bool rv_wait = false;
+  bool rv_rerank = false;
+  double rv_lambda = 0.25, rv_overlap = 0.5;
   // supply
   bool use_cancel_trick = true;
   int min_order_qty = 5;
@@ -151,7 +175,19 @@ class BaselinePolicy : public Policy {
   void reset(uint64_t seed, int team_index) override;
   int64_t bid_cap(const AuctionObs& obs) override;
   int64_t final_floor(const AuctionObs& obs) override;
+  int64_t bid_shot(const AuctionObs& obs, int64_t cap) override;  // X23 rv_shot (-1 = off / the usual jump)
   void on_tick(const TickObs& obs, TickAction& out) override;
+
+  // X23: what we can infer about the rivals at this auction round (tests + explain)
+  struct RivalView {
+    int threats = 0;          // rivals that can still bid (free slot, not failed, active, money above high)
+    int bidder_slots = 0;     // their free slots
+    int64_t max_wallet = 0;   // max over threats of min(balance, max bid)
+    int64_t style_max = -1;   // highest first-price close won by a current threat (-1 = none observed)
+    int rival_wins = 0;       // closes won by any rival so far
+    int stores_left = 0;      // not yet auctioned, excluding the store on sale
+  };
+  RivalView rivals(const AuctionObs& o) const;
   void explain(std::vector<std::pair<std::string, double>>& out) const override;
 
   // --- learned / believed settings (tests + explain)
@@ -183,6 +219,8 @@ class BaselinePolicy : public Policy {
 
  protected:
   int64_t single_cap(const AuctionObs& o, int store_index) const;
+  double rv_rank(const AuctionObs& o, int si) const;  // X23 #3 (rank_value when rv_rerank is off)
+  std::vector<char> rv_seen_;  // X23 #8: teams seen leading or winning
 
   struct LiveC {  // live contract as the Python sees it (end = submitted + duration)
     int64_t id;

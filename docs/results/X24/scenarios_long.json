@@ -1,0 +1,6 @@
+[
+ {"name": "final-500", "ticks": 500, "tick_ms": 500, "round_s": 2, "auction_strategy": "SEQUENTIAL", "teams": 20,
+  "maps": ["final20-s1", "final20-s2", "final20-s3", "final20-s4"], "game": {"auctionMaxStoresPerTeam": 2}},
+ {"name": "final-600", "ticks": 600, "tick_ms": 500, "round_s": 2, "auction_strategy": "SEQUENTIAL", "teams": 20,
+  "maps": ["final20-s3", "final20-s4", "final20-s1", "final20-s2"], "game": {"auctionMaxStoresPerTeam": 2}}
+]

@@ -219,21 +219,23 @@ void Runtime::feed_sniper() {
   int free_slots = s_.max_stores() - s_.owned_count() - n_leading;
   int64_t spendable = s_.balance - committed;
   int64_t server_now = static_cast<int64_t>(now_ms() + sniper_->offset_ms());
-  struct Ranked { int64_t surplus; const AuctionRound* r; int64_t cap; int64_t floor; };
+  struct Ranked { int64_t surplus; const AuctionRound* r; int64_t cap; int64_t floor; int64_t shot; };
   std::vector<Ranked> ranked;
   for (const auto& [id, r] : s_.auctions) {
-    int64_t cap = 0, floor = 0;
+    int64_t cap = 0, floor = 0, shot = -1;
     if (s_.owned_count() < s_.max_stores()) {
       try {
         const spice::AuctionObs ao = mapper_.auction_obs(s_, r, server_now);
         cap = policy_->bid_cap(ao);
         floor = policy_->final_floor(ao);
+        const int64_t usable = std::min(cap, spendable + (r.leader == me ? r.high_bid : 0));
+        if (usable > 0) shot = policy_->bid_shot(ao, usable);  // X23 rival-aware amount; -1 = the usual jump
       } catch (const std::exception& e) {
         warn(std::string("bid_cap failed: ") + e.what());
       }
     }
     cap = std::min(cap, spendable + (r.leader == me ? r.high_bid : 0));
-    ranked.push_back({cap - r.high_bid, &r, std::max<int64_t>(0, cap), std::max<int64_t>(0, std::min(floor, cap))});
+    ranked.push_back({cap - r.high_bid, &r, std::max<int64_t>(0, cap), std::max<int64_t>(0, std::min(floor, cap)), shot});
   }
   std::stable_sort(ranked.begin(), ranked.end(), [](const Ranked& a, const Ranked& b) { return a.surplus > b.surplus; });
   int pursued = 0;
@@ -245,7 +247,7 @@ void Runtime::feed_sniper() {
       else ++pursued;
     }
     sniper_->update(x.r->round_id, x.r->ends_at_ms, x.r->high_bid, mine, cap, min_bid,
-                    static_cast<double>(x.surplus), cap > 0 ? x.floor : 0);
+                    static_cast<double>(x.surplus), cap > 0 ? x.floor : 0, x.shot);
   }
 }
 

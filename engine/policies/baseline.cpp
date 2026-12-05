@@ -56,6 +56,17 @@ BaselineParams BaselineParams::from_json(const std::string& params_json) {
     set("disc_max_rating", p.disc_max_rating);
     set("disc_min_rivals", p.disc_min_rivals);
     set("disc_fill_guard", p.disc_fill_guard);
+    set("rv_shot", p.rv_shot);
+    set("rv_guarantee_max", p.rv_guarantee_max);
+    set("rv_max_shot", p.rv_max_shot);
+    set("rv_margin", p.rv_margin);
+    set("rv_obs_min", p.rv_obs_min);
+    set("rv_ignore_failed", p.rv_ignore_failed);
+    set("rv_active_after", p.rv_active_after);
+    set("rv_wait", p.rv_wait);
+    set("rv_rerank", p.rv_rerank);
+    set("rv_lambda", p.rv_lambda);
+    set("rv_overlap", p.rv_overlap);
     set("select_top_mult", p.select_top_mult);
     set("select_min_owned", p.select_min_owned);
     set("cap_rel_gamma", p.cap_rel_gamma);
@@ -101,6 +112,7 @@ BaselineParams BaselineParams::from_json(const std::string& params_json) {
 
 void BaselinePolicy::reset(uint64_t seed, int team_index) {
   team_ = team_index;
+  rv_seen_.clear();
   bid_rng_.seed(seed * 0x9E3779B97F4A7C15ULL + static_cast<uint64_t>(team_index) * 7919 + 17);
   dpc_ = p_.prior_dpc;
   k_ = p_.prior_k;
@@ -260,13 +272,18 @@ int64_t BaselinePolicy::single_cap(const AuctionObs& o, int si) const {
       !o.closed_winner.empty()) {
     const int slots = p_.max_stores_wanted > 0 ? std::min(p_.max_stores_wanted, o.max_stores_per_team)
                                               : o.max_stores_per_team;
-    const int want = static_cast<int>(std::ceil(std::max(0, slots - o.owned) * p_.select_top_mult));
+    double mult = p_.select_top_mult;
+    if (p_.rv_wait) {  // X23 #2: more stores left than rival bidder slots -> the late ones go uncontested
+      const RivalView rv = rivals(o);
+      if (rv.stores_left >= rv.bidder_slots + std::max(0, slots - o.owned)) mult = std::min(mult, 1.0);
+    }
+    const int want = static_cast<int>(std::ceil(std::max(0, slots - o.owned) * mult));
     int better = 0;
     const int ns = static_cast<int>(o.map->stores.size());
-    const double mine = rank_value(o, si);
+    const double mine = rv_rank(o, si);
     for (int j = 0; j < ns && better < want; ++j) {
       if (j == si || j >= static_cast<int>(o.closed_winner.size()) || o.closed_winner[j] != -2) continue;
-      if (rank_value(o, j) > mine) ++better;
+      if (rv_rank(o, j) > mine) ++better;
     }
     store_value(o, si);  // restore the explain fields (A1 keeps the last valuation)
     if (better >= want) value = 0;
@@ -447,8 +464,94 @@ bool BaselinePolicy::second_fallback(const AuctionObs& o) const {
   return o.owned < slots && o.rounds_left + 1 <= p_.second_fallback_rounds;
 }
 
+// ------------------------------------------------------------------ X23 rival-aware auction
+BaselinePolicy::RivalView BaselinePolicy::rivals(const AuctionObs& o) const {
+  RivalView v;
+  const int nt = std::max(o.n_teams, static_cast<int>(o.team_balance.size()));
+  const int ns = static_cast<int>(o.closed_winner.size());
+  std::vector<int> owned(std::max(0, nt), 0);
+  std::vector<int64_t> paid(std::max(0, nt), 0), style(std::max(0, nt), -1);
+  int closed = 0;
+  for (int j = 0; j < ns; ++j) {
+    const int w = o.closed_winner[j];
+    if (w == -2) {
+      if (j != o.store_index) ++v.stores_left;
+      continue;
+    }
+    ++closed;
+    if (w < 0 || w >= nt) continue;
+    ++owned[w];
+    const int64_t pr = j < static_cast<int>(o.closed_price.size()) ? o.closed_price[j] : 0;
+    paid[w] += pr;
+    if (w != o.my_team) {
+      ++v.rival_wins;
+      style[w] = std::max(style[w], pr);
+    }
+  }
+  // starting balance (all teams start equal): our cash + what we paid; used when the leaderboard is missing
+  const int64_t start = o.cash + (o.my_team >= 0 && o.my_team < nt ? paid[o.my_team] : 0);
+  for (int r = 0; r < nt; ++r) {
+    if (r == o.my_team || owned[r] >= o.max_stores_per_team) continue;
+    if (p_.rv_ignore_failed && r < static_cast<int>(o.team_failed.size()) && o.team_failed[r]) continue;
+    if (p_.rv_active_after > 0 && closed >= p_.rv_active_after &&
+        !(r < static_cast<int>(rv_seen_.size()) && rv_seen_[r]))
+      continue;
+    const int64_t bal = r < static_cast<int>(o.team_balance.size()) && o.team_balance[r] >= 0 ? o.team_balance[r]
+                                                                                                 : start - paid[r];
+    const int64_t can = o.max_bid > 0 ? std::min(bal, o.max_bid) : bal;
+    if (can <= o.high_bid || can < o.min_bid) continue;  // cannot beat the visible high
+    ++v.threats;
+    v.bidder_slots += o.max_stores_per_team - owned[r];
+    v.max_wallet = std::max(v.max_wallet, can);
+    v.style_max = std::max(v.style_max, style[r]);
+  }
+  return v;
+}
+
+double BaselinePolicy::rv_rank(const AuctionObs& o, int si) const {
+  if (!p_.rv_rerank) return rank_value(o, si);
+  const double base = rank_value(o, si);
+  // zones we already serve (stores we own): a second store there cannibalises the first
+  const MapSpec& m = *o.map;
+  std::set<int> mine;
+  for (int j = 0; j < static_cast<int>(o.closed_winner.size()); ++j)
+    if (o.closed_winner[j] == o.my_team && o.my_team >= 0)
+      for (int z : m.stores[j].zones) mine.insert(z);
+  double pop = 0, shared = 0;
+  for (int z : m.stores[si].zones) {
+    auto zp = zone_pop_.find(z);
+    if (zp == zone_pop_.end()) continue;
+    pop += static_cast<double>(zp->second);
+    if (mine.count(z)) shared += static_cast<double>(zp->second);
+  }
+  const double overlap = pop > 0 ? shared / pop : 0.0;
+  return base / (1.0 + p_.rv_lambda * live_rivals(o, si)) * (1.0 - p_.rv_overlap * overlap);
+}
+
+int64_t BaselinePolicy::bid_shot(const AuctionObs& o, int64_t cap) {
+  if (!p_.rv_shot || cap <= 0) return -1;
+  index_map(o.map);
+  const RivalView v = rivals(o);
+  const int64_t next = std::max(o.min_bid, o.high_bid + 1);
+  if (v.threats == 0) return std::min(cap, next);                                // #6/#8: nobody can follow
+  if (p_.rv_guarantee_max > 0 && v.max_wallet + 1 <= std::min(cap, p_.rv_guarantee_max))
+    return v.max_wallet + 1;                                                      // #1: guaranteed win
+  if (v.rival_wins >= p_.rv_obs_min && v.style_max >= 0) {                        // #5: beat the field's style
+    const int64_t s = static_cast<int64_t>(std::ceil(static_cast<double>(v.style_max) * (1 + p_.rv_margin))) + 1;
+    if (s <= p_.rv_max_shot) return std::min(cap, std::max(next, s));
+  }
+  return -1;  // unknown or too rich a field: the usual jump
+}
+
 int64_t BaselinePolicy::bid_cap(const AuctionObs& o) {
   index_map(o.map);
+  if (p_.rv_active_after > 0) {  // X23 #8: remember who ever led or won
+    const int nt = std::max(o.n_teams, static_cast<int>(o.team_balance.size()));
+    if (static_cast<int>(rv_seen_.size()) < nt) rv_seen_.resize(nt, 0);
+    if (o.leader >= 0 && o.leader < nt) rv_seen_[o.leader] = 1;
+    for (int w : o.closed_winner)
+      if (w >= 0 && w < nt) rv_seen_[w] = 1;
+  }
   if (o.open_rounds.size() <= 1) {
     const int64_t cap = single_cap(o, o.store_index);
     last_cap_ = static_cast<double>(cap);
