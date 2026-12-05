@@ -1,0 +1,8 @@
+sniper {"sel":1.5,"jump":2000,"select_min_owned":1}          smart9  n=200 median 1.093 mean 1.152 p10 0.664 worst 0.211 extra-zero +0
+sniper {"sel":1.5,"jump":2000,"select_min_owned":1}          smart18 n=200 median 0.807 mean 0.857 p10 0.471 worst 0.308 extra-zero +0
+sniper {"sel":1.5,"jump":2000}                               smart9  n=200 median 0.931 mean 0.961 p10 0.298 worst 0.027 extra-zero +85
+sniper {"sel":1.5,"jump":2000}                               smart18 n=200 median 0.413 mean 0.507 p10 0.024 worst 0.017 extra-zero +199
+sniper {"sel":1.5,"jump":2000,"must_win_rounds_left":15}     smart9  n=200 median 1.019 mean 1.042 p10 0.511 worst 0.260 extra-zero +0
+sniper {"sel":1.5,"jump":2000,"must_win_rounds_left":15}     smart18 n=200 median 0.766 mean 0.824 p10 0.443 worst 0.256 extra-zero +0
+sniper {"sel":1.5,"jump":2000,"select_min_owned":1,"must_win_rounds_left":15} smart9  n=200 median 1.093 mean 1.152 p10 0.664 worst 0.211 extra-zero +0
+sniper {"sel":1.5,"jump":2000,"select_min_owned":1,"must_win_rounds_left":15} smart18 n=200 median 0.807 mean 0.857 p10 0.471 worst 0.308 extra-zero +0

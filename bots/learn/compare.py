@@ -55,8 +55,9 @@ def field_of(field: str, shape: str) -> list:
         return _research() + ZOO * 2 + ["baseline"] * 2
     if field in ("smart9", "smart18"):  # rivals that also select stores and jump-bid (bidding robustness)
         champ = json.loads((Path(__file__).resolve().parents[2] / "workflow" / "champion.json").read_text(encoding="utf-8"))
-        smart = {"name": "sniper", "params": {"inner": "auction_a1", "jump": 300,
-                                              "inner_params": {**champ["params"], "select_top_mult": 1.5}}}
+        smart = {"name": "sniper", "params": {"inner": "auction_a1", "jump": int(os.environ.get("SPICE_SMART_JUMP", 300)),
+                                              "inner_params": {**champ["params"], "select_top_mult": 1.5,
+                                                               **json.loads(os.environ.get("SPICE_SMART_EXTRA", "{}"))}}}
         return [smart] * 18 if field == "smart18" else [smart] * 9 + ["baseline"] * 5 + ZOO[:4]
     return FIELDS[field]
 N_SUBJECT = 2

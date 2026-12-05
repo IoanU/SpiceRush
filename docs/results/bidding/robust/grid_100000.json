@@ -1,0 +1,90 @@
+{
+ "sniper sel=1.5 jump=300": {
+  "smart9": {
+   "n": 200,
+   "median_ratio": 0.8203676376785123,
+   "mean_ratio": 0.874326898567018,
+   "p10_ratio": 0.2764884715624331,
+   "worst_ratio": 0.018484337897023938,
+   "cand_mean": 1747614.4825,
+   "base_mean": 2114989.69,
+   "extra_zero_store": 102
+  },
+  "smart18": {
+   "n": 200,
+   "median_ratio": 0.44002508217112546,
+   "mean_ratio": 0.4828788195205754,
+   "p10_ratio": 0.02607260411996683,
+   "worst_ratio": 0.01443279060748626,
+   "cand_mean": 1602528.23,
+   "base_mean": 3571119.42,
+   "extra_zero_store": 207
+  }
+ },
+ "sniper sel=1.5 jump=1000": {
+  "smart9": {
+   "n": 200,
+   "median_ratio": 2.1317815294127516,
+   "mean_ratio": 2.1844024007852356,
+   "p10_ratio": 1.5556678498538445,
+   "worst_ratio": 1.1779475838137456,
+   "cand_mean": 4509488.3325,
+   "base_mean": 2114989.69,
+   "extra_zero_store": 0
+  },
+  "smart18": {
+   "n": 200,
+   "median_ratio": 1.983892515781224,
+   "mean_ratio": 2.0842386407224365,
+   "p10_ratio": 1.3419567352944337,
+   "worst_ratio": 0.9317655542527427,
+   "cand_mean": 6847112.1875,
+   "base_mean": 3571119.42,
+   "extra_zero_store": 0
+  }
+ },
+ "sniper sel=1.5 jump=0": {
+  "smart9": {
+   "n": 200,
+   "median_ratio": 0.05130934008779818,
+   "mean_ratio": 0.06952192867609837,
+   "p10_ratio": 0.031424449887508324,
+   "worst_ratio": 0.018484337897023938,
+   "cand_mean": 129580.3475,
+   "base_mean": 2114989.69,
+   "extra_zero_store": 384
+  },
+  "smart18": {
+   "n": 200,
+   "median_ratio": 0.030068525960389003,
+   "mean_ratio": 0.03319601724966009,
+   "p10_ratio": 0.017447992115601323,
+   "worst_ratio": 0.0103374623225342,
+   "cand_mean": 100000.0,
+   "base_mean": 3571119.42,
+   "extra_zero_store": 400
+  }
+ },
+ "sniper sel=0 jump=0": {
+  "smart9": {
+   "n": 200,
+   "median_ratio": 1.0,
+   "mean_ratio": 1.0,
+   "p10_ratio": 1.0,
+   "worst_ratio": 1.0,
+   "cand_mean": 2114989.69,
+   "base_mean": 2114989.69,
+   "extra_zero_store": 0
+  },
+  "smart18": {
+   "n": 200,
+   "median_ratio": 1.0,
+   "mean_ratio": 1.0,
+   "p10_ratio": 1.0,
+   "worst_ratio": 1.0,
+   "cand_mean": 3571119.42,
+   "base_mean": 3571119.42,
+   "extra_zero_store": 0
+  }
+ }
+}
