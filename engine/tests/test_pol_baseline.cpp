@@ -999,3 +999,68 @@ TEST_CASE("X25 rating race / push / endgame: off by default; lower price only wh
   CHECK(d.rr_push == 0);
   CHECK(d.eg_ticks == 0);
 }
+
+TEST_CASE("floor_only_contested: no floor on a store nobody else bid on; the floor returns once a rival bids") {
+  const MapSpec m = tiny_map();
+  auto floor_at = [&](const char* params, int64_t high) {
+    auto pol = make_policy("auction_a1", params);
+    pol->reset(1, 0);
+    AuctionObs o = auction_obs(m, 0, 100000, 0, 1);  // no store, last round: must-win
+    o.high_bid = high;
+    const int64_t cap = pol->bid_cap(o);
+    return std::make_pair(cap, pol->final_floor(o));
+  };
+  const char* base = R"({"playing_ticks": 500, "a1_wc_ticks": 2.4, "must_win_rounds_left": 6, "final_frac_mustwin": 1.0})";
+  const char* only = R"({"playing_ticks": 500, "a1_wc_ticks": 2.4, "must_win_rounds_left": 6, "final_frac_mustwin": 1.0,
+                         "floor_only_contested": true})";
+  auto [c0, f0] = floor_at(base, 0);
+  auto [c1, f1] = floor_at(only, 0);
+  auto [c2, f2] = floor_at(only, 500);
+  CHECK(f0 == c0);       // today: the whole must-win cap is sent even without a rival
+  CHECK(c1 == c0);       // the cap (what we are willing to pay) is unchanged
+  CHECK(f1 == 0);        // uncontested: plain high + J shot
+  CHECK(f2 == c2);       // contested: the floor is back
+}
+
+namespace {
+TickObs two_store_obs(const MapSpec& m, int64_t cash) {
+  TickObs o{};
+  o.tick = 1;
+  o.cash = cash;
+  o.my_team = 0;
+  o.max_contract_duration = 10;
+  o.map = &m;
+  o.store_owner = {0, 1, 0, -1};  // we own stores 11 (zone 1) and 13 (zone 2)
+  o.store_rating = {3.0, 3.0, 3.0, 3.0};
+  o.supplier_used = {0, 0, 0};
+  o.team_score = {cash, 70000};
+  o.team_revenue = {0, 0};
+  o.team_balance = {cash, 70000};
+  o.my_stores = {{11, 3.0, 0, 200, -1}, {13, 3.0, 0, 150, -1}};
+  return o;
+}
+}  // namespace
+
+TEST_CASE("startup_reserve / startup_short_d: the second store is not starved when cash is short") {
+  const MapSpec m = tiny_map();
+  auto run = [&](const char* params) {
+    auto pol = make_policy("baseline", params);
+    pol->reset(1, 0);
+    TickAction a;
+    pol->on_tick(two_store_obs(m, 6000), a);
+    std::map<int, int> qty;
+    int max_d = 0;
+    for (const auto& x : a.orders) { qty[x.store_id] += x.qty_per_tick; max_d = std::max(max_d, x.duration); }
+    return std::make_pair(qty, max_d);
+  };
+  auto [q0, d0] = run(R"({"explore_ticks": 0, "playing_ticks": 100, "cash_shrink_qty": true})");
+  CHECK(q0[13] == 0);  // baseline: the first store takes the cash, the second gets nothing
+  auto [q1, d1] = run(R"({"explore_ticks": 0, "playing_ticks": 100, "cash_shrink_qty": true, "startup_reserve": true,
+                          "startup_short_d": 3})");
+  CHECK(q1[11] > 0);
+  CHECK(q1[13] > 0);   // both stores start
+  CHECK(d1 <= 3);      // short contracts while cash cannot fund long ones for both
+  auto [q2, d2] = run(R"({"explore_ticks": 0, "playing_ticks": 100, "cash_shrink_qty": true, "startup_short_d": 3})");
+  CHECK(d2 <= 3);
+  CHECK(BaselineParams::from_json(R"({"floor_only_contested": true, "startup_reserve": true, "startup_short_d": 5})").startup_short_d == 5);
+}
