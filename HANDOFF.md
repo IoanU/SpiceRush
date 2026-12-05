@@ -4,6 +4,15 @@ Read this first. It is written so that another engineer/agent can continue witho
 Date of this hand-off: 2026-12-04. All work is on `main` of the private repo (§10), merged from
 `setup/research-and-dev-env`; the organizers' original is the `upstream` remote.
 
+> **State on 2026-12-05 (read this before §4–§9, which describe the Python baseline of 2026-12-04 morning).**
+> The champion is now **combo A: the C++ live bot `spicebot_cpp` + `auction_a1`** (`workflow/champion.json`,
+> `"runtime": "cpp"`, run by `scripts/run-champion.sh`, https through `scripts/tls_tunnel.py`). Rules R1–R3
+> (`docs/RULES_UPDATE.md`): SEQUENTIAL only, max 2 stores per team, final day 20 teams × 40 stores, ~500 ticks.
+> The referee plays 20 seats on `workflow/maps/final20-s*` against a C++ zoo; the C++ engine (`engine/`) runs
+> offline games bit-exact with the server (`bots/sim/replay_parity.py`); the map generator draws its parameters
+> from priors around the organizers' `generation.json`; the Simulation Dashboard (README §8b) runs and replays
+> local 20-bot games. Progress logs: `team/status/*.md`; the human decisions: `team/ALGO_DECISIONS.md`.
+
 ## 1. What this project is
 
 HackITall 2026 "The Spice Rush": ~20 teams each run an **autonomous bot on their own laptop**
@@ -184,19 +193,23 @@ and do **not** treat beating it as evidence of strength — build a sparring zoo
 * Identical baselines collide in the same snipe slot (many `BID_TOO_LOW`); fine vs other teams,
   but randomizing the slot by a few ms is an easy improvement.
 
-## 8. Recommended next steps (priority order)
+## 8. Recommended next steps (priority order, as of 2026-12-04 morning — status added 2026-12-05)
 
 1. **P0** Sunday morning: run `arena.latency` against the production URL; check the `snipe` notes
    of the first round (offset, to_deadline_ms) and adjust `snipe_*` params if RTT is high.
    Settings may stay unknown: keep the learners (§5b) robust; if the organizers do announce values,
    pass them as CLI overrides.
 2. **P0** Auction robustness: must-win guarantee incl. fallback cases, roster-based `n_teams`,
-   topology-based planning when `/game/map` provides it.
+   topology-based planning when `/game/map` provides it. *Done in the C++ champion (`auction_a1`, must-win params).*
 3. **P1** Pre-delivery price ≥ R; endgame optimization (contract sizing in the last ~d ticks).
+   *Done: C001 `hold_price_until_stock` (ACCEPT +4.90%), `s2_frontload` in the champion params.*
 4. **P1** Sparring zoo + map zoo (map ZIP generator → `/admin/map/upload`, format in README "Maps").
+   *Done: C++ zoo (`engine/policies/zoo.cpp`), `arena.maps`, generator with priors.*
 5. **P1** Offline simulator on `econ.shop_tick` + contracts/auction; validate parity against flight
-   records; parameter sweeps choosing flat robust regions.
+   records; parameter sweeps choosing flat robust regions. *Done: C++ engine + batch runner, real-server
+   replay parity 392/392 team-ticks (X5), sweeps in `bots/learn/`.*
 6. **P2** Rating-investment pricing (lookahead), supplier/rival models, ZONE_PARALLEL close-order logic.
+   *Open: rating investment (card C005); ZONE_PARALLEL is moot under R1.*
 7. Competition day: freeze a tested commit; `pytest` + one local full match before each reconnect;
    measure RTT/clock skew to the production server and set `snipe_lead_ms`; keep the stream alive;
    keep flight records of every round for between-round analysis and the pitch.
@@ -210,8 +223,8 @@ branches `exp/<ID>`, reports (`workflow/reports/`) and `workflow/champion.json` 
 accepted params; competition runs it with `scripts/run-champion.sh`).
 * **Planner** keeps ≥ 2 cards `ready`, turns reports into `workflow/LEARNINGS.md`, resets stale claims.
 * **Engineer** builds one card behind params (defaults = champion), tests + smoke match, pushes `exp/<ID>`.
-* **Evaluator** runs `arena.evaluate` (candidate vs champion on `workflow/scenarios.json`, 8 seats,
-  seats rotated, bots told nothing), applies the fixed rule, merges accepted branches.
+* **Evaluator** runs `arena.evaluate` (candidate vs champion on `workflow/scenarios.json`, 20 seats on the
+  40-store maps since R3, seats rotated, bots told nothing), applies the fixed rule, merges accepted branches.
 New machine: `git clone … && bash scripts/agent-setup.sh <role>` → then in a Claude Code session in
 that clone: `/loop Follow workflow/prompts/<role>.md for one iteration.`
 Dry run done on one host with two extra clones (SR-engineer, SR-evaluator): claim → build → push →

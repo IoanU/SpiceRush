@@ -1,5 +1,12 @@
 # X_TASKS_1 — C++ simulator, maps, 100k+ games, visualization, integration
 
+> **Status 2026-12-05** (from `team/status/X.md` and git): 1 engine core **done** (5038df8, ENGINE_READY);
+> 2 C++ live runtime **done** (faa97d3; crash fix 7afbe49; https via `scripts/tls_tunnel.py`); 3 batch runner
+> **done** (68f4854, SHARDS data/x3/final-5k); 4 map generator + priors **done** (20f5628; priors around
+> generation.json and 450–550 ticks since PR #6); 5 real-server parity **done** (7fd4715, 392/392 team-ticks);
+> 6 feeding MATEI's work **done** (277c826: candidates reach the referee as `cpp@` specs); 7 viz: map replay
+> (X7) + the Simulation Dashboard (README §8b) — **partly**; 8 deck skeleton **open** (no `deck/` yet).
+
 > Paste this whole file as the first prompt of X's Claude session (repo root = SpiceRush clone).
 > You run in parallel with MATEI's Claude (`team/MATEI_TASKS_1.md`). **You never wait**: if the
 > next item is blocked, take the next unblocked one or a backlog item (PLAN §6). No clock slots —

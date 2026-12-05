@@ -5,17 +5,21 @@ combined standings sort by the **worst classification across rounds** first (GAM
 
 ## Saturday evening (freeze)
 
-- [ ] Pick the bot: `workflow/champion.json` (Python champion) unless a C++ candidate has an **ACCEPT**
-      report from `arena.evaluate` (I1). Note: the A/A test (`workflow/reports/league-py-champion-*`)
-      showed ±11% noise per scenario with 4 games — prefer the bot with more games behind it.
+- [ ] Pick the bot: `workflow/champion.json` — today combo A, the C++ bot `spicebot_cpp` + `auction_a1`
+      (`"runtime": "cpp"`). Replace it only with a candidate that has an **ACCEPT** from `arena.evaluate` on the
+      20-seat scenarios. Note: the A/A test (`workflow/reports/league-py-champion-*`) showed ±11% noise per
+      scenario with 4 games — prefer the bot with more games behind it.
 - [ ] Tag the frozen commit: `git tag comp-freeze && git push origin comp-freeze`. No code changes after
       this except a tested hotfix (Battlecode lesson: last-minute changes lose tournaments).
 - [ ] On the competition laptop **and** a backup laptop: fresh clone at a short path
       (`C:\dev\SpiceRush`), `git checkout comp-freeze`, `bash scripts/setup-tools.sh`,
-      `bash scripts/build-server.sh`, `cd bots && uv sync`.
+      `bash scripts/build-server.sh`, `cd bots && uv sync`, and the C++ champion:
+      `cmake -S engine -B engine/build && cmake --build engine/build -j 8 --target spicebot_cpp`.
 - [ ] Local dress rehearsal on each laptop: `PORT=8080 bash scripts/run-server.sh`, then
-      `uv run python -m arena.preflight` (ALL GREEN) and one full local match with the champion
-      (`uv run python -m arena.match --bots py:baseline:<champion params> py:baseline py:baseline py:baseline`).
+      `uv run python -m arena.preflight` (ALL GREEN), then the champion itself against the local server
+      (`bash scripts/run-champion.sh --server http://localhost:8080 --api-key alpha-key-0000000100000000000000`
+      in a game started from the admin page) and one full 20-bot game in the Simulation Dashboard
+      (README §8b, default "Competition day" settings): no bot may show "crashed" or "⚠ old build".
 - [ ] Laptop: power plan "never sleep", charger, wired network if possible, Windows Update paused,
       antivirus not scanning the repo folder.
 

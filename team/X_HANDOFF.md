@@ -1,5 +1,8 @@
 # X handoff — continue X's work on a new Claude account (2026-12-04)
 
+> Historical (that hand-off was used). Current state: `team/status/X.md` and the status block at the top of
+> `team/X_TASKS_1.md`.
+
 The previous X session ran out of tokens. Paste this file as the first prompt of the new X session,
 then continue `team/X_TASKS_1.md`.
 

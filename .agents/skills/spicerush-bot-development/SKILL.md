@@ -47,7 +47,7 @@ Rulează comenzile Python din `bots/`. Folosește același `$url` ca la pornire.
 Set-Location "$repo\bots"
 $python = (Resolve-Path .\.venv\Scripts\python.exe).Path
 & $python -m pytest -q
-& $python -m arena.match --server $url --bots cpp:fixed py:baseline --auction-strategy ZONE_PARALLEL --ticks 10 --round-s 1 --label ioan-smoke
+& $python -m arena.match --server $url --bots cpp:fixed py:baseline --auction-strategy SEQUENTIAL --ticks 10 --round-s 1 --label ioan-smoke
 ```
 
 - **Corectitudine locală.** Pentru o formulă, un parser sau o tranziție de stare, rulează întâi fișierul pytest relevant sau `ctest -R <nume>` în directorul de build. Niciuna dintre suitele unitare nu cere o repornire a serverului.
