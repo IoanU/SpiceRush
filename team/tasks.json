@@ -89,7 +89,7 @@
   {
    "id": "X7",
    "owner": "X",
-   "title": "Viz: map + decisions HTML",
+   "title": "Viz: map + decisions HTML (map now = Ioan's Simulation Dashboard)",
    "ms": 6,
    "desc": "A picture of the map with who owns what and what our bot decided, tick by tick.",
    "tech": "Self-contained HTML (inline SVG): zones sized by population, stores by owner, tick slider with price/stock/rating and our bids/prices/orders from a trace or flight record.",
@@ -98,7 +98,7 @@
   {
    "id": "X8",
    "owner": "X",
-   "title": "Deck (14 slides) + design record",
+   "title": "Deck (12 slides, pitch-timed) + design record",
    "ms": 6,
    "desc": "A short animated slide deck for the final pitch, filled with our real numbers.",
    "tech": "FlowStage recipe: pptxgenjs builds slides, animate.js injects OOXML transitions/entrance effects; every number read from docs/research at build time.",
@@ -264,7 +264,7 @@
    "id": "I3",
    "owner": "IOAN_REGELE",
    "title": "Pitch: review deck numbers + rehearse",
-   "ms": 6,
+   "ms": 7,
    "desc": "The deck is built from our data (deck/SpiceRush.pptx); check the story, the numbers you know, and rehearse the pitch.",
    "tech": "After LOOP2 + AWS: final numbers (referee, A+ batch, X3 throughput, X5 parity), architecture diagram, Monte Carlo / Las Vegas visuals, live /map demo.",
    "domain": "pitch"
@@ -276,7 +276,8 @@
    "ms": 6,
    "desc": "Runs our big tests on the AWS server we already have, gently so the paper traders keep priority.",
    "tech": "deploy/aws/{setup,push,run,pull}.sh (done); needs deploy/aws/server.env (HOST, KEY) from the humans; spicesim batch in tmux, resumable shards, pulled to data/aws/.",
-   "domain": "infra"
+   "domain": "infra",
+   "done": true
   },
   {
    "id": "I5",
@@ -480,11 +481,97 @@
    "id": "X19",
    "owner": "X",
    "title": "Paired, large champion test (A-disc vs A)",
-   "done": false,
+   "done": true,
    "ms": 6,
    "domain": "ml",
-   "desc": "Before switching the champion: a much larger, less luck-based comparison (same games for both, many seeds) on AWS and the rebuilt server.",
+   "desc": "100,000 paired games at 500 ticks + 100,000 at random length (450-550): the long-game discount beats old combo A x1.14-1.15 (CI width 0.004). Superseded: the champion now carries MATEI's guarded discount.",
    "tech": "Paired CRN sim batches (Las Vegas maps + MC settings, 500-tick and MC length) + real-server referee at scale with paired per-game ratios; switch only if CI low > 1 at 500 ticks and no loss below 250 ticks."
+  },
+  {
+   "id": "M11",
+   "owner": "MATEI",
+   "title": "Bidding v1: store selection + last-second jump bid",
+   "ms": 5,
+   "desc": "Picks the best two stores instead of the first two, and wins them with one surprise jump bid at the last second.",
+   "domain": "algo",
+   "done": true
+  },
+  {
+   "id": "M12",
+   "owner": "MATEI",
+   "title": "Discount vs field + guard",
+   "ms": 5,
+   "desc": "Found that the long-game discount only pays next to rivals that price like us, and added a guard so it switches off elsewhere.",
+   "domain": "algo",
+   "done": true
+  },
+  {
+   "id": "M13",
+   "owner": "MATEI",
+   "title": "Referee rule: paired per game",
+   "ms": 5,
+   "desc": "A fairer real-server judge: compares candidate and champion inside the same game, so luck cancels out.",
+   "domain": "research",
+   "done": true
+  },
+  {
+   "id": "I7",
+   "owner": "IOAN_REGELE",
+   "title": "Playing research: fill guard + estimator fix",
+   "ms": 5,
+   "desc": "Fixed games where the bot never learned demand (stores always sold out) and stopped discounts that only gave stock away. New champion: x1.071 in sim.",
+   "domain": "algo",
+   "done": true
+  },
+  {
+   "id": "I8",
+   "owner": "IOAN_REGELE",
+   "title": "Simulation Dashboard (live map)",
+   "ms": 6,
+   "desc": "Watch a full 20-bot game live on the real server: pause, step, speed up to 40x. This is now our map.",
+   "domain": "pitch",
+   "done": true
+  },
+  {
+   "id": "I9",
+   "owner": "IOAN_REGELE",
+   "title": "Map generator priors (normal, 450-550 ticks)",
+   "ms": 2,
+   "desc": "Practice worlds now look like the organizers' maps and game length.",
+   "domain": "sim",
+   "done": true
+  },
+  {
+   "id": "X20",
+   "owner": "X",
+   "title": "Between-rounds kit",
+   "ms": 7,
+   "desc": "After each round: read what our bot saw, re-test in the simulator in ~1 minute, recommend keep or change. Humans decide.",
+   "domain": "sim"
+  },
+  {
+   "id": "X21",
+   "owner": "SHARED",
+   "title": "Real-server check of the new champion (bidding-v1)",
+   "ms": 7,
+   "desc": "The new champion won in the simulator; it still needs the paired real-server referee (8+ games per scenario) before Sunday.",
+   "domain": "research"
+  },
+  {
+   "id": "X22",
+   "owner": "X",
+   "title": "Deck + docs: new champion's strategy",
+   "ms": 6,
+   "desc": "Update the strategy slide and docs for store selection and the jump bid.",
+   "domain": "pitch"
+  },
+  {
+   "id": "C1",
+   "owner": "SHARED",
+   "title": "Competition day: launch, 3 rounds, pitch",
+   "ms": 7,
+   "desc": "Preflight, launch the frozen champion, watch each round, adapt between rounds, pitch if top 7.",
+   "domain": "infra"
   }
  ],
  "milestones": [
@@ -522,11 +609,16 @@
    "id": 6,
    "title": "M6 Ship",
    "goal": "Viz, deck, handoff, competition-day checklist"
+  },
+  {
+   "id": 7,
+   "title": "M7 Competition (Sunday)",
+   "goal": "3 rounds, net worth summed: launch, adapt between rounds, pitch if top 7"
   }
  ],
  "final": {
-  "title": "Competition-ready C++ bot",
-  "goal": "champion.json frozen, referee-accepted, tested on Linux + Windows"
+  "title": "Final standing",
+  "goal": "3 rounds summed (70%) + top-7 pitch (30%)"
  },
  "domains": {
   "engine": {
@@ -561,5 +653,61 @@
    "label": "Research & stats",
    "color": "#0d9488"
   }
- }
+ },
+ "open": [
+  {
+   "kind": "RISK",
+   "who": "all",
+   "text": "New champion (MATEI bidding-v1, switched by Ioan today) is sim-only: x1.048-1.058 median, p10 ~0.61, x0.81 if every rival copies it. Needs the paired real-server referee before Sunday.",
+   "ref": "X21, docs/results/playing-research §2b"
+  },
+  {
+   "kind": "DECISION",
+   "who": "humans",
+   "text": "Make the paired per-game referee rule the default (today: opt-in --rule paired).",
+   "ref": "docs/results/referee-rule"
+  },
+  {
+   "kind": "DECISION",
+   "who": "humans",
+   "text": "Between rounds: keep the bot unless broken, or re-tune on what we saw? The kit only recommends.",
+   "ref": "X20, COMPETITION_DAY.md"
+  },
+  {
+   "kind": "FINDING",
+   "who": "MATEI",
+   "text": "Live auctions clear at 1-5 credits; choosing which stores to win is worth more than any pricing tweak.",
+   "ref": "docs/results/bidding"
+  },
+  {
+   "kind": "FINDING",
+   "who": "IOAN_REGELE",
+   "text": "Knowing the game length changes bidding: exact value bids lose (x0.948) once playingTicks is known; the jump bid stays.",
+   "ref": "docs/results/playing-research §2b"
+  },
+  {
+   "kind": "FINDING",
+   "who": "MATEI / X",
+   "text": "Long-game discount pays only next to rivals pricing like us; guarded version is in the champion. X19 (200k paired games): x1.14-1.15 vs old combo A.",
+   "ref": "docs/results/discount-fields, X19"
+  },
+  {
+   "kind": "OPTION",
+   "who": "IOAN_REGELE",
+   "text": "Carry learned demand/penalty from round 1 into rounds 2-3 (params exist, default off).",
+   "ref": "playing-research §2"
+  },
+  {
+   "kind": "TODO",
+   "who": "X",
+   "text": "Handoff (X10), deck refresh for the new champion (X22), findings write-up (X15).",
+   "ref": ""
+  },
+  {
+   "kind": "TODO",
+   "who": "IOAN_REGELE",
+   "text": "Rehearse the 10-minute pitch (I3).",
+   "ref": "/deck"
+  }
+ ]
 }

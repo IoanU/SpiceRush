@@ -139,3 +139,7 @@ Format: `HH:MM — done / next / SIGNAL ... / CLAIM B<n> / DONE B<n> <commit>`
 09:59 — FIG I4 docs/results/I4/aws.gif How the AWS runs fill up: resumable 1,000-game shards at the lowest CPU priority with a disk guard (animated)
 09:59 — FIG X7 docs/results/X7/map.png The new map page: one game replayed on the organizers' map, our outposts ringed
 09:59 — FIG X8 docs/results/X8/deck.gif The 14-slide deck, every number read from the repo at build time (animated)
+14:06 — DONE X19 local run (PC, 14 threads; 100k paired games each): A_disc vs A x1.147 [1.145, 1.149] at 500 ticks, x1.144 [1.142, 1.146] random length 450-550; A_plus2 vs A x1.151 [1.149, 1.153] / x1.149 [1.147, 1.151]; p10 0.85 vs 0.75, zero-store 0. Superseded: the champion now carries MATEI's guarded discount (Ioan, 60c303c), so no switch from this test.
+14:06 — DONE I4 AWS works (existing instance, nice 19, disk guard); slow (2 CPUs) -> only small background jobs (len-240, len-260)
+14:06 — NOTE X7 map = IOAN_REGELE's Simulation Dashboard (game server /simulator/index.html); dashboard /map redirects there (SIMULATOR_URL), our old map page removed (user request)
+14:06 — START X20 between-rounds kit

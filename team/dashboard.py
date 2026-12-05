@@ -16,6 +16,7 @@ from __future__ import annotations
 import argparse
 import html
 import json
+import os
 import sys
 import re
 import subprocess
@@ -45,6 +46,9 @@ def read_ref(path: str) -> str:
         p = REPO / path
         out = p.read_text(encoding="utf-8") if p.exists() else ""
     return out
+
+
+SIMULATOR_URL = os.environ.get("SIMULATOR_URL", "http://localhost:8080/simulator/index.html")
 
 
 def list_ref(folder: str) -> list[str]:
@@ -119,7 +123,7 @@ def build(fetch: bool) -> dict:
             ci = runs[0].get("conclusion") or runs[0].get("status") or ""
     except Exception:
         pass
-    return {"members": spec.get("members", {}), "domains": spec.get("domains", {}), "milestones": spec.get("milestones", []), "final": spec.get("final", {}),
+    return {"members": spec.get("members", {}), "domains": spec.get("domains", {}), "milestones": spec.get("milestones", []), "open": spec.get("open", []), "final": spec.get("final", {}),
             "tasks": list(tasks.values()), "signals": signals,
             "commits": commits, "ci": ci, "head": git("rev-parse", "--short", REF).strip(),
             "updated": time.strftime("%H:%M:%S")}
@@ -197,16 +201,16 @@ dialog::backdrop{background:#0007}.dh{padding:14px 18px;border-bottom:4px solid 
 @media (prefers-reduced-motion:reduce){.anim *,.db figure{animation:none!important;opacity:1!important;transform:none!important;stroke-dashoffset:0!important}}
 .k{font-weight:600}.close{float:right;border:1px solid var(--line);background:none;color:var(--fg);border-radius:6px;padding:2px 10px;cursor:pointer}
 </style></head><body>
-<header><h1>Spice Rush — who is doing what</h1><a href="/map" style="font-weight:600;color:#fff;background:#d97706;padding:4px 12px;border-radius:99px;text-decoration:none;font-size:13px">Live map →</a><a href="/deck" style="font-weight:600;color:#fff;background:#2563eb;padding:4px 12px;border-radius:99px;text-decoration:none;font-size:13px;margin-left:6px">Presentation →</a><span class="mut" id="meta"></span><span class="pill" id="ci"></span></header>
-<div class="legend" id="legend"></div><div id="wrap" style="overflow-x:auto;padding:0 6px"></div>
+<header><h1>Spice Rush — who is doing what</h1><a href="/map" target="_blank" style="font-weight:600;color:#fff;background:#d97706;padding:4px 12px;border-radius:99px;text-decoration:none;font-size:13px">Live map (simulator) →</a><a href="/deck" style="font-weight:600;color:#fff;background:#2563eb;padding:4px 12px;border-radius:99px;text-decoration:none;font-size:13px;margin-left:6px">Presentation →</a><span class="mut" id="meta"></span><span class="pill" id="ci"></span></header>
+<div class="legend" id="legend"></div><div id="donebar" style="padding:6px 18px;font-size:13px"></div><div class="box" style="margin:6px 18px"><h3>What remains: open findings &amp; decisions</h3><ul id="open"></ul></div><div id="wrap" style="overflow-x:auto;padding:0 6px"></div>
 <dialog id="dlg"></dialog>
-<div class="row"><div class="box"><h3>Signals (who unblocked whom)</h3><ul id="sig"></ul></div>
+<div class="row"><div class="box"><details><summary style="cursor:pointer;font-weight:600">Signal history (who unblocked whom)</summary><ul id="sig" style="margin-top:8px"></ul></details></div>
 <div class="box"><details><summary style="cursor:pointer;font-weight:600">Latest commits on origin/main</summary><ul id="log" style="margin-top:8px"></ul></details></div></div>
 <script>
 const FICON={done:"✓",doing:"…",claimed:"◇",blocked:"✕",todo:""};
 function wrapText(t,n){const w=String(t).split(" ");const out=[];let cur="";for(const x of w){if((cur+" "+x).trim().length>n){if(cur)out.push(cur);cur=x}else cur=(cur+" "+x).trim()}if(cur)out.push(cur);return out}
 function renderFlow(S){
-    const lanes=Object.keys(S.members||{}),M=S.milestones||[],LW=270,NH=50,GAP=12,PAD=18,RH=44,HD=30,AV=Math.max(1150,document.documentElement.clientWidth-30),CW=(AV-LW-20)/Math.max(1,lanes.length),NW=CW-18;
+    const lanes=Object.keys(S.members||{}),MA=S.milestones||[],finished=m=>{const a=(S.tasks||[]).filter(t=>t.ms===m.id);return a.length&&a.every(t=>t.state==="done")},M=window.SHOWALL?MA:MA.filter(m=>!finished(m)),LW=270,NH=50,GAP=12,PAD=18,RH=44,HD=30,AV=Math.max(1150,document.documentElement.clientWidth-30),CW=(AV-LW-20)/Math.max(1,lanes.length),NW=CW-18;
   const W=LW+lanes.length*CW+20;let y=90;const pos={},bands=[];
   const laneX=i=>LW+i*CW+(CW-NW)/2;
   for(const m of M){
@@ -266,6 +270,9 @@ function renderFlow(S){
   // final merge node
   const F=S.final||{};svg+=`<rect x="${cx-170}" y="${finalY}" width="340" height="58" rx="14" fill="#16a34a" fill-opacity=".15" stroke="#16a34a" stroke-width="2"/>
   <text x="${cx}" y="${finalY+24}" text-anchor="middle" font-weight="700">${esc(F.title||"Done")}</text><text x="${cx}" y="${finalY+44}" text-anchor="middle" font-size="11.5">${esc(F.goal||"")}</text></svg>`;
+  const fin=MA.filter(finished);
+  document.getElementById("donebar").innerHTML=fin.length?`<b>✅ Finished milestones:</b> ${fin.map(m=>esc(m.title)).join(" · ")} <span class="mut">(${(S.tasks||[]).filter(t=>fin.some(m=>m.id===t.ms)).length} tasks)</span> <a href="#" id="tog">${window.SHOWALL?"hide them":"show them"}</a>`:"";
+  const tg=document.getElementById("tog");if(tg)tg.onclick=e=>{e.preventDefault();window.SHOWALL=!window.SHOWALL;renderFlow(S)};
   document.getElementById("wrap").innerHTML=svg;
 }
 
@@ -278,6 +285,7 @@ function render(s){
     `<span class="mut">✅ done · ⏳ in progress · 🔖 claimed · ⛔ blocked · ☐ to do</span>`;
   renderFlow(s);
   document.getElementById("sig").innerHTML=(s.signals||[]).slice().reverse().map(x=>`<li><b>${esc(x.name)}</b> <span class="mut">from ${esc(x.by)}</span> ${esc(x.note)}</li>`).join("")||'<li class="mut">none yet</li>';
+  document.getElementById("open").innerHTML=(s.open||[]).map(o=>`<li><b>${esc(o.kind)}</b> <span class="mut">${esc(o.who)}</span> — ${esc(o.text)}${o.ref?` <span class="mut">(${esc(o.ref)})</span>`:""}</li>`).join("")||'<li class="mut">nothing open</li>';
   document.getElementById("log").innerHTML=(s.commits||[]).map(c=>`<li><code>${esc(c.hash)}</code> <b>${esc(c.author)}</b> <span class="mut">${esc(c.when)}</span> — ${esc(c.subject)}</li>`).join("");
 }
 let S={},OPEN=null;
@@ -371,8 +379,8 @@ class Handler(BaseHTTPRequestHandler):
                     self.wfile.flush()
             except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
                 return
-        elif self.path == "/map":
-            self._send(200, "text/html; charset=utf-8", (REPO / "team" / "map.html").read_bytes())
+        elif self.path.split("?")[0] == "/map":  # the map is the organizers' server's Simulation Dashboard (IOAN_REGELE, I8)
+            self.send_response(302); self.send_header("Location", SIMULATOR_URL); self.end_headers()
         elif self.path.split("?")[0] in ("/deck", "/deck/"):
             self._send(200, "text/html; charset=utf-8", (REPO / "team" / "deck.html").read_bytes())
         elif self.path.startswith("/deck/"):  # the built deck: slides.json, preview/SlideN.PNG, SpiceRush.pptx
@@ -384,44 +392,6 @@ class Handler(BaseHTTPRequestHandler):
             self._send(200, {"json": "application/json", "png": "image/png",
                              "pptx": "application/vnd.openxmlformats-officedocument.presentationml.presentation"}
                        .get(ext, "application/octet-stream"), f.read_bytes())
-        elif self.path.startswith("/api/journey"):
-            try:
-                import journey
-                out = journey.journey(read_ref, list_ref)
-            except Exception as e:  # a missing / malformed result file
-                out = {"error": f"journey failed: {e}"}
-            self._send(200, "application/json", json.dumps(out).encode())
-        elif self.path.startswith("/api/compare"):
-            from urllib.parse import parse_qs, urlparse
-            q = parse_qs(urlparse(self.path).query)
-            try:
-                import journey
-                seed, ticks = int(q.get("seed", ["1"])[0]), max(20, min(600, int(q.get("ticks", ["500"])[0])))
-                step, n = q.get("step", ["Adisc"])[0], int(q.get("games", ["1"])[0])
-                out = (journey.compare_many(seed, max(2, min(40, n)), ticks, step, read_ref, list_ref) if n > 1
-                       else journey.compare(seed, ticks, step, read_ref, list_ref))
-            except Exception as e:  # engine not built, unknown step, ...
-                out = {"error": f"compare failed: {e}"}
-            self._send(200, "application/json", json.dumps(out).encode())
-        elif self.path.startswith("/api/replay"):
-            from urllib.parse import parse_qs, urlparse
-            q = parse_qs(urlparse(self.path).query)
-            try:
-                import replay
-                pol = [p for p in q.get("policies", [""])[0].split(",") if p]
-                out = replay.replay(int(q.get("seed", ["1"])[0]), max(10, min(200, int(q.get("ticks", ["50"])[0]))), pol or None)
-            except Exception as e:  # engine not built, bad policy name, ...
-                out = {"error": f"replay failed: {e}"}
-            self._send(200, "application/json", json.dumps(out).encode())
-        elif self.path.startswith("/static/"):
-            rel = self.path[len("/static/"):].split("?")[0]
-            ok = rel.startswith(("map-renderer/", "player-console/assets/")) and ".." not in rel
-            f = REPO / rel
-            if not ok or not f.is_file():
-                return self.send_error(404)
-            ext = rel.rsplit(".", 1)[-1].lower()
-            self._send(200, {"mjs": "text/javascript", "js": "text/javascript", "css": "text/css",
-                             "json": "application/json"}.get(ext, "application/octet-stream"), f.read_bytes())
         elif self.path.startswith("/files/"):
             rel = self.path[len("/files/"):].split("?")[0]
             if not rel.startswith("docs/results/") or ".." in rel:
