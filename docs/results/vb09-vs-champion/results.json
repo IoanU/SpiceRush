@@ -1,0 +1,191 @@
+{
+ "ref": "champion",
+ "arms": [
+  "value_bidder_afford",
+  "value_bidder_plus_plus"
+ ],
+ "results": {
+  "20/40, 500 ticks": {
+   "value_bidder_afford": {
+    "x": 2.0482,
+    "ci95": [
+     2.0279,
+     2.0686
+    ],
+    "better": 0.997,
+    "p10": 1.4696,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 3000
+   },
+   "value_bidder_plus_plus": {
+    "x": 1.8447,
+    "ci95": [
+     1.8245,
+     1.8654
+    ],
+    "better": 0.991,
+    "p10": 1.3041,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 3000
+   }
+  },
+  "12/24, 500 ticks": {
+   "value_bidder_afford": {
+    "x": 1.848,
+    "ci95": [
+     1.8208,
+     1.875
+    ],
+    "better": 0.974,
+    "p10": 1.2197,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 2000
+   },
+   "value_bidder_plus_plus": {
+    "x": 1.6623,
+    "ci95": [
+     1.6372,
+     1.6871
+    ],
+    "better": 0.931,
+    "p10": 1.0765,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 2000
+   }
+  },
+  "20/40, 300 ticks": {
+   "value_bidder_afford": {
+    "x": 1.9027,
+    "ci95": [
+     1.8714,
+     1.9336
+    ],
+    "better": 0.996,
+    "p10": 1.3858,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 1000
+   },
+   "value_bidder_plus_plus": {
+    "x": 1.7554,
+    "ci95": [
+     1.7278,
+     1.7837
+    ],
+    "better": 0.992,
+    "p10": 1.2919,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 1000
+   }
+  },
+  "20/40, 600 ticks": {
+   "value_bidder_afford": {
+    "x": 2.5256,
+    "ci95": [
+     2.4825,
+     2.565
+    ],
+    "better": 0.999,
+    "p10": 1.7834,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 1000
+   },
+   "value_bidder_plus_plus": {
+    "x": 2.2699,
+    "ci95": [
+     2.2294,
+     2.3053
+    ],
+    "better": 1.0,
+    "p10": 1.5972,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 1000
+   }
+  },
+  "20/40, starting cash 40k": {
+   "value_bidder_afford": {
+    "x": 4.0394,
+    "ci95": [
+     3.9207,
+     4.1635
+    ],
+    "better": 0.998,
+    "p10": 2.3558,
+    "zero_store": 0,
+    "ref_zero_store": 253,
+    "games": 1000
+   },
+   "value_bidder_plus_plus": {
+    "x": 1.428,
+    "ci95": [
+     1.3803,
+     1.4783
+    ],
+    "better": 0.842,
+    "p10": 0.8627,
+    "zero_store": 643,
+    "ref_zero_store": 253,
+    "games": 1000
+   }
+  },
+  "self-play (8 copies)": {
+   "value_bidder_afford": {
+    "x": 1.2201,
+    "ci95": [
+     1.198,
+     1.2424
+    ],
+    "better": 0.748,
+    "p10": 0.8403,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 1000
+   },
+   "value_bidder_plus_plus": {
+    "x": 1.1794,
+    "ci95": [
+     1.1585,
+     1.2018
+    ],
+    "better": 0.699,
+    "p10": 0.7925,
+    "zero_store": 5,
+    "ref_zero_store": 0,
+    "games": 1000
+   }
+  },
+  "cheap field": {
+   "value_bidder_afford": {
+    "x": 1.3225,
+    "ci95": [
+     1.3042,
+     1.3419
+    ],
+    "better": 0.901,
+    "p10": 1.0006,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 1000
+   },
+   "value_bidder_plus_plus": {
+    "x": 1.3247,
+    "ci95": [
+     1.3073,
+     1.342
+    ],
+    "better": 0.905,
+    "p10": 1.0066,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 1000
+   }
+  }
+ }
+}

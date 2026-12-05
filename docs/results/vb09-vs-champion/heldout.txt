@@ -1,0 +1,14 @@
+== compare fields, regime sniper (1500 games each, 537s)
+   zoo / sniper                                 n= 1500 median x1.250 [1.221, 1.274] geo x1.263 better 79% p10 0.884 worst 0.442 0-store VB-09 0 / champion 0
+   mix / sniper                                 n= 1500 median x1.253 [1.233, 1.268] geo x1.253 better 80% p10 0.880 worst 0.465 0-store VB-09 0 / champion 0
+   smart18 / sniper                             n= 1500 median x1.254 [1.241, 1.274] geo x1.281 better 84% p10 0.928 worst 0.502 0-store VB-09 20 / champion 0
+   self / sniper                                n= 1500 median x1.187 [1.174, 1.208] geo x1.199 better 75% p10 0.868 worst 0.520 0-store VB-09 0 / champion 0
+== compare fields, regime mixed (250 games each, 70s)
+   zoo / mixed                                  n=  250 median x1.209 [1.158, 1.237] geo x1.215 better 80% p10 0.923 worst 0.351 0-store VB-09 0 / champion 0
+   mix / mixed                                  n=  250 median x1.243 [1.200, 1.290] geo x1.246 better 79% p10 0.863 worst 0.564 0-store VB-09 0 / champion 0
+   smart18 / mixed                              n=  250 median x1.194 [1.162, 1.286] geo x1.254 better 81% p10 0.919 worst 0.577 0-store VB-09 2 / champion 0
+   self / mixed                                 n=  250 median x1.213 [1.173, 1.244] geo x1.209 better 78% p10 0.871 worst 0.552 0-store VB-09 0 / champion 0
+== clone16 (all rivals VB-09) (125s)
+   clone16 (all rivals VB-09)                   n= 1500 median x1.016 [0.984, 1.044] geo x0.964 better 51% p10 0.527 worst 0.051 0-store VB-09 1485 / champion 0
+== high payers (VB-09/VB-07/value bidders) (148s)
+   high payers (VB-09/VB-07/value bidders)      n= 1500 median x1.132 [1.112, 1.163] geo x1.116 better 65% p10 0.740 worst 0.148 0-store VB-09 681 / champion 0
