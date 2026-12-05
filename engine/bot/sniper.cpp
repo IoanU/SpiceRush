@@ -37,6 +37,11 @@ int64_t round_jump(const SniperConfig& c, int64_t round_id) {
   return lo + static_cast<int64_t>(z % static_cast<uint64_t>(hi - lo + 1));
 }
 
+int64_t final_jump(const SniperConfig& c, int64_t drawn, int64_t high, int64_t cap) {
+  const double room = static_cast<double>(std::max<int64_t>(0, cap - high));
+  return std::max(drawn, static_cast<int64_t>(c.jump_headroom * room));
+}
+
 int64_t shot_amount(int64_t high, int64_t min_bid, double inc_frac, int64_t jump, int64_t cap, int64_t floor) {
   int64_t a = next_amount(high, min_bid, inc_frac);
   if (jump > 0) a = std::max(a, high + jump);
@@ -236,7 +241,8 @@ void Sniper::fire(int64_t rid, double offset) {
     if (t.dead || t.leading) return;
     // the last shot of the round (no further attempt fits before the close) carries the jump
     const bool last = static_cast<double>(t.ends_at_ms) - offset - now_ms() < cfg_.cooldown_ms;
-    amount = shot_amount(t.high, t.min_bid, cfg_.inc_frac, last ? t.jump : 0, t.cap, last ? t.floor : 0);
+    const int64_t j = last ? final_jump(cfg_, t.jump, t.high, t.cap) : 0;
+    amount = shot_amount(t.high, t.min_bid, cfg_.inc_frac, j, t.cap, last ? t.floor : 0);
     if (amount <= 0) return;
     t.attempts += 1;
     if (static_cast<double>(t.ends_at_ms) - offset - now_ms() < cfg_.min_send_before_ms) return;

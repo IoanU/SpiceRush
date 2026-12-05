@@ -37,6 +37,7 @@ struct BaselineParams {
   double snipe_min_margin_ms = 30.0, snipe_max_margin_ms = 400.0, snipe_safety_ms = 25.0;
   // last-second jump bid (live runtime, issue #10): final shot = min(cap, high + J), J ~ U[min, max]; 0 = off
   int snipe_jump_min = 0, snipe_jump_max = 0;
+  double snipe_jump_headroom = 0.0;  // live runtime: J >= this x (cap - high), docs/results/jump-rule
   int snipe_attempts = 2;  // live runtime: shots per round in the final window (1 final snipe, 5 bidding war)
   // pricing
   int price_discount = 0;

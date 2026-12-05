@@ -47,6 +47,7 @@ BaselineParams BaselineParams::from_json(const std::string& params_json) {
     set("snipe_safety_ms", p.snipe_safety_ms);
     set("snipe_jump_min", p.snipe_jump_min);
     set("snipe_jump_max", p.snipe_jump_max);
+    set("snipe_jump_headroom", p.snipe_jump_headroom);
     set("snipe_attempts", p.snipe_attempts);
     set("price_discount", p.price_discount);
     set("price_discount_long", p.price_discount_long);

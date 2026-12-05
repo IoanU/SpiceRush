@@ -574,6 +574,7 @@ TEST_CASE("snipe_jump_min/max: accepted by the policy params (read by the live r
   CHECK(p.snipe_jump_min == 1500);
   CHECK(p.snipe_jump_max == 3000);
   CHECK(BaselineParams{}.snipe_jump_min == 0);  // default off
+  CHECK(BaselineParams::from_json(R"({"snipe_jump_headroom": 0.5})").snipe_jump_headroom == doctest::Approx(0.5));
   auto a1 = make_policy("auction_a1", R"({"snipe_jump_min": 1500, "snipe_jump_max": 3000, "select_top_mult": 1.5})");
   CHECK(a1 != nullptr);
 }

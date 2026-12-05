@@ -157,6 +157,8 @@ void apply_sniper_params(SniperConfig& sc, const std::string& params_json) {
   if (p.contains("snipe_jump_min") && p["snipe_jump_min"].is_number_integer()) sc.jump_min = p["snipe_jump_min"].get<int64_t>();
   if (p.contains("snipe_jump_max") && p["snipe_jump_max"].is_number_integer()) sc.jump_max = p["snipe_jump_max"].get<int64_t>();
   if (sc.jump_max < sc.jump_min) sc.jump_max = sc.jump_min;
+  num("snipe_jump_headroom", sc.jump_headroom);
+  sc.jump_headroom = std::max(0.0, std::min(1.0, sc.jump_headroom));
   if (p.contains("snipe_attempts") && p["snipe_attempts"].is_number_integer())
     sc.attempts = std::max(1, std::min(20, p["snipe_attempts"].get<int>()));
 }
@@ -469,7 +471,7 @@ int Runtime::run() {
     sc.jump_seed = cfg_.seed * 0x9E3779B97F4A7C15ULL ^ std::hash<std::string>{}(s_.team_name);  // replayable jumps
     rec_.note("sniper_config", {{"min_margin_ms", sc.min_margin_ms}, {"max_margin_ms", sc.max_margin_ms},
                                 {"safety_ms", sc.safety_ms}, {"inc_frac", sc.inc_frac},
-                                {"jump_min", sc.jump_min}, {"jump_max", sc.jump_max}, {"attempts", sc.attempts}});
+                                {"jump_min", sc.jump_min}, {"jump_max", sc.jump_max}, {"jump_headroom", sc.jump_headroom}, {"attempts", sc.attempts}});
     sniper_ = std::make_unique<Sniper>(make_http_transport(cfg_.server, cfg_.api_key, 2.0, 2.0), sc,
                                        [this](const json& r) { rec_.note("snipe", r); });
     sniper_->start();

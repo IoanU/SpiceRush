@@ -26,6 +26,7 @@
     "select_min_owned": 1,
     "select_top_mult": 1.5,
     "snipe_attempts": 1,
+    "snipe_jump_headroom": 0.5,
     "snipe_jump_max": 3000,
     "snipe_jump_min": 1500,
     "stock_buffer_frac": 0.29971277193888446

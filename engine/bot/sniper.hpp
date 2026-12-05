@@ -115,11 +115,16 @@ struct SniperConfig {
   // J is a pure function of (jump_seed, round id): the same seed replays the same jumps, rivals without the seed
   // still cannot predict them (round ids differ every game). The runtime derives it from --seed and the team.
   uint64_t jump_seed = 1;
+  // proportional jump (snipe_jump_headroom): J >= jump_headroom x (cap - high), a share of OUR headroom. A rival that
+  // learns our past jumps cannot copy it (cap is private); docs/results/jump-rule: 0.5 is the most robust share.
+  double jump_headroom = 0;
   int attempts = 2;  // shots per round in the final window (snipe_attempts): 1 final snipe, 5 bidding war
   bool jumping() const { return jump_min > 0 || jump_max > 0; }
 };
 // splitmix64 of (seed, round id) -> J in [jump_min, jump_max]
 int64_t round_jump(const SniperConfig& c, int64_t round_id);
+// final-shot jump: max(the round's drawn J, jump_headroom x (cap - high)); 0 = no jump
+int64_t final_jump(const SniperConfig& c, int64_t drawn, int64_t high, int64_t cap);
 
 class Sniper {
  public:
