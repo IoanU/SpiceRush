@@ -52,3 +52,18 @@ Candidate seats (Alpha, Gamma) vs champion A seats (Beta, Delta), 12 zoo, 4 base
 Fixes after this run: `lobby_values` assumed cash 0 in LOBBY (server reports balance 0 before the auction) ->
 uses `auctionSettings.startingBalance`; selection now ranks stores by the A1 value BEFORE the cash clamp
 (`rank_value`; clamped values tie at the cash limit). Sim on the same games: unchanged (x1.43-1.73, 0 DNQ).
+
+## 5. 2026-12-05 afternoon: the auction is ASCENDING (mentors) — what changed
+Re-bids are allowed (>= 500 ms apart per team and lot), the high bid is public, the leader cannot raise.
+Deprecated and removed: the one-bid-per-round rule, the value bid (`value_bid`, `stock_reserve_ticks`,
+`value_bid_minus_*`), exact bids (`snipe_bid_exact`, `bid_model_exact`, the sim wrapper's `exact`), the
+`bidding.json` candidate and the 1 s margin. Bid models M1-M4 only give a CAP (what the store is worth to us);
+the live sniper climbs:
+* `snipe_attempts` N: N shots per round over the last ~N x 0.5 s; intermediate shots high + increment, the
+  last one min(cap, high + J); default 2 (pre-final + final word); candidates use 5 ("bidding war");
+* `bid_live3_snipe`: M4 caps with `snipe_attempts` 1 = silent until the final word, bids only if the price
+  still fits the cap;
+* `second_fallback_rounds` 8: in the last 8 rounds any store is wanted for the 2nd slot (UI sim 14:21: six
+  selective champions each finished with ONE store while 10 stores went unsold).
+The sim's cap auction (winner pays the runner-up's cap + 1) is the right model of a well-played ascending
+round; results measured with `snipe_prob` 1 (first price) do not apply any more.

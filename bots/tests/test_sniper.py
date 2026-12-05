@@ -60,12 +60,12 @@ def test_parallel_batch_counts_as_one_opening():
     assert c.n_open == 1 and c.estimate(250, 5) >= 1000
 
 
-def test_slots_sequential_one_bid_only():
+def test_slots_sequential_best_gets_two_attempts():
     t = Target(1, ends_at_ms=10_000, high=0, leading=False, cap=100, priority=5)
     slots = plan_slots([t], offset_ms=0, margin_ms=40, cooldown_ms=500, gap_ms=25)
-    assert [s for s, _ in slots] == [10_000 - 40]  # a single shot: the final word
+    assert [s for s, _ in slots] == [10_000 - 40 - 525]  # pre-final first
     t.attempts = 1
-    assert plan_slots([t], 0, 40, 500, 25) == []  # never a re-bid
+    assert [s for s, _ in plan_slots([t], 0, 40, 500, 25)] == [10_000 - 40]  # then the final word
 
 
 def test_slots_parallel_batch_spread_by_priority():
@@ -74,7 +74,7 @@ def test_slots_parallel_batch_spread_by_priority():
     slots = plan_slots([a, b], 0, 40, 500, 25)
     by = {t.round_id: s for s, t in slots}
     assert by[2] < by[1]  # the low-priority round fires earlier, the best keeps the last word
-    assert by[1] == 10_000 - 40  # best: its single shot is the final word
+    assert by[1] == 10_000 - 40 - 525  # best's first attempt; its final comes later
 
 
 def _sniper(handler):
@@ -141,6 +141,5 @@ def test_thread_fires_close_to_planned_time():
     time.sleep(1.4)
     sn.stop()
     assert sent, "no bid sent"
-    # one bid per round, the final word at ends - 50, within a few ms of the plan; never a second one
-    assert len(sent) == 1
-    assert abs(sent[0] - (ends - 50)) < 15
+    # pre-final at ends-50-525 (only one: the 200 makes us leader); within a few ms of the plan
+    assert abs(sent[0] - (ends - 50 - 525)) < 15

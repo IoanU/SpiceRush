@@ -1,14 +1,13 @@
 {
-  "label": "Bid M1 uniform",
-  "description": "M1: first store as the champion (never DNQ), then only the top remaining stores; cap = min(value, budget / free slots), bid = min(cap, high + 1500..3000) 1 s before the end; reserve = 1.5 x full stock of both outposts",
+  "label": "Bid M1 uniform (war)",
+  "description": "M1: first store as the champion, then only the top remaining stores; cap = min(value, budget / free slots). Bidding war: climbs by increments over the last ~2.5 s (5 shots >= 500 ms apart), last shot min(cap, high + 1500..3000); any store for the 2nd slot in the last 8 rounds; reserve = 1.5 x full stock of both outposts",
   "base": "champion",
   "params": {
     "bid_model": 1,
     "select_top_mult": 1,
     "playing_ticks": 500,
     "stock_reserve_mult": 1.5,
-    "snipe_min_margin_ms": 1000,
-    "snipe_max_margin_ms": 1000,
-    "bid_model_exact": false
+    "snipe_attempts": 5,
+    "second_fallback_rounds": 8
   }
 }

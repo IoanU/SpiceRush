@@ -29,7 +29,6 @@ class AuctionA1Policy : public BaselinePolicy {
  protected:
   double store_value(const AuctionObs& o, int si) const override;
   double rank_value(const AuctionObs& o, int si) const override;
-  double tick_units(const AuctionObs& o, int si) const override;
   A1Params a_;
 
  private:

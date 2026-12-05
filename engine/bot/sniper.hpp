@@ -9,8 +9,13 @@
 // Timing per deadline group (rounds sharing a deadline, e.g. a ZONE_PARALLEL batch):
 //   local_deadline = endsAt - offset          (offset = server clock - local clock, conservative)
 //   slot j         = local_deadline - margin - j*(cooldown + gap)
-// ONE bid per round, never a re-bid (team rule, MATEI 2026-12-05): every round gets a single slot; the best
-// round of a deadline group gets the last one (the final word). attempts_best > 1 is kept only for tests.
+// Ascending (English) auction (mentors, 2026-12-05): a team may bid many times per lot, >= cooldown apart; the
+// high bid is public and the leader cannot raise. The best round of a deadline group gets the last
+// `attempts` slots (spaced cooldown + gap, ending margin before the deadline); intermediate shots bid
+// high + increment, the LAST shot (no further attempt fits before the close) bids min(cap, high + J).
+//   attempts 1  = "final snipe": silent until the final word, bids only if the price still fits the cap
+//   attempts 2  = pre-final + final word (X's original sniper, the default)
+//   attempts 5  = "bidding war": climbs step by step over the last ~2.5 s
 // margin = clamp(2 * p90 RTT + safety, min, max); cooldown counted from response receipt.
 #pragma once
 #include <atomic>
@@ -82,11 +87,11 @@ struct Target {
 int64_t next_amount(int64_t high, int64_t min_bid, double inc_frac);
 // Amount of the next shot (issue #10): max(next_amount, high + jump), capped by cap; 0 = no valid bid
 // (the server needs amount > high and >= min_bid). jump 0 -> exactly next_amount (old behaviour).
-int64_t shot_amount(int64_t high, int64_t min_bid, double inc_frac, int64_t jump, int64_t cap, bool exact = false);
+int64_t shot_amount(int64_t high, int64_t min_bid, double inc_frac, int64_t jump, int64_t cap);
 // (local fire time, target) for every remaining attempt, earliest first; pure.
 std::vector<std::pair<double, Target*>> plan_slots(const std::vector<Target*>& targets, double offset_ms,
                                                    double margin_ms, double cooldown_ms, double gap_ms = 25.0,
-                                                   int attempts_best = 1);
+                                                   int attempts_best = 2);
 double next_probe_time(double now, double last_ping, double lo, double hi, double half_rtt, double warm_ms,
                        double min_gap_ms = 120.0);
 // clamp(2 * p90 + safety, min, max); empty -> max/2
@@ -103,12 +108,10 @@ struct SniperConfig {
   double warm_every_s = 2.0;
   double broadcast_delay_ms = 250;  // auctionSettings.pollIntervalMs
   double cooldown_ms = 500;         // auctionSettings.bidCooldownMs
-  // first-price jump bid (issue #10): J ~ U[jump_min, jump_max] per round, final shot = min(cap, high + J).
-  // The sniper always sends ONE shot per round, at the last slot (no early +1: it would make us the leader,
-  // the leader cannot raise, and it reveals our style).
+  // final-word jump (issue #10): J ~ U[jump_min, jump_max] per round; the last shot of a round bids
+  // min(cap, high + J) so a rival's last-moment +1 cannot overtake us (it has no cooldown slot left)
   int64_t jump_min = 0, jump_max = 0;
-  // value bid (MATEI): the policy's cap IS the amount to send (first price), not a limit for +increment
-  bool bid_exact = false;
+  int attempts = 2;  // shots per round in the final window (snipe_attempts): 1 final snipe, 5 bidding war
   bool jumping() const { return jump_min > 0 || jump_max > 0; }
 };
 
