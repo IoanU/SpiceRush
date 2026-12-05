@@ -1,0 +1,50 @@
+{
+ "T=500": {
+  "value_bidder_l4_x25": {
+   "x": 1.106,
+   "ci95": [
+    1.0914,
+    1.1184
+   ],
+   "better": 0.782,
+   "zero_store_seats": 0,
+   "ref_zero_store_seats": 0,
+   "p10": 0.9261
+  },
+  "value_bidder_plus_plus": {
+   "x": 1.1122,
+   "ci95": [
+    1.0977,
+    1.1249
+   ],
+   "better": 0.785,
+   "zero_store_seats": 0,
+   "ref_zero_store_seats": 0,
+   "p10": 0.9379
+  }
+ },
+ "length mix 450-600": {
+  "value_bidder_l4_x25": {
+   "x": 1.1818,
+   "ci95": [
+    1.1648,
+    1.1974
+   ],
+   "better": 0.852,
+   "zero_store_seats": 0,
+   "ref_zero_store_seats": 0,
+   "p10": 0.9655
+  },
+  "value_bidder_plus_plus": {
+   "x": 1.1896,
+   "ci95": [
+    1.1726,
+    1.2054
+   ],
+   "better": 0.867,
+   "zero_store_seats": 0,
+   "ref_zero_store_seats": 0,
+   "p10": 0.9694
+  }
+ }
+}

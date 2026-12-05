@@ -206,8 +206,8 @@ fallback.
 ### Boții noi construiți din rezultatele de azi (secțiunea 6)
 Toți au la bază Value bidder.
 - **Value bidder +** = VB + jump proporțional 0,5 + rating guard + buffer 0,05.
-- **Value bidder ++** = VB+ + X25 (buffer 0,02) + lungime robustă + primul magazin după clienți (top 8) +
-  selecție ×1,5.
+- **Value bidder ++** = **botul final**: Value bidder L4 + X25 cu buffer de stoc 0,02. Prima versiune (VB+ + X25 +
+  lungime robustă + primul magazin după clienți + selecție ×1,5) a fost înlocuită pe 2026-12-05.
 - **Value bidder L4** = VB+ + lungime robustă + primul magazin după clienți (top 8) + selecție ×1,5 + cap γ 1,5 +
   S2 cu marjă 10% + **fără** cash rescue.
 - **Value bidder L4 + X25** = L4 + rating race (X25). **Cel mai bun bot al nostru în simulator.**
@@ -395,3 +395,15 @@ meciuri, așa că conversia e exactă: se împarte la raportul lui VB+.
 | **Value bidder L4 + X25** | **×1,107** | **×1,178** |
 
 În aceste cifre nu intră jump-ul, pentru că îl au amândoi boții comparați.
+
+### 6.8 Botul final: Value bidder ++ (= L4 + X25 + buffer 0,02)
+
+Validat pe 600 de meciuri noi, față de VB+:
+
+| Bot | 500 de tick-uri | mix 450–600 | Meciuri mai bune | p10 |
+|---|---|---|---|---|
+| Value bidder L4 + X25 | ×1,106 [1,091; 1,118] | ×1,182 | 78% / 85% | 0,926 / 0,966 |
+| **Value bidder ++** | **×1,112** [1,098; 1,125] | **×1,190** | **78% / 87%** | **0,938 / 0,969** |
+
+E cel mai bun bot al nostru în simulator. Limitele rămân cele din 6.6: n-a jucat live, floor-urile și jump-ul nu sunt
+reglate live, iar într-un câmp cu multe copii ale lui însuși avantajul dispare.
