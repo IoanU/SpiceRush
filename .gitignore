@@ -33,3 +33,4 @@ engine/build/
 deploy/aws/server.env
 *.pem
 .claude/worktrees/
+engine/build-*/
