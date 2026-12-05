@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>Spice Rush · Strategy map</title>
+<html lang="en"><head><meta charset="utf-8"><title>Spice Rush · Map</title>
 <link rel="icon" href="data:,">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
@@ -58,15 +58,47 @@ th{color:var(--muted);font-weight:500}td:first-child,th:first-child{text-align:l
 .grid2{display:grid;grid-template-columns:1.2fr 1fr;gap:12px}
 .err{color:var(--bad);padding:12px}
 @media (max-width:1100px){.maps,.grid2{grid-template-columns:1fr}}
+main{padding:16px 22px 40px;max-width:1500px;margin:0 auto}
+.hero{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.hero h2{margin:0 0 4px;font-size:18px}
+.hero .top{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.seg button{background:none;border:0;color:var(--muted);padding:6px 14px;cursor:pointer;font:inherit}
+.seg button.on{background:var(--amber);color:#1a1208;font-weight:600}
+#mapMain{width:100%;height:min(66vh,640px);display:block;background:#101116;border-radius:10px;margin-top:8px}
+.score{font-family:var(--mono);font-size:13px;color:var(--muted)}.score b{color:var(--ink);font-size:15px}
+.strip{display:flex;gap:8px;overflow-x:auto;padding:4px 0 6px;margin:10px 0 4px}
+.step{flex:0 0 auto;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-width:150px}
+.step.champ{border-color:var(--good)}.step .nm{font-size:13px;font-weight:600}.step .g{font-family:var(--mono);font-size:15px;margin-top:2px}
+.step .w{font-size:11px;color:var(--muted)}.sarrow{align-self:center;color:var(--grey)}
+details.bonus{background:var(--panel);border:1px solid var(--line);border-radius:12px;margin:12px 0;padding:0 14px}
+details.bonus>summary{cursor:pointer;padding:12px 0;font-weight:600;color:var(--muted);list-style:none}
+details.bonus>summary::-webkit-details-marker{display:none}
+details.bonus>summary::before{content:'+ ';color:var(--amber)}details.bonus[open]>summary::before{content:'\2212  '}
+details.bonus>summary span{font-weight:400;font-size:12.5px;margin-left:6px}
+details.bonus[open]{padding-bottom:12px}details.bonus .panel{background:var(--panel2)}
 </style></head><body>
-<header><h1>SPICE RUSH · STRATEGY MAP</h1><a href="/">← team tree</a> <a href="/deck">Presentation</a>
-<nav><button data-t="journey" class="on">1 · How we got here</button><button data-t="ideas">2 · Every idea we tried</button><button data-t="game">3 · Watch a game: champion vs a step</button></nav>
+<header><h1>SPICE RUSH · MAP</h1><a href="/">← team tree</a> <a href="/deck">Presentation</a>
 <span class="src" id="stamp" style="margin-left:auto"></span></header>
+<main>
+<div class="hero">
+  <div class="top"><div><h2>The game map: our bot playing one full game</h2>
+    <p class="cap" style="margin:0">One simulated game on the organizers' map, replayed tick by tick. Coloured circles are the zones where customers live; dots are the outposts,
+    coloured by the team that won them at auction and growing with the money they make. <b>White ring = ours.</b> Press &#9654; to watch the game unfold.</p></div>
+    <div><div class="seg" id="seg"><button data-v="champion" class="on">Our champion</button><button data-v="candidate" id="segB">Next candidate</button></div>
+    <div class="score" id="score" style="margin-top:6px;text-align:right"></div></div></div>
+  <svg id="mapMain"></svg>
+  <div class="tickbar"><button class="act" id="play">&#9654;</button><span class="big" id="tk">tick 0</span><input id="slider" type="range" min="0" max="500" value="0"><span id="gstatus" class="src"></span></div>
+  <div class="legend" id="glegend"></div>
+</div>
 
-<section id="journey" class="on">
-  <h2>The path from our first bot to today</h2>
+<h2>How our bot got here</h2>
+<p class="cap" style="margin-bottom:0">Each step is one version of our bot, with its headline gain over the version it was tested against (green = better with confidence, grey = not proven yet). The details are in the bonus sections below.</p>
+<div class="strip" id="strip"></div>
+
+<details class="bonus" id="dJourney"><summary>Bonus: what changed in each version, and every measurement <span>(settings, confidence intervals, real-server tests, champion history)</span></summary>
   <p class="cap">Each card is one version of our bot. <b>What changed</b> lists the settings that differ from the version it was tested against
-  (old → new). The bars show the measured gain: <b>1.00 = same score</b>, right of the line = better. A whisker is the 95% confidence interval —
+  (old &rarr; new). The bars show the measured gain: <b>1.00 = same score</b>, right of the line = better. A whisker is the 95% confidence interval &mdash;
   if it crosses 1.00, the test cannot tell the two versions apart. Click a card to see all of its numbers below.</p>
   <div class="legend"><span><i style="background:var(--good)"></i>accepted / better with confidence</span><span><i style="background:var(--bad)"></i>rejected</span>
   <span><i style="background:var(--warn)"></i>test void (bot errors)</span><span><i style="background:var(--grey)"></i>not significant (whisker crosses 1.00)</span>
@@ -74,37 +106,32 @@ th{color:var(--muted);font-weight:500}td:first-child,th:first-child{text-align:l
   <div class="flow" id="flow"></div>
   <div class="grid2">
     <div class="panel"><h2 style="margin-top:0">All measured gains, one chart</h2>
-      <p class="cap">Simulator rows: thousands of paired games on generated maps (low luck). Real-server rows: our local copy of the organizers' server, 4 games per scenario (high luck — wide whiskers).</p>
+      <p class="cap">Simulator rows: thousands of paired games on generated maps (low luck). Real-server rows: our local copy of the organizers' server, 4 games per scenario (high luck &mdash; wide whiskers).</p>
       <svg id="forest" width="100%"></svg><div class="src" id="forestsrc"></div></div>
     <div class="panel" id="detail"></div>
   </div>
   <div class="panel"><h2 style="margin-top:0">Champion history</h2><p class="cap">Every time the official champion changed (from <span class="src">workflow/champion.json</span>).</p><div id="hist"></div></div>
-</section>
+</details>
 
-<section id="ideas">
-  <h2>Every idea we tried, and why most were thrown away</h2>
+<details class="bonus" id="dIdeas"><summary>Bonus: every idea we tried, and why most were thrown away <span id="ideasum"></span></summary>
   <p class="cap">Each round took the current best bot and tried small changes one at a time in the same simulated games. A change is kept only if its whole
   whisker stays right of 1.00, it gains at least 1.5%, the worst games do not get worse, and it holds again on fresh games.</p>
   <div class="kpis" id="ideakpis"></div>
   <div id="rounds"></div>
-</section>
+</details>
 
-<section id="game">
-  <h2>Watch one game: our champion vs a journey step, same seed, same rivals</h2>
-  <p class="cap">We play the same simulated game twice on the organizers' default map: once with our current champion in the "ours" seat, once with the chosen step.
-  Everything else (map, hidden settings, the 7 rivals) is identical, so any difference comes from what changed. One game is still partly luck —
+<details class="bonus" id="dGame"><summary>Bonus: champion vs a version, side by side <span>(pick a version and seed, score over time, outpost profits, many-seed test)</span></summary>
+  <p class="cap">The map above plays the same simulated game twice: once with our current champion in the "ours" seat, once with the chosen version.
+  Everything else (map, hidden settings, the rivals) is identical, so any difference comes from what changed. One game is still partly luck &mdash;
   use <b>Run many seeds</b> for a fair answer.</p>
-  <div class="ctl">Step <select id="step"></select> seed <input id="seed" type="number" value="1" min="1"> ticks <input id="ticks" type="number" value="500" min="20" max="600">
-    <button class="act" id="run">Play this game</button> <button class="act" id="many">Run many seeds (20)</button><span id="gstatus"></span></div>
+  <div class="ctl">Version <select id="step"></select> seed <input id="seed" type="number" value="1" min="1"> ticks <input id="ticks" type="number" value="500" min="20" max="600">
+    <button class="act" id="run">Play this game</button> <button class="act" id="many">Run many seeds (20)</button></div>
   <div id="changes" class="chips" style="flex-direction:row;flex-wrap:wrap;margin-bottom:10px"></div>
   <div id="manyout"></div>
-  <div class="legend" id="glegend"></div>
-  <div class="maps"><div class="panel"><h3 id="hA">Champion</h3><svg class="mapsvg" id="mapA"></svg></div>
-    <div class="panel"><h3 id="hB">Step</h3><svg class="mapsvg" id="mapB"></svg></div></div>
-  <div class="tickbar"><button class="act" id="play">▶</button><span class="big" id="tk">tick 0</span><input id="slider" type="range" min="0" max="500" value="0"></div>
-  <div class="grid2"><div class="panel"><h2 style="margin-top:0">Score over the game</h2><p class="cap">Solid = our seat with the champion, dashed = our seat with the step; grey = the best rival.</p><svg id="line" width="100%" height="260"></svg></div>
-    <div class="panel"><h2 style="margin-top:0">Our outposts: what changed</h2><p class="cap">Profit of each outpost we won over the whole game, champion vs step.</p><div id="storetab"></div></div></div>
-</section>
+  <div class="grid2"><div class="panel"><h2 style="margin-top:0">Score over the game</h2><p class="cap">Solid = our seat with the champion, dashed = our seat with the version; grey = the best rival.</p><svg id="line" width="100%" height="260"></svg></div>
+    <div class="panel"><h2 style="margin-top:0">Our outposts: what changed</h2><p class="cap">Profit of each outpost we won over the whole game, champion vs version.</p><div id="storetab"></div></div></div>
+</details>
+</main>
 <div class="tip" id="tip"></div>
 
 <script>
@@ -115,8 +142,6 @@ const pct=r=>r==null?'—':((r-1)*100>=0?'+':'')+((r-1)*100).toFixed(1)+'%';
 function el(tag,attrs={},parent){const e=document.createElementNS(NS,tag);for(const[k,v]of Object.entries(attrs))e.setAttribute(k,v);if(parent)parent.appendChild(e);return e}
 const tip=$('tip');
 function tipOn(node,html){node.addEventListener('mousemove',e=>{tip.innerHTML=html;tip.style.display='block';tip.style.left=Math.min(e.clientX+14,innerWidth-400)+'px';tip.style.top=(e.clientY+14)+'px'});node.addEventListener('mouseleave',()=>tip.style.display='none')}
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
-  document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===b.dataset.t));if(b.dataset.t==='game'&&!G)runGame()});
 
 let J=null, SEL=null;
 const sig=ci=>ci&&ci[0]!=null&&(ci[0]>1||ci[1]<1);
@@ -151,10 +176,23 @@ async function loadJourney(){
       <div class="mini">${pick.map(m=>`<div class="row"><span>${esc(m.label.replace('real server · ','server ').replace('sim · ',''))}</span>${miniBar(m)}<b style="color:${colorOf(m)}">${f2(m.r)}</b></div>`).join('')||'<div class="src">no measurement against the previous step</div>'}</div>`;
     card.onclick=()=>select(n.key);flow.appendChild(card);
   });
-  drawForest(); history(); ideasView(); select(J.nodes.find(n=>n.is_champion)?.key||J.nodes[0].key);
-  const st=$('step'); st.innerHTML=J.nodes.map(n=>`<option value="${n.key}" ${n.key==='Adisc'?'selected':''}>${esc(n.title)}</option>`).join('');
+  strip(); drawForest(); history(); ideasView(); select(J.nodes.find(n=>n.is_champion)?.key||J.nodes[0].key);
+  const cand=J.nodes[J.nodes.length-1]?.key;  // next candidate = the newest version
+  const st=$('step'); st.innerHTML=J.nodes.map(n=>`<option value="${n.key}" ${n.key===cand?'selected':''}>${esc(n.title)}</option>`).join('');
   st.onchange=()=>{G=null;runGame()};
+  runGame();
 }
+function headline(n){ // one number per version: referee-accepted average, else fresh-seed sim, else sim, else real server
+  const ms=measures(n), ref=ms.filter(m=>m.kind==='ref'&&!m.same&&!m.void);
+  if(n.referee?.decision==='ACCEPT'&&ref.length){const r=ref.reduce((a,m)=>a+m.r,0)/ref.length;return{r,w:'real server, '+ref.length+' scenarios',ok:true}}
+  const f=ms.find(m=>m.kind==='fresh')||ms.find(m=>m.kind==='sim'&&/500/.test(m.label));
+  if(f)return{r:f.r,w:'simulator, '+(f.kind==='fresh'?'fresh games':'paired games'),ok:sig(f.ci)&&f.ci[0]>1};
+  const big=[...ref].sort((a,b)=>(b.n||0)-(a.n||0))[0]||ms.find(m=>m.kind==='ref');
+  if(big)return{r:big.r,w:'real server · '+(sig(big.ci)?'significant':'not significant yet'),ok:sig(big.ci)&&big.ci[0]>1};
+  return null}
+function strip(){$('strip').innerHTML=J.nodes.map((n,i)=>{const h=headline(n);
+  return `${i?'<span class="sarrow">&rarr;</span>':''}<div class="step${n.is_champion?' champ':''}" title="${esc(n.plain)}"><div class="nm">${esc(n.title.split(':')[0].trim())}${n.is_champion?' <span class="badge b-champ">CHAMPION</span>':''}</div>
+   <div class="g" style="color:${h&&h.ok?'var(--good)':'var(--muted)'}">${h?pct(h.r):'start'}</div><div class="w">${h?esc(h.w):'our first bot'}</div></div>`}).join('')}
 function miniBar(m){ // 0.7..1.5 scale
   const lo=0.7,hi=1.5,X=v=>Math.max(0,Math.min(100,(v-lo)/(hi-lo)*100));
   const ci=m.ci&&m.ci[0]!=null?`<line x1="${X(m.ci[0])}%" x2="${X(m.ci[1])}%" y1="7" y2="7" stroke="#ddd" stroke-width="1.4"/>`:'';
@@ -194,6 +232,7 @@ function history(){const h=J.champion.history||[];
   `<div class="arrow">→</div><div class="card champ" style="flex-basis:220px;cursor:default"><div class="src">now</div><h3>${esc(J.champion.strategy)} (${esc(J.champion.runtime)})</h3><div class="plain">= "${esc(J.nodes.find(n=>n.is_champion)?.title||'?')}"</div></div></div>`;}
 
 function ideasView(){const I=J.ideas;
+  $('ideasum').textContent=`(${I.tried} ideas, ${I.kept} kept)`;
   $('ideakpis').innerHTML=[[I.tried,'ideas tested'],[I.kept,'kept'],[I.rejected,'rejected'],[I.tuning_trials,'automatic tuning trials (separate)']].map(([b,s])=>`<div class="kpi"><b>${b}</b><span>${s}</span></div>`).join('');
   const box=$('rounds');box.innerHTML='';
   I.rounds.forEach(rd=>{const p=document.createElement('div');p.className='panel';
@@ -227,16 +266,16 @@ async function runGame(){
   for(const tag of ['champion','candidate']){const v=G.games[tag];v.by={};v.rows.forEach(r=>(v.by[r[0]]??=[]).push(r));
     v.owner={};v.auction.forEach(a=>{if(a[1]>=0)v.owner[a[0]]=a[1]});v.tt={};v.team_ticks.forEach(r=>((v.tt[r[1]]??=[])[r[0]]=r[2]))}
   $('changes').innerHTML=(G.node.changes.length?G.node.changes:[{param:'(none)',old:'',new:'identical to the champion'}]).map(c=>`<div class="chip" title="${esc(c.text||'')}"><span>${esc(c.param)}</span>&nbsp;<span><span class="o">${esc(nv(c.old)??'off')}</span> → <span class="n">${esc(nv(c.new)??'off')}</span></span></div>`).join('');
-  const sA=G.games.champion.scores[0],sB=G.games.candidate.scores[0];
-  $('hA').innerHTML=`Our champion · final score <b>${fmt(sA)}</b>`;
-  $('hB').innerHTML=`${esc(G.node.title)} · final score <b>${fmt(sB)}</b> <span class="${sB>=sA?'pos':'neg'}">(${pct(sB/sA)})</span>`;
+  const sA=G.games.champion.scores[0],sB=G.games.candidate.scores[0],nm=G.node.title.split(':')[0].trim();
+  $('segB').textContent=nm;
+  $('score').innerHTML=`final score · champion <b>${fmt(sA)}</b> · ${esc(nm)} <b>${fmt(sB)}</b> <span class="${sB>=sA?'pos':'neg'}">(${pct(sB/sA)})</span> · seed ${esc($('seed').value)}`;
   $('glegend').innerHTML=G.seats.map((s,i)=>`<span><i style="background:${SEATC[i]}"></i>${i?esc(s):'<b>ours</b>'}</span>`).join('')+
     '<span>○ circle size = revenue so far · white ring = our outpost · lines = which zones an outpost serves · zone tint = its colour</span>';
   $('slider').max=G.ticks;drawLine();storeTable();show(G.ticks);
 }
 function revenueTo(v,t){const rev={},last={};for(const r of v.rows){if(r[0]>t)continue;rev[r[1]]=(rev[r[1]]||0)+r[3]*r[4];last[r[1]]=r}return{rev,last}}
 function drawMap(svg,v,t){
-  svg.innerHTML='';const W=svg.clientWidth||600,H=svg.clientHeight||440;
+  svg.innerHTML='';const W=svg.clientWidth||900,H=svg.clientHeight||560;
   const xs=[...GEO.zones.map(z=>z.center[0]),...GEO.stores.map(s=>s.lng)],ys=[...GEO.zones.map(z=>z.center[1]),...GEO.stores.map(s=>s.lat)];
   const pad=0.06,x0=Math.min(...xs)-pad,x1=Math.max(...xs)+pad,y0=Math.min(...ys)-pad,y1=Math.max(...ys)+pad,k=Math.min(W/(x1-x0),H/(y1-y0));
   const P=(lng,lat)=>[(lng-x0)*k+(W-(x1-x0)*k)/2,H-((lat-y0)*k+(H-(y1-y0)*k)/2)], M=1/111320;
@@ -251,7 +290,9 @@ function drawMap(svg,v,t){
     if(ours) el('text',{x,y:y-r-4,'font-size':11,fill:'#fff','text-anchor':'middle','font-weight':700},svg).textContent='ours';
     const l=last[i];tipOn(c,`<b>${esc(s.name)}</b><br>owner: ${o===undefined?'nobody (not won)':esc(o?G.seats[o]:'ours')}${v.auction.find(a=>a[0]===i&&a[1]>=0)?' · paid '+fmt(v.auction.find(a=>a[0]===i&&a[1]>=0)[2]):''}<br>revenue to tick ${t}: ${fmt(rev[i]||0)}${l?`<br>price ${l[3]}, sold ${l[4]} of ${l[7]} willing, rating ${l[5].toFixed(2)}`:''}<br>game profit: ${fmt(v.store_profit[i])}<br>shelf ${s.shelfCapacity} · zones: ${s.zones.map(esc).join(', ')}`)});
 }
-function show(t){T=t;$('slider').value=t;$('tk').textContent='tick '+t;drawMap($('mapA'),G.games.champion,t);drawMap($('mapB'),G.games.candidate,t);
+let VIEW='champion';
+document.querySelectorAll('#seg button').forEach(b=>b.onclick=()=>{VIEW=b.dataset.v;document.querySelectorAll('#seg button').forEach(x=>x.classList.toggle('on',x===b));if(G)show(T)});
+function show(t){T=t;$('slider').value=t;$('tk').textContent='tick '+t;drawMap($('mapMain'),G.games[VIEW],t);
   const ln=$('line').querySelector('#cursor');if(ln){const x=+ln.dataset.l+(t/G.ticks)*(+ln.dataset.w);ln.setAttribute('x1',x);ln.setAttribute('x2',x)}}
 function drawLine(){const svg=$('line');svg.innerHTML='';const W=svg.clientWidth||600,H=260,L=60,R=W-10,Tp=10,B=H-24;
   const A=G.games.champion,Bv=G.games.candidate, rivalsBest=[];
@@ -283,5 +324,10 @@ $('many').onclick=async()=>{const n=20;$('manyout').innerHTML=`<div class="panel
   $('manyout').innerHTML=`<div class="panel"><h2 style="margin-top:0">${m.n} paired games at ${m.ticks} ticks: median ratio ${f2(m.median)} (${pct(m.median)}), 95% CI ${m.ci?f2(m.ci[0])+' – '+f2(m.ci[1]):'—'} → ${verdict}</h2>
    <p class="cap">Step won ${m.wins} of ${m.n} games${m.ties?`, ${m.ties} identical`:''}. Each bar is one seed: our score with the step ÷ our score with the champion, everything else identical. Default map, 8 teams — the loops used thousands of games on final-like generated maps.</p>${svg}</div>`};
 new ResizeObserver(()=>{if(J)drawForest()}).observe($('forest'));
+$('dJourney').addEventListener('toggle',e=>{if(e.target.open&&J)drawForest()});
+$('dIdeas').addEventListener('toggle',e=>{if(e.target.open&&J)ideasView()});
+$('dGame').addEventListener('toggle',e=>{if(e.target.open&&G)drawLine()});
+addEventListener('resize',()=>{if(G)show(T)});
+for(const id of ['dJourney','dIdeas','dGame']) if(location.hash==='#'+id) $(id).open=true;  // deep link to a bonus section
 loadJourney().catch(e=>{$('flow').innerHTML=`<div class="err">could not load /api/journey: ${esc(e)}</div>`});
 </script></body></html>
