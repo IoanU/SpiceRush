@@ -89,7 +89,7 @@ function render() {
       el('div', { class: 'bot-grid' }, groups.map(g => el('div', {}, [
         el('h4', {}, g),
         ...catalog.filter(b => b.group === g).map(b => el('div', { class: 'bot-row' + (b.available ? '' : ' off'), title: b.description }, [
-          el('span', {}, [b.label, b.warning ? el('span', { class: 'stale', title: b.warning }, ' ⚠ old build') : null]),
+          el('span', {}, [b.label, b.warning ? el('span', { class: 'stale', title: b.warning }, '⚠ old build') : null]),
           b.available ? stepper(b.id) : el('small', { class: 'muted', title: b.missing }, 'not built'),
         ])),
       ]))),
