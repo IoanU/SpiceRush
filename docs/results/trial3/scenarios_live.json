@@ -1,0 +1,4 @@
+[
+ {"name": "final-500-r5", "ticks": 500, "tick_ms": 500, "round_s": 5, "auction_strategy": "SEQUENTIAL", "teams": 20,
+  "maps": ["final20-s1", "final20-s2", "final20-s3", "final20-s4"], "game": {"auctionMaxStoresPerTeam": 2}}
+]
