@@ -560,10 +560,11 @@
   {
    "id": "X22",
    "owner": "X",
-   "title": "Deck + docs: new champion's strategy",
+   "title": "Deck: findings-first (six lessons) + new champion",
    "ms": 6,
    "desc": "Update the strategy slide and docs for store selection and the jump bid.",
-   "domain": "pitch"
+   "domain": "pitch",
+   "done": true
   },
   {
    "id": "C1",
@@ -705,15 +706,21 @@
   },
   {
    "kind": "TODO",
-   "who": "X",
-   "text": "Handoff (X10), deck refresh for the new champion (X22), findings write-up (X15).",
-   "ref": ""
-  },
-  {
-   "kind": "TODO",
    "who": "IOAN_REGELE",
    "text": "Rehearse the 10-minute pitch (I3).",
    "ref": "/deck"
+  },
+  {
+   "kind": "TODO",
+   "who": "X",
+   "text": "Handoff (X10), findings write-up (X15).",
+   "ref": ""
+  },
+  {
+   "kind": "CHECK",
+   "who": "MATEI",
+   "text": "Monte Carlo auction cost: ALGO_DECISIONS says 20,000x, ALGOS_REPORT ~100x (on deck slide 5).",
+   "ref": "deck slide 5"
   }
  ]
 }

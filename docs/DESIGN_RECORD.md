@@ -13,7 +13,7 @@ A bot for the HackITall 2026 *Spice Rush* game: each tick (≈ 2 s) a team buys 
 | C++ engine (`engine/`) | line-by-line copy of the organizers' Java server rules | practise millions of games offline |
 | Batch runner (`spicesim batch`) | all cores, common random numbers, resumable shards | fair comparisons at volume |
 | Generators | Las Vegas maps (13–14 players → 39–42 outposts); Monte Carlo hidden settings | no map memorising; robustness to what we cannot see |
-| Strategy `auction_a1` | auction valuation + supply/pricing with online demand learning | 11 tuned settings, all explainable |
+| Strategy `auction_a1` | auction valuation + supply/pricing with online demand learning | 21 tuned settings, all explainable |
 | Live bot (`spicebot_cpp`) | REST + SSE + last-second auction sniper, supervisor, HTTPS tunnel | same policy code as the simulator |
 | Loops + gate (`bots/learn/`) | one change at a time, paired statistics, fresh seeds | keep only real gains |
 | Referee (`bots/arena/evaluate.py`) | candidates vs champion on the real Java server | final say before a switch |
@@ -40,9 +40,9 @@ Two early tuning "wins" (+5.8%, +3.4%) vanished on fresh games — that is the w
 ### 3.4 Champion and candidates
 | Bot | Settings changed vs champion | Sim vs champion, 500 ticks | Random length |
 |---|---|---|---|
-| A (champion) | auction_a1, 11 settings (real-server referee +12.36% vs the previous champion) | — | — |
+| A (champion) | auction_a1, 21 settings (real-server referee +12.36% vs the previous champion) | — | — |
 | A+ | price_discount_long 4, max_supplier_premium 6 | ×1.146 [1.134, 1.158] | ×1.029 |
-| A+2 | price_discount_long 5, max_supplier_premium 6, long_game_ticks 250 | ×1.169 [1.159, 1.182] | ×1.028 |
+| A+2 | disc_fill_guard off (not set), disc_max_rating off (not set), disc_min_rivals off (not set), est_censored_lb off (not set), select_min_owned off (not set), select_top_mult off (not set), snipe_jump_max off (not set), snipe_jump_min off (not set), max_supplier_premium 6 | ×1.169 [1.159, 1.182] | ×1.028 |
 | A + discount only | long_game_ticks 250, price_discount_long 5 | not measured separately | — |
 
 The discount only switches on when the bot expects ≥ 250 ticks.

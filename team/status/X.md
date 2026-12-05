@@ -145,3 +145,4 @@ Format: `HH:MM — done / next / SIGNAL ... / CLAIM B<n> / DONE B<n> <commit>`
 14:06 — START X20 between-rounds kit
 14:11 — SIGNAL HUMANS game length on Sunday: champion (bidding-v1) was validated with playingTicks known (500) but run-champion.sh passes no --playing-ticks and champion.json has no prior_playing_ticks -> auction values on the 50-tick prior. Decide: --playing-ticks 500 at launch, or prior_playing_ticks 500 in champion.json (probe still corrects)
 14:11 — START X22 deck refocused on findings + human insights, strategy slide for the new champion
+14:15 — DONE X22 deck = six lessons (we believed / data said / we changed), credited per finder, strategy slide = new champion (x1.118 sniper / x1.129 mixed vs previous champion, playing-research); 12 slides, notes 0:00-10:00, 77 sourced numbers. Open: MATEI to confirm A2 cost (ALGO_DECISIONS 20,000x vs ALGOS_REPORT ~100x)
