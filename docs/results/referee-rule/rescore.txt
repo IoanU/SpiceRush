@@ -1,0 +1,43 @@
+Adisc-vs-A-20261205-003527-025de676.json: stored REJECT (+15.55%) | median: REJECT (+15.55%) | paired: INCONCLUSIVE (+1.85% CI [-13.53%, +21.86%])
+   final-500: unpaired 1.371  paired 1.076 [0.841, 1.426]  n_games 4
+   default-50: unpaired 0.940  paired 0.961 [0.816, 1.175]  n_games 4
+Aplus-vs-A-20261204-202811-cb785617.json: stored REJECT (+28.24%) | median: REJECT (+28.24%) | paired: REJECT (+12.28% CI [-50.29%, +7115.81%])
+   final-500: unpaired 1.486  paired 1.259 [0.009, 143.329]  n_games 4
+   default-50: unpaired 1.079  paired 0.987 [0.400, 3.009]  n_games 4
+Aplus2-vs-A-fixed-20261204-213641-1e4dd53e.json: stored REJECT (+5.83%) | median: REJECT (+5.83%) | paired: INCONCLUSIVE (+7.24% CI [-0.51%, +25.15%])
+   final-500: unpaired 1.186  paired 1.215 [1.107, 1.573]  n_games 4
+   default-50: unpaired 0.930  paired 0.930 [0.805, 1.019]  n_games 4
+C001-20261204-124024.json: stored ACCEPT (+4.90%) | median: ACCEPT (+4.90%) | paired: INCONCLUSIVE (-0.40% CI [-3.23%, +14.54%])
+   default-50: unpaired 1.008  paired 0.936 [0.862, 1.155]  n_games 4
+   hidden-70: unpaired 1.034  paired 0.984 [0.949, 1.395]  n_games 4
+   parallel-60: unpaired 1.105  paired 1.068 [1.057, 1.150]  n_games 4
+C006-20261204-142321.json: stored REJECT (-70.49%) | median: REJECT (-70.49%) | paired: REJECT (-70.41% CI [-71.59%, -68.85%])
+   default-50: unpaired 0.343  paired 0.350 [0.319, 0.389]  n_games 4
+   hidden-70: unpaired 0.296  paired 0.295 [0.285, 0.310]  n_games 4
+   parallel-60: unpaired 0.246  paired 0.243 [0.229, 0.268]  n_games 4
+I1-cpp-a1-m7a-20261204-171241-4b438d0c.json: stored ACCEPT (+14.40%) | median: ACCEPT (+14.40%) | paired: ACCEPT (+12.77% CI [+4.03%, +21.84%])
+   default-50: unpaired 1.122  paired 1.125 [0.921, 1.270]  n_games 8
+   hidden-70: unpaired 1.232  paired 1.175 [1.051, 1.270]  n_games 8
+   parallel-60: unpaired 1.077  paired 1.084 [0.922, 1.268]  n_games 8
+I1-cpp-baseline-20261204-171236-c47833bc.json: stored REJECT (-2.08%) | median: REJECT (-2.08%) | paired: REJECT (+1.68% CI [-12.38%, +14.73%])
+   default-50: unpaired 1.015  paired 1.073 [0.739, 1.339]  n_games 8
+   hidden-70: unpaired 1.007  paired 1.030 [0.806, 1.347]  n_games 8
+   parallel-60: unpaired 0.915  paired 0.948 [0.819, 1.094]  n_games 8
+league-baseline-20261204-150148-28f51739.json: stored REJECT (-2.44%) | median: REJECT (-2.44%) | paired: REJECT (+4.71% CI [-13.50%, +13.34%])
+   default-50: unpaired 1.028  paired 1.108 [0.930, 1.289]  n_games 4
+   hidden-70: unpaired 1.066  paired 1.165 [0.622, 1.286]  n_games 4
+   parallel-60: unpaired 0.833  paired 0.869 [0.746, 1.009]  n_games 4
+league-py-champion-20261204-155011-2ea1a8e4.json: stored REJECT (+2.05%) | median: REJECT (+2.05%) | paired: INCONCLUSIVE (+4.03% CI [-7.94%, +19.79%])
+   default-50: unpaired 1.056  paired 1.140 [0.782, 1.497]  n_games 4
+   hidden-70: unpaired 0.890  paired 0.926 [0.791, 1.005]  n_games 4
+   parallel-60: unpaired 1.116  paired 1.055 [0.957, 1.425]  n_games 4
+comboA-20261204-180900-a3885aa0.json: stored ACCEPT (+12.36%) | median: ACCEPT (+12.36%) | paired: ACCEPT (+9.62% CI [+2.29%, +21.81%])
+   default-50: unpaired 1.068  paired 1.104 [0.877, 1.334]  n_games 4
+   hidden-70: unpaired 1.087  paired 1.097 [0.929, 1.479]  n_games 4
+   parallel-60: unpaired 1.241  paired 1.173 [1.026, 1.231]  n_games 4
+   scarce-50: unpaired 1.100  paired 1.012 [0.951, 1.327]  n_games 4
+comboC-20261204-183058-c912ecb5.json: stored ACCEPT (+10.61%) | median: ACCEPT (+10.61%) | paired: ACCEPT (+7.96% CI [+3.20%, +16.64%])
+   default-50: unpaired 1.041  paired 1.032 [0.928, 1.289]  n_games 4
+   hidden-70: unpaired 1.171  paired 1.160 [0.970, 1.291]  n_games 4
+   parallel-60: unpaired 1.119  paired 1.034 [1.012, 1.167]  n_games 4
+   scarce-50: unpaired 1.093  paired 1.093 [1.086, 1.232]  n_games 4

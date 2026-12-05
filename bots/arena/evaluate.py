@@ -10,12 +10,20 @@ auction, 20 teams on the 40-store maps in workflow/maps; docs/RULES_UPDATE.md). 
 champion 2 + 2 next to the opponent field (C++ zoo, defending elite, rotating research profiles); seats shift
 game to game. Bots are told nothing about settings.
 
-Decision (constants below; change them only through a planner card):
+Decision (constants below; change them only through a planner card). Two rules, `--rule`:
+  "median" (default until the humans approve "paired"; unpaired medians over all seats of a scenario):
   REJECT        candidate errors/tracebacks, more zero-store games than the champion, its worst
                 score < (1 - MAX_WORST_DROP) x champion's worst, any scenario median ratio below
                 1 - MAX_SCENARIO_REGRESSION, or mean median-ratio gain <= -MIN_GAIN
   ACCEPT        none of the above and mean median-ratio gain >= MIN_GAIN
   INCONCLUSIVE  otherwise (the planner decides: more games or close)
+  "paired" (MATEI 2026-12-05): per game g, r_g = median(candidate seats) / median(champion seats) of the SAME
+  game (same map, rivals, settings -> the game-to-game noise cancels). Scenario ratio = median of r_g,
+  95% CI by bootstrapping games (not seats). Same errors / zero-store / worst-score vetoes; a scenario vetoes
+  only if its CI upper bound < 1 - MAX_SCENARIO_REGRESSION (a clear regression, not noise); gain = mean
+  of the scenario ratios - 1; REJECT if gain <= -MIN_GAIN; ACCEPT needs gain >= MIN_GAIN AND the pooled 95% CI
+  of that gain (bootstrap: games resampled within each scenario) above 0 - otherwise INCONCLUSIVE (more
+  games). Both rules are always computed and reported; `rule` picks the one that decides.
 Writes workflow/reports/<label>-<ts>.md + .json; exit code 0 ACCEPT, 1 REJECT, 2 INCONCLUSIVE.
 """
 
@@ -33,11 +41,16 @@ from arena.admin import LOCAL_TEAM_NAMES
 from arena.maps import map_path
 from arena.board import find
 from arena.match import REPO, resolve_ref, run_match
+import random
+
+from learn.gates import _quantile, bootstrap_median_ci
 from spicebot.paths import longpath
 
 MIN_GAIN = 0.02
 MAX_SCENARIO_REGRESSION = 0.03
 MAX_WORST_DROP = 0.10
+RULES = ("median", "paired")
+DEFAULT_RULE = "median"  # switch to "paired" only after the humans approve (ADR-level change)
 WORKFLOW = REPO / "workflow"
 
 
@@ -65,11 +78,12 @@ def count_errors(run_dir: str, teams: list[str], require_finish: bool = False) -
 
 
 def evaluate(cand: str, champ: str, zoo: list[str], scenarios: list[dict], games: int,
-             server: str, label: str, *, research=None, elite=None, live_zoo=(), zoo_copies=1) -> dict:
+             server: str, label: str, *, research=None, elite=None, live_zoo=(), zoo_copies=1,
+             rule: str = DEFAULT_RULE) -> dict:
     per = {}  # scenario -> {"cand": [...], "champ": [...], ...}
     for sc in scenarios:
         rec = {"cand": [], "champ": [], "cand_zero": 0, "champ_zero": 0, "cand_err": 0, "champ_err": 0,
-               "runs": []}
+               "runs": [], "games": []}
         rec["panel_stats"] = {}
         rec["starting_balance"] = int(sc.get("game", {}).get("startingBalance", START_BALANCE))
         for g in range(games):
@@ -98,6 +112,8 @@ def evaluate(cand: str, champ: str, zoo: list[str], scenarios: list[dict], games
             if s["status"] != "FINISHED" or sorted(r["team"] for r in s["standings"]) != sorted(teams):
                 raise RuntimeError(f"Incomplete standings: {s['out']}")
             rec["runs"].append(s["out"])
+            game = {"cand": [], "champ": []}
+            rec["games"].append(game)
             for row in s["standings"]:
                 role, spec = teams[row["team"]]
                 if row["bot"] != spec:
@@ -110,29 +126,81 @@ def evaluate(cand: str, champ: str, zoo: list[str], scenarios: list[dict], games
                 stats["errors"] += errors
                 if role in ("cand", "champ"):
                     rec[role].append(row["score"])
+                    game[role].append(row["score"])
                     rec[role + "_zero"] += row["stores"] == 0
                     rec[role + "_err"] += errors
             print(f"  {sc['name']} g{g + 1}/{games}: cand={rec['cand'][-2:]} champ={rec['champ'][-2:]}", flush=True)
-        rec["ratio"] = statistics.median(rec["cand"]) / max(1, statistics.median(rec["champ"]))
         per[sc["name"]] = rec
+    res = decide(per, rule)
+    res.update({"candidate": cand, "champion": champ, "zoo": zoo, "games_per_scenario": games})
+    return res
+
+
+def game_ratios(rec: dict) -> list[float]:
+    """Per-game paired ratios median(cand seats) / median(champ seats). Old reports without "games": the
+    flat score lists are split into equal consecutive chunks (one chunk per game, run order)."""
+    games = rec.get("games")
+    if not games:
+        n = len(rec.get("runs", [])) or 1
+        kc, kh = len(rec["cand"]) // n, len(rec["champ"]) // n
+        games = [{"cand": rec["cand"][i * kc:(i + 1) * kc], "champ": rec["champ"][i * kh:(i + 1) * kh]}
+                 for i in range(n)]
+    return [statistics.median(g["cand"]) / max(1, statistics.median(g["champ"]))
+            for g in games if g["cand"] and g["champ"]]
+
+
+def pooled_ci(per: dict, n_boot: int = 2000, alpha: float = 0.05, seed: int = 12345) -> tuple[float, float]:
+    """CI of mean-over-scenarios(median paired ratio) - 1, resampling games within each scenario."""
+    rng = random.Random(seed)
+    rs = [r["game_ratios"] for r in per.values()]
+    vals = sorted(statistics.mean(statistics.median(rng.choices(x, k=len(x))) for x in rs) - 1
+                  for _ in range(n_boot))
+    return _quantile(vals, alpha / 2), _quantile(vals, 1 - alpha / 2)
+
+
+def decide(per: dict, rule: str = DEFAULT_RULE) -> dict:
+    """Both rules on the per-scenario records; `rule` decides. Adds ratio/paired fields to each record."""
+    if rule not in RULES:
+        raise ValueError(f"rule must be one of {RULES}")
+    for r in per.values():
+        r["ratio"] = statistics.median(r["cand"]) / max(1, statistics.median(r["champ"]))
+        rs = game_ratios(r)
+        r["game_ratios"] = rs
+        r["paired_ratio"] = statistics.median(rs)
+        r["paired_ci"] = list(bootstrap_median_ci(rs)) if len(rs) > 1 else [rs[0], rs[0]]
     cand_all = [x for r in per.values() for x in r["cand"]]
     champ_all = [x for r in per.values() for x in r["champ"]]
-    gain = statistics.mean(r["ratio"] for r in per.values()) - 1
-    reasons = []
+    common = []
     if sum(r["cand_err"] for r in per.values()):
-        reasons.append("candidate logged errors/tracebacks")
+        common.append("candidate logged errors/tracebacks")
     if sum(r["cand_zero"] for r in per.values()) > sum(r["champ_zero"] for r in per.values()):
-        reasons.append("more zero-store (DNQ) games than the champion")
+        common.append("more zero-store (DNQ) games than the champion")
     if min(cand_all) < (1 - MAX_WORST_DROP) * min(champ_all):
-        reasons.append(f"worst score {min(cand_all)} < {1 - MAX_WORST_DROP:.0%} of champion worst {min(champ_all)}")
-    for name, r in per.items():
-        if r["ratio"] < 1 - MAX_SCENARIO_REGRESSION:
-            reasons.append(f"scenario {name}: median ratio {r['ratio']:.3f}")
-    if gain <= -MIN_GAIN:
-        reasons.append(f"mean median gain {gain:+.2%}")
-    decision = "REJECT" if reasons else ("ACCEPT" if gain >= MIN_GAIN else "INCONCLUSIVE")
-    return {"candidate": cand, "champion": champ, "zoo": zoo, "games_per_scenario": games,
-            "gain": gain, "decision": decision, "reasons": reasons, "scenarios": per,
+        common.append(f"worst score {min(cand_all)} < {1 - MAX_WORST_DROP:.0%} of champion worst {min(champ_all)}")
+    out = {}
+    for name in RULES:
+        if name == "median":
+            gain = statistics.mean(r["ratio"] for r in per.values()) - 1
+            reasons = list(common) + [f"scenario {s}: median ratio {r['ratio']:.3f}" for s, r in per.items()
+                                      if r["ratio"] < 1 - MAX_SCENARIO_REGRESSION]
+            if gain <= -MIN_GAIN:
+                reasons.append(f"mean median gain {gain:+.2%}")
+        else:
+            gain = statistics.mean(r["paired_ratio"] for r in per.values()) - 1
+            reasons = list(common) + [
+                f"scenario {s}: paired ratio {r['paired_ratio']:.3f}, 95% CI upper {r['paired_ci'][1]:.3f} "
+                f"< {1 - MAX_SCENARIO_REGRESSION:.2f}" for s, r in per.items()
+                if r["paired_ci"][1] < 1 - MAX_SCENARIO_REGRESSION]
+            if gain <= -MIN_GAIN:
+                reasons.append(f"mean paired gain {gain:+.2%}")
+        ok = gain >= MIN_GAIN
+        out[name] = {"gain": gain, "reasons": reasons}
+        if name == "paired":
+            out[name]["gain_ci"] = list(pooled_ci(per))
+            ok = ok and out[name]["gain_ci"][0] > 0
+        out[name]["decision"] = "REJECT" if reasons else ("ACCEPT" if ok else "INCONCLUSIVE")
+    return {"gain": out[rule]["gain"], "decision": out[rule]["decision"], "reasons": out[rule]["reasons"],
+            "rule_used": rule, "by_rule": out, "scenarios": per,
             "rule": {"MIN_GAIN": MIN_GAIN, "MAX_SCENARIO_REGRESSION": MAX_SCENARIO_REGRESSION,
                      "MAX_WORST_DROP": MAX_WORST_DROP}}
 
@@ -201,7 +269,15 @@ def money_tables(res: dict) -> list[str]:
 
 
 def report_md(res: dict, label: str) -> str:
-    lines = [f"# Evaluation {label}", "", f"**Decision: {res['decision']}** — mean median gain {res['gain']:+.2%}", "",
+    rule = res.get("rule_used", "median")
+    lines = [f"# Evaluation {label}", "", f"**Decision: {res['decision']}** — rule `{rule}`, mean "
+             f"{'paired' if rule == 'paired' else 'median'} gain {res['gain']:+.2%}", ""]
+    if by := res.get("by_rule"):
+        lines += [f"- rule `{k}`: {v['decision']}, gain {v['gain']:+.2%}"
+                  + (f" [95% CI {v['gain_ci'][0]:+.2%}, {v['gain_ci'][1]:+.2%}]" if "gain_ci" in v else "")
+                  + (f" ({'; '.join(v['reasons'])})"
+                  if v["reasons"] else "") for k, v in by.items()] + [""]
+    lines += [
              f"- candidate: `{res['candidate']}` ({res.get('candidate_sha', '?')[:12]})",
              f"- champion: `{res['champion']}` ({res.get('champion_sha', '?')[:12]})",
              f"- zoo: {res['zoo'] or '-'}; games per scenario: {res['games_per_scenario']}", ""]
@@ -218,11 +294,14 @@ def report_md(res: dict, label: str) -> str:
         lines += ["", "Next elite: " + ", ".join(f"`{bot}`" for bot in update["after"]), ""]
     if res["reasons"]:
         lines += ["Reasons:"] + [f"- {r}" for r in res["reasons"]] + [""]
-    lines += ["| scenario | cand median | champ median | ratio | cand min | champ min | zero-store c/h | errors c/h |",
-              "|---|---|---|---|---|---|---|---|"]
+    lines += ["| scenario | cand median | champ median | ratio (unpaired) | paired ratio [95% CI over games] | "
+              "cand min | champ min | zero-store c/h | errors c/h |",
+              "|---|---|---|---|---|---|---|---|---|"]
     for name, r in res["scenarios"].items():
+        pr = (f"{r['paired_ratio']:.3f} [{r['paired_ci'][0]:.3f}, {r['paired_ci'][1]:.3f}]"
+              if "paired_ratio" in r else "-")
         lines.append(f"| {name} | {statistics.median(r['cand']):.0f} | {statistics.median(r['champ']):.0f} | "
-                     f"{r['ratio']:.3f} | {min(r['cand'])} | {min(r['champ'])} | {r['cand_zero']}/{r['champ_zero']} | "
+                     f"{r['ratio']:.3f} | {pr} | {min(r['cand'])} | {min(r['champ'])} | {r['cand_zero']}/{r['champ_zero']} | "
                      f"{r['cand_err']}/{r['champ_err']} |")
     def rel(d: str) -> str:  # machine-independent: relative to the repo root
         try:
@@ -245,9 +324,25 @@ def main(argv=None) -> None:
     ap.add_argument("--only", nargs="*", help="subset of scenario names")
     ap.add_argument("--server", default="http://127.0.0.1:8081")
     ap.add_argument("--label")
+    ap.add_argument("--rule", choices=RULES, default=DEFAULT_RULE,
+                    help="decision rule (paired = per-game paired ratios + bootstrap CI over games)")
+    ap.add_argument("--rescore", nargs="+", metavar="REPORT.json",
+                    help="re-decide existing JSON reports with both rules (no games) and print the verdicts")
     ap.add_argument("--render", nargs="+", metavar="REPORT.json",
                     help="only rebuild the .md of existing JSON reports (no games)")
     a = ap.parse_args(argv)
+    if a.rescore:
+        for f in a.rescore:
+            old = json.loads(Path(f).read_text(encoding="utf-8"))
+            new = decide(old["scenarios"], a.rule)
+            print(f"{Path(f).name}: stored {old['decision']} ({old['gain']:+.2%}) | " + " | ".join(
+                f"{k}: {v['decision']} ({v['gain']:+.2%}"
+                + (f" CI [{v['gain_ci'][0]:+.2%}, {v['gain_ci'][1]:+.2%}]" if "gain_ci" in v else "") + ")"
+                for k, v in new["by_rule"].items()))
+            for name, r in new["scenarios"].items():
+                print(f"   {name}: unpaired {r['ratio']:.3f}  paired {r['paired_ratio']:.3f} "
+                      f"[{r['paired_ci'][0]:.3f}, {r['paired_ci'][1]:.3f}]  n_games {len(r['game_ratios'])}")
+        return
     if a.render:
         for f in a.render:
             src = Path(f)
@@ -279,7 +374,8 @@ def main(argv=None) -> None:
     extras = [opponents.freeze(spec) for spec in ch.get("zoo", [])]
     print(f"candidate {cand_spec}\nchampion  {champ_spec}\nscenarios {[s['name'] for s in scenarios]}", flush=True)
     res = evaluate(cand_spec, champ_spec, extras, scenarios, a.games, a.server, label,
-                   research=research, elite=elite, live_zoo=live_zoo, zoo_copies=opponents.zoo_copies())
+                   research=research, elite=elite, live_zoo=live_zoo, zoo_copies=opponents.zoo_copies(),
+                   rule=a.rule)
     res["opponent_pool"] = {"research": research, "elite": elite, "extra": extras, "zoo": live_zoo}
     standard = json.loads((WORKFLOW / "scenarios.json").read_text(encoding="utf-8"))
     if scenarios == standard and a.games >= 4 and not a.champion and not extras:
