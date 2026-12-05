@@ -20,3 +20,8 @@ def test_final_shape_never_uses_the_default_map():
         assert compare._map(0, 8, "legacy") == "default"
     finally:
         compare.engine.eval_kernel = orig
+
+
+def test_field_seat_seeds_are_pinned_to_session_1():
+    assert compare.FIELD_SEED["self"] == 0 and compare.FIELD_SEED["zoo"] == 1
+    assert set(compare.FIELD_SEED) == set(compare.FIELDS)

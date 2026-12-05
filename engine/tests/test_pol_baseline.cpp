@@ -378,3 +378,47 @@ TEST_CASE("discount guards: disc_max_rating / disc_min_rivals switch the discoun
   CHECK(p.disc_max_rating == doctest::Approx(4.5));
   CHECK(p.disc_min_rivals == 3);
 }
+
+TEST_CASE("select_top_mult: pursue only stores among our top remaining choices (default off = unchanged)") {
+  const MapSpec m = tiny_map();
+  auto cap_of = [&](const char* params, int store, int owned, std::vector<int> closed = {}) {
+    auto pol = make_policy("baseline", params);
+    pol->reset(1, 0);
+    AuctionObs o = auction_obs(m, store, 100000, owned, 10);
+    for (size_t i = 0; i < closed.size(); ++i) o.closed_winner[i] = closed[i];
+    return pol->bid_cap(o);
+  };
+  const char* plain = R"({"playing_ticks": 50})";
+  std::vector<std::pair<int64_t, int>> caps;
+  for (int s = 0; s < 4; ++s) caps.push_back({cap_of(plain, s, 1), s});
+  std::sort(caps.begin(), caps.end());
+  REQUIRE(caps.front().first < caps.back().first);
+  const int worst = caps.front().second, best = caps.back().second;
+  const char* sel1 = R"({"playing_ticks": 50, "select_top_mult": 1})";  // 1 free slot -> top 1 only
+  CHECK(cap_of(sel1, best, 1) == caps.back().first);  // our best remaining store: unchanged cap
+  CHECK(cap_of(sel1, worst, 1) == 0);                 // better stores still to come: skip
+  // once the better stores are gone (auctioned), the weaker store is wanted again
+  std::vector<int> closed(4, -2);
+  for (int s = 0; s < 4; ++s)
+    if (s != worst) closed[s] = 1;
+  CHECK(cap_of(sel1, worst, 1, closed) == cap_of(plain, worst, 1, closed));
+  // the never-DNQ guard still overrides selection with no store and few rounds left
+  auto pol = make_policy("baseline", R"({"playing_ticks": 50, "select_top_mult": 1})");
+  pol->reset(1, 0);
+  CHECK(pol->bid_cap(auction_obs(m, worst, 100000, 0, 1)) > 0);
+  CHECK(BaselineParams::from_json(R"({"select_top_mult": 1.5})").select_top_mult == doctest::Approx(1.5));
+}
+
+TEST_CASE("sniper wrapper jump: bids min(cap, jump) whenever the inner policy wants the store") {
+  const MapSpec m = tiny_map();
+  auto pol = make_policy("sniper", R"({"inner": "baseline", "inner_params": {"playing_ticks": 50}, "jump": 300})");
+  pol->reset(1, 0);
+  const AuctionObs o = auction_obs(m, 0, 100000, 0, 10);
+  auto inner = make_policy("baseline", R"({"playing_ticks": 50})");
+  inner->reset(1, 0);
+  const int64_t cap = inner->bid_cap(o);
+  CHECK(pol->bid_cap(o) == std::min<int64_t>(cap, 300));
+  auto plain = make_policy("sniper", R"({"inner": "baseline", "inner_params": {"playing_ticks": 50}})");
+  plain->reset(1, 0);
+  CHECK(plain->bid_cap(o) <= 8);
+}

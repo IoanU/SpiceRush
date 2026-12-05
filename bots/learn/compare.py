@@ -40,8 +40,12 @@ FIELDS = {  # shape "final": 18 rival seats
     "zoo": ZOO * 3,
     "self": ["baseline"] * 18,
     "mix": None,  # filled lazily from workflow/opponents.json (see field_of)
+    "smart9": None, "smart18": None,  # see field_of
 }
 SHAPES = ("final", "legacy")
+# seat-shuffle seed per field: pinned (session 1 used sorted(["self", "zoo"]).index) so new fields never
+# re-seat the old ones
+FIELD_SEED = {"self": 0, "zoo": 1, "mix": 2, "smart9": 3, "smart18": 4}
 
 
 def field_of(field: str, shape: str) -> list:
@@ -49,6 +53,11 @@ def field_of(field: str, shape: str) -> list:
         return FIELDS_LEGACY[field]
     if field == "mix":
         return _research() + ZOO * 2 + ["baseline"] * 2
+    if field in ("smart9", "smart18"):  # rivals that also select stores and jump-bid (bidding robustness)
+        champ = json.loads((Path(__file__).resolve().parents[2] / "workflow" / "champion.json").read_text(encoding="utf-8"))
+        smart = {"name": "sniper", "params": {"inner": "auction_a1", "jump": 300,
+                                              "inner_params": {**champ["params"], "select_top_mult": 1.5}}}
+        return [smart] * 18 if field == "smart18" else [smart] * 9 + ["baseline"] * 5 + ZOO[:4]
     return FIELDS[field]
 N_SUBJECT = 2
 
@@ -63,6 +72,8 @@ def regime_spec(spec, regime: str):
     if regime not in ("sniper", "mixed"):
         return spec
     name, params = (spec, {}) if isinstance(spec, str) else (spec["name"], spec.get("params", {}))
+    if name == "sniper":  # already wrapped (e.g. a jump-bid candidate)
+        return spec
     if regime == "mixed" and name in EARLY_BIDDERS:
         return spec
     return {"name": "sniper", "params": {"inner": name, "inner_params": params}}
@@ -105,7 +116,7 @@ def play_pair(g: int, field: str, cand: dict, base: dict, override: dict | None 
     OVERRIDE.update(override or {})
     others = field_of(field, shape)
     n = len(others) + N_SUBJECT
-    rng = random.Random(7919 * g + sorted(FIELDS).index(field))  # deterministic (no str hash)
+    rng = random.Random(7919 * g + FIELD_SEED[field])  # deterministic (no str hash)
     seats = list(range(n))
     rng.shuffle(seats)
     subject_seats = sorted(seats[:N_SUBJECT])

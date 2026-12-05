@@ -46,7 +46,13 @@ struct BaselineParams {
   // C++-only discount guards (MATEI item 3, default off). The discount buys rating through the zone
   // relative-price term; it pays only when the store has rating left to gain and rivals to gain it from.
   double disc_max_rating = 0;         // > 0: no discount while this store's rating >= this (near the ceiling)
-  int disc_min_rivals = 0;            // > 0: no discount unless >= this many rival-owned stores share a zone
+  int disc_min_rivals = 0;
+  // C++-only store selection (MATEI bidding system, default off). Live rounds clear at a few credits
+  // (last-second +1 races), so WHICH stores we pursue matters more than the bid level: want the store
+  // on sale only if fewer than ceil(free slots x select_top_mult) not-yet-auctioned stores are worth more
+  // to us (store_value). Never-DNQ guard (must_win_*) still overrides.
+  double select_top_mult = 0;
+  int select_min_owned = 0;           // be selective only once we own >= this many stores (1 = never risk DNQ)            // > 0: no discount unless >= this many rival-owned stores share a zone
   // supply
   bool use_cancel_trick = true;
   int min_order_qty = 5;

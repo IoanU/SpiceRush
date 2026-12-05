@@ -51,6 +51,8 @@ BaselineParams BaselineParams::from_json(const std::string& params_json) {
     set("price_discount_long_frac", p.price_discount_long_frac);
     set("disc_max_rating", p.disc_max_rating);
     set("disc_min_rivals", p.disc_min_rivals);
+    set("select_top_mult", p.select_top_mult);
+    set("select_min_owned", p.select_min_owned);
     set("long_game_ticks", p.long_game_ticks);
     set("use_cancel_trick", p.use_cancel_trick);
     set("min_order_qty", p.min_order_qty);
@@ -230,8 +232,21 @@ double BaselinePolicy::store_value(const AuctionObs& o, int si) const {
 int64_t BaselinePolicy::single_cap(const AuctionObs& o, int si) const {
   if (o.owned >= o.max_stores_per_team) return 0;
   if (p_.max_stores_wanted > 0 && o.owned >= p_.max_stores_wanted) return 0;
-  const double value = store_value(o, si);
+  double value = store_value(o, si);
   const double spendable = static_cast<double>(o.cash - p_.reserve_cash);
+  if (p_.select_top_mult > 0 && value > 0 && o.owned >= p_.select_min_owned && !o.closed_winner.empty()) {
+    const int slots = p_.max_stores_wanted > 0 ? std::min(p_.max_stores_wanted, o.max_stores_per_team)
+                                              : o.max_stores_per_team;
+    const int want = static_cast<int>(std::ceil(std::max(0, slots - o.owned) * p_.select_top_mult));
+    int better = 0;
+    const int ns = static_cast<int>(o.map->stores.size());
+    for (int j = 0; j < ns && better < want; ++j) {
+      if (j == si || j >= static_cast<int>(o.closed_winner.size()) || o.closed_winner[j] != -2) continue;
+      if (store_value(o, j) > value) ++better;
+    }
+    store_value(o, si);  // restore the explain fields (A1 keeps the last valuation)
+    if (better >= want) value = 0;
+  }
   double cap = std::min(value, spendable);
   int rounds_left = o.rounds_left + 1;  // spicebot counts the open round too
   if (p_.must_win_batch_aware && o.open_rounds.size() > 1)  // rounds after this batch, + this one
