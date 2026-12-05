@@ -1,0 +1,66 @@
+candidate cpp@137d181d06f625cf64081a78adfd7a72bca0a1f5:auction_a1:{"a1_haircut":0.1931735499366078,"a1_wc_cycles":0.47666851302986446,"cash_shrink_qty":true,"disc_fill_guard":1.0,"disc_max_rating":4.5,"disc_min_rivals":2,"est_censored_lb":true,"hold_price_until_stock":true,"long_game_ticks":250,"must_win_cap_frac":0.5907087906861901,"must_win_rounds_left":6,"must_win_spread":true,"playing_ticks":0,"price_discount_long":5,"prior_playing_ticks":200,"reserve_cash":36474,"s2_frontload":true,"s2_min_margin":-0.046585569155815076,"second_fallback_rounds":8,"select_min_owned":1,"select_top_mult":1.5,"snipe_jump_max":3000,"snipe_jump_min":1500,"stock_buffer_frac":0.29971277193888446}
+champion  cpp@46c68479ca30ba04bcab586d64b7617891b95405:auction_a1:{"a1_haircut":0.1931735499366078,"a1_wc_cycles":0.47666851302986446,"cash_shrink_qty":true,"disc_fill_guard":1.0,"disc_max_rating":4.5,"disc_min_rivals":2,"est_censored_lb":true,"hold_price_until_stock":true,"long_game_ticks":250,"must_win_cap_frac":0.5907087906861901,"must_win_rounds_left":6,"must_win_spread":true,"playing_ticks":500,"price_discount_long":5,"reserve_cash":36474,"s2_frontload":true,"s2_min_margin":-0.046585569155815076,"second_fallback_rounds":8,"select_min_owned":1,"select_top_mult":1.5,"snipe_jump_max":3000,"snipe_jump_min":1500,"stock_buffer_frac":0.29971277193888446}
+scenarios ['final-600']
+  final-600 g1/8: cand=[3723302, 2929758] champ=[2792400, 2695475]
+  final-600 g2/8: cand=[4199817, 3118238] champ=[2540048, 1212704]
+  final-600 g3/8: cand=[4620262, 4245578] champ=[2987615, 1110198]
+  final-600 g4/8: cand=[6370523, 2764918] champ=[4287954, 1903112]
+  final-600 g5/8: cand=[5689314, 4129099] champ=[2414853, 1884356]
+  final-600 g6/8: cand=[3633530, 3227935] champ=[3021573, 1849243]
+  final-600 g7/8: cand=[6399080, 5255874] champ=[2515107, 1534015]
+  final-600 g8/8: cand=[5618993, 5294319] champ=[2473282, 2189606]
+# Evaluation x24-live-final-600
+
+**Decision: ACCEPT** — rule `paired`, mean paired gain +105.68%
+
+- rule `median`: ACCEPT, gain +72.77%
+- rule `paired`: ACCEPT, gain +105.68% [95% CI +40.87%, +134.05%]
+
+- candidate: `cpp@137d181d06f625cf64081a78adfd7a72bca0a1f5:auction_a1:{"a1_haircut":0.1931735499366078,"a1_wc_cycles":0.47666851302986446,"cash_shrink_qty":true,"disc_fill_guard":1.0,"disc_max_rating":4.5,"disc_min_rivals":2,"est_censored_lb":true,"hold_price_until_stock":true,"long_game_ticks":250,"must_win_cap_frac":0.5907087906861901,"must_win_rounds_left":6,"must_win_spread":true,"playing_ticks":0,"price_discount_long":5,"prior_playing_ticks":200,"reserve_cash":36474,"s2_frontload":true,"s2_min_margin":-0.046585569155815076,"second_fallback_rounds":8,"select_min_owned":1,"select_top_mult":1.5,"snipe_jump_max":3000,"snipe_jump_min":1500,"stock_buffer_frac":0.29971277193888446}` (137d181d06f6)
+- champion: `cpp@46c68479ca30ba04bcab586d64b7617891b95405:auction_a1:{"a1_haircut":0.1931735499366078,"a1_wc_cycles":0.47666851302986446,"cash_shrink_qty":true,"disc_fill_guard":1.0,"disc_max_rating":4.5,"disc_min_rivals":2,"est_censored_lb":true,"hold_price_until_stock":true,"long_game_ticks":250,"must_win_cap_frac":0.5907087906861901,"must_win_rounds_left":6,"must_win_spread":true,"playing_ticks":500,"price_discount_long":5,"reserve_cash":36474,"s2_frontload":true,"s2_min_margin":-0.046585569155815076,"second_fallback_rounds":8,"select_min_owned":1,"select_top_mult":1.5,"snipe_jump_max":3000,"snipe_jump_min":1500,"stock_buffer_frac":0.29971277193888446}` (46c68479ca30)
+- zoo: -; games per scenario: 8
+
+## How much each bot makes (final net worth; every bot starts with 100,000 cash)
+
+| bot | games | median score | mean score | worst | best | profit (median) | profit (mean) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| **candidate** | 16 | 4,222,698 | 4,451,284 | 2,764,918 | 6,399,080 | +4,122,698 | +4,351,284 |
+| **champion** | 16 | 2,444,068 | 2,338,221 | 1,110,198 | 4,287,954 | +2,344,068 | +2,238,221 |
+| **cash_guard** | 8 | 2,237,858 | 2,421,718 | 1,588,003 | 3,832,363 | +2,137,858 | +2,321,718 |
+| **cpp:zoo_aggressive** | 16 | 1,995,407 | 2,296,316 | 883,098 | 4,428,681 | +1,895,407 | +2,196,316 |
+| **cpp:zoo_go** | 16 | 100,000 | 100,000 | 100,000 | 100,000 | +0 | +0 |
+| **cpp:zoo_passive** | 16 | 1,203,202 | 1,225,053 | 511,954 | 1,973,438 | +1,103,202 | +1,125,053 |
+| **cpp:zoo_premium** | 16 | 752,332 | 802,439 | 472,685 | 1,204,491 | +652,332 | +702,439 |
+| **cpp:zoo_random** | 16 | 70,386 | 151,692 | 15,261 | 694,944 | -29,614 | +51,692 |
+| **cpp:zoo_undercut** | 16 | 1,596,154 | 1,373,017 | 2,136 | 2,559,587 | +1,496,154 | +1,273,017 |
+| **last_call** | 8 | 2,417,320 | 2,399,897 | 913,450 | 3,966,302 | +2,317,320 | +2,299,897 |
+| **rating_investor** | 8 | 2,980,210 | 2,660,585 | 206 | 3,480,967 | +2,880,210 | +2,560,585 |
+| **supply_pressure** | 8 | 2,606,524 | 2,581,134 | 991,806 | 3,949,042 | +2,506,524 | +2,481,134 |
+
+Per scenario (candidate vs champion):
+
+| scenario | candidate median | candidate mean | candidate profit (median) | champion median | champion mean | champion profit (median) | difference (median) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| final-600 | 4,222,698 | 4,451,284 | +4,122,698 | 2,444,068 | 2,338,221 | +2,344,068 | +1,778,630 |
+
+Research rotation: `py@043b96d4085f1e50b3b6c2630549302f95564e74:baseline:{"hold_price_until_stock":true,"reserve_cash":35000,"value_haircut":0.28}`, `py@043b96d4085f1e50b3b6c2630549302f95564e74:baseline:{"hold_price_until_stock":true,"price_discount":4}`, `py@043b96d4085f1e50b3b6c2630549302f95564e74:baseline:{"hold_price_until_stock":true,"max_supplier_premium":7,"stock_buffer_frac":0.35}`, `py@043b96d4085f1e50b3b6c2630549302f95564e74:baseline:{"hold_price_until_stock":true,"must_win_cap_frac":0.8,"must_win_rounds_left":6}`
+
+Defending elite: `py@043b96d4085f1e50b3b6c2630549302f95564e74:baseline:{"hold_price_until_stock":true,"max_supplier_premium":7,"stock_buffer_frac":0.35}`, `py@043b96d4085f1e50b3b6c2630549302f95564e74:baseline:{"hold_price_until_stock":true,"must_win_cap_frac":0.8,"must_win_rounds_left":6}`
+
+C++ zoo bots (20 seats: zoo_copies seats each, every game; 8 seats: one rotating seat): `cpp@7afbe490702ef8d9d14bc9e45d5bd9a15093fe6b:zoo_aggressive`, `cpp@7afbe490702ef8d9d14bc9e45d5bd9a15093fe6b:zoo_passive`, `cpp@7afbe490702ef8d9d14bc9e45d5bd9a15093fe6b:zoo_undercut`, `cpp@7afbe490702ef8d9d14bc9e45d5bd9a15093fe6b:zoo_premium`, `cpp@7afbe490702ef8d9d14bc9e45d5bd9a15093fe6b:zoo_go`, `cpp@7afbe490702ef8d9d14bc9e45d5bd9a15093fe6b:zoo_random`
+
+| scenario | cand median | champ median | ratio (unpaired) | paired ratio [95% CI over games] | cand min | champ min | zero-store c/h | errors c/h |
+|---|---|---|---|---|---|---|---|---|
+| final-600 | 4222698 | 2444068 | 1.728 | 2.057 [1.409, 2.340] | 2764918 | 1110198 | 0/0 | 0/0 |
+
+Run directories (on the evaluator's machine, git-ignored):
+- runs/20261205-154809-x24-live-final-600-final-600-g0
+- runs/20261205-155514-x24-live-final-600-final-600-g1
+- runs/20261205-160159-x24-live-final-600-final-600-g2
+- runs/20261205-160844-x24-live-final-600-final-600-g3
+- runs/20261205-161530-x24-live-final-600-final-600-g4
+- runs/20261205-162215-x24-live-final-600-final-600-g5
+- runs/20261205-162900-x24-live-final-600-final-600-g6
+- runs/20261205-163543-x24-live-final-600-final-600-g7
+
+report -> workflow/reports/x24-live-final-600-20261205-164231-573a3249.md

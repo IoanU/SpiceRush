@@ -1,0 +1,1 @@
+[{"name":"AA_identical","over":{}},{"name":"rr1_b02","over":{"rr_lambda":1.0,"stock_buffer_frac":0.02}},{"name":"rr1_only","over":{"rr_lambda":1.0}},{"name":"buf0.02_only","over":{"stock_buffer_frac":0.02}}]
