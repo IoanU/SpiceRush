@@ -574,6 +574,14 @@
    "ms": 7,
    "desc": "Preflight, launch the frozen champion, watch each round, adapt between rounds, pitch if top 7.",
    "domain": "infra"
+  },
+  {
+   "id": "X23",
+   "owner": "X",
+   "title": "Rival-aware strategy (rival money, slots, aggression per team)",
+   "ms": 7,
+   "desc": "Uses what every rival can still afford and which outposts they still need, to bid just enough, deny strong rivals, and price aggressively where it pays.",
+   "domain": "algo"
   }
  ],
  "milestones": [
