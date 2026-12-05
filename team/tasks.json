@@ -98,7 +98,7 @@
   {
    "id": "X8",
    "owner": "X",
-   "title": "Animated deck skeleton",
+   "title": "Deck (14 slides) + design record",
    "ms": 6,
    "desc": "A short animated slide deck for the final pitch, filled with our real numbers.",
    "tech": "FlowStage recipe: pptxgenjs builds slides, animate.js injects OOXML transitions/entrance effects; every number read from docs/research at build time.",
@@ -263,18 +263,18 @@
   {
    "id": "I3",
    "owner": "IOAN_REGELE",
-   "title": "Finish deck + pitch numbers",
+   "title": "Pitch: review deck numbers + rehearse",
    "ms": 6,
-   "desc": "Finishes the slides and the story for the judges.",
+   "desc": "The deck is built from our data (deck/SpiceRush.pptx); check the story, the numbers you know, and rehearse the pitch.",
    "tech": "After LOOP2 + AWS: final numbers (referee, A+ batch, X3 throughput, X5 parity), architecture diagram, Monte Carlo / Las Vegas visuals, live /map demo.",
    "domain": "pitch"
   },
   {
    "id": "I4",
    "owner": "X",
-   "title": "AWS run: 1M final-like games tonight",
+   "title": "AWS runs on the existing instance (X19, sweeps, loops)",
    "ms": 6,
-   "desc": "Rents a big cloud machine tonight and plays a million practice games to double-check our final settings.",
+   "desc": "Runs our big tests on the AWS server we already have, gently so the paper traders keep priority.",
    "tech": "deploy/aws/{setup,push,run,pull}.sh (done); needs deploy/aws/server.env (HOST, KEY) from the humans; spicesim batch in tmux, resumable shards, pulled to data/aws/.",
    "domain": "infra"
   },
@@ -348,7 +348,8 @@
    "ms": 6,
    "desc": "Slide deck skeleton (shared).",
    "tech": "Same as X8 when claimed.",
-   "domain": "pitch"
+   "domain": "pitch",
+   "done": true
   },
   {
    "id": "B8",

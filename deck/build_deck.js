@@ -158,6 +158,7 @@ const log = t => MODEL[MODEL.length - 1].items.push(t);
 const T = (s, text, o) => { s.addText(text, { isTextBox: true, margin: 0, fontFace: BODY, color: K.ink, valign: 'top', fit: 'shrink', ...o }); log(Array.isArray(text) ? text.map(x => x.text).join('') : text); };
 const appear = (name, delay) => anim[n].push({ name, delay, dur: 500 });
 const head = (s, kicker, title) => {
+  Object.assign(MODEL[MODEL.length - 1], { kicker, title });
   T(s, kicker.toUpperCase(), { objectName: 'kicker', x: X0, y: 0.3, w: CW, h: 0.25, fontSize: 12, bold: true, color: K.spice, charSpacing: 1.5 });
   T(s, title, { objectName: 'title', x: X0, y: 0.55, w: CW, h: 0.55, fontSize: 24, bold: true });
 };
@@ -171,7 +172,7 @@ const bullets = (s, name, items, x, y, w, h, fs = 14) => {
   s.addText(items.map(t => ({ text: t, options: { bullet: { indent: 14 }, paraSpaceAfter: 5 } })), { objectName: name, x, y, w, h, margin: 0, fontFace: BODY, fontSize: fs, color: K.ink, valign: 'top', fit: 'shrink' });
   log(items.map(t => '• ' + t).join('\n'));
 };
-const notes = (s, ...lines) => s.addNotes(lines.join('\n\n'));
+const notes = (s, ...lines) => { s.addNotes(lines.join('\n\n')); MODEL[MODEL.length - 1].notes = lines.join('\n\n'); };
 const chartBase = { fontFace: BODY, catAxisLabelFontSize: 11, valAxisLabelFontSize: 10, catAxisLabelColor: K.ink, valAxisLabelColor: K.muted, valGridLine: { color: 'E8E2D8', size: 0.5 }, showLegend: true, legendPos: 'b', legendFontSize: 11, dataLabelFontSize: 10, showValue: true };
 
 // ================================================================================================================
@@ -440,5 +441,9 @@ ${MODEL.map(m => { const img = pngs.find(f => new RegExp(`^Slide${m.n}\\.png$`, 
 <h2>Every number and its source</h2><table><tr><th>Slide</th><th>Number</th><th>Value</th><th>Source</th></tr>
 ${NUMS.map(x => `<tr><td>${x.slide}</td><td>${esc(x.label)}</td><td>${esc(x.value)}</td><td>${esc(x.src)}</td></tr>`).join('\n')}</table></body></html>`;
   fs.writeFileSync(path.join(__dirname, 'preview.html'), html);
+  // slides.json: the scrollable web version on the dashboard (/deck) — image per slide + title, text and notes
+  fs.writeFileSync(path.join(__dirname, 'slides.json'), JSON.stringify(MODEL.map(m => ({
+    n: m.n, kicker: m.kicker || '', title: m.title || m.items[0] || '', text: m.items, notes: m.notes || '',
+    img: fs.existsSync(path.join(__dirname, 'preview', `Slide${m.n}.PNG`)) ? `preview/Slide${m.n}.PNG` : null })), null, 1));
   console.log(`wrote ${out}: ${n} slides, ${NUMS.length} sourced numbers`);
 })().catch(e => { console.error(e); process.exit(1); });

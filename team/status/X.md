@@ -115,3 +115,6 @@ Format: `HH:MM — done / next / SIGNAL ... / CLAIM B<n> / DONE B<n> <commit>`
 09:28 — START X8 deck + design record (fork), FlowStage recipe without the cinematic parts
 09:28 — NOTE audit (fork, read-only): fixed claims in REVIEW_AND_AWS_PLAN.md — A-disc referee is x1.371 by median but x1.086 by mean, 8 seats/side, CI [0.73,1.81] -> not significant; winner's-curse example A+2 was wrong (like-for-like 1.018 loop vs 1.019 fresh); referee rule (unpaired medians + 3% veto) gives false rejections; pytest now 90
 09:34 — DONE X8 deck/SpiceRush.pptx (14 slides, 122 numbers read from repo files at build time, calm fades), docs/DESIGN_RECORD.md/.html, SHOWROOM.html; review fixed the winner's-curse slide, A+ settings row, A-disc 'not significant' wording
+09:36 — DONE B7 b320add deck skeleton = X8 (deck/build_deck.js, 14 slides, 122 sourced numbers)
+09:36 — NOTE commit f319777 says "X7:" but it is the deck (X8); X7 = map remake (fork running)
+09:36 — NOTE organizers' final target "tested on Linux + Windows": Linux test not done yet -> MATEI_TASKS_2 item 1 (Arch box)

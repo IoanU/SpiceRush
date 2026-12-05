@@ -188,7 +188,7 @@ dialog::backdrop{background:#0007}.dh{padding:14px 18px;border-bottom:4px solid 
 @media (prefers-reduced-motion:reduce){.anim *,.db figure{animation:none!important;opacity:1!important;transform:none!important;stroke-dashoffset:0!important}}
 .k{font-weight:600}.close{float:right;border:1px solid var(--line);background:none;color:var(--fg);border-radius:6px;padding:2px 10px;cursor:pointer}
 </style></head><body>
-<header><h1>Spice Rush — who is doing what</h1><a href="/map" style="font-weight:600;color:#fff;background:#d97706;padding:4px 12px;border-radius:99px;text-decoration:none;font-size:13px">Live map →</a><span class="mut" id="meta"></span><span class="pill" id="ci"></span></header>
+<header><h1>Spice Rush — who is doing what</h1><a href="/map" style="font-weight:600;color:#fff;background:#d97706;padding:4px 12px;border-radius:99px;text-decoration:none;font-size:13px">Live map →</a><a href="/deck" style="font-weight:600;color:#fff;background:#2563eb;padding:4px 12px;border-radius:99px;text-decoration:none;font-size:13px;margin-left:6px">Presentation →</a><span class="mut" id="meta"></span><span class="pill" id="ci"></span></header>
 <div class="legend" id="legend"></div><div id="wrap" style="overflow-x:auto;padding:0 6px"></div>
 <dialog id="dlg"></dialog>
 <div class="row"><div class="box"><h3>Signals (who unblocked whom)</h3><ul id="sig"></ul></div>
@@ -364,6 +364,17 @@ class Handler(BaseHTTPRequestHandler):
                 return
         elif self.path == "/map":
             self._send(200, "text/html; charset=utf-8", (REPO / "team" / "map.html").read_bytes())
+        elif self.path.split("?")[0] in ("/deck", "/deck/"):
+            self._send(200, "text/html; charset=utf-8", (REPO / "team" / "deck.html").read_bytes())
+        elif self.path.startswith("/deck/"):  # the built deck: slides.json, preview/SlideN.PNG, SpiceRush.pptx
+            rel = self.path[len("/deck/"):].split("?")[0]
+            f = REPO / "deck" / rel
+            if ".." in rel or not (rel in ("slides.json", "SpiceRush.pptx") or rel.startswith("preview/")) or not f.is_file():
+                return self.send_error(404)
+            ext = rel.rsplit(".", 1)[-1].lower()
+            self._send(200, {"json": "application/json", "png": "image/png",
+                             "pptx": "application/vnd.openxmlformats-officedocument.presentationml.presentation"}
+                       .get(ext, "application/octet-stream"), f.read_bytes())
         elif self.path.startswith("/api/replay"):
             from urllib.parse import parse_qs, urlparse
             q = parse_qs(urlparse(self.path).query)

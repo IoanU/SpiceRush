@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spice Rush · presentation</title>
+<style>
+  :root { --bg:#0d0f12; --ink:#e8e6e1; --mut:#9aa0a8; --acc:#d97706; --line:#2a2e35; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 system-ui, "Segoe UI", sans-serif; }
+  header { position: fixed; top: 0; left: 0; right: 0; z-index: 5; display: flex; gap: 14px; align-items: center;
+           padding: 8px 18px; background: rgba(13,15,18,.92); border-bottom: 1px solid var(--line); backdrop-filter: blur(6px); }
+  header h1 { font-size: 15px; margin: 0; letter-spacing: .04em; }
+  header a, header button { color: var(--ink); background: none; border: 1px solid var(--line); border-radius: 99px;
+           padding: 3px 11px; font: inherit; font-size: 13px; text-decoration: none; cursor: pointer; }
+  header a.acc { background: var(--acc); border-color: var(--acc); color: #fff; font-weight: 600; }
+  header .sp { flex: 1; }
+  #count { color: var(--mut); font-variant-numeric: tabular-nums; font-size: 13px; }
+  #bar { position: fixed; top: 0; left: 0; height: 3px; background: var(--acc); width: 0; z-index: 6; transition: width .2s; }
+  main { height: 100vh; overflow-y: auto; scroll-snap-type: y mandatory; scroll-behavior: smooth; }
+  section { scroll-snap-align: start; min-height: 100vh; display: flex; flex-direction: column; align-items: center;
+            justify-content: center; padding: 58px 18px 18px; }
+  .frame { width: min(100%, calc((100vh - 96px) * 16 / 9)); aspect-ratio: 16 / 9; border-radius: 8px; overflow: hidden;
+           box-shadow: 0 10px 40px rgba(0,0,0,.45); background: #faf7f2; opacity: 0; transform: translateY(12px);
+           transition: opacity .5s ease, transform .5s ease; }
+  section.in .frame { opacity: 1; transform: none; }
+  .frame img { width: 100%; height: 100%; display: block; object-fit: contain; }
+  .frame .txt { color: #222; padding: 4% 5%; height: 100%; overflow: auto; }
+  .frame .txt .k { color: #c2410c; font-weight: 700; letter-spacing: .12em; font-size: 12px; }
+  .frame .txt h2 { margin: .2em 0 .6em; }
+  .frame .txt p { white-space: pre-wrap; margin: .3em 0; }
+  .notes { display: none; width: min(100%, calc((100vh - 96px) * 16 / 9)); margin-top: 10px; color: var(--mut);
+           font-size: 13px; white-space: pre-wrap; border-left: 3px solid var(--acc); padding: 4px 12px; }
+  body.shownotes .notes { display: block; }
+  body.shownotes .frame { width: min(100%, calc((100vh - 250px) * 16 / 9)); }
+  #err { color: #f87171; padding: 80px 20px; }
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<header>
+  <h1>SPICE RUSH · PRESENTATION</h1>
+  <a href="/">← team tree</a><a href="/map">Live map</a>
+  <span class="sp"></span>
+  <span id="count"></span>
+  <button id="nb" title="speaker notes (N)">Notes</button>
+  <a class="acc" href="/deck/SpiceRush.pptx" download>Download .pptx</a>
+</header>
+<main id="m"></main>
+<script>
+// Slides come from deck/slides.json, written by deck/build_deck.js (every number read from the repo at build time).
+// Images are the PowerPoint renders in deck/preview/ (deck/render_preview.ps1); without them the slide text is shown.
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const m = document.getElementById('m');
+fetch('/deck/slides.json').then(r => { if (!r.ok) throw new Error('deck/slides.json missing: cd deck && node build_deck.js'); return r.json(); })
+.then(slides => {
+  m.innerHTML = slides.map(s => `<section id="s${s.n}" data-n="${s.n}">
+    <div class="frame">${s.img
+      ? `<img src="/deck/${esc(s.img)}" alt="${esc(s.text.join(' — '))}" loading="${s.n < 3 ? 'eager' : 'lazy'}">`
+      : `<div class="txt"><div class="k">${esc(s.kicker)}</div><h2>${esc(s.title)}</h2>${s.text.slice(s.kicker ? 2 : 0).map(t => `<p>${esc(t)}</p>`).join('')}</div>`}</div>
+    ${s.notes ? `<div class="notes">${esc(s.notes)}</div>` : ''}</section>`).join('');
+  const secs = [...m.querySelectorAll('section')], N = secs.length;
+  let cur = 1;
+  const show = n => { cur = n; document.getElementById('count').textContent = `${n} / ${N}`;
+    document.getElementById('bar').style.width = `${100 * n / N}%`; history.replaceState(null, '', `#s${n}`); };
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); show(+e.target.dataset.n); } }),
+    { root: m, threshold: 0.55 });
+  secs.forEach(s => io.observe(s));
+  const go = n => secs[Math.max(0, Math.min(N - 1, n - 1))].scrollIntoView();
+  addEventListener('keydown', e => {
+    if (['ArrowDown', 'ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); go(cur + 1); }
+    else if (['ArrowUp', 'ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); go(cur - 1); }
+    else if (e.key === 'Home') go(1); else if (e.key === 'End') go(N);
+    else if (e.key.toLowerCase() === 'n') document.body.classList.toggle('shownotes');
+  });
+  document.getElementById('nb').onclick = () => document.body.classList.toggle('shownotes');
+  const h = +(location.hash.match(/^#s(\d+)$/) || [])[1];
+  show(h || 1);
+  if (h) requestAnimationFrame(() => secs[Math.min(N, h) - 1].scrollIntoView({ behavior: 'instant' }));
+}).catch(e => { m.innerHTML = `<div id="err">${esc(e.message)}</div>`; });
+</script>
+</body>
+</html>
