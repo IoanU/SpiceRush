@@ -43,6 +43,30 @@ def git(*args: str) -> str:
     return subprocess.run(["git", *args], cwd=REPO, capture_output=True, text=True).stdout.strip()
 
 
+def check_cpp_binary(ch: dict) -> bool:
+    """The C++ bot that run-champion.sh launches must be newer than the engine sources and accept the champion's
+    params (a stale build rejects new params: 'cannot create policy ... unknown baseline param' -> exit 64)."""
+    exe = REPO / "engine" / "build" / ("spicebot_cpp.exe" if os.name == "nt" else "spicebot_cpp")
+    if not exe.is_file():
+        return line(False, "C++ bot", f"{exe} missing: cmake --build engine/build --target spicebot_cpp")
+    src = [f for d in ("policies", "bot", "src", "include") for f in (REPO / "engine" / d).rglob("*") if f.is_file()]
+    newest = max(src, key=lambda f: f.stat().st_mtime)
+    fresh = exe.stat().st_mtime >= newest.stat().st_mtime
+    ok = line(True if fresh else None, "C++ bot build", "up to date" if fresh else
+              f"older than {newest.relative_to(REPO)}: cmake --build engine/build --target spicebot_cpp")
+    # unreachable server: the policy is created before the first connection, so params errors show at once
+    p = subprocess.Popen([str(exe), "--server", "http://127.0.0.1:9", "--api-key", "preflight",
+                          "--policy", ch["strategy"], "--params", json.dumps(ch["params"])],
+                         stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    try:
+        out = p.communicate(timeout=3)[0]
+    except subprocess.TimeoutExpired:
+        p.kill()
+        out = p.communicate()[0]
+    bad = "cannot create policy" in out or "unknown" in out and "param" in out
+    return line(not bad, "C++ bot params", (out.strip().splitlines() or ["?"])[0] if bad else "champion params accepted") and ok
+
+
 def check_code(run_tests: bool) -> bool:
     ok = True
     branch, head = git("rev-parse", "--abbrev-ref", "HEAD"), git("rev-parse", "--short", "HEAD")
@@ -50,6 +74,8 @@ def check_code(run_tests: bool) -> bool:
     ok &= line(not dirty, f"code {branch}@{head}", "bot code / champion.json have uncommitted changes" if dirty else "clean")
     ch = json.loads((REPO / "workflow" / "champion.json").read_text(encoding="utf-8"))
     line(True, "champion", f"strategy={ch['strategy']} params={json.dumps(ch['params'])}")
+    if ch.get("runtime") == "cpp":
+        ok &= check_cpp_binary(ch)
     if run_tests:
         r = subprocess.run([sys.executable, "-m", "pytest", "-q", "-x"], cwd=REPO / "bots",
                            capture_output=True, text=True)
