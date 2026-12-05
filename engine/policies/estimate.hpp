@@ -116,7 +116,10 @@ class DemandEstimator {
     return k;
   }
 
-  DemandEstimate estimate() const {
+  // warm = true (param est_warm, default off; X17): when the previous call took the 2-price path, start
+  // from its (dpc, k), skip the search if the newest observation is already predicted exactly, and
+  // otherwise search the finest zoom only. Not decision-identical to estimate(): gate it before use.
+  DemandEstimate estimate(bool warm = false) const {
     std::vector<const SalesObs*> exact;
     exact.reserve(obs_.size());
     // == std::set<int> of the exact obs' prices: only its size and smallest element are used
@@ -161,10 +164,27 @@ class DemandEstimator {
       }
       dpc0 = std::min(std::max(dpc0, 0.05), 20.0);
       k0 = std::min(std::max(k0, 1.01), 50.0);
-      best_loss = loss(dpc0, k0);
-      dpc = dpc0;
-      k = k0;
-      grid_search(dpc, k, best_loss);
+      if (warm && has_last_) {
+        dpc = last_dpc_;
+        k = last_k_;
+        best_loss = loss(dpc, k);
+        const SalesObs& nw = obs_.back();
+        const int64_t pred = predict_willing(nw.customers, nw.price, dpc, k, avg_w_);
+        const bool exact_hit = nw.censored ? pred >= nw.sold : pred == nw.sold;
+        if (!exact_hit) {
+          static const double kFine[] = {0.01};
+          grid_search(dpc, k, best_loss, kFine, 1);
+        }
+      } else {
+        best_loss = loss(dpc0, k0);
+        dpc = dpc0;
+        k = k0;
+        static const double kAll[] = {0.15, 0.04, 0.01};
+        grid_search(dpc, k, best_loss, kAll, 3);
+      }
+      last_dpc_ = dpc;
+      last_k_ = k;
+      has_last_ = true;
     } else {
       k = clamp_k(prior_k_);
       const double frac = willing_fraction(first_price, w, k);
@@ -216,6 +236,8 @@ class DemandEstimator {
   mutable std::vector<double> f_frac_;  // [kk index][obs]
   mutable std::vector<int64_t> f_err_, f_w_;
   mutable std::vector<const SalesObs*> f_rep_;
+  mutable double last_dpc_ = 0, last_k_ = 0;  // warm start (est_warm)
+  mutable bool has_last_ = false;
 
   static int64_t round_nonneg(double x) { return static_cast<int64_t>(x + 0.5); }
 
@@ -277,14 +299,15 @@ class DemandEstimator {
     return err;
   }
 
-  void grid_search(double& dpc, double& k, double& best_loss) const {
+  void grid_search(double& dpc, double& k, double& best_loss, const double* scales, int n_scales) const {
     const size_t n = flatten();
     f_order_.resize(n);
     f_err_.resize(n);
     f_frac_.resize(17 * n);
     double kks[17];
     bool kok[17];
-    for (double scale : {0.15, 0.04, 0.01}) {
+    for (int si = 0; si < n_scales; ++si) {
+      const double scale = scales[si];
       const double bd = dpc, bk = k;
       for (int j = -8; j <= 8; ++j) {
         const double kk = bk * (1 + scale * j / 8);

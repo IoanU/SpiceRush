@@ -59,6 +59,7 @@ BaselineParams BaselineParams::from_json(const std::string& params_json) {
     set("explore_delta_frac", p.explore_delta_frac);
     set("hold_price_until_stock", p.hold_price_until_stock);
     set("reestimate_every", p.reestimate_every);
+    set("est_warm", p.est_warm);
     set("learn", p.learn);
     set("prior_playing_ticks", p.prior_playing_ticks);
     set("playing_ticks", p.playing_ticks);
@@ -388,7 +389,7 @@ void BaselinePolicy::learn_from_tick(const TickObs& o) {
       for (const auto& x : obs) est_.add(x);
       const int n = static_cast<int>(est_.size());
       if (!demand_confident_ || n % p_.reestimate_every == 0) {
-        const DemandEstimate e = est_.estimate();
+        const DemandEstimate e = est_.estimate(p_.est_warm);
         if (e.confident || e.n_exact == 0) {
           dpc_ = e.dpc;
           k_ = e.k;

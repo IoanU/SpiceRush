@@ -54,6 +54,7 @@ struct BaselineParams {
   double explore_delta_frac = 0.06;
   bool hold_price_until_stock = false;
   int reestimate_every = 5;
+  bool est_warm = false;  // X17 speed: warm-started demand estimator (not decision-identical; default off)
   bool learn = true;
   // priors (the hidden settings are unknown to players; same defaults as spicebot)
   int prior_playing_ticks = 50;
