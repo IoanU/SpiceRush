@@ -23,8 +23,8 @@ champ = json.loads((HERE.parents[2] / "workflow" / "champion.json").read_text(en
 P = dict(champ["params"])
 assert P.get("playing_ticks") == 500, P.get("playing_ticks")
 base = {"name": champ["strategy"], "params": P}
-# "team" field: rivals = our whole team's work, not only X's: 4 x the current champion (jump bid), MATEI's
-# 4 bid-model candidates (workflow/candidates/bid_*.json on top of the champion, jump bid), the 4 research
+# "team" field: rivals = our whole team's work, not only X's: the current champion (jump bid, fills to 18), MATEI's
+# bid-model candidates (workflow/candidates/bid_*.json on top of the champion, jump bid), the 4 research
 # bots of workflow/opponents.json and the 6 zoo bots.
 JUMP = {"jump": P.get("snipe_jump_min", 1500), "jump_max": P.get("snipe_jump_max", 3000)}
 
@@ -35,7 +35,8 @@ def _jumper(params):
 
 _cands = [json.loads(f.read_text(encoding="utf-8"))["params"]
           for f in sorted((HERE.parents[2] / "workflow" / "candidates").glob("bid_*.json"))]
-TEAM = [_jumper(P)] * 4 + [_jumper({**P, **c}) for c in _cands] + compare._research() + compare.ZOO
+_rest = [_jumper({**P, **c}) for c in _cands] + compare._research() + compare.ZOO
+TEAM = ([_jumper(P)] * max(2, 18 - len(_rest)) + _rest)[:18]  # 18 rival seats, at least 2 champions
 compare.FIELDS["team"] = TEAM
 compare.FIELD_SEED["team"] = 5
 _orig_field_of = compare.field_of
