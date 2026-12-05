@@ -35,7 +35,8 @@ void AuctionA1Policy::explain(std::vector<std::pair<std::string, double>>& out) 
 
 A1Params A1Params::take(nlohmann::json& j) {
   A1Params a;
-  for (const char* k : {"a1_enabled", "a1_haircut", "a1_wait", "a1_wc_cycles", "a1_wc_ticks", "a1_learned_p"}) {
+  for (const char* k : {"a1_enabled", "a1_haircut", "a1_wait", "a1_wc_cycles", "a1_wc_ticks", "a1_learned_p",
+                        "a1_wc_flat"}) {
     if (!j.contains(k)) continue;
     const std::string key = k;
     if (key == "a1_enabled") a.enabled = j[k].get<bool>();
@@ -44,6 +45,7 @@ A1Params A1Params::take(nlohmann::json& j) {
     if (key == "a1_wc_cycles") a.wc_cycles = j[k].get<double>();
     if (key == "a1_wc_ticks") a.wc_ticks = j[k].get<double>();
     if (key == "a1_learned_p") a.learned_p = j[k].get<bool>();
+    if (key == "a1_wc_flat") a.wc_flat = j[k].get<bool>();
     j.erase(k);
   }
   if (a.enabled && !j.contains("must_win_batch_aware")) j["must_win_batch_aware"] = true;
@@ -125,7 +127,14 @@ if (!a_.enabled) return BaselinePolicy::store_value(o, si);
   last_raw_ = v;  // before the cash clamp: what select_top_mult ranks by
   // working capital: a store we cannot stock is worth little — never bid into the cash the
   // store needs to prepay its supply (units x unit cost x contract length)
-  const double wc = (a_.wc_ticks >= 0 ? a_.wc_ticks : a_.wc_cycles * contract_cap()) * c * units;
+  double wc_units = units;
+  if (a_.wc_flat && !m.stores.empty()) {  // an average store of the map: every store owned, equal shares
+    int64_t pop_all = 0;
+    for (const auto& z : m.zones) pop_all += z.population;
+    const double avg_pool = static_cast<double>(pop_all) / static_cast<double>(m.stores.size()) * dpc_;
+    wc_units = avg_pool * (R - c) / (2 * R);
+  }
+  const double wc = (a_.wc_ticks >= 0 ? a_.wc_ticks : a_.wc_cycles * contract_cap()) * c * wc_units;
   v = std::min(v, static_cast<double>(o.cash - p_.reserve_cash) - wc);
   last_val_ = v;
   return std::max(0.0, v);

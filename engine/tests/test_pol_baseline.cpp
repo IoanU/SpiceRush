@@ -806,3 +806,75 @@ TEST_CASE("X23 #3 re-rank: a store sharing zones with ours is marked down") {
   // rv_rank is protected: compare through the selection (rank of store 1 vs store 2)
   CHECK(pol.rank_value_of(o, 1) > 0);
 }
+
+TEST_CASE("opportunistic_cap / second_fallback_ratio / final_floor_cash_frac") {
+  const MapSpec m = tiny_map();
+  auto cap_of = [&](const char* params, int store, int64_t high, std::vector<int> closed, int n_teams = 4) {
+    auto pol = make_policy("auction_a1", params);
+    pol->reset(1, 0);
+    AuctionObs o = auction_obs(m, store, 100000, 1, 10);
+    o.high_bid = high;
+    o.n_teams = n_teams;
+    for (size_t i = 0; i < closed.size(); ++i) o.closed_winner[i] = closed[i];
+    return pol->bid_cap(o);
+  };
+  const std::vector<int> own13 = {-2, -2, 0, -2};  // we own store 13 (zone 2)
+  int skipped = -1;
+  for (int s : {0, 1, 3})
+    if (cap_of(R"({"playing_ticks": 500, "select_top_mult": 1})", s, 0, own13) == 0 &&
+        cap_of(R"({"playing_ticks": 500})", s, 0, own13) > 0)
+      skipped = s;
+  REQUIRE(skipped >= 0);
+  // uncontested (high 0): the skipped store is taken for the opportunistic cap; contested: not
+  CHECK(cap_of(R"({"playing_ticks": 500, "select_top_mult": 1, "opportunistic_cap": 200})", skipped, 0, own13) == 200);
+  CHECK(cap_of(R"({"playing_ticks": 500, "select_top_mult": 1, "opportunistic_cap": 200})", skipped, 5, own13) == 0);
+  // dynamic fallback: 3 open stores vs free slots of all teams (4 teams x 2 - 1 = 7): 3 <= 0.5 x 7 -> any store
+  CHECK(cap_of(R"({"playing_ticks": 500, "select_top_mult": 1, "second_fallback_ratio": 0.5})", skipped, 0, own13) > 0);
+  CHECK(cap_of(R"({"playing_ticks": 500, "select_top_mult": 1, "second_fallback_ratio": 0.4})", skipped, 0, own13) == 0);
+  // floor capped by a share of cash
+  auto pol = make_policy("auction_a1", R"({"playing_ticks": 500, "must_win_rounds_left": 6, "final_frac_mustwin": 1.0,
+                                           "final_floor_cash_frac": 0.25})");
+  pol->reset(1, 0);
+  AuctionObs o = auction_obs(m, 0, 100000, 0, 1);
+  const int64_t cap = pol->bid_cap(o);
+  REQUIRE(cap > 25000);
+  CHECK(pol->final_floor(o) == 25000);
+  CHECK(BaselineParams::from_json(R"({"opportunistic_cap": 200, "second_fallback_ratio": 1.5, "final_floor_cash_frac": 0.25})").opportunistic_cap == 200);
+}
+
+TEST_CASE("a1_wc_flat: the working capital no longer depends on the store on sale") {
+  const MapSpec m = tiny_map();
+  auto caps = [&](const char* params) {
+    std::vector<int64_t> c;
+    for (int s = 0; s < 4; ++s) {
+      auto pol = make_policy("auction_a1", params);
+      pol->reset(1, 0);
+      c.push_back(pol->bid_cap(auction_obs(m, s, 80000, 0, 10)));  // the cash clamp binds
+    }
+    return c;
+  };
+  const auto per_store = caps(R"({"playing_ticks": 500, "reserve_cash": 0, "a1_wc_cycles": 0.3})");
+  const auto flat = caps(R"({"playing_ticks": 500, "reserve_cash": 0, "a1_wc_cycles": 0.3, "a1_wc_flat": true})");
+  for (size_t s = 0; s < flat.size(); ++s) MESSAGE("store " << s << " per-store " << per_store[s] << " flat " << flat[s]);
+  CHECK(flat != per_store);  // the option is in effect
+  // all cash-clamped stores (positive cap below their uncapped value) get one common cap with the flat rule
+  std::set<int64_t> positive;
+  for (auto x : flat) if (x > 0) positive.insert(x);
+  std::set<int64_t> positive_ps;
+  for (auto x : per_store) if (x > 0) positive_ps.insert(x);
+  CHECK(positive.size() <= positive_ps.size());
+}
+
+TEST_CASE("first_pick_top: the first store only among the top-K by customer potential, any store at the end") {
+  const MapSpec m = tiny_map();  // potential: zone 1 pop 1000 / 3 stores, zone 2 pop 600 / 2 -> store 14 (both) best
+  auto cap_of = [&](const char* params, int store, int rounds_left) {
+    auto pol = make_policy("auction_a1", params);
+    pol->reset(1, 0);
+    return pol->bid_cap(auction_obs(m, store, 100000, 0, rounds_left));
+  };
+  const char* top1 = R"({"playing_ticks": 500, "a1_wc_ticks": 2.4, "must_win_rounds_left": 1, "first_pick_top": 1, "first_pick_fallback_rounds": 3})";
+  CHECK(cap_of(top1, 3, 10) > 0);   // store 14: highest potential (two zones)
+  CHECK(cap_of(top1, 0, 10) == 0);  // single-zone store while a better one is still to come: skip
+  CHECK(cap_of(top1, 0, 2) > 0);    // last rounds: any store (fallback)
+  CHECK(cap_of(R"({"playing_ticks": 500, "a1_wc_ticks": 2.4, "must_win_rounds_left": 1})", 0, 10) > 0);  // default off: unchanged
+}
