@@ -87,7 +87,11 @@ struct BaselineParams {
   // never-DNQ guard (must_win_rounds_left) still forces a bid of B with no store and few rounds left.
   int bid_model = 0;
   double stock_reserve_mult = 1.5;
-  int bid_model_minus = 0;  // optional: subtract this from every model bid  // the stock reserve never takes more than this share of cash
+  int bid_model_minus = 0;  // optional: subtract this from every model bid
+  // false (default, Ioan's finding 2026-12-05: with T known, paying our full value loses x0.948 while the jump
+  // wins): the model amount is the CAP and the runtime sends min(cap, high + J) (snipe_jump_min/max);
+  // true: the model amount is sent as is (exact first-price bid)
+  bool bid_model_exact = false;  // the stock reserve never takes more than this share of cash
                                             // (a reserve eating all cash made the bid 1 credit -> DNQ)           // be selective only once we own >= this many stores (1 = never risk DNQ)            // > 0: no discount unless >= this many rival-owned stores share a zone
   // supply
   bool use_cancel_trick = true;

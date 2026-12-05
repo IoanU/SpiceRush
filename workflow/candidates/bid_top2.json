@@ -1,12 +1,13 @@
 {
   "label": "Bid M3 top 2",
-  "description": "The two best stores of the map: the first met gets budget x Va/(Va+Vb), the second all of it; others only if both are lost; reserve = 1.5 x full stock of both outposts; one exact bid 1 s before the end",
+  "description": "M3: the map's two best stores (caps: budget x Va/(Va+Vb), then all of it), others only if both are lost; bid = min(cap, high + 1500..3000) 1 s before the end; reserve = 1.5 x full stock of both outposts",
   "base": "champion",
   "params": {
     "bid_model": 3,
     "playing_ticks": 500,
     "stock_reserve_mult": 1.5,
     "snipe_min_margin_ms": 1000,
-    "snipe_max_margin_ms": 1000
+    "snipe_max_margin_ms": 1000,
+    "bid_model_exact": false
   }
 }

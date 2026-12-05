@@ -68,3 +68,14 @@ TEST_CASE("value bid (bid_exact): the policy's amount is sent as is, once; value
   CHECK(sc.min_margin_ms == 1000);
   CHECK(sc.max_margin_ms == 1000);
 }
+
+TEST_CASE("bid models: the amount is a cap for high + J unless bid_model_exact") {
+  SniperConfig a;
+  apply_sniper_params(a, R"({"bid_model": 2, "snipe_jump_min": 1500, "snipe_jump_max": 3000})");
+  CHECK_FALSE(a.bid_exact);
+  CHECK(a.jumping());
+  CHECK(shot_amount(3, 1, 0.02, 2000, 80000, a.bid_exact) == 2003);  // pays high + J, not the 80 000 cap
+  SniperConfig b;
+  apply_sniper_params(b, R"({"bid_model": 2, "bid_model_exact": true})");
+  CHECK(b.bid_exact);
+}

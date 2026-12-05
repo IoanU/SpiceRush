@@ -1,6 +1,6 @@
 {
   "label": "Bid M1 uniform",
-  "description": "Same rule for the 1st and 2nd store: only the top remaining stores, bid = min(value, budget / free slots); reserve = 1.5 x full stock of both outposts; one exact bid 1 s before the end",
+  "description": "M1: first store as the champion (never DNQ), then only the top remaining stores; cap = min(value, budget / free slots), bid = min(cap, high + 1500..3000) 1 s before the end; reserve = 1.5 x full stock of both outposts",
   "base": "champion",
   "params": {
     "bid_model": 1,
@@ -8,6 +8,7 @@
     "playing_ticks": 500,
     "stock_reserve_mult": 1.5,
     "snipe_min_margin_ms": 1000,
-    "snipe_max_margin_ms": 1000
+    "snipe_max_margin_ms": 1000,
+    "bid_model_exact": false
   }
 }

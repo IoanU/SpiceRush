@@ -65,6 +65,7 @@ BaselineParams BaselineParams::from_json(const std::string& params_json) {
     set("bid_model", p.bid_model);
     set("stock_reserve_mult", p.stock_reserve_mult);
     set("bid_model_minus", p.bid_model_minus);
+    set("bid_model_exact", p.bid_model_exact);
     set("long_game_ticks", p.long_game_ticks);
     set("use_cancel_trick", p.use_cancel_trick);
     set("min_order_qty", p.min_order_qty);
@@ -333,6 +334,8 @@ int64_t BaselinePolicy::model_bid(const AuctionObs& o, int si) const {
   double bid = 0;
   if (must_win) {
     bid = B;
+  } else if (p_.bid_model == 1 && o.owned < p_.select_min_owned) {  // first store as the champion: never DNQ
+    bid = std::min(V, B / free);
   } else if (p_.bid_model == 1) {  // uniform: top remaining stores only, equal budget per free slot
     const int want = static_cast<int>(std::ceil(free * std::max(1.0, p_.select_top_mult)));
     int better = 0;  // ties broken by the lobby ranking (identical stores must not all qualify)

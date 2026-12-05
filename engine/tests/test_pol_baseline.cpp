@@ -641,5 +641,8 @@ TEST_CASE("bid models 1/2/3: who gets a bid at the lobby, reserve = 1.5 x full s
   // never-DNQ guard: no store, last rounds -> every open store gets B
   auto [bm, Bm, Rm] = run("{" + base + R"(, "bid_model": 2})", 0, {}, 1);
   CHECK(positive(bm) == 4);
-  CHECK(BaselineParams::from_json(R"({"bid_model": 3, "stock_reserve_mult": 1.5, "bid_model_minus": 0})").bid_model == 3);
+  // model 1 + select_min_owned 1: the first store as the champion (any store), selective for the second only
+  auto [b1g, B1g, R1g] = run("{" + base + R"(, "bid_model": 1, "select_top_mult": 1, "select_min_owned": 1})", 0, {});
+  CHECK(positive(b1g) == 4);
+  CHECK(BaselineParams::from_json(R"({"bid_model": 3, "stock_reserve_mult": 1.5, "bid_model_minus": 0, "bid_model_exact": true})").bid_model_exact);
 }
