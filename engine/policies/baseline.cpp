@@ -83,6 +83,7 @@ BaselineParams BaselineParams::from_json(const std::string& params_json) {
     set("premium_band_lo", p.premium_band_lo);
     set("cap_potential_mix", p.cap_potential_mix);
     set("band_rank_global", p.band_rank_global);
+    set("second_store_reserve", p.second_store_reserve);
     set("secondary_band_replaces_select", p.secondary_band_replaces_select);
     set("fallback_best_only", p.fallback_best_only);
     set("premium_band_hi", p.premium_band_hi);
@@ -293,6 +294,10 @@ double BaselinePolicy::store_value(const AuctionObs& o, int si) const {
   return per_tick * std::max(0, horizon_.plan_T() - 2) * p_.value_haircut;
 }
 
+int64_t BaselinePolicy::auction_reserve(const AuctionObs& o) const {
+  return (o.owned >= 1 && p_.second_store_reserve >= 0) ? p_.second_store_reserve : p_.reserve_cash;
+}
+
 int64_t BaselinePolicy::single_cap(const AuctionObs& o, int si) const {
   floor_frac_ = 0;
   if (o.owned >= o.max_stores_per_team) return 0;
@@ -342,7 +347,7 @@ int64_t BaselinePolicy::single_cap(const AuctionObs& o, int si) const {
     }
   }
   if (start_cash_ == 0 && o.owned == 0) start_cash_ = o.cash;  // the first auction's cash = the starting balance
-  const double spendable = static_cast<double>(o.cash - p_.reserve_cash);
+  const double spendable = static_cast<double>(o.cash - auction_reserve(o));
   if (p_.select_top_mult > 0 && value > 0 && !band_take && o.owned >= p_.select_min_owned && !second_fallback(o) &&
       !o.closed_winner.empty()) {
     const int slots = p_.max_stores_wanted > 0 ? std::min(p_.max_stores_wanted, o.max_stores_per_team)
@@ -703,7 +708,7 @@ int64_t BaselinePolicy::bid_cap(const AuctionObs& o) {
   floor_store_ = -1;  // ZONE_PARALLEL: no final floor
   // ZONE_PARALLEL (spicebot feed_sniper): pursue at most `free slots` rounds, best surplus first,
   // each cap limited by spendable cash. In the sim nobody leads yet (simultaneous caps).
-  const int64_t spendable = o.cash - p_.reserve_cash;
+  const int64_t spendable = o.cash - auction_reserve(o);
   const int slots = p_.max_stores_wanted > 0 ? std::min(p_.max_stores_wanted, o.max_stores_per_team)
                                             : o.max_stores_per_team;
   const int free_slots = slots - o.owned;

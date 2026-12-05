@@ -1,0 +1,238 @@
+{
+ "ref": "value_bidder_afford",
+ "arms": {
+  "second-store reserve 0": {
+   "second_store_reserve": 0
+  },
+  "second-store reserve 2k": {
+   "second_store_reserve": 2000
+  },
+  "second-store reserve 5k": {
+   "second_store_reserve": 5000
+  },
+  "second-store reserve 10k": {
+   "second_store_reserve": 10000
+  },
+  "second-store reserve 15k": {
+   "second_store_reserve": 15000
+  }
+ },
+ "results": {
+  "best current bots (GA field)": {
+   "second-store reserve 0": {
+    "x": 0.8539,
+    "ci95": [
+     0.8247,
+     0.8801
+    ],
+    "better": 0.367,
+    "p10": 0.5959,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 600,
+    "one_store": 178,
+    "ref_one_store": 677
+   },
+   "second-store reserve 2k": {
+    "x": 0.9378,
+    "ci95": [
+     0.9222,
+     0.9536
+    ],
+    "better": 0.478,
+    "p10": 0.718,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 600,
+    "one_store": 197,
+    "ref_one_store": 677
+   },
+   "second-store reserve 5k": {
+    "x": 1.0079,
+    "ci95": [
+     0.9962,
+     1.0205
+    ],
+    "better": 0.605,
+    "p10": 0.8745,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 600,
+    "one_store": 223,
+    "ref_one_store": 677
+   },
+   "second-store reserve 10k": {
+    "x": 1.0374,
+    "ci95": [
+     1.0281,
+     1.0467
+    ],
+    "better": 0.65,
+    "p10": 0.9554,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 600,
+    "one_store": 263,
+    "ref_one_store": 677
+   },
+   "second-store reserve 15k": {
+    "x": 1.0414,
+    "ci95": [
+     1.0346,
+     1.0486
+    ],
+    "better": 0.693,
+    "p10": 0.9729,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 600,
+    "one_store": 315,
+    "ref_one_store": 677
+   }
+  },
+  "self-play (8 copies)": {
+   "second-store reserve 0": {
+    "x": 0.861,
+    "ci95": [
+     0.8076,
+     0.9001
+    ],
+    "better": 0.347,
+    "p10": 0.6142,
+    "zero_store": 8,
+    "ref_zero_store": 0,
+    "games": 300,
+    "one_store": 677,
+    "ref_one_store": 795
+   },
+   "second-store reserve 2k": {
+    "x": 0.9316,
+    "ci95": [
+     0.9058,
+     0.9549
+    ],
+    "better": 0.417,
+    "p10": 0.692,
+    "zero_store": 7,
+    "ref_zero_store": 0,
+    "games": 300,
+    "one_store": 689,
+    "ref_one_store": 795
+   },
+   "second-store reserve 5k": {
+    "x": 0.992,
+    "ci95": [
+     0.9746,
+     1.0089
+    ],
+    "better": 0.493,
+    "p10": 0.8131,
+    "zero_store": 4,
+    "ref_zero_store": 0,
+    "games": 300,
+    "one_store": 706,
+    "ref_one_store": 795
+   },
+   "second-store reserve 10k": {
+    "x": 1.0054,
+    "ci95": [
+     0.9888,
+     1.021
+    ],
+    "better": 0.507,
+    "p10": 0.8555,
+    "zero_store": 3,
+    "ref_zero_store": 0,
+    "games": 300,
+    "one_store": 750,
+    "ref_one_store": 795
+   },
+   "second-store reserve 15k": {
+    "x": 1.0064,
+    "ci95": [
+     0.9918,
+     1.0213
+    ],
+    "better": 0.523,
+    "p10": 0.8757,
+    "zero_store": 1,
+    "ref_zero_store": 0,
+    "games": 300,
+    "one_store": 773,
+    "ref_one_store": 795
+   }
+  },
+  "cheap field": {
+   "second-store reserve 0": {
+    "x": 0.9423,
+    "ci95": [
+     0.9188,
+     0.9648
+    ],
+    "better": 0.417,
+    "p10": 0.7014,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 300,
+    "one_store": 0,
+    "ref_one_store": 182
+   },
+   "second-store reserve 2k": {
+    "x": 0.9635,
+    "ci95": [
+     0.9401,
+     0.9864
+    ],
+    "better": 0.443,
+    "p10": 0.7596,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 300,
+    "one_store": 0,
+    "ref_one_store": 182
+   },
+   "second-store reserve 5k": {
+    "x": 1.0008,
+    "ci95": [
+     0.9822,
+     1.0185
+    ],
+    "better": 0.5,
+    "p10": 0.9162,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 300,
+    "one_store": 0,
+    "ref_one_store": 182
+   },
+   "second-store reserve 10k": {
+    "x": 1.0236,
+    "ci95": [
+     1.0105,
+     1.0377
+    ],
+    "better": 0.56,
+    "p10": 0.9476,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 300,
+    "one_store": 0,
+    "ref_one_store": 182
+   },
+   "second-store reserve 15k": {
+    "x": 1.0414,
+    "ci95": [
+     1.0286,
+     1.0541
+    ],
+    "better": 0.633,
+    "p10": 0.9665,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 300,
+    "one_store": 0,
+    "ref_one_store": 182
+   }
+  }
+ }
+}

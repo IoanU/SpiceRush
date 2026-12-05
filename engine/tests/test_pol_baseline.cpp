@@ -1140,3 +1140,24 @@ TEST_CASE("second store from a map-wide band, replacing the normal selection (de
     if (cap_for(plain, s) == 0 && cap_for(band, s) > 0) ++skipped_then_taken;
   CHECK(skipped_then_taken >= 1);
 }
+
+TEST_CASE("second_store_reserve: once a store is owned the reserve can be smaller (default = reserve_cash)") {
+  const MapSpec m = tiny_map();
+  auto cap2 = [&](const char* params, int store) {
+    auto pol = make_policy("auction_a1", params);
+    pol->reset(1, 0);
+    AuctionObs o = auction_obs(m, store, 20000, 1, 0);  // 20k left after the first store, last round (fallback)
+    o.closed_winner = {0, -2, -2, -2};
+    o.closed_winner[store] = -2;
+    return pol->bid_cap(o);
+  };
+  const char* same = R"({"playing_ticks": 500, "reserve_cash": 20000, "a1_wc_ticks": 1, "second_fallback_rounds": 8})";
+  const char* low = R"({"playing_ticks": 500, "reserve_cash": 20000, "a1_wc_ticks": 1, "second_fallback_rounds": 8, "second_store_reserve": 5000})";
+  int unblocked = 0;
+  for (int s = 1; s < 4; ++s) {
+    CHECK(cap2(same, s) == 0);  // cash == reserve: no money for a second store
+    if (cap2(low, s) > 0) ++unblocked;
+  }
+  CHECK(unblocked >= 1);
+  CHECK(BaselineParams{}.second_store_reserve == -1);
+}

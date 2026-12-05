@@ -218,3 +218,31 @@ terminate cu un singur magazin.
 
 **Observație:** VB-09 termină cu un singur magazin în 28% din locuri în câmpul cu cei mai buni boți și în 66% în
 self-play. Acolo pare să fie spațiul real de câștig pentru al doilea magazin.
+
+### De ce rămâne VB-09 cu un singur magazin, și VB-10 (`second_reserve.py`)
+
+Diagnostic pe 150 de jocuri din simulator, cu toate ofertele din trace-ul licitației. VB-09 a terminat cu un singur
+magazin în 174 de locuri:
+- în **173** dintre ele, după primul magazin cumpărat au rămas magazine nevândute, iar VB-09 **n-a oferit nici
+  1 credit** pe ele;
+- mediana cash-ului rămas după primul magazin e **exact 20 000**, adică exact rezerva.
+
+Explicația: VB-09 poate cheltui până la 80k pe primul magazin și folosește aproape tot. Rămâne cu cash = rezerva,
+iar limita pentru orice al doilea magazin devine 0. Rezerva e scăzută atât în `single_cap`, cât și în valoarea A1.
+
+**Remediu (`second_store_reserve`, oprit implicit):** după ce botul deține un magazin, rezerva e alta, mai mică.
+Toate locurile din cod care scad rezerva folosesc acum o singură funcție, `auction_reserve()`. Rezultate față de
+VB-09, la 20/40, 500 de tick-uri, 100k:
+
+| Rezervă după primul magazin | cei mai buni boți (600) | self-play (300) | câmp ieftin (300) |
+|---|---|---|---|
+| 0 | ×0,854 (locuri cu 1 magazin: 178, ref 677) | ×0,861 | ×0,942 |
+| 2k | ×0,938 | ×0,932 | ×0,964 |
+| 5k | ×1,008 | ×0,992 | ×1,001 |
+| 10k | ×1,037 | ×1,005 | ×1,024 |
+| **15k (VB-10)** | **×1,041** [1,035; 1,049], 69% mai bun, p10 0,973, 1 magazin: 677 → 315 | ×1,006 | **×1,041**, 1 magazin: 182 → 0 |
+
+O rezervă prea mică strică: botul ia al doilea magazin, dar nu-i mai rămân bani să-l aprovizioneze.
+
+**VB-10 „Value bidder ++ afford, second store"** (`workflow/candidates/value_bidder_second.json`) = VB-09 +
+`second_store_reserve` 15k.

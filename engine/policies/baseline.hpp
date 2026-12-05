@@ -128,6 +128,10 @@ struct BaselineParams {
   // not yet auctioned. secondary_band_replaces_select: a second store inside its band is wanted even when the normal
   // selection (select_top_mult) would wait for better ones (take a top 5-10 store when it comes, at a smaller cap)
   bool band_rank_global = false, secondary_band_replaces_select = false;
+  // second_store_reserve >= 0 (default -1 = reserve_cash): the auction reserve once we own a store. With a low
+  // reserve_cash the first store can take the cash down to the reserve, leaving a cap of 0 for any second store
+  // (VB-09: 173 of 174 one-store seats left stores go unsold after the first purchase without a single bid).
+  int64_t second_store_reserve = -1;
   int fallback_best_only = 0;
   // C++-only BID MODELS (MATEI 2026-12-05, default 0 = off). Rivals are not modelled: the CAP is what WE think the
   // store is worth (rank_value = A1 value before the cash clamp, on the known horizon). The live auction is
@@ -292,6 +296,7 @@ class BaselinePolicy : public Policy {
 
  protected:
   int64_t single_cap(const AuctionObs& o, int store_index) const;
+  int64_t auction_reserve(const AuctionObs& o) const;  // reserve_cash, or second_store_reserve once a store is owned
   double rv_rank(const AuctionObs& o, int si) const;  // X23 #3 (rank_value when rv_rerank is off)
   std::vector<char> rv_seen_;  // X23 #8: teams seen leading or winning
 

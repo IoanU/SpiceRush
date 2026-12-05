@@ -135,7 +135,7 @@ if (!a_.enabled) return BaselinePolicy::store_value(o, si);
     wc_units = avg_pool * (R - c) / (2 * R);
   }
   const double wc = (a_.wc_ticks >= 0 ? a_.wc_ticks : a_.wc_cycles * contract_cap()) * c * wc_units;
-  v = std::min(v, static_cast<double>(o.cash - p_.reserve_cash) - wc);
+  v = std::min(v, static_cast<double>(o.cash - auction_reserve(o)) - wc);
   last_val_ = v;
   return std::max(0.0, v);
 }
