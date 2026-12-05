@@ -52,7 +52,7 @@ def main():
     final = json.loads((ga.OUT / "ga_final.json").read_text(encoding="utf-8"))
     cands = [(f"GA #{i + 1}", c["genome"]) for i, c in enumerate(final["top"][:top_n])]
     cands += [(n, ga.repair(ga.SEEDS[n])) for n in ("champion matei", "length robust (X24)")]
-    specs = [ga.rival("value_bidder"), ga.rival("champion")] + [ga.spec(g) for _, g in cands]
+    specs = [ga.rival(ga.REF_BOT), ga.rival("champion")] + [ga.spec(g) for _, g in cands]
     # references are re-specced per length inside play? value bidder / champion fix playing_ticks 500 themselves
     out = {"candidates": {n: g for n, g in cands}, "results": {}}
     scenarios = [("T=500", [500]), ("length mix 450-600", ga.LENGTHS), ("T=400", [400]), ("T=600", [600]),

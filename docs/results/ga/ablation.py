@@ -53,7 +53,7 @@ def main():
     ga.low_priority()
     games = int(sys.argv[1]) if len(sys.argv) > 1 else 1000
     g1, vb, diffs, arm_list = arms()
-    specs = [ga.rival("value_bidder")] + [s for _, s in arm_list]
+    specs = [ga.rival(ga.REF_BOT)] + [s for _, s in arm_list]
     res = {"G1": g1, "diffs_vs_value_bidder": diffs, "scenarios": {}}
     with ProcessPoolExecutor(max_workers=12) as pool:
         for name, lengths in (("T=500", [500]), ("length mix 450-600", ga.LENGTHS)):
@@ -72,7 +72,7 @@ def main():
             print(f"== {name} ({games} games, {time.time() - t0:.0f}s)", flush=True)
             for an, s in sc.items():
                 extra = f"  gene adds in G1 x{s['gene_adds_in_G1']:.3f}" if "gene_adds_in_G1" in s else ""
-                print(f"   {an:72} vs VB x{s['x']:.3f} [{s['ci95'][0]:.3f}, {s['ci95'][1]:.3f}] "
+                print(f"   {an:72} vs {ga.REF_BOT} x{s['x']:.3f} [{s['ci95'][0]:.3f}, {s['ci95'][1]:.3f}] "
                       f"better {s['better']:.0%} 0-store {s['zero_store_seats']}{extra}", flush=True)
     (HERE / "ablation.json").write_text(json.dumps(res, indent=1), encoding="utf-8")
 

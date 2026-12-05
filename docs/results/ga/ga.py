@@ -15,7 +15,7 @@ Ascending live auction = the sim's cap auction (winner pays the runner-up's cap 
 Run from bots/:  python ../docs/results/ga/ga.py [generations] [pop] [games_per_gen] [workers]
 Writes docs/results/ga/ga_log.jsonl (one line per generation) and ga_final.json.
 """
-import json, math, random, statistics, sys, time
+import json, math, os, random, statistics, sys, time
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
@@ -187,7 +187,10 @@ def rival(label, T=500):
     return replay.spec_of(label, T)
 
 
-REF = rival("value_bidder")
+# reference bot of every paired comparison (fitness, validation, tests): Value bidder + since 2026-12-05
+# (team decision; it beats the value bidder x1.022 in the sim and carries the live jump). SPICE_REF_BOT overrides.
+REF_BOT = os.environ.get("SPICE_REF_BOT", "value_bidder_plus")
+REF = rival(REF_BOT)
 
 
 def play(args):

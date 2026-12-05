@@ -1,4 +1,4 @@
-"""Lean "Value bidder +" variants built from the GA ablation, paired vs the value bidder on fresh seeds.
+"""Lean "Value bidder +" variants built from the GA ablation, paired vs the reference bot (ga.REF_BOT, Value bidder + by default) on fresh seeds.
 
   VB+        value_bidder_plus (VB + guard + buffer 0.05; the jump is live-only)
   L1         VB+ + robust length (prior 200) + first pick top 8 by customers + selection top x1.5
@@ -56,7 +56,7 @@ def main():
     games = int(sys.argv[1]) if len(sys.argv) > 1 else 1000
     x25 = len(sys.argv) > 2 and sys.argv[2] == "1"
     arm_list = arms(x25)
-    specs = [ga.rival("value_bidder")] + [s for _, s in arm_list]
+    specs = [ga.rival(ga.REF_BOT)] + [s for _, s in arm_list]
     res = {}
     with ProcessPoolExecutor(max_workers=12) as pool:
         for name, lengths in (("T=500", [500]), ("length mix 450-600", ga.LENGTHS)):
@@ -70,7 +70,7 @@ def main():
                 res[name][an]["p10"] = round(r[len(r) // 10], 4)
             print(f"== {name} ({games} games, {time.time() - t0:.0f}s)", flush=True)
             for an, s in res[name].items():
-                print(f"   {an:48} vs VB x{s['x']:.3f} [{s['ci95'][0]:.3f}, {s['ci95'][1]:.3f}] better {s['better']:.0%} "
+                print(f"   {an:48} vs {ga.REF_BOT} x{s['x']:.3f} [{s['ci95'][0]:.3f}, {s['ci95'][1]:.3f}] better {s['better']:.0%} "
                       f"p10 {s['p10']:.3f} 0-store {s['zero_store_seats']}", flush=True)
     (HERE / "lean.json").write_text(json.dumps(res, indent=1), encoding="utf-8")
 

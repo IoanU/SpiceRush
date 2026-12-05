@@ -1,4 +1,4 @@
-"""Catalog bots (workflow/candidates ids) paired vs the value bidder on fresh seeds, field as in ga.py.
+"""Catalog bots (workflow/candidates ids) paired vs the reference bot (ga.REF_BOT, Value bidder + by default) on fresh seeds, field as in ga.py.
 Run from bots/:  python ../docs/results/ga/cands.py games id1,id2,...  -> docs/results/ga/cands_<ids>.json
 """
 import importlib.util, json, random, sys, time
@@ -28,7 +28,7 @@ def main():
     ga.low_priority()
     games = int(sys.argv[1])
     ids = sys.argv[2].split(",")
-    specs = [ga.rival("value_bidder")] + [ga.rival(i) for i in ids]
+    specs = [ga.rival(ga.REF_BOT)] + [ga.rival(i) for i in ids]
     res = {}
     with ProcessPoolExecutor(max_workers=12) as pool:
         for name, lengths in (("T=500", [500]), ("length mix 450-600", ga.LENGTHS)):
@@ -43,7 +43,7 @@ def main():
                 res[name][i] = s
             print(f"== {name} ({games} games, {time.time() - t0:.0f}s)", flush=True)
             for i, s in res[name].items():
-                print(f"   {i:28} vs VB x{s['x']:.3f} [{s['ci95'][0]:.3f}, {s['ci95'][1]:.3f}] better {s['better']:.0%} "
+                print(f"   {i:28} vs {ga.REF_BOT} x{s['x']:.3f} [{s['ci95'][0]:.3f}, {s['ci95'][1]:.3f}] better {s['better']:.0%} "
                       f"p10 {s['p10']:.3f} 0-store {s['zero_store_seats']}", flush=True)
     (HERE / f"cands_{'_'.join(ids)}.json").write_text(json.dumps(res, indent=1), encoding="utf-8")
 

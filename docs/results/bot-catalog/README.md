@@ -378,3 +378,20 @@ Limite:
 3. **Riscul de clone**: dacă mai multe echipe ajung la o selecție asemănătoare, câștigul scade mult.
 4. Decizia de a schimba champion-ul e a echipei. Champion-ul de pe main e cel mai slab dintre boții noștri, atât
    în simulator (×0,62 față de VB), cât și live (1,70 M față de 1,82 M).
+
+### 6.7 Referința de acum înainte: Value bidder +
+
+Decizia echipei (2026-12-05): toate comparațiile noi se fac față de **VB+**, nu față de champion sau VB. Scripturile
+din `docs/results/ga` folosesc `ga.REF_BOT` (implicit `value_bidder_plus`).
+
+Rezultatele de mai sus sunt raportate la VB. Pentru testul cu toți cei 4 boți, VB+ a jucat pe exact aceleași
+meciuri, așa că conversia e exactă: se împarte la raportul lui VB+.
+
+| Bot | vs VB+, 500 de tick-uri | vs VB+, mix 450–600 |
+|---|---|---|
+| Value bidder + | ×1,000 | ×1,000 |
+| Value bidder ++ | ×1,048 | ×1,114 |
+| Value bidder L4 | ×1,089 | ×1,159 |
+| **Value bidder L4 + X25** | **×1,107** | **×1,178** |
+
+În aceste cifre nu intră jump-ul, pentru că îl au amândoi boții comparați.

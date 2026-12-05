@@ -1,4 +1,4 @@
-"""Short final batch on Value bidder L4 + X25 (paired vs the value bidder, fresh seeds).
+"""Short final batch on Value bidder L4 + X25 (paired vs the reference bot (ga.REF_BOT, Value bidder + by default), fresh seeds).
 
 Part 1, combinations (T=500, N games, the GA field): L4+X25 with buffer 0.02 / second fallback 4 rounds /
 rating guard off / P3 pricing instead of X25 / haircut 0.3.
@@ -58,7 +58,7 @@ def on(spec, **kw):
 
 
 def run(pool, name, games, T, field, arm_list, seed0, res):
-    specs = [ga.rival("value_bidder")] + [s for _, s in arm_list]
+    specs = [ga.rival(ga.REF_BOT)] + [s for _, s in arm_list]
     t0 = time.time()
     rows = list(pool.map(play, [(g, T, field, specs) for g in range(seed0, seed0 + games)], chunksize=4))
     res[name] = {}
@@ -69,7 +69,7 @@ def run(pool, name, games, T, field, arm_list, seed0, res):
         res[name][an] = s
     print(f"== {name} ({games} games, {time.time() - t0:.0f}s)", flush=True)
     for an, s in res[name].items():
-        print(f"   {an:34} vs VB x{s['x']:.3f} [{s['ci95'][0]:.3f}, {s['ci95'][1]:.3f}] better {s['better']:.0%} "
+        print(f"   {an:34} vs {ga.REF_BOT} x{s['x']:.3f} [{s['ci95'][0]:.3f}, {s['ci95'][1]:.3f}] better {s['better']:.0%} "
               f"p10 {s['p10']:.3f} 0-store {s['zero_store_seats']}", flush=True)
 
 
