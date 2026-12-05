@@ -51,8 +51,9 @@ def field_of(field: str, shape: str) -> list:
         return [champ] * 9 + ["baseline"] * 5 + compare.ZOO[:4]
     if field == "arms9":
         return [sim_spec(CHAMP["params"], 5000, 15000)] * 9 + ["baseline"] * 5 + compare.ZOO[:4]
-    if field == "team":  # our team's bots: 4 champions + MATEI's 4 bid-model candidates + research + zoo
-        return [champ] * 4 + team_candidates() + compare._research() + compare.ZOO
+    if field == "team":  # our team's bots: 4 champions + MATEI's bid-model candidates + research + zoo up to 18
+        core = [champ] * 4 + team_candidates() + compare._research()
+        return core + compare.ZOO[: max(0, 18 - len(core))]  # 18 rivals (20 seats with the pair)
     return _orig_field_of(field, shape)
 
 
