@@ -35,13 +35,14 @@ void AuctionA1Policy::explain(std::vector<std::pair<std::string, double>>& out) 
 
 A1Params A1Params::take(nlohmann::json& j) {
   A1Params a;
-  for (const char* k : {"a1_enabled", "a1_haircut", "a1_wait", "a1_wc_cycles"}) {
+  for (const char* k : {"a1_enabled", "a1_haircut", "a1_wait", "a1_wc_cycles", "a1_wc_ticks"}) {
     if (!j.contains(k)) continue;
     const std::string key = k;
     if (key == "a1_enabled") a.enabled = j[k].get<bool>();
     if (key == "a1_haircut") a.haircut = j[k].get<double>();
     if (key == "a1_wait") a.wait = j[k].get<double>();
     if (key == "a1_wc_cycles") a.wc_cycles = j[k].get<double>();
+    if (key == "a1_wc_ticks") a.wc_ticks = j[k].get<double>();
     j.erase(k);
   }
   if (a.enabled && !j.contains("must_win_batch_aware")) j["must_win_batch_aware"] = true;
@@ -123,7 +124,7 @@ if (!a_.enabled) return BaselinePolicy::store_value(o, si);
   last_raw_ = v;  // before the cash clamp: what select_top_mult ranks by
   // working capital: a store we cannot stock is worth little — never bid into the cash the
   // store needs to prepay its supply (units x unit cost x contract length)
-  const double wc = a_.wc_cycles * c * units * contract_cap();
+  const double wc = (a_.wc_ticks >= 0 ? a_.wc_ticks : a_.wc_cycles * contract_cap()) * c * units;
   v = std::min(v, static_cast<double>(o.cash - p_.reserve_cash) - wc);
   last_val_ = v;
   return std::max(0.0, v);

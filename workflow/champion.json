@@ -4,6 +4,7 @@
   "params": {
     "a1_haircut": 0.1931735499366078,
     "a1_wc_cycles": 0.47666851302986446,
+    "a1_wc_ticks": 2.4,
     "cash_shrink_qty": true,
     "disc_fill_guard": 1.0,
     "disc_max_rating": 4.5,
@@ -81,6 +82,13 @@
       "gain": "not measured (bug fix)",
       "report": "docs/results/bidding/BENCHMARK.md#6",
       "note": "final word decides an ascending round (no answer fits in the 500 ms cooldown): one shot per round (snipe_attempts 1: a pre-final lead would block the final raise, the leader cannot raise) whose amount is min(cap, max(high + J, floor)), floor = final_frac_target 0.5 x cap on the selected 2nd store / fallback, final_frac_mustwin 1.0 x cap under the never-DNQ guard. UI sim 14:55 (4x): two M4 bots DNQ'd with an 80k cap because their last shot was high + 2k."
+    },
+    {
+      "date": "2026-12-05",
+      "card": null,
+      "gain": "sim, ascending model, fresh seeds: x1.49 median vs the previous champion (standard fields, 1500 games, better in 88 %; game-4-like field x1.49, 400 games)",
+      "report": "docs/results/wc-reserve/README.md",
+      "note": "bug fix: a1_wc_ticks 2.4. The working-capital reserve was a1_wc_cycles x contract cap ticks of supply; tuned with the 50-tick prior (cap 5 -> 2.4 ticks), it became 24 ticks once playing_ticks 500 was set, pricing the biggest stores out (negative value -> not wanted at all). 2.4 ticks restores the tuned meaning"
     }
   ],
   "runtime": "cpp"

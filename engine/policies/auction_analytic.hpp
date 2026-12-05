@@ -16,6 +16,10 @@ struct A1Params {
   double haircut = 0.5;
   double wait = 0.0;
   double wc_cycles = 1.0;  // keep cash to prepay this many full contract cycles for the store
+  // >= 0: the working-capital reserve in TICKS of the store's supply instead (independent of the game length).
+  // wc_cycles x contract cap was tuned with the 50-tick prior (cap 5 -> 0.477 x 5 = 2.4 ticks); with the
+  // announced 500 ticks the cap is 50 and the same param reserved 24 ticks, pricing the biggest stores out.
+  double wc_ticks = -1;
   // removes the a1_* keys from j (the rest are baseline params); A1 on -> batch-aware guard on
   static A1Params take(nlohmann::json& j);
 };

@@ -419,6 +419,22 @@ TEST_CASE("cap_rel_gamma: the cap scales with the store's value relative to the 
   CHECK(BaselineParams::from_json(R"({"cap_rel_gamma": 3})").cap_rel_gamma == doctest::Approx(3));
 }
 
+TEST_CASE("a1_wc_ticks: the working-capital reserve no longer grows with the announced game length") {
+  const MapSpec m = tiny_map();
+  auto cap_of = [&](const char* params) {
+    auto pol = make_policy("auction_a1", params);
+    pol->reset(1, 0);
+    return pol->bid_cap(auction_obs(m, 0, 100000, 0, 10));
+  };
+  // the old reserve = 0.477 x contract cap (10 % of T) ticks of supply: 2.4 ticks at T = 50, 24 at T = 500
+  const int64_t short_game = cap_of(R"({"a1_haircut": 1, "a1_wc_cycles": 0.477, "playing_ticks": 50})");
+  const int64_t long_old = cap_of(R"({"a1_haircut": 1, "a1_wc_cycles": 0.477, "playing_ticks": 500})");
+  const int64_t long_fixed = cap_of(R"({"a1_haircut": 1, "a1_wc_cycles": 0.477, "a1_wc_ticks": 2.4, "playing_ticks": 500})");
+  CHECK(long_fixed > long_old);     // 2.4 ticks reserved instead of 24
+  CHECK(long_fixed >= short_game);  // a longer game is worth at least as much
+  CHECK(cap_of(R"({"a1_haircut": 1, "a1_wc_ticks": 0, "playing_ticks": 500})") >= long_fixed);
+}
+
 TEST_CASE("disc_fill_guard: no discount a rationing store cannot serve (default off = unchanged)") {
   const MapSpec m = tiny_map();
   auto price_at = [&](const char* params, int inventory) {
