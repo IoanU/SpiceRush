@@ -310,3 +310,16 @@ magazine:
 
 E o strategie cu variație mare, iar media ei e mult sub VB-11. Nimic din licitarea M4 nu ajută VB-11; ideea bună
 (evitarea zonelor cu rivali) e neutră. **VB-11 rămâne.**
+
+**Fiecare piesă M4 separat, pe selecția lui VB-11** (`m4_pieces.py`, față de VB-11). Codul e nou și oprit implicit:
+`cap_budget_split`, `reserve_stock_mult`.
+
+| Piesă M4 | cei mai buni boți (600) | self-play (300) | câmp ieftin (300) |
+|---|---|---|---|
+| 1. evitarea zonelor cu rivali (`rv_rerank`, vezi mai sus) | ×0,998–1,003 | ×0,993–0,999 | ×0,991–0,994 |
+| 2. bugetul împărțit cu următorul magazin | ×0,899 | ×0,944 (44 de locuri fără magazin) | ×0,972 |
+| 3. rezervă din marfă 1,0 / 1,5 / 2,0 | ×0,977 / ×0,910 / ×0,859 | ×0,992 / ×0,971 / ×0,938 | ×1,010 / ×1,011 / ×1,005 |
+| 1 + 2 + 3 împreună | ×0,866 | ×0,949 | ×1,004 |
+
+Niciuna nu ajută. Bugetul împărțit și rezerva din marfă reduc ce oferă botul pe magazinele bune, adică exact
+problema reparată în VB-09.

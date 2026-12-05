@@ -1,0 +1,242 @@
+{
+ "ref": "value_bidder_dnq",
+ "arms": {
+  "2. budget split (M4 cap)": {
+   "cap_budget_split": true
+  },
+  "3. stock reserve 1.0 (M4 reserve)": {
+   "reserve_stock_mult": 1.0
+  },
+  "3. stock reserve 1.5 (M4 reserve)": {
+   "reserve_stock_mult": 1.5
+  },
+  "3. stock reserve 2.0": {
+   "reserve_stock_mult": 2.0
+  },
+  "1+2+3: avoid rival zones + budget split + stock reserve 1.5": {
+   "rv_rerank": true,
+   "rv_lambda": 0.25,
+   "rv_overlap": 0.0,
+   "cap_budget_split": true,
+   "reserve_stock_mult": 1.5
+  }
+ },
+ "results": {
+  "best current bots (GA field)": {
+   "2. budget split (M4 cap)": {
+    "x": 0.8988,
+    "ci95": [
+     0.8895,
+     0.9088
+    ],
+    "better": 0.187,
+    "p10": 0.7607,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 600,
+    "one_store": 0,
+    "ref_one_store": 151
+   },
+   "3. stock reserve 1.0 (M4 reserve)": {
+    "x": 0.9769,
+    "ci95": [
+     0.9695,
+     0.9845
+    ],
+    "better": 0.4,
+    "p10": 0.8739,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 600,
+    "one_store": 319,
+    "ref_one_store": 151
+   },
+   "3. stock reserve 1.5 (M4 reserve)": {
+    "x": 0.9105,
+    "ci95": [
+     0.9014,
+     0.9203
+    ],
+    "better": 0.223,
+    "p10": 0.7735,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 600,
+    "one_store": 242,
+    "ref_one_store": 151
+   },
+   "3. stock reserve 2.0": {
+    "x": 0.8593,
+    "ci95": [
+     0.8491,
+     0.8707
+    ],
+    "better": 0.148,
+    "p10": 0.7046,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 600,
+    "one_store": 252,
+    "ref_one_store": 151
+   },
+   "1+2+3: avoid rival zones + budget split + stock reserve 1.5": {
+    "x": 0.8661,
+    "ci95": [
+     0.8559,
+     0.8766
+    ],
+    "better": 0.157,
+    "p10": 0.7095,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 600,
+    "one_store": 7,
+    "ref_one_store": 151
+   }
+  },
+  "self-play (8 copies)": {
+   "2. budget split (M4 cap)": {
+    "x": 0.9439,
+    "ci95": [
+     0.9135,
+     0.9706
+    ],
+    "better": 0.407,
+    "p10": 0.7235,
+    "zero_store": 44,
+    "ref_zero_store": 0,
+    "games": 300,
+    "one_store": 283,
+    "ref_one_store": 538
+   },
+   "3. stock reserve 1.0 (M4 reserve)": {
+    "x": 0.9923,
+    "ci95": [
+     0.9756,
+     1.0086
+    ],
+    "better": 0.453,
+    "p10": 0.8513,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 300,
+    "one_store": 571,
+    "ref_one_store": 538
+   },
+   "3. stock reserve 1.5 (M4 reserve)": {
+    "x": 0.9713,
+    "ci95": [
+     0.9524,
+     0.9913
+    ],
+    "better": 0.453,
+    "p10": 0.7743,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 300,
+    "one_store": 574,
+    "ref_one_store": 538
+   },
+   "3. stock reserve 2.0": {
+    "x": 0.9381,
+    "ci95": [
+     0.9092,
+     0.9657
+    ],
+    "better": 0.39,
+    "p10": 0.7531,
+    "zero_store": 7,
+    "ref_zero_store": 0,
+    "games": 300,
+    "one_store": 555,
+    "ref_one_store": 538
+   },
+   "1+2+3: avoid rival zones + budget split + stock reserve 1.5": {
+    "x": 0.9489,
+    "ci95": [
+     0.9266,
+     0.9733
+    ],
+    "better": 0.393,
+    "p10": 0.7226,
+    "zero_store": 37,
+    "ref_zero_store": 0,
+    "games": 300,
+    "one_store": 338,
+    "ref_one_store": 538
+   }
+  },
+  "cheap field": {
+   "2. budget split (M4 cap)": {
+    "x": 0.9722,
+    "ci95": [
+     0.959,
+     0.9865
+    ],
+    "better": 0.337,
+    "p10": 0.8322,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 300,
+    "one_store": 0,
+    "ref_one_store": 0
+   },
+   "3. stock reserve 1.0 (M4 reserve)": {
+    "x": 1.0095,
+    "ci95": [
+     0.9965,
+     1.0225
+    ],
+    "better": 0.563,
+    "p10": 0.9036,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 300,
+    "one_store": 21,
+    "ref_one_store": 0
+   },
+   "3. stock reserve 1.5 (M4 reserve)": {
+    "x": 1.0106,
+    "ci95": [
+     0.9964,
+     1.0248
+    ],
+    "better": 0.56,
+    "p10": 0.8996,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 300,
+    "one_store": 13,
+    "ref_one_store": 0
+   },
+   "3. stock reserve 2.0": {
+    "x": 1.0049,
+    "ci95": [
+     0.9912,
+     1.0196
+    ],
+    "better": 0.55,
+    "p10": 0.8897,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 300,
+    "one_store": 9,
+    "ref_one_store": 0
+   },
+   "1+2+3: avoid rival zones + budget split + stock reserve 1.5": {
+    "x": 1.0035,
+    "ci95": [
+     0.9888,
+     1.0203
+    ],
+    "better": 0.49,
+    "p10": 0.8621,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 300,
+    "one_store": 0,
+    "ref_one_store": 0
+   }
+  }
+ }
+}

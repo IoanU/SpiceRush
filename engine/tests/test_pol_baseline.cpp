@@ -1178,3 +1178,22 @@ TEST_CASE("must_win_dynamic: no store and few stores left for the teams without 
   CHECK(dyn >= static_cast<int64_t>(0.9 * (100000 - 20000)) - 1);  // spendable x must_win_cap_frac (reserve 20k default)
   CHECK(BaselineParams{}.must_win_dynamic == 0);
 }
+
+TEST_CASE("M4 pieces on the relative-cap path: cap_budget_split and reserve_stock_mult (default off)") {
+  const auto p = BaselineParams::from_json(R"({"cap_budget_split": true, "reserve_stock_mult": 1.5})");
+  CHECK(p.cap_budget_split);
+  CHECK(p.reserve_stock_mult == doctest::Approx(1.5));
+  CHECK_FALSE(BaselineParams{}.cap_budget_split);
+  const MapSpec m = tiny_map();
+  auto cap = [&](const char* params) {
+    auto pol = make_policy("auction_a1", params);
+    pol->reset(1, 0);
+    return pol->bid_cap(auction_obs(m, 0, 100000, 0, 10));
+  };
+  const int64_t split = cap(R"({"playing_ticks": 500, "cap_rel_gamma": 1.5, "cap_budget_split": true, "must_win_rounds_left": 1})");
+  CHECK(split >= 0);
+  CHECK(split <= 100000);
+  const int64_t stock = cap(R"({"playing_ticks": 500, "cap_rel_gamma": 1.5, "reserve_stock_mult": 1.5, "must_win_rounds_left": 1})");
+  CHECK(stock >= 0);
+  CHECK(stock <= 100000);
+}
