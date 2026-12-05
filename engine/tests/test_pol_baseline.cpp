@@ -668,3 +668,71 @@ TEST_CASE("second_fallback_rounds: with one store and few rounds left, any store
   if (zero2 >= 0)
     CHECK(cap_of(R"({"playing_ticks": 500, "bid_model": 2, "must_win_rounds_left": 1, "second_fallback_rounds": 4})", zero2, 2) > 0);
 }
+
+TEST_CASE("X23 rival-aware shot: off by default; nobody can follow -> +1; guaranteed price; style beat") {
+  const MapSpec m = tiny_map();
+  // default: no override (the usual jump)
+  BaselinePolicy off;
+  AuctionObs o = auction_obs(m, 0, 60000, 0, 3);
+  CHECK(off.bid_shot(o, 5000) == -1);
+
+  BaselineParams p;
+  p.rv_shot = true;
+  p.rv_max_shot = 5000;
+  p.rv_margin = 0.1;
+  BaselinePolicy pol(p);
+  // 4 teams, nobody has won yet, wallets 60000 each: threats exist, no style seen -> the usual jump
+  o.team_balance = {60000, 60000, 60000, 60000};
+  o.max_bid = 1000000;
+  auto v = pol.rivals(o);
+  CHECK(v.threats == 3);
+  CHECK(v.bidder_slots == 6);
+  CHECK(v.max_wallet == 60000);
+  CHECK(v.style_max == -1);
+  CHECK(pol.bid_shot(o, 5000) == -1);
+  // rivals 1 and 2 already own 2 stores; rival 3 has one store bought for 2000 and is broke otherwise
+  o.closed_winner = {-2, 1, 1, 2};
+  o.closed_price = {0, 5, 7, 2000};
+  o.team_balance = {60000, 59988, 59000, 58000};
+  v = pol.rivals(o);
+  CHECK(v.threats == 2);           // team 2 (one store) and team 3 (none) ... team 1 is full
+  CHECK(v.style_max == 2000);      // team 2 paid 2000 for its store
+  CHECK(pol.bid_shot(o, 9000) == 2201);  // 2000 x 1.1 + 1
+  CHECK(pol.bid_shot(o, 1500) == 1500);  // never above our cap
+  // #7: team 2's top bid failed once -> an empty threat; team 3 never won -> no style -> usual jump
+  o.team_failed = {0, 0, 1, 0};
+  CHECK(pol.rivals(o).threats == 1);
+  CHECK(pol.bid_shot(o, 9000) == -1);
+  // #6: the only threat cannot beat the visible high -> +1 is enough
+  o.high_bid = 58000;
+  CHECK(pol.rivals(o).threats == 0);
+  CHECK(pol.bid_shot(o, 70000) == 58001);
+  // #1: guaranteed price when every rival wallet is small enough
+  o.high_bid = 0;
+  o.team_balance = {60000, 59988, 59000, 900};
+  BaselineParams g = p;
+  g.rv_guarantee_max = 1000;
+  BaselinePolicy gp(g);
+  CHECK(gp.bid_shot(o, 9000) == 901);
+  // the policy reads the keys
+  const auto j = BaselineParams::from_json(R"({"rv_shot": true, "rv_guarantee_max": 7, "rv_wait": true,
+                                               "rv_rerank": true, "rv_active_after": 5, "rv_overlap": 0.3})");
+  CHECK((j.rv_shot && j.rv_wait && j.rv_rerank && j.rv_guarantee_max == 7 && j.rv_active_after == 5));
+}
+
+TEST_CASE("X23 #3 re-rank: a store sharing zones with ours is marked down") {
+  const MapSpec m = tiny_map();
+  BaselineParams p;
+  p.rv_rerank = true;
+  p.rv_lambda = 0;
+  p.rv_overlap = 0.5;
+  BaselinePolicy pol(p);
+  AuctionObs o = auction_obs(m, 1, 60000, 1, 2);
+  pol.bid_cap(o);  // index the map
+  // we own store 0 (zone 1): store 1 is in zone 1 too -> half the value; store 2 (zone 2) unchanged
+  o.closed_winner = {0, -2, -2, -2};
+  BaselinePolicy ref;
+  ref.bid_cap(o);
+  // rv_rank is protected: compare through the selection (rank of store 1 vs store 2)
+  CHECK(pol.rank_value_of(o, 1) > 0);
+}

@@ -70,3 +70,11 @@ TEST_CASE("snipe_attempts from --params; bid models only give the cap (no exact 
   SniperConfig d;
   CHECK(d.attempts == 2);  // default = X's original pre-final + final word
 }
+
+TEST_CASE("X23 shot_amount with a policy shot: replaces the jump, never below high + increment, capped") {
+  CHECK(shot_amount(2, 1, 0.02, 2000, 100000, -1) == 2002);  // -1 = the jump as before
+  CHECK(shot_amount(2, 1, 0.02, 2000, 100000, 3) == 3);      // nobody can follow: +1
+  CHECK(shot_amount(2, 1, 0.02, 2000, 100000, 3301) == 3301);
+  CHECK(shot_amount(5000, 1, 0.02, 2000, 100000, 3301) == 5100);  // high moved: at least high + 2 %
+  CHECK(shot_amount(2, 1, 0.02, 2000, 900, 3301) == 900);    // capped by our value
+}
