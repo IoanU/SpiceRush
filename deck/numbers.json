@@ -265,14 +265,26 @@
  },
  {
   "slide": 6,
-  "label": "A+2 vs A+ loop validation",
-  "value": "1.0473",
-  "src": "docs/results/LOOP2/a_plus2.json"
+  "label": "A+ vs A sim 500",
+  "value": "1.146",
+  "src": "team/status/X.md"
  },
  {
   "slide": 6,
-  "label": "A+2 vs A+ independent fresh seeds",
-  "value": "1.019",
+  "label": "A+2 vs A sim 500",
+  "value": "1.169",
+  "src": "team/status/X.md"
+ },
+ {
+  "slide": 6,
+  "label": "A+ vs A MC length",
+  "value": "1.029",
+  "src": "team/status/X.md"
+ },
+ {
+  "slide": 6,
+  "label": "A+2 vs A MC length",
+  "value": "1.028",
   "src": "team/status/X.md"
  },
  {
@@ -286,6 +298,18 @@
   "label": "fresh paired games",
   "value": "4,000",
   "src": "team/status/X.md"
+ },
+ {
+  "slide": 6,
+  "label": "vanished win 1 %",
+  "value": "5.8",
+  "src": "docs/results/LOOP/summary.md"
+ },
+ {
+  "slide": 6,
+  "label": "vanished win 2 %",
+  "value": "3.4",
+  "src": "docs/results/LOOP/summary.md"
  },
  {
   "slide": 7,

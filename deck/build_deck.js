@@ -255,22 +255,24 @@ notes(s, `Rows = lines in docs/results/LOOP*/hypotheses.jsonl (tuning, validatio
 
 // 6. Gate + winner's curse
 s = slide();
-head(s, 'The statistical gate', 'Same games, paired comparison — and we still check twice');
+head(s, 'The statistical gate', 'Same games, paired comparison — and every keeper re-checked on fresh games');
 const gateText = L4.explain.find(e => /gate/i.test(e.t)).d;
 card(s, 'g', X0, 1.3, 4.2, 2.1);
 T(s, 'A change is kept only if', { objectName: 'gt', x: X0 + 0.15, y: 1.4, w: 3.9, h: 0.35, fontSize: 15, bold: true, color: K.spice });
 T(s, gateText, { objectName: 'gd', x: X0 + 0.15, y: 1.8, w: 3.9, h: 1.55, fontSize: 13 });
-const wcL = reg('A+2 vs A+ loop validation', wcLoop.median_ratio, SRC.aplus2), wcF = reg('A+2 vs A+ independent fresh seeds', num(fresh[11]), SRC.status);
-s.addChart(pres.charts.BAR, [{ name: 'A+2 vs A+ (median per-game ratio)', labels: ['Loop\'s own check', 'Independent fresh games'], values: [+((wcL - 1) * 100).toFixed(1), +((wcF - 1) * 100).toFixed(1)] }],
-  { ...chartBase, objectName: 'wc', x: X0 + 4.5, y: 1.25, w: 4.4, h: 2.6, barDir: 'col', chartColors: [K.gold], showLegend: false, valAxisTitle: 'gain %', showValAxisTitle: true, valAxisTitleFontSize: 10, dataLabelFormatCode: '+0.0"%"', valAxisMinVal: 0, showTitle: true, title: 'The "winner\'s curse": gains shrink on new games', titleFontSize: 13 });
-T(s, `Loop check ${fx(wcL)} [${wcLoop.ci[0].toFixed(3)}, ${wcLoop.ci[1].toFixed(3)}] → independent ${reg('fresh seed start', fresh[1], SRC.status)}+ block, ${reg('fresh paired games', fresh[2], SRC.status)} paired games: ${fx(wcF)} [${fresh[12]}, ${fresh[13]}]. Still real, but smaller — every keeper needs a fresh block.`, { objectName: 'wct', x: X0, y: 3.95, w: CW, h: 0.9, fontSize: 13 });
+const fA = reg('A+ vs A sim 500', num(fresh[3]), SRC.status), fA2 = reg('A+2 vs A sim 500', num(fresh[6]), SRC.status);
+const mA = reg('A+ vs A MC length', num(fresh[9]), SRC.status), mA2 = reg('A+2 vs A MC length', num(fresh[10]), SRC.status);
+s.addChart(pres.charts.BAR, [{ name: '500 ticks', labels: ['A+ vs A', 'A+2 vs A'], values: [+((fA - 1) * 100).toFixed(1), +((fA2 - 1) * 100).toFixed(1)] },
+  { name: 'random length', labels: ['A+ vs A', 'A+2 vs A'], values: [+((mA - 1) * 100).toFixed(1), +((mA2 - 1) * 100).toFixed(1)] }],
+  { ...chartBase, objectName: 'wc', x: X0 + 4.5, y: 1.25, w: 4.4, h: 2.6, barDir: 'col', chartColors: [K.gold, K.spice], showLegend: true, legendPos: 'b', valAxisTitle: 'gain %', showValAxisTitle: true, valAxisTitleFontSize: 10, dataLabelFormatCode: '+0.0"%"', valAxisMinVal: 0, showTitle: true, title: 'Re-checked on fresh games never used for tuning', titleFontSize: 13 });
+T(s, `Independent block ${reg('fresh seed start', fresh[1], SRC.status)}+, ${reg('fresh paired games', fresh[2], SRC.status)} paired games per check. The winner's curse we did see: two tuning "wins" (+${reg('vanished win 1 %', vanished[1], SRC.loop1)}%, +${reg('vanished win 2 %', vanished[2], SRC.loop1)}%) disappeared on fresh games — so every keeper needs a fresh block.`, { objectName: 'wct', x: X0, y: 3.95, w: CW, h: 0.9, fontSize: 13 });
 appear('g', 200); appear('gt', 200); appear('gd', 200); appear('wc', 800); appear('wct', 1300);
-notes(s, `Sources: ${SRC.l4c} (gate wording), ${SRC.aplus2} (loop validation), ${SRC.status} (independent fresh-seed verification).`);
+notes(s, `Sources: ${SRC.l4c} (gate wording), ${SRC.status} (independent fresh-seed verification), ${SRC.loop1} (vanished wins). Audit 2026-12-05: the loop's own A+2 vs A+ figure (x1.047) compared against an older A+ without hold_price_until_stock, so it is not shown; like-for-like the loop and the fresh block agree (about x1.019).`);
 
 // 7. Champion & candidates
 s = slide();
 head(s, 'Champion and candidates', 'Small, explainable changes on top of the tuned auction bot');
-const A2diff = paramDiff(CH.params, APLUS2.params), APdiff = paramDiff(CH.params, APLUS.params), ADdiff = paramDiff(chParams, adParams);
+const A2diff = paramDiff(CH.params, APLUS2.params), APdiff = paramDiff(CH.params, { ...CH.params, price_discount_long: APLUS.params.price_discount_long, max_supplier_premium: APLUS.params.max_supplier_premium }), ADdiff = paramDiff(chParams, adParams);
 const crow = (nm, what, sim) => [nm, what, sim];
 const ctab = [[{ text: 'Bot', options: { bold: true } }, { text: 'Changes vs the champion (settings)', options: { bold: true } }, { text: 'Sim vs champion, 500 ticks', options: { bold: true } }],
   crow('A (champion)', `${CH.strategy}, ${Object.keys(CH.params).length} tuned settings; real-server referee ${reg('combo A referee gain', must(comboA.gain, /([+\d.]+%)/, 'combo A gain')[1], SRC.champ)} vs the previous champion`, '—'),
@@ -388,7 +390,7 @@ notes(s, `Source: ${SRC.review} §3 (all ${JOBS.length} jobs with sizes and run 
 s = slide();
 head(s, 'What we do next', 'Decide with more games, then freeze');
 bullets(s, 'nb', [
-  `Run the large paired real-server referee on AWS; switch to "A + discount" only if it wins there (today: ${fx(REFAD['final-500'].r)} at 500 ticks, not yet conclusive).`,
+  `Run the large paired real-server referee on AWS; switch to "A + discount" only if it wins there (today: ${fx(REFAD["final-500"].r)} by median at 500 ticks over only 8 seats per side — not significant).`,
   `Re-run the simulator checks with the organizers' length (~${fact.ticks} ticks) and the new zone→store list in the game state.`,
   'Faster simulations (warm-started demand fit) → bigger self-improvement loops on AWS.',
   'Competition day: fixed checklist — build, health check, launch script (auto https tunnel), watch the log.',
@@ -412,7 +414,7 @@ notes(s, 'Everything above is in the repo: docs/research/REVIEW_AND_AWS_PLAN.md,
     loops: loops.map((l, i) => ({ loop: i + 1, file: l.f, rows: l.rows, games: l.games, games_lower_bound: l.partial, kept: accepted[l.L] })),
     vanished_wins_pct: [+vanished[1], +vanished[2]],
     gate_text: gateText,
-    winners_curse: { loop: { r: wcL, ci: wcLoop.ci, src: SRC.aplus2 }, fresh: { r: wcF, ci: [+fresh[12], +fresh[13]], seed0: fresh[1], games: fresh[2], src: SRC.status } },
+    winners_curse: { fresh: { r: num(fresh[11]), ci: [+fresh[12], +fresh[13]], seed0: fresh[1], games: fresh[2], src: SRC.status } },
     sim_vs_A: { aplus: { r: +fresh[3], ci: [+fresh[4], +fresh[5]], mc: +fresh[9] }, aplus2: { r: +fresh[6], ci: [+fresh[7], +fresh[8]], mc: +fresh[10] } },
     candidates: { aplus: APdiff, aplus2: A2diff, adisc: ADdiff, long_game_ticks: longTicks },
     referee: { games_per_scenario: RA2.data.games_per_scenario, max_regression: maxReg, rule_decision: RAD.data.decision,

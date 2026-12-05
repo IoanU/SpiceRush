@@ -3,7 +3,7 @@ body{font:15px/1.45 Calibri,Segoe UI,sans-serif;background:#FBF8F3;color:#1F2430
 h1{color:#C8551F}.s{background:#fff;border:1px solid #E3DCD0;border-radius:8px;padding:12px 16px;margin:14px 0}
 .s h2{margin:0 0 6px;font-size:13px;color:#C8551F}pre{white-space:pre-wrap;margin:0;font-family:inherit}img{width:100%;border:1px solid #E3DCD0;border-radius:6px;margin-bottom:8px}
 table{border-collapse:collapse;font-size:13px}td,th{border:1px solid #E3DCD0;padding:3px 6px;text-align:left}</style></head><body>
-<h1>SpiceRush deck — preview</h1><p>Built 2026-12-05 07:32 by <code>deck/build_deck.js</code> → <code>deck/SpiceRush.pptx</code>. Images: <code>deck/render_preview.ps1</code> (PowerPoint export).</p>
+<h1>SpiceRush deck — preview</h1><p>Built 2026-12-05 07:34 by <code>deck/build_deck.js</code> → <code>deck/SpiceRush.pptx</code>. Images: <code>deck/render_preview.ps1</code> (PowerPoint export).</p>
 <div class="s"><h2>Slide 1</h2><img src="preview/Slide1.PNG" alt="slide 1"><pre>SpiceRush
 
 How we built, tested and chose our trading bot
@@ -113,20 +113,20 @@ Loop 4 | 85,000 | 0
 Loop 1 kept the supplier-premium cap; loop 2 kept the long-game discount + "hold price until stock" (A+2); loops 3–4 found nothing that beat A+2. Two early tuning "wins" (+5.8%, +3.4%) disappeared on fresh games.</pre></div>
 <div class="s"><h2>Slide 6</h2><img src="preview/Slide6.PNG" alt="slide 6"><pre>THE STATISTICAL GATE
 
-Same games, paired comparison — and we still check twice
+Same games, paired comparison — and every keeper re-checked on fresh games
 
 A change is kept only if
 
 A change counts only if the 95% confidence interval of its per-game score ratio stays above 1, the gain is at least 1.5%, the worst 10% of games do not get worse and no extra zero-store games appear.
 
-Loop check ×1.047 [1.039, 1.058] → independent 9,000,001+ block, 4,000 paired games: ×1.019 [1.008, 1.029]. Still real, but smaller — every keeper needs a fresh block.</pre></div>
+Independent block 9,000,001+, 4,000 paired games per check. The winner's curse we did see: two tuning "wins" (+5.8%, +3.4%) disappeared on fresh games — so every keeper needs a fresh block.</pre></div>
 <div class="s"><h2>Slide 7</h2><img src="preview/Slide7.PNG" alt="slide 7"><pre>CHAMPION AND CANDIDATES
 
 Small, explainable changes on top of the tuned auction bot
 
 Bot | Changes vs the champion (settings) | Sim vs champion, 500 ticks
 A (champion) | auction_a1, 11 tuned settings; real-server referee +12.36% vs the previous champion | —
-A+ | hold_price_until_stock off (not set), price_discount_long 4, max_supplier_premium 6 | ×1.146 [1.134, 1.158]
+A+ | price_discount_long 4, max_supplier_premium 6 | ×1.146 [1.134, 1.158]
 A+2 | price_discount_long 5, max_supplier_premium 6, long_game_ticks 250 | ×1.169 [1.159, 1.182]
 A + discount only | long_game_ticks 250, price_discount_long 5 | carries most of the A+2 gain
 
@@ -215,7 +215,7 @@ Also: Game-length robustness · Retrain MATEI's models (M10) on 1M final-like ga
 
 Decide with more games, then freeze
 
-• Run the large paired real-server referee on AWS; switch to "A + discount" only if it wins there (today: ×1.371 at 500 ticks, not yet conclusive).
+• Run the large paired real-server referee on AWS; switch to "A + discount" only if it wins there (today: ×1.371 by median at 500 ticks over only 8 seats per side — not significant).
 • Re-run the simulator checks with the organizers' length (~500 ticks) and the new zone→store list in the game state.
 • Faster simulations (warm-started demand fit) → bigger self-improvement loops on AWS.
 • Competition day: fixed checklist — build, health check, launch script (auto https tunnel), watch the log.</pre></div>
@@ -264,10 +264,14 @@ Decide with more games, then freeze
 <tr><td>5</td><td>LOOP4 accepted</td><td>0</td><td>docs/results/LOOP4/charts.json</td></tr>
 <tr><td>5</td><td>vanished win 1 %</td><td>5.8</td><td>docs/results/LOOP/summary.md</td></tr>
 <tr><td>5</td><td>vanished win 2 %</td><td>3.4</td><td>docs/results/LOOP/summary.md</td></tr>
-<tr><td>6</td><td>A+2 vs A+ loop validation</td><td>1.0473</td><td>docs/results/LOOP2/a_plus2.json</td></tr>
-<tr><td>6</td><td>A+2 vs A+ independent fresh seeds</td><td>1.019</td><td>team/status/X.md</td></tr>
+<tr><td>6</td><td>A+ vs A sim 500</td><td>1.146</td><td>team/status/X.md</td></tr>
+<tr><td>6</td><td>A+2 vs A sim 500</td><td>1.169</td><td>team/status/X.md</td></tr>
+<tr><td>6</td><td>A+ vs A MC length</td><td>1.029</td><td>team/status/X.md</td></tr>
+<tr><td>6</td><td>A+2 vs A MC length</td><td>1.028</td><td>team/status/X.md</td></tr>
 <tr><td>6</td><td>fresh seed start</td><td>9,000,001</td><td>team/status/X.md</td></tr>
 <tr><td>6</td><td>fresh paired games</td><td>4,000</td><td>team/status/X.md</td></tr>
+<tr><td>6</td><td>vanished win 1 %</td><td>5.8</td><td>docs/results/LOOP/summary.md</td></tr>
+<tr><td>6</td><td>vanished win 2 %</td><td>3.4</td><td>docs/results/LOOP/summary.md</td></tr>
 <tr><td>7</td><td>combo A referee gain</td><td>+12.36%</td><td>workflow/champion.json</td></tr>
 <tr><td>7</td><td>A+ vs A sim 500</td><td>1.146</td><td>team/status/X.md</td></tr>
 <tr><td>7</td><td>A+2 vs A sim 500</td><td>1.169</td><td>team/status/X.md</td></tr>

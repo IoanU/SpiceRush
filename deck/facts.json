@@ -1,5 +1,5 @@
 {
- "built": "2026-12-05T07:32:19.048Z",
+ "built": "2026-12-05T07:34:23.325Z",
  "champion": {
   "runtime": "cpp",
   "strategy": "auction_a1",
@@ -103,14 +103,6 @@
  ],
  "gate_text": "A change counts only if the 95% confidence interval of its per-game score ratio stays above 1, the gain is at least 1.5%, the worst 10% of games do not get worse and no extra zero-store games appear.",
  "winners_curse": {
-  "loop": {
-   "r": 1.0473,
-   "ci": [
-    1.039,
-    1.0577
-   ],
-   "src": "docs/results/LOOP2/a_plus2.json"
-  },
   "fresh": {
    "r": 1.019,
    "ci": [
@@ -142,7 +134,6 @@
  },
  "candidates": {
   "aplus": [
-   "hold_price_until_stock off (not set)",
    "price_discount_long 4",
    "max_supplier_premium 6"
   ],

@@ -44,7 +44,7 @@ ${F.gate_text}
 |---|---|---|---|
 ${F.loops.map(l => `| ${l.loop} | ${l.rows} | ${l.games_lower_bound ? '≥ ' : ''}${nf(l.games)} | ${l.kept} |`).join('\n')}
 
-Two early tuning "wins" (+${F.vanished_wins_pct[0]}%, +${F.vanished_wins_pct[1]}%) vanished on fresh games. The winner's curse is visible: A+2 vs A+ scored ${x(F.winners_curse.loop.r)} ${ci(F.winners_curse.loop.ci)} on the loop's own validation but ${x(F.winners_curse.fresh.r)} ${ci(F.winners_curse.fresh.ci)} on an independent block (${F.winners_curse.fresh.seed0}+, ${F.winners_curse.fresh.games} paired games).
+Two early tuning "wins" (+${F.vanished_wins_pct[0]}%, +${F.vanished_wins_pct[1]}%) vanished on fresh games — that is the winner's curse, and why every keeper is re-checked on an independent block. Kept changes held up: A+2 vs A+ on an independent block (${F.winners_curse.fresh.seed0}+, ${F.winners_curse.fresh.games} paired games) ${x(F.winners_curse.fresh.r)} ${ci(F.winners_curse.fresh.ci)}, the same as the loop's like-for-like number (the loop's headline ×1.047 compared against an older A+ without hold_price_until_stock).
 
 ### 3.4 Champion and candidates
 | Bot | Settings changed vs champion | Sim vs champion, 500 ticks | Random length |
@@ -79,7 +79,7 @@ ${F.robust.map(r => `| ${r.regime} | ${r.length === 't500' ? '500 ticks' : 'rand
 ## 4. Plan (AWS)
 | # | Job | Why |
 |---|---|---|
-${F.aws_jobs.map(j => `| ${j.n} | ${j.name} | ${j.why} |`).join('\n')}
+${F.aws_jobs.map(j => `| ${j.n} | ${j.name} | ${j.why.replace("see §4", "see §3.8 Speed")} |`).join('\n')}
 
 ## 5. Risks we accept
 * The simulator's auction is a model of real bidding; LOOP4 tested cap, sniper and mixed regimes, but real teams may behave differently.
