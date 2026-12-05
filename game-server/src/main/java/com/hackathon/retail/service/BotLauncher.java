@@ -80,6 +80,9 @@ public class BotLauncher {
         List<Spec> out = new ArrayList<>();
         out.add(new Spec("champion", "Champion", "Ours", "Current champion (workflow/champion.json), C++ live bot",
                 server -> champion()));
+        out.add(new Spec("bidding", "Bidding candidate", "Ours",
+                "Champion + value bid (workflow/candidates/bidding.json): % of budget - 1500..2000, one bid 1 s before the end",
+                server -> candidate("workflow/candidates/bidding.json")));
         out.add(new Spec("cpp_baseline", "C++ baseline", "Ours", "C++ live bot, baseline policy", s -> cpp("baseline", null)));
         out.add(new Spec("py_baseline", "Python baseline", "Ours", "Python spicebot, baseline strategy",
                 s -> new Command(List.of(python().toString(), "-m", "spicebot", "--strategy", "baseline"), repo.resolve("bots"), python())));
@@ -100,6 +103,30 @@ public class BotLauncher {
         } catch (IOException e) {
             return new Command(List.of(), repo, file);   // reported as unavailable
         }
+    }
+
+    /** A candidate = the champion's strategy and params with the candidate file's params on top ("base": "champion"). */
+    Command candidate(String rel) {
+        Path file = repo.resolve(rel);
+        Path champ = repo.resolve("workflow/champion.json");
+        try {
+            JsonNode cand = JSON.readTree(file.toFile());
+            JsonNode c = JSON.readTree(champ.toFile());
+            String strategy = cand.path("strategy").asText(c.path("strategy").asText("baseline"));
+            var params = JSON.createObjectNode();
+            if (c.path("params").isObject() && !"none".equals(cand.path("base").asText("champion")))
+                params.setAll((com.fasterxml.jackson.databind.node.ObjectNode) c.path("params"));
+            if (cand.path("params").isObject())
+                params.setAll((com.fasterxml.jackson.databind.node.ObjectNode) cand.path("params"));
+            return cpp(strategy, JSON.writeValueAsString(params));
+        } catch (IOException e) {
+            return new Command(List.of(), repo, file);   // reported as unavailable
+        }
+    }
+
+    /** Test hook: the argv a catalog entry would start (empty when unavailable). */
+    List<String> commandFor(String id) {
+        return specs().stream().filter(s -> s.id().equals(id)).findFirst().orElseThrow().command().apply("").args();
     }
 
     public List<BotType> catalog() {

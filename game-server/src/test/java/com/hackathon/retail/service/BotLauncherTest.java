@@ -36,4 +36,21 @@ class BotLauncherTest {
         assertNull(launcher.catalog().stream().filter(b -> b.id().equals("go_reference")).findFirst().orElseThrow().warning(),
                 "only C++ bots carry the warning");
     }
+
+    @Test
+    void biddingCandidateIsChampionParamsWithTheCandidateOnTop(@TempDir Path repo) throws Exception {
+        Files.createDirectories(repo.resolve("workflow/candidates"));
+        Files.writeString(repo.resolve("workflow/champion.json"),
+                "{\"strategy\": \"auction_a1\", \"params\": {\"a1_haircut\": 0.2, \"reserve_cash\": 36474}}");
+        Files.writeString(repo.resolve("workflow/candidates/bidding.json"),
+                "{\"base\": \"champion\", \"params\": {\"value_bid\": true, \"reserve_cash\": 1}}");
+        BotLauncher launcher = new BotLauncher(repo.toString());
+        var args = launcher.commandFor("bidding");
+        assertEquals("auction_a1", args.get(args.indexOf("--policy") + 1));
+        String params = args.get(args.indexOf("--params") + 1).replace("\\\"", "\"");
+        assertTrue(params.contains("\"a1_haircut\":0.2"), params);
+        assertTrue(params.contains("\"value_bid\":true"), params);
+        assertTrue(params.contains("\"reserve_cash\":1"), "candidate overrides the champion: " + params);
+        assertTrue(launcher.catalog().stream().anyMatch(b -> b.id().equals("bidding")));
+    }
 }

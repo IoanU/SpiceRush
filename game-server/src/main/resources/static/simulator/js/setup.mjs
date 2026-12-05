@@ -8,6 +8,8 @@ export const MAX_SEATS = 20;
 export const BOT_PRESETS = {
   'Competition field · 20': { champion: 2, cpp_baseline: 2, py_baseline: 2, go_reference: 2, zoo_aggressive: 2, zoo_passive: 2,
     zoo_undercut: 2, zoo_premium: 2, zoo_go: 2, zoo_random: 2 },
+  'Bidding vs champion · 20': { bidding: 4, champion: 4, cpp_baseline: 2, zoo_aggressive: 2, zoo_passive: 2,
+    zoo_undercut: 2, zoo_premium: 2, zoo_random: 2 },
   'Champion vs zoo · 7': { champion: 1, zoo_aggressive: 1, zoo_passive: 1, zoo_undercut: 1, zoo_premium: 1, zoo_go: 1, zoo_random: 1 },
   'Quick test · 4': { champion: 1, zoo_aggressive: 1, zoo_undercut: 1, go_reference: 1 },
 };
