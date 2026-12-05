@@ -1,13 +1,12 @@
 {
-  "label": "Bid M3 top 2",
-  "description": "M3: the map's two best stores (caps: budget x Va/(Va+Vb), then all of it), others only if both are lost; bid = min(cap, high + 1500..3000) 1 s before the end; reserve = 1.5 x full stock of both outposts",
+  "label": "Bid M3 top 2 (war)",
+  "description": "M3: the map's two best stores (caps: budget x Va/(Va+Vb), then all of it), others only if both are lost or in the last 8 rounds. Bidding war over the last ~2.5 s, last shot min(cap, high + 1500..3000); reserve = 1.5 x full stock of both outposts",
   "base": "champion",
   "params": {
     "bid_model": 3,
     "playing_ticks": 500,
     "stock_reserve_mult": 1.5,
-    "snipe_min_margin_ms": 1000,
-    "snipe_max_margin_ms": 1000,
-    "bid_model_exact": false
+    "snipe_attempts": 5,
+    "second_fallback_rounds": 8
   }
 }

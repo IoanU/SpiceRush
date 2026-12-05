@@ -559,42 +559,6 @@ TEST_CASE("sniper wrapper jump_max: J drawn in [jump, jump_max] per round, cappe
   CHECK(seen.size() > 5);  // randomized, not one fixed amount
 }
 
-TEST_CASE("value_bid: share x (cash - stock reserve) - U[1500, 2000]; last slot all in; reserve capped") {
-  const MapSpec m = tiny_map();
-  auto bid_of = [&](const char* params, int store, int owned, int64_t cash, int rounds_left = 10) {
-    auto pol = make_policy("auction_a1", params);
-    pol->reset(3, 0);
-    AuctionObs o = auction_obs(m, store, cash, owned, rounds_left);
-    if (owned > 0) o.closed_winner[3 - store == store ? 0 : 3] = 0;  // we own one other store
-    const int64_t b = pol->bid_cap(o);
-    std::vector<std::pair<std::string, double>> ex;
-    pol->explain(ex);
-    std::map<std::string, double> e(ex.begin(), ex.end());
-    return std::make_tuple(b, e["vb_reserve"], e["vb_budget"], e["vb_share"]);
-  };
-  const char* vb = R"({"playing_ticks": 50, "value_bid": true})";
-  // first slot: share < 1 (keeps money for the second store), bid = share x budget - [1500, 2000]
-  auto [b0, r0, bud0, sh0] = bid_of(vb, 0, 0, 100000);
-  CHECK(r0 > 0);
-  CHECK(bud0 == doctest::Approx(100000 - r0));
-  CHECK(sh0 > 0);
-  CHECK(sh0 < 1);
-  CHECK(b0 <= static_cast<int64_t>(std::floor(sh0 * bud0)) - 1500);
-  CHECK(b0 >= static_cast<int64_t>(std::floor(sh0 * bud0)) - 2000);
-  // last free slot: all in
-  auto [b1, r1, bud1, sh1] = bid_of(vb, 1, 1, 100000);
-  CHECK(sh1 == doctest::Approx(1.0));
-  CHECK(b1 >= static_cast<int64_t>(bud1) - 2000);
-  // a huge reserve never eats more than half the cash (no 1-credit bids -> no DNQ)
-  auto [b2, r2, bud2, sh2] = bid_of(R"({"playing_ticks": 50, "value_bid": true, "stock_reserve_ticks": 100000})", 0, 0, 100000);
-  CHECK(r2 == doctest::Approx(50000));
-  CHECK(b2 > 1000);
-  // never-DNQ guard: no store and few rounds left -> share 1
-  auto [b3, r3, bud3, sh3] = bid_of(vb, 0, 0, 100000, 1);
-  CHECK(sh3 == doctest::Approx(1.0));
-  CHECK(BaselineParams::from_json(R"({"value_bid": true, "stock_reserve_ticks": 10, "snipe_bid_exact": true})").value_bid);
-}
-
 TEST_CASE("bid models 1/2/3: who gets a bid at the lobby, reserve = 1.5 x full shelves of both outposts") {
   const MapSpec m = tiny_map();
   auto run = [&](const std::string& params, int owned, std::vector<int> closed, int rounds_left = 10) {
@@ -644,7 +608,7 @@ TEST_CASE("bid models 1/2/3: who gets a bid at the lobby, reserve = 1.5 x full s
   // model 1 + select_min_owned 1: the first store as the champion (any store), selective for the second only
   auto [b1g, B1g, R1g] = run("{" + base + R"(, "bid_model": 1, "select_top_mult": 1, "select_min_owned": 1})", 0, {});
   CHECK(positive(b1g) == 4);
-  CHECK(BaselineParams::from_json(R"({"bid_model": 3, "stock_reserve_mult": 1.5, "bid_model_minus": 0, "bid_model_exact": true})").bid_model_exact);
+  CHECK(BaselineParams::from_json(R"({"bid_model": 3, "stock_reserve_mult": 1.5, "bid_model_minus": 0, "second_fallback_rounds": 5})").second_fallback_rounds == 5);
 }
 
 TEST_CASE("bid model 4 (live top-k): only the top-k remaining stores by D get a bid; rivals counted per TEAM") {
@@ -676,4 +640,31 @@ TEST_CASE("bid model 4 (live top-k): only the top-k remaining stores by D get a 
   CHECK(two_teams == doctest::Approx(2.0));
   CHECK(p.live_desirability(o, 0) < p.rank_value_of(o, 0));  // rivals lower the desirability
   CHECK(BaselineParams::from_json(R"({"bid_model": 4, "live_rival_lambda": 0.5, "live_top_k": 2})").live_top_k == 2);
+}
+
+TEST_CASE("second_fallback_rounds: with one store and few rounds left, any store is wanted (selection + models)") {
+  const MapSpec m = tiny_map();
+  auto cap_of = [&](const char* params, int store, int rounds_left) {
+    auto pol = make_policy("auction_a1", params);
+    pol->reset(1, 0);
+    AuctionObs o = auction_obs(m, store, 100000, 1, rounds_left);
+    o.closed_winner[2] = 0;  // we own store 13 (zone 2 only)
+    return pol->bid_cap(o);
+  };
+  // find the weakest store for the second slot under selection (top 1 only)
+  const char* sel = R"({"playing_ticks": 500, "select_top_mult": 1})";
+  int skipped = -1;  // positive value without selection, but not in the top 1 -> skipped by selection
+  for (int s : {0, 1, 3})
+    if (cap_of(sel, s, 10) == 0 && cap_of(R"({"playing_ticks": 500})", s, 10) > 0) skipped = s;
+  REQUIRE(skipped >= 0);
+  CHECK(cap_of(R"({"playing_ticks": 500, "select_top_mult": 1, "second_fallback_rounds": 4})", skipped, 10) == 0);
+  CHECK(cap_of(R"({"playing_ticks": 500, "select_top_mult": 1, "second_fallback_rounds": 4})", skipped, 3) > 0);
+  // bid model 2: a non-target store gets a cap in the last rounds
+  int zero2 = -1;
+  for (int s : {0, 1, 3})
+    if (cap_of(R"({"playing_ticks": 500, "bid_model": 2, "must_win_rounds_left": 1})", s, 10) == 0 &&
+        cap_of(R"({"playing_ticks": 500})", s, 10) > 0)
+      zero2 = s;
+  if (zero2 >= 0)
+    CHECK(cap_of(R"({"playing_ticks": 500, "bid_model": 2, "must_win_rounds_left": 1, "second_fallback_rounds": 4})", zero2, 2) > 0);
 }

@@ -1,5 +1,11 @@
 # Bidding system: store selection + last-second jump bids (MATEI, 2026-12-05)
 
+> **INVALID (2026-12-05, afternoon).** These results assume one bid per team and round and/or a first-price
+> auction (rivals that never re-bid, `snipe_prob` 1, exact bids). The mentors clarified that the live auction is
+> ASCENDING: re-bids are allowed >= 500 ms apart per team and lot, the high bid is public and the leader cannot
+> raise. Do not use the numbers below for decisions; see `docs/results/bidding/BENCHMARK.md` section 5.
+
+
 ## Why
 * Live auctions are **first-price ascending** (GAME_MANUAL: the winner pays its accepted bid; every bid must
   beat the visible high). Every bot we run snipes `high + max(1, 2 % of high)` in the last two slots.

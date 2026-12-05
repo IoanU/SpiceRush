@@ -29,8 +29,7 @@ int64_t next_amount(int64_t high, int64_t min_bid, double inc_frac) {
   return std::max(min_bid, high + inc);
 }
 
-int64_t shot_amount(int64_t high, int64_t min_bid, double inc_frac, int64_t jump, int64_t cap, bool exact) {
-  if (exact) return (cap > high && cap >= min_bid) ? cap : 0;  // value bid: send the policy's amount as is
+int64_t shot_amount(int64_t high, int64_t min_bid, double inc_frac, int64_t jump, int64_t cap) {
   int64_t a = next_amount(high, min_bid, inc_frac);
   if (jump > 0) a = std::max(a, high + jump);
   a = std::min(a, cap);
@@ -233,7 +232,9 @@ void Sniper::fire(int64_t rid, double offset) {
     if (it == targets_.end()) return;
     Target& t = *it->second;
     if (t.dead || t.leading) return;
-    amount = shot_amount(t.high, t.min_bid, cfg_.inc_frac, t.jump, t.cap, cfg_.bid_exact);
+    // the last shot of the round (no further attempt fits before the close) carries the jump
+    const bool last = static_cast<double>(t.ends_at_ms) - offset - now_ms() < cfg_.cooldown_ms;
+    amount = shot_amount(t.high, t.min_bid, cfg_.inc_frac, last ? t.jump : 0, t.cap);
     if (amount <= 0) return;
     t.attempts += 1;
     if (static_cast<double>(t.ends_at_ms) - offset - now_ms() < cfg_.min_send_before_ms) return;
@@ -307,14 +308,14 @@ void Sniper::run() {
       std::lock_guard<std::mutex> lk(mu_);  // target pointers are only valid under the lock
       std::vector<Target*> live;
       for (auto& [id, t] : targets_)
-        if (!t->dead && !t->leading && shot_amount(t->high, t->min_bid, cfg_.inc_frac, t->jump, t->cap, cfg_.bid_exact) > 0)
+        if (!t->dead && !t->leading && shot_amount(t->high, t->min_bid, cfg_.inc_frac, 0, t->cap) > 0)
           live.push_back(t.get());
       offset = offset_locked();
       double margin = margin_locked();
       // slot spacing must cover the RTT, since the cooldown counts from response receipt
       double gap = std::max(25.0, (rtts_.empty() ? 50.0 : *std::max_element(rtts_.begin(), rtts_.end())) + 10.0);
       double now = now_ms();
-      for (auto& [fire_at, t] : plan_slots(live, offset, margin, cfg_.cooldown_ms, gap, 1)) {
+      for (auto& [fire_at, t] : plan_slots(live, offset, margin, cfg_.cooldown_ms, gap, std::max(1, cfg_.attempts))) {
         if (static_cast<double>(t->ends_at_ms) - offset - now < cfg_.min_send_before_ms) {
           t->dead = true;
           continue;

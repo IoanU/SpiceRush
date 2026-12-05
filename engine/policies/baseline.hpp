@@ -37,7 +37,7 @@ struct BaselineParams {
   double snipe_min_margin_ms = 30.0, snipe_max_margin_ms = 400.0, snipe_safety_ms = 25.0;
   // last-second jump bid (live runtime, issue #10): final shot = min(cap, high + J), J ~ U[min, max]; 0 = off
   int snipe_jump_min = 0, snipe_jump_max = 0;
-  bool snipe_bid_exact = false;  // runtime: send the policy's cap as the bid (value_bid implies it)
+  int snipe_attempts = 2;  // live runtime: shots per round in the final window (1 final snipe, 5 bidding war)
   // pricing
   int price_discount = 0;
   // C++-only (default off = Python parity): in long games price below the myopic optimum. The
@@ -61,44 +61,32 @@ struct BaselineParams {
   // to us (store_value). Never-DNQ guard (must_win_*) still overrides.
   double select_top_mult = 0;
   int select_min_owned = 0;
-  // C++-only VALUE BID (MATEI, default off). Bid an exact amount (first price) instead of a cap:
-  //   reserve = unit cost x stock_reserve_ticks x (units/tick of our stores + this store + the best remaining
-  //             store per still-free slot)  -> stock for the first ticks of BOTH outposts, no rating loss
-  //   budget  = cash - reserve (everything else goes to bidding; reserve_cash is not used in this mode)
-  //   share   = rank value of this store / (it + the best remaining stores for the other free slots);
-  //             1 on the last free slot or under the never-DNQ guard
-  //   bid     = share x budget - U[value_bid_minus_min, value_bid_minus_max]
-  // The live runtime sends it as is (snipe_bid_exact) once, at the deadline minus the margin.
-  bool value_bid = false;
-  double stock_reserve_ticks = 1.0;
-  int value_bid_minus_min = 1500, value_bid_minus_max = 2000;
-  double value_bid_max_reserve_frac = 0.5;
-  // C++-only BID MODELS (MATEI draft 2026-12-05, default 0 = off). Rivals are not modelled: the bid is what WE
-  // think the store is worth (rank_value = A1 value before the cash clamp, on the known horizon), one exact
-  // first-price bid (snipe_bid_exact implied). Reserve for all models:
+  // never finish with one store while stores go unsold (UI sim 14:21: every selective champion kept ONE store):
+  // with >= 1 store owned and <= second_fallback_rounds rounds left (incl. the open one), any store is wanted
+  // (selection and bid-model targets no longer filter); 0 = off
+  int second_fallback_rounds = 0;
+  // C++-only BID MODELS (MATEI 2026-12-05, default 0 = off). Rivals are not modelled: the CAP is what WE think the
+  // store is worth (rank_value = A1 value before the cash clamp, on the known horizon). The live auction is
+  // ascending (re-bids allowed): the runtime climbs by increments up to the cap and its last shot bids
+  // min(cap, high + J); the winner pays ~ the runner-up's cap. Reserve for all models:
   //   Res = stock_reserve_mult x unit cost x (shelf of the store on sale + shelf of our other store / target)
   //   B   = cash - Res   (full stock at tick 1 for BOTH outposts + 50 % by default)
-  // bid_model 1 "uniform": the same rule for the 1st and 2nd store: want only stores among the top
-  //   ceil(free slots x select_top_mult) remaining; bid = min(V, B / free slots)
-  // bid_model 2 "global": the best store of the map (lobby ranking) at almost any cost: bid = B on it, nothing
-  //   before it; once it is closed (won or lost) take anything: bid = min(V, B / free slots)
-  // bid_model 3 "top2": the two best stores of the map: first one met gets B x V_a / (V_a + V_b), the second all
-  //   of B; other stores only after both targets are closed (then min(V, B / free slots))
-  // never-DNQ guard (must_win_rounds_left) still forces a bid of B with no store and few rounds left.
+  // bid_model 1 "uniform": first store as the champion (select_min_owned), then only stores among the top
+  //   ceil(free slots x select_top_mult) remaining; cap = min(V, B / free slots)
+  // bid_model 2 "global": the best store of the map (lobby ranking) with cap B, nothing before it; once it is
+  //   closed (won or lost) anything: cap = min(V, B / free slots)
+  // bid_model 3 "top2": the two best stores of the map: first one met gets cap B x V_a / (V_a + V_b), the second
+  //   B; other stores only after both targets are closed (then min(V, B / free slots))
+  // bid_model 4 "live top-3": D = rank_value / (1 + live_rival_lambda x R), R = pop-weighted number of DISTINCT
+  //   rival teams with access to the store's zones (sold: one per rival team; not yet auctioned: q each),
+  //   re-ranked every round; store on sale in the top live_top_k remaining by D -> cap as M3, else no bid
+  // never-DNQ guard (must_win_rounds_left) forces cap B with no store and few rounds left;
+  // second_fallback_rounds wants any store for the second slot at the end.
   int bid_model = 0;
   double stock_reserve_mult = 1.5;
-  int bid_model_minus = 0;  // optional: subtract this from every model bid
-  // false (default, Ioan's finding 2026-12-05: with T known, paying our full value loses x0.948 while the jump
-  // wins): the model amount is the CAP and the runtime sends min(cap, high + J) (snipe_jump_min/max);
-  // true: the model amount is sent as is (exact first-price bid)
-  bool bid_model_exact = false;
-  // bid_model 4 "live top-3" (MATEI): desirability D = rank_value / (1 + live_rival_lambda x R), R = pop-weighted
-  // number of DISTINCT rival teams with access to the store's zones (sold stores: one per rival team; not yet
-  // auctioned: q each), re-ranked every round; if the store on sale is in the top live_top_k of the remaining
-  // stores by D: cap as M3 (B x D / (D + best other remaining D) with 2 free slots, B with 1), else no bid.
+  int bid_model_minus = 0;  // optional: subtract this from every model cap
   double live_rival_lambda = 0.25;
-  int live_top_k = 3;  // the stock reserve never takes more than this share of cash
-                                            // (a reserve eating all cash made the bid 1 credit -> DNQ)           // be selective only once we own >= this many stores (1 = never risk DNQ)            // > 0: no discount unless >= this many rival-owned stores share a zone
+  int live_top_k = 3;
   // supply
   bool use_cancel_trick = true;
   int min_order_qty = 5;
@@ -171,9 +159,7 @@ class BaselinePolicy : public Policy {
   // value used to RANK stores for select_top_mult: the store's worth before the cash / working-capital
   // clamp (clamped values tie at the cash limit and hide which store is better). Default = store_value.
   virtual double rank_value(const AuctionObs& o, int store_index) const { return store_value(o, store_index); }
-  // expected units sold per tick if we own the store (value_bid's stock reserve); default = shelf capacity
-  virtual double tick_units(const AuctionObs& o, int store_index) const;
-  int64_t value_bid_amount(const AuctionObs& o, int si, double value) const;
+  bool second_fallback(const AuctionObs& o) const;
   int64_t model_bid(const AuctionObs& o, int si) const;
   const std::vector<int>& lobby_ranking(const AuctionObs& o) const;  // stores by rank_value, best first
 

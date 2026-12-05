@@ -1,0 +1,14 @@
+{
+  "label": "Bid M4 final snipe",
+  "description": "M4 caps (live top-3 by value / (1 + 0.25 x distinct rival teams per zone)), but silent until the final word: ONE shot margin before the close, only if high + increment <= the cap (what the heuristic says the store is worth to us), bid min(cap, high + 1500..3000); any store for the 2nd slot in the last 8 rounds; reserve = 1.5 x full stock of both outposts",
+  "base": "champion",
+  "params": {
+    "bid_model": 4,
+    "live_rival_lambda": 0.25,
+    "live_top_k": 3,
+    "playing_ticks": 500,
+    "stock_reserve_mult": 1.5,
+    "snipe_attempts": 1,
+    "second_fallback_rounds": 8
+  }
+}

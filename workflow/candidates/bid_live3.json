@@ -1,15 +1,14 @@
 {
-  "label": "Bid M4 live top-3",
-  "description": "M4: live re-ranking every round by D = value / (1 + 0.25 x distinct rival teams with access to the store's zones); store on sale in the top 3 remaining -> cap as M3 (budget x D/(D + best other D), all of it on the last slot), else no bid; bid = min(cap, high + 1500..3000) 1 s before the end; reserve = 1.5 x full stock of both outposts",
+  "label": "Bid M4 live top-3 (war)",
+  "description": "M4: live re-ranking by value / (1 + 0.25 x distinct rival teams per zone); top 3 remaining -> cap as M3. Bidding war over the last ~2.5 s, last shot min(cap, high + 1500..3000); any store for the 2nd slot in the last 8 rounds; reserve = 1.5 x full stock of both outposts",
   "base": "champion",
   "params": {
     "bid_model": 4,
     "live_rival_lambda": 0.25,
     "live_top_k": 3,
-    "bid_model_exact": false,
     "playing_ticks": 500,
     "stock_reserve_mult": 1.5,
-    "snipe_min_margin_ms": 1000,
-    "snipe_max_margin_ms": 1000
+    "snipe_attempts": 5,
+    "second_fallback_rounds": 8
   }
 }

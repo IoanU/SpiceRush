@@ -45,6 +45,12 @@ and the exact estimator takes over). Remaining mean gap to the oracle: 7.45 % ->
 
 ## 2b. MATEI's bidding candidates on top of the new champion — NOT adopted (auction regime: sniper / mixed, first price)
 
+> **INVALID (2026-12-05, afternoon).** These results assume one bid per team and round and/or a first-price
+> auction (rivals that never re-bid, `snipe_prob` 1, exact bids). The mentors clarified that the live auction is
+> ASCENDING: re-bids are allowed >= 500 ms apart per team and lot, the high bid is public and the leader cannot
+> raise. Do not use the numbers below for decisions; see `docs/results/bidding/BENCHMARK.md` section 5.
+
+
 `lab.py` with `"regime": "sniper"|"mixed"`, override `snipe_prob` 1, fields zoo/self/mix/smart9(/smart18), fresh seeds.
 The bidding results in `docs/results/bidding` were measured with **no `playing_ticks`** for either side, so the champion
 valued stores at the prior horizon of 50 ticks and bid ~10x too little. On competition day `playingTicks` is announced

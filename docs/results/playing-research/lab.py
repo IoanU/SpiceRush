@@ -73,8 +73,8 @@ def run_one(name, over, games, fields, start, base_over=None, override=None, reg
         bp["playing_ticks"] = override["playing_ticks"]
     base = {"name": champ["strategy"], "params": {**bp, **(base_over or {})}}
     cand = {"name": strat, "params": {**bp, **over}}
-    if cand_exact:
-        cand = {"name": "sniper", "params": {"inner": strat, "inner_params": cand["params"], "exact": True}}
+    if cand_exact:  # the value bid / exact bid mode was removed (2026-12-05): live auctions are ascending
+        raise NotImplementedError("cand_exact: the exact-bid sniper mode was removed (ascending live auction)")
     elif cand_wrap:  # sniper wrapper with extra params, e.g. {"jump": 1500, "jump_max": 3000}
         cand = {"name": "sniper", "params": {"inner": strat, "inner_params": cand["params"], **cand_wrap}}
     t0 = time.time()
