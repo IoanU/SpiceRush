@@ -1,0 +1,24 @@
+{
+ "sniper {\"sel\":1.5,\"select_min_owned\":1,\"exact\":true,\"value_bid\":true,\"stock_reserve_ticks\":20}": {
+  "zoo": {
+   "n": 200,
+   "median_ratio": 1.4005983572549563,
+   "mean_ratio": 1.5237176514729405,
+   "p10_ratio": 0.8725961275232311,
+   "worst_ratio": 0.4664269877368267,
+   "cand_mean": 3654878.665,
+   "base_mean": 2670921.6375,
+   "extra_zero_store": 0
+  },
+  "self": {
+   "n": 200,
+   "median_ratio": 1.399371242218474,
+   "mean_ratio": 1.4362252548724712,
+   "p10_ratio": 1.0447865869032922,
+   "worst_ratio": 0.7885284903878867,
+   "cand_mean": 2570683.2025,
+   "base_mean": 1863502.8075,
+   "extra_zero_store": 0
+  }
+ }
+}

@@ -8,6 +8,7 @@
 #pragma once
 #include <cstdint>
 #include <map>
+#include <random>
 #include <set>
 #include <string>
 #include <utility>
@@ -36,6 +37,7 @@ struct BaselineParams {
   double snipe_min_margin_ms = 30.0, snipe_max_margin_ms = 400.0, snipe_safety_ms = 25.0;
   // last-second jump bid (live runtime, issue #10): final shot = min(cap, high + J), J ~ U[min, max]; 0 = off
   int snipe_jump_min = 0, snipe_jump_max = 0;
+  bool snipe_bid_exact = false;  // runtime: send the policy's cap as the bid (value_bid implies it)
   // pricing
   int price_discount = 0;
   // C++-only (default off = Python parity): in long games price below the myopic optimum. The
@@ -54,7 +56,20 @@ struct BaselineParams {
   // on sale only if fewer than ceil(free slots x select_top_mult) not-yet-auctioned stores are worth more
   // to us (store_value). Never-DNQ guard (must_win_*) still overrides.
   double select_top_mult = 0;
-  int select_min_owned = 0;           // be selective only once we own >= this many stores (1 = never risk DNQ)            // > 0: no discount unless >= this many rival-owned stores share a zone
+  int select_min_owned = 0;
+  // C++-only VALUE BID (MATEI, default off). Bid an exact amount (first price) instead of a cap:
+  //   reserve = unit cost x stock_reserve_ticks x (units/tick of our stores + this store + the best remaining
+  //             store per still-free slot)  -> stock for the first ticks of BOTH outposts, no rating loss
+  //   budget  = cash - reserve (everything else goes to bidding; reserve_cash is not used in this mode)
+  //   share   = rank value of this store / (it + the best remaining stores for the other free slots);
+  //             1 on the last free slot or under the never-DNQ guard
+  //   bid     = share x budget - U[value_bid_minus_min, value_bid_minus_max]
+  // The live runtime sends it as is (snipe_bid_exact) once, at the deadline minus the margin.
+  bool value_bid = false;
+  double stock_reserve_ticks = 1.0;
+  int value_bid_minus_min = 1500, value_bid_minus_max = 2000;
+  double value_bid_max_reserve_frac = 0.5;  // the stock reserve never takes more than this share of cash
+                                            // (a reserve eating all cash made the bid 1 credit -> DNQ)           // be selective only once we own >= this many stores (1 = never risk DNQ)            // > 0: no discount unless >= this many rival-owned stores share a zone
   // supply
   bool use_cancel_trick = true;
   int min_order_qty = 5;
@@ -119,6 +134,9 @@ class BaselinePolicy : public Policy {
   // value used to RANK stores for select_top_mult: the store's worth before the cash / working-capital
   // clamp (clamped values tie at the cash limit and hide which store is better). Default = store_value.
   virtual double rank_value(const AuctionObs& o, int store_index) const { return store_value(o, store_index); }
+  // expected units sold per tick if we own the store (value_bid's stock reserve); default = shelf capacity
+  virtual double tick_units(const AuctionObs& o, int store_index) const;
+  int64_t value_bid_amount(const AuctionObs& o, int si, double value) const;
   int64_t single_cap(const AuctionObs& o, int store_index) const;
 
   struct LiveC {  // live contract as the Python sees it (end = submitted + duration)
@@ -187,7 +205,9 @@ class BaselinePolicy : public Policy {
   uint64_t map_sig_ = 0;
   std::map<int, int> store_idx_, zone_pop_, zone_id_rank_;
   std::map<int, std::vector<int>> zone_members_;  // zone id -> store indices (store id order)
-  bool disc_gate_ = true;  // per-store discount guard result for the store being priced (on_tick)
+  bool disc_gate_ = true;
+  mutable std::mt19937_64 bid_rng_{12345};
+  mutable double vb_reserve_ = 0, vb_budget_ = 0, vb_share_ = 0, vb_bid_ = 0;  // per-store discount guard result for the store being priced (on_tick)
   bool discount_allowed(const TickObs& o, int si, double rating) const;
   bool topology_complete_ = false;
   // explain

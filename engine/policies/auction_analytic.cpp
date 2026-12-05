@@ -117,6 +117,7 @@ if (!a_.enabled) return BaselinePolicy::store_value(o, si);
     units = shelf;
     price = R * (1 - shelf / pool);
   }
+  last_units_ = units;
   const double per_tick = std::max(0.0, (price - c) * units) * (gain / own);
   double v = per_tick * std::max(0, horizon_.plan_T() - 2) * a_.haircut * (1 - a_.wait * (1 - q));
   last_raw_ = v;  // before the cash clamp: what select_top_mult ranks by
@@ -132,6 +133,12 @@ double AuctionA1Policy::rank_value(const AuctionObs& o, int si) const {
   last_raw_ = -1;
   const double v = store_value(o, si);
   return last_raw_ >= 0 ? last_raw_ : v;  // early returns (no topology, R <= c, ...) keep store_value
+}
+
+double AuctionA1Policy::tick_units(const AuctionObs& o, int si) const {
+  last_units_ = -1;
+  store_value(o, si);
+  return last_units_ >= 0 ? last_units_ : BaselinePolicy::tick_units(o, si);
 }
 
 std::unique_ptr<Policy> make_auction_a1(const std::string& params_json) {

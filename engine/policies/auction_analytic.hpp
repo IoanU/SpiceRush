@@ -29,10 +29,11 @@ class AuctionA1Policy : public BaselinePolicy {
  protected:
   double store_value(const AuctionObs& o, int si) const override;
   double rank_value(const AuctionObs& o, int si) const override;
+  double tick_units(const AuctionObs& o, int si) const override;
   A1Params a_;
 
  private:
-  mutable double last_gain_ = 0, last_own_ = 0, last_q_ = 0, last_val_ = 0, last_raw_ = 0;
+  mutable double last_gain_ = 0, last_own_ = 0, last_q_ = 0, last_val_ = 0, last_raw_ = 0, last_units_ = -1;
 };
 
 // "auction_a1": params = baseline keys + a1_enabled, a1_haircut, a1_wait, a1_wc_cycles

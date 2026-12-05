@@ -22,10 +22,13 @@ def A() -> dict:
     return json.loads((ROOT / "workflow" / "champion.json").read_text(encoding="utf-8"))["params"]
 
 
-def variant(sel: float = 0, jump: int = 0, jump_frac: float = 0, jump_max: int = 0, **inner_extra) -> dict:
+def variant(sel: float = 0, jump: int = 0, jump_frac: float = 0, jump_max: int = 0, exact: bool = False,
+            **inner_extra) -> dict:
     """sel -> select_top_mult; jump / jump_frac -> last-second jump bid (sniper wrapper); any other key is
     an inner param on top of A (e.g. select_min_owned, must_win_rounds_left)."""
     inner = {**A(), **({"select_top_mult": sel} if sel else {}), **inner_extra}
+    if exact:  # value bid: the policy's amount is sent as is
+        return {"name": "sniper", "params": {"inner": "auction_a1", "inner_params": inner, "exact": True}}
     if jump or jump_frac:
         return {"name": "sniper", "params": {"inner": "auction_a1", "inner_params": inner, "jump": jump,
                                               "jump_frac": jump_frac, "jump_max": jump_max}}
@@ -43,6 +46,7 @@ def main() -> None:
     ap.add_argument("--regimes", default="sniper,mixed")
     ap.add_argument("--fields", default="zoo,self,mix")
     ap.add_argument("--grid", default='[[0,300],[1.5,0],[3,0],[1.5,300],[3,300],[6,300]]')
+    ap.add_argument("--override", default=None, help='settings JSON, e.g. {"snipe_prob": 1} = first price')
     ap.add_argument("--workers", type=int, default=max(1, (os.cpu_count() or 2) - 2))
     ap.add_argument("--out", type=Path, default=Path("../docs/results/bidding"))
     a = ap.parse_args()
@@ -52,7 +56,7 @@ def main() -> None:
         for v in json.loads(a.grid):
             cand = variant(**v) if isinstance(v, dict) else variant(*v)
             rows = compare.run(cand, base, a.games, a.fields.split(","), a.workers, start=a.start,
-                               regime=regime)
+                               regime=regime, override=json.loads(a.override) if a.override else None)
             key = f"{regime} {key_of(v)}"
             res[key] = {}
             for f in a.fields.split(","):

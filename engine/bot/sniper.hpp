@@ -82,7 +82,7 @@ struct Target {
 int64_t next_amount(int64_t high, int64_t min_bid, double inc_frac);
 // Amount of the next shot (issue #10): max(next_amount, high + jump), capped by cap; 0 = no valid bid
 // (the server needs amount > high and >= min_bid). jump 0 -> exactly next_amount (old behaviour).
-int64_t shot_amount(int64_t high, int64_t min_bid, double inc_frac, int64_t jump, int64_t cap);
+int64_t shot_amount(int64_t high, int64_t min_bid, double inc_frac, int64_t jump, int64_t cap, bool exact = false);
 // (local fire time, target) for every remaining attempt, earliest first; pure.
 std::vector<std::pair<double, Target*>> plan_slots(const std::vector<Target*>& targets, double offset_ms,
                                                    double margin_ms, double cooldown_ms, double gap_ms = 25.0,
@@ -107,6 +107,8 @@ struct SniperConfig {
   // The sniper always sends ONE shot per round, at the last slot (no early +1: it would make us the leader,
   // the leader cannot raise, and it reveals our style).
   int64_t jump_min = 0, jump_max = 0;
+  // value bid (MATEI): the policy's cap IS the amount to send (first price), not a limit for +increment
+  bool bid_exact = false;
   bool jumping() const { return jump_min > 0 || jump_max > 0; }
 };
 

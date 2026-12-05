@@ -27,7 +27,8 @@ class SniperWrap final : public Policy {
     max_bid_ = p.value("max_bid", 8);
     jump_ = p.value("jump", int64_t{0});
     jump_frac_ = p.value("jump_frac", 0.0);
-    jump_max_ = p.value("jump_max", int64_t{0});  // > jump: J ~ U[jump, jump_max] per round (randomized style)
+    jump_max_ = p.value("jump_max", int64_t{0});
+    exact_ = p.value("exact", false);  // value_bid policies: the inner cap IS the bid (sent as is)  // > jump: J ~ U[jump, jump_max] per round (randomized style)
   }
   const char* name() const override { return "sniper"; }
   void reset(uint64_t seed, int team) override {
@@ -37,6 +38,7 @@ class SniperWrap final : public Policy {
   int64_t bid_cap(const AuctionObs& o) override {
     const int64_t cap = inner_->bid_cap(o);
     if (cap <= 0) return 0;
+    if (exact_) return cap;
     if (jump_ > 0 || jump_frac_ > 0) {
       int64_t j = jump_;
       if (jump_max_ > jump_) j = std::uniform_int_distribution<int64_t>(jump_, jump_max_)(rng_);
@@ -53,7 +55,8 @@ class SniperWrap final : public Policy {
   int64_t max_bid_ = 8;
   int64_t jump_ = 0;
   double jump_frac_ = 0;
-  int64_t jump_max_ = 0;  // jump = max(jump, jump_frac x cap): a bigger jump for stores we value more
+  int64_t jump_max_ = 0;
+  bool exact_ = false;  // jump = max(jump, jump_frac x cap): a bigger jump for stores we value more
   std::mt19937_64 rng_;
 };
 }  // namespace

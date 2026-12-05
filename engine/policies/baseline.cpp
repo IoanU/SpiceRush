@@ -47,6 +47,7 @@ BaselineParams BaselineParams::from_json(const std::string& params_json) {
     set("snipe_safety_ms", p.snipe_safety_ms);
     set("snipe_jump_min", p.snipe_jump_min);
     set("snipe_jump_max", p.snipe_jump_max);
+    set("snipe_bid_exact", p.snipe_bid_exact);
     set("price_discount", p.price_discount);
     set("price_discount_long", p.price_discount_long);
     set("discount_off_last", p.discount_off_last);
@@ -55,6 +56,11 @@ BaselineParams BaselineParams::from_json(const std::string& params_json) {
     set("disc_min_rivals", p.disc_min_rivals);
     set("select_top_mult", p.select_top_mult);
     set("select_min_owned", p.select_min_owned);
+    set("value_bid", p.value_bid);
+    set("stock_reserve_ticks", p.stock_reserve_ticks);
+    set("value_bid_minus_min", p.value_bid_minus_min);
+    set("value_bid_minus_max", p.value_bid_minus_max);
+    set("value_bid_max_reserve_frac", p.value_bid_max_reserve_frac);
     set("long_game_ticks", p.long_game_ticks);
     set("use_cancel_trick", p.use_cancel_trick);
     set("min_order_qty", p.min_order_qty);
@@ -83,8 +89,9 @@ BaselineParams BaselineParams::from_json(const std::string& params_json) {
   return p;
 }
 
-void BaselinePolicy::reset(uint64_t, int team_index) {
+void BaselinePolicy::reset(uint64_t seed, int team_index) {
   team_ = team_index;
+  bid_rng_.seed(seed * 0x9E3779B97F4A7C15ULL + static_cast<uint64_t>(team_index) * 7919 + 17);
   dpc_ = p_.prior_dpc;
   k_ = p_.prior_k;
   pen_ = p_.prior_penalty_pct;
@@ -250,12 +257,63 @@ int64_t BaselinePolicy::single_cap(const AuctionObs& o, int si) const {
     store_value(o, si);  // restore the explain fields (A1 keeps the last valuation)
     if (better >= want) value = 0;
   }
+  if (p_.value_bid) {
+    if (value <= 0) {
+      // not selected: only the never-DNQ guard can still want it
+      int rl = o.rounds_left + 1;
+      if (!(o.owned == 0 && rl <= p_.must_win_rounds_left)) return 0;
+      value = 1;
+    }
+    return value_bid_amount(o, si, value);
+  }
   double cap = std::min(value, spendable);
   int rounds_left = o.rounds_left + 1;  // spicebot counts the open round too
   if (p_.must_win_batch_aware && o.open_rounds.size() > 1)  // rounds after this batch, + this one
     rounds_left = std::max(1, o.rounds_left + 2 - static_cast<int>(o.open_rounds.size()));
   if (o.owned == 0 && rounds_left <= p_.must_win_rounds_left) cap = std::max(cap, spendable * p_.must_win_cap_frac);
   return static_cast<int64_t>(std::max(0.0, cap));
+}
+
+double BaselinePolicy::tick_units(const AuctionObs& o, int si) const {
+  return static_cast<double>(std::max(0, o.map->stores[si].shelf_capacity));
+}
+
+int64_t BaselinePolicy::value_bid_amount(const AuctionObs& o, int si, double value) const {
+  const MapSpec& m = *o.map;
+  const int ns = static_cast<int>(m.stores.size());
+  const int slots = p_.max_stores_wanted > 0 ? std::min(p_.max_stores_wanted, o.max_stores_per_team)
+                                            : o.max_stores_per_team;
+  const int free = std::max(1, slots - o.owned);
+  // other candidates for the remaining free slots: best remaining stores by rank value
+  std::vector<std::pair<double, int>> rest;  // (rank value, store)
+  for (int j = 0; j < ns; ++j) {
+    if (j == si || j >= static_cast<int>(o.closed_winner.size()) || o.closed_winner[j] != -2) continue;
+    rest.push_back({rank_value(o, j), j});
+  }
+  std::sort(rest.begin(), rest.end(), [](const auto& a, const auto& b) { return a.first > b.first; });
+  // stock reserve: our stores + this one + one future store per further free slot
+  double units = tick_units(o, si);
+  for (int j = 0; j < ns && j < static_cast<int>(o.closed_winner.size()); ++j)
+    if (o.closed_winner[j] == o.my_team) units += tick_units(o, j);
+  for (int k = 0; k < free - 1 && k < static_cast<int>(rest.size()); ++k) units += tick_units(o, rest[k].second);
+  const double reserve = std::min(unit_cost(m) * p_.stock_reserve_ticks * units,
+                                  p_.value_bid_max_reserve_frac * static_cast<double>(std::max<int64_t>(0, o.cash)));
+  const double budget = static_cast<double>(o.cash) - reserve;
+  const double mine = rank_value(o, si);
+  store_value(o, si);  // restore the explain fields
+  double others = 0;
+  for (int k = 0; k < free - 1 && k < static_cast<int>(rest.size()); ++k) others += std::max(0.0, rest[k].first);
+  double share = (free <= 1 || mine + others <= 0) ? 1.0 : std::max(0.0, mine) / (std::max(0.0, mine) + others);
+  if (o.owned == 0 && o.rounds_left + 1 <= p_.must_win_rounds_left) share = 1.0;  // never-DNQ: all in
+  (void)value;
+  const int lo = std::min(p_.value_bid_minus_min, p_.value_bid_minus_max), hi = std::max(p_.value_bid_minus_min, p_.value_bid_minus_max);
+  const int minus = std::uniform_int_distribution<int>(lo, hi)(bid_rng_);
+  const double bid = std::floor(share * budget) - minus;
+  vb_reserve_ = reserve;
+  vb_budget_ = budget;
+  vb_share_ = share;
+  vb_bid_ = bid;
+  return bid >= 1 ? static_cast<int64_t>(bid) : (budget >= 1 ? 1 : 0);
 }
 
 int64_t BaselinePolicy::bid_cap(const AuctionObs& o) {
@@ -639,6 +697,12 @@ void BaselinePolicy::explain(std::vector<std::pair<std::string, double>>& out) c
   out.push_back({"penalty_pct", static_cast<double>(pen_)});
   out.push_back({"penalty_known", penalty_known_ ? 1.0 : 0.0});
   out.push_back({"plan_T", static_cast<double>(horizon_.plan_T())});
+  if (p_.value_bid) {
+    out.push_back({"vb_reserve", vb_reserve_});
+    out.push_back({"vb_budget", vb_budget_});
+    out.push_back({"vb_share", vb_share_});
+    out.push_back({"vb_bid", vb_bid_});
+  }
   out.push_back({"contract_cap", static_cast<double>(contract_cap())});
   out.push_back({"last_bid_cap", last_cap_});
   out.push_back({"demand_obs", static_cast<double>(est_.size())});

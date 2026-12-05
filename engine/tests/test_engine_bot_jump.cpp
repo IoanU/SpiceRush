@@ -58,3 +58,13 @@ TEST_CASE("apply_sniper_params: snipe_* and jump keys from --params, defaults ot
   apply_sniper_params(inv, R"({"snipe_jump_min": 2000, "snipe_jump_max": 100})");
   CHECK(inv.jump_max == 2000);  // max >= min
 }
+
+TEST_CASE("value bid (bid_exact): the policy's amount is sent as is, once; value_bid implies bid_exact") {
+  CHECK(shot_amount(2, 1, 0.02, 0, 40000, true) == 40000);
+  CHECK(shot_amount(50000, 1, 0.02, 0, 40000, true) == 0);  // someone already bid more: no bid
+  SniperConfig sc;
+  apply_sniper_params(sc, R"({"value_bid": true, "snipe_min_margin_ms": 1000, "snipe_max_margin_ms": 1000})");
+  CHECK(sc.bid_exact);
+  CHECK(sc.min_margin_ms == 1000);
+  CHECK(sc.max_margin_ms == 1000);
+}
