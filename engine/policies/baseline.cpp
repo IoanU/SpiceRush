@@ -71,6 +71,11 @@ BaselineParams BaselineParams::from_json(const std::string& params_json) {
     set("final_frac_mustwin", p.final_frac_mustwin);
     set("final_frac_target", p.final_frac_target);
     set("final_floor_cash_frac", p.final_floor_cash_frac);
+    set("floor_only_contested", p.floor_only_contested);
+    set("startup_reserve", p.startup_reserve);
+    set("startup_short_d", p.startup_short_d);
+    set("startup_short_until", p.startup_short_until);
+    set("startup_short_always", p.startup_short_always);
     set("bid_model", p.bid_model);
     set("stock_reserve_mult", p.stock_reserve_mult);
     set("bid_model_minus", p.bid_model_minus);
@@ -467,6 +472,13 @@ int64_t BaselinePolicy::model_bid(const AuctionObs& o, int si) const {
   return bid >= 1 ? static_cast<int64_t>(bid) : 0;
 }
 
+double BaselinePolicy::min_list_price(const MapSpec& m) const {
+  if (m.suppliers.empty()) return 0;
+  int mn = m.suppliers[0].price;
+  for (const auto& sp : m.suppliers) mn = std::min(mn, sp.price);
+  return mn;
+}
+
 double BaselinePolicy::customer_potential(int si) const {
   double s = 0;
   if (!map_ || si < 0 || si >= static_cast<int>(map_->stores.size())) return 0;
@@ -538,6 +550,7 @@ int64_t BaselinePolicy::bid_cap(const AuctionObs& o) {
 
 int64_t BaselinePolicy::final_floor(const AuctionObs& o) {
   if (o.store_index != floor_store_ || floor_cap_ <= 0 || floor_frac_ <= 0) return 0;
+  if (p_.floor_only_contested && o.high_bid <= 0) return 0;  // nobody else bid: a plain high + J shot wins
   double f = std::min(1.0, floor_frac_) * static_cast<double>(floor_cap_);
   if (p_.final_floor_cash_frac > 0) f = std::min(f, p_.final_floor_cash_frac * static_cast<double>(floor_cash_));
   return static_cast<int64_t>(std::floor(f));
@@ -727,14 +740,16 @@ int BaselinePolicy::coverage(int store_id, int x) const {
   return q;
 }
 
-void BaselinePolicy::plan_supply(const TickObs& o, int si, int t, int64_t target, TickAction& out) {
+void BaselinePolicy::plan_supply(const TickObs& o, int si, int t, int64_t target, TickAction& out, int64_t cash_reserved,
+                                 int max_d) {
   const MapSpec& m = *o.map;
   const int T = horizon_.plan_T();
   const int store_id = m.stores[si].id;
   const int minq = std::max(p_.min_order_qty, 1);
   int64_t shortfall = target - coverage(store_id, t + 2);
   if (shortfall < minq) return;
-  const int d = std::min(contract_cap(), T - t);
+  int d = std::min(contract_cap(), T - t);
+  if (max_d > 0) d = std::min(d, std::max(2, max_d));
   if (d < 2) return;
   std::map<int, int64_t> reserved;
   for (const auto& p : pending_) reserved[p.supplier_id] += p.qty;
@@ -760,7 +775,7 @@ void BaselinePolicy::plan_supply(const TickObs& o, int si, int t, int64_t target
     int64_t qty = std::min<int64_t>({shortfall, free, sp.capacity});
     if (qty < minq) continue;
     const int64_t offer = sp.price + premium(sp.id);
-    const int64_t cash = cash_ - p_.cash_buffer;
+    const int64_t cash = cash_ - p_.cash_buffer - cash_reserved;
     int dd = d;
     if (p_.cash_shrink_qty && offer * qty * dd > cash && offer > 0) {
       // fewest wasted ticks per unit: longest affordable duration first, then shrink the quantity
@@ -852,6 +867,41 @@ void BaselinePolicy::on_tick(const TickObs& o, TickAction& out) {
   int min_price = m.suppliers[0].price;
   for (const auto& s : m.suppliers) min_price = std::min(min_price, s.price);
   const double aw = avg_w(m);
+  // startup budgeting (default off): every store's uncovered need at t+2 at the myopic price
+  std::map<int, int64_t> startup_need;  // store id -> credits to keep for its startup
+  int startup_max_d = 0;
+  if ((p_.startup_reserve || p_.startup_short_d > 0) && t + 2 <= horizon_.plan_T()) {
+    const int T0 = horizon_.plan_T();
+    const int long_d = std::max(2, std::min(contract_cap(), T0 - t));
+    std::map<int, int64_t> units;
+    double long_cost = 0;
+    for (const auto& so : o.my_stores) {
+      auto f = store_idx_.find(so.store_id);
+      if (f == store_idx_.end()) continue;
+      const auto cust = my_customers(o, f->second);
+      if (cust.empty()) continue;
+      std::vector<int64_t> pl;
+      for (int64_t c : cust) pl.push_back(demand_pool(c, dpc_));
+      disc_gate_ = discount_allowed(o, f->second, so.rating);
+      const int id = choose_price(pl, 0, false, unit_cost(m), avg_w(m));
+      const int64_t need = std::max<int64_t>(0, willing(pl, id, avg_w(m)) - coverage(so.store_id, t + 2));
+      units[so.store_id] = std::min<int64_t>(need, so.shelf_capacity);
+      long_cost += static_cast<double>(units[so.store_id]) * min_list_price(m) * long_d;
+    }
+    const bool short_mode = p_.startup_short_d > 0 &&
+                            (p_.startup_short_until <= 0 || t < p_.startup_short_until) &&
+                            (p_.startup_short_always || static_cast<double>(cash_ - p_.cash_buffer) < long_cost);
+    if (short_mode) startup_max_d = std::min(long_d, std::max(2, p_.startup_short_d));
+    const int d_eff = short_mode ? startup_max_d : long_d;
+    if (p_.startup_reserve) {
+      int64_t total = 0;
+      for (auto& [id, u] : units) total += (startup_need[id] = u * static_cast<int64_t>(min_list_price(m)) * d_eff);
+      // cash short of every store's startup: each store keeps a share proportional to its need
+      const int64_t avail = std::max<int64_t>(0, cash_ - p_.cash_buffer);
+      if (total > avail && total > 0)
+        for (auto& [id, v] : startup_need) v = static_cast<int64_t>(static_cast<double>(v) * avail / total);
+    }
+  }
   for (const auto& so : o.my_stores) {
     auto f = store_idx_.find(so.store_id);
     if (f == store_idx_.end()) continue;
@@ -916,7 +966,12 @@ void BaselinePolicy::on_tick(const TickObs& o, TickAction& out) {
         target = std::min<int64_t>(static_cast<int64_t>(shelf), target + static_cast<int64_t>(per_tick));
       }
     }
-    plan_supply(o, si, t, target, out);
+    int64_t reserved = 0;  // startup need of the stores planned after this one in this tick
+    if (!startup_need.empty()) {
+      startup_need.erase(so.store_id);
+      for (const auto& [id, v] : startup_need) reserved += v;
+    }
+    plan_supply(o, si, t, target, out, reserved, startup_max_d);
   }
   pending_obs_tick_ = t;
 }

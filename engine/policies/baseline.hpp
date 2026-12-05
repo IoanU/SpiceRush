@@ -117,7 +117,20 @@ struct BaselineParams {
   //   final_frac_target : a store we chose (bid-model target, selected 2nd store, second-slot fallback)
   // 0 = off (plain jump). UI sim 14:55: two M4 bots DNQ'd with an 80k cap because their last shot was high + 2k.
   double final_frac_mustwin = 0, final_frac_target = 0;
-  double final_floor_cash_frac = 0;  // > 0: the floor never exceeds this share of our cash (stock money)
+  double final_floor_cash_frac = 0;
+  // trial game 3 (2026-12-05): must-win / fallback floors were sent in full on stores nobody else bid on (Camel 37 525,
+  // Drywell 13 000, sole bidder both times). true: the floor applies only when a rival bid is visible (high > 0);
+  // otherwise the last shot is high + J. The cap (what we are willing to pay) is unchanged.
+  bool floor_only_contested = false;
+  // startup supply (trial game 3: the first store's 50-tick contract took 46 550 of 49 475 cash; the second store got
+  // its first contract at tick 22 and 5 units/tick for dozens of ticks):
+  //   startup_reserve: before ordering for a store, keep the uncovered startup need of the other stores
+  //   startup_short_d > 0: while cash cannot fund long contracts for every store's uncovered need, cap new
+  //     contracts at this many ticks (back to long contracts once it can)
+  bool startup_reserve = false;
+  int startup_short_d = 0;
+  int startup_short_until = 0;      // > 0: short mode only before this tick (startup only)
+  bool startup_short_always = false;  // diagnostic: short contracts whatever the cash  // > 0: the floor never exceeds this share of our cash (stock money)
   int bid_model = 0;
   double stock_reserve_mult = 1.5;
   int bid_model_minus = 0;  // optional: subtract this from every model cap
@@ -198,6 +211,7 @@ class BaselinePolicy : public Policy {
   virtual double rank_value(const AuctionObs& o, int store_index) const { return store_value(o, store_index); }
   bool second_fallback(const AuctionObs& o) const;
   double customer_potential(int si) const;
+  double min_list_price(const MapSpec& m) const;
   int64_t model_bid(const AuctionObs& o, int si) const;
   const std::vector<int>& lobby_ranking(const AuctionObs& o) const;  // stores by rank_value, best first
 
@@ -240,7 +254,8 @@ class BaselinePolicy : public Policy {
   int choose_price(const std::vector<int64_t>& pools, int64_t stock, bool capped, double unit_value, double aw) const;
   int explore(int price);
   void learn_from_tick(const TickObs& o);
-  void plan_supply(const TickObs& o, int store_index, int t, int64_t target, TickAction& out);
+  void plan_supply(const TickObs& o, int store_index, int t, int64_t target, TickAction& out, int64_t reserved = 0,
+                   int max_d = 0);
   int coverage(int store_id, int x) const;
 
   BaselineParams p_;
