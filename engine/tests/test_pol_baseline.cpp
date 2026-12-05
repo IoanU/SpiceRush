@@ -878,3 +878,71 @@ TEST_CASE("first_pick_top: the first store only among the top-K by customer pote
   CHECK(cap_of(top1, 0, 2) > 0);    // last rounds: any store (fallback)
   CHECK(cap_of(R"({"playing_ticks": 500, "a1_wc_ticks": 2.4, "must_win_rounds_left": 1})", 0, 10) > 0);  // default off: unchanged
 }
+
+namespace {
+TickObs volume_obs(const MapSpec& m, int tick, double rating, int inventory, int64_t cash = 60000, double rival = 3.0) {
+  TickObs o{};
+  o.tick = tick;
+  o.cash = cash;
+  o.my_team = 0;
+  o.max_contract_duration = 10;
+  o.map = &m;
+  o.store_owner = {0, 1, -1, -1};
+  o.store_rating = {rating, rival, 3.0, 3.0};
+  o.supplier_used = {0, 0, 0};
+  o.team_score = {60000, 70000};
+  o.team_revenue = {0, 0};
+  o.team_balance = {60000, 70000};
+  o.my_stores = {{11, rating, inventory, 200, -1}};
+  return o;
+}
+int order_qty(const TickAction& a) { int q = 0; for (const auto& x : a.orders) q += x.qty_per_tick; return q; }
+}  // namespace
+
+TEST_CASE("volume: supply_at_set_price is accepted and keeps the first order within the shelf") {
+  const MapSpec m = tiny_map();
+  auto pol = make_policy("baseline", R"({"explore_ticks": 0, "playing_ticks": 100, "supply_at_set_price": true,
+                                         "rating_guard_step": 2, "rating_guard_max": 6})");
+  pol->reset(1, 0);
+  TickAction a;
+  pol->on_tick(volume_obs(m, 10, 3.0, 50, 60000, 30.0), a);
+  CHECK(order_qty(a) > 0);
+  CHECK(order_qty(a) <= 200);
+}
+
+TEST_CASE("volume: rating guard lowers the price while the rating falls with stock on the shelf") {
+  const MapSpec m = tiny_map();
+  auto pol = make_policy("baseline", R"({"explore_ticks": 0, "playing_ticks": 100, "rating_guard_step": 2,
+                                         "rating_guard_max": 6, "rating_guard_window": 3})");
+  pol->reset(1, 0);
+  std::vector<int> prices;
+  double r = 3.0;
+  for (int t = 10; t < 20; ++t, r -= 0.004) {  // falling rating, always stocked
+    TickAction a;
+    pol->on_tick(volume_obs(m, t, r, 80), a);
+    if (!a.prices.empty()) prices.push_back(a.prices.back().price);
+  }
+  REQUIRE(prices.size() >= 2);
+  auto plain = make_policy("baseline", R"({"explore_ticks": 0, "playing_ticks": 100})");
+  plain->reset(1, 0);
+  TickAction b;
+  plain->on_tick(volume_obs(m, 19, r + 0.004, 80), b);
+  REQUIRE(!b.prices.empty());
+  CHECK(prices.back() <= b.prices.back().price - 6);  // offset reached its max (6 credits)
+  CHECK(BaselineParams::from_json(R"({"supply_at_set_price": true, "ration_cap_frac": 0.05})").supply_at_set_price);
+}
+
+TEST_CASE("volume: ration cap keeps a short-stock price near the unconstrained optimum") {
+  const MapSpec m = tiny_map();
+  auto price_at = [&](const char* params) {
+    auto pol = make_policy("baseline", params);
+    pol->reset(1, 0);
+    TickAction a;
+    pol->on_tick(volume_obs(m, 10, 3.0, 3), a);  // 3 units on the shelf: heavy rationing
+    REQUIRE(!a.prices.empty());
+    return a.prices.back().price;
+  };
+  const int rationed = price_at(R"({"explore_ticks": 0, "playing_ticks": 100})");
+  const int capped = price_at(R"({"explore_ticks": 0, "playing_ticks": 100, "ration_cap_frac": 0.05})");
+  CHECK(capped < rationed);
+}

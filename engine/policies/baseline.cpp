@@ -67,6 +67,11 @@ BaselineParams BaselineParams::from_json(const std::string& params_json) {
     set("rv_rerank", p.rv_rerank);
     set("rv_lambda", p.rv_lambda);
     set("rv_overlap", p.rv_overlap);
+    set("supply_at_set_price", p.supply_at_set_price);
+    set("rating_guard_step", p.rating_guard_step);
+    set("rating_guard_max", p.rating_guard_max);
+    set("rating_guard_window", p.rating_guard_window);
+    set("ration_cap_frac", p.ration_cap_frac);
     set("select_top_mult", p.select_top_mult);
     set("select_min_owned", p.select_min_owned);
     set("cap_rel_gamma", p.cap_rel_gamma);
@@ -901,6 +906,7 @@ int BaselinePolicy::tick_price(const PriceCtx& c) {
 }
 
 int BaselinePolicy::supply_price(const PriceCtx& c, int price) const {
+  if (p_.supply_at_set_price && price > 0 && price < kHoldPrice) return std::min(price, c.ideal);
   return p_.fixed_price_frac > 0 ? price : c.ideal;
 }
 
@@ -970,6 +976,28 @@ void BaselinePolicy::on_tick(const TickObs& o, TickAction& out) {
     const int ideal = choose_price(pools, 0, false, uc, aw);
     const PriceCtx pc{&o, si, &so, customers, pools, stock_next, final_tick, unit_value, uc, ideal, aw, T};
     int price = tick_price(pc);
+    if (price < kHoldPrice && stock_next > 0) {
+      if (p_.ration_cap_frac > 0)  // never ration far above the unconstrained optimum
+        price = std::min(price, static_cast<int>(std::floor(ideal * (1 + p_.ration_cap_frac))));
+      if (p_.rating_guard_step > 0) {  // above the zone average (rating falls with stock on the shelf): go lower
+        GuardState& g = guard_[so.store_id];
+        g.ratings.push_back(so.rating);
+        g.stocked.push_back(so.inventory > 0 ? 1 : 0);
+        const int w = std::max(2, p_.rating_guard_window);
+        if (static_cast<int>(g.ratings.size()) > w + 1) {
+          g.ratings.erase(g.ratings.begin());
+          g.stocked.erase(g.stocked.begin());
+        }
+        if (static_cast<int>(g.ratings.size()) == w + 1) {
+          const double drift = (g.ratings.back() - g.ratings.front()) / w;
+          bool always_stocked = true;
+          for (int x : g.stocked) always_stocked = always_stocked && x;
+          if (drift < -1e-4 && always_stocked) g.offset = std::min(p_.rating_guard_max, g.offset + p_.rating_guard_step);
+          else if (drift > 2e-3) g.offset = std::max(0, g.offset - p_.rating_guard_step);
+        }
+        price = std::max(static_cast<int>(std::ceil(uc)), price - g.offset);
+      }
+    }
     price = std::max(1, std::min(kHoldPrice, price));
     if (so.price != price) out.prices.push_back({so.store_id, price});
     pending_obs_.push_back({so.store_id, {price, stock_next, customers}});

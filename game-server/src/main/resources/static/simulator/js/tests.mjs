@@ -14,7 +14,7 @@ function eq(a, b, msg = '') { if (JSON.stringify(a) !== JSON.stringify(b)) throw
 function ok(v, msg = 'expected truthy') { if (!v) throw new Error(msg); }
 
 const cfg = { playingTicks: 100, tickIntervalMs: 1000, auctionRoundDurationSeconds: 2, startingBalance: 100000 };
-const CATALOG = ['champion', 'value_bidder', 'champion_matei', 'bid_uniform', 'bid_global', 'bid_top2', 'bid_live3', 'bid_live3_snipe', 'cpp_baseline', 'py_baseline', 'zoo_aggressive', 'zoo_passive', 'zoo_undercut', 'zoo_premium',
+const CATALOG = ['champion', 'volume', 'value_bidder', 'champion_matei', 'bid_uniform', 'bid_global', 'bid_top2', 'bid_live3', 'bid_live3_snipe', 'cpp_baseline', 'py_baseline', 'zoo_aggressive', 'zoo_passive', 'zoo_undercut', 'zoo_premium',
   'zoo_go', 'zoo_random', 'go_reference'].map(id => ({ id }));
 
 test('validate accepts a normal setup', () => eq(validate(cfg, ['champion', 'zoo_go']), []));

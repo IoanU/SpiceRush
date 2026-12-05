@@ -1,7 +1,7 @@
 {
   "label": "Champion (colleagues' server)",
   "base": "none",
-  "description": "Champion Matei for the colleagues' server: no fixed length (prior from the last game), working capital of an average store, the first store among the 6 with the highest customer potential (any in the last 10 rounds) (full params: Matei's champion + these)",
+  "description": "matei champion on the colleagues' server (24 stores, 20 teams): no fixed length (prior from the last game), working capital of an average store, the first store among the 6 with the highest customer potential (any in the last 10 rounds) (full params: Champion Matei 5c65233 + these)",
   "params": {
     "a1_haircut": 0.1931735499366078,
     "a1_wc_cycles": 0.47666851302986446,
@@ -24,17 +24,20 @@
     "opportunistic_cap": 200,
     "price_discount_long": 5,
     "prior_playing_ticks": 200,
+    "rating_guard_max": 8,
+    "rating_guard_step": 1,
+    "rating_guard_window": 5,
     "reserve_cash": 36474,
     "s2_frontload": true,
     "s2_min_margin": -0.046585569155815076,
-    "second_fallback_ratio": 1.5,
-    "second_fallback_rounds": 8,
+    "second_fallback_ratio": 0,
+    "second_fallback_rounds": 4,
     "select_min_owned": 1,
     "select_top_mult": 1.5,
     "snipe_attempts": 1,
     "snipe_jump_max": 3000,
     "snipe_jump_min": 1500,
-    "stock_buffer_frac": 0.29971277193888446,
+    "stock_buffer_frac": 0.05,
     "a1_wc_flat": true
   },
   "strategy": "auction_a1"
