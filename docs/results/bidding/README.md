@@ -43,3 +43,10 @@ Max-bid regime (rivals bid up to their caps): selection + select_min_owned 1 wit
 ## Recommended candidate (after X's runtime change)
 Champion params + `{"select_top_mult": 1.5, "select_min_owned": 1}` + runtime `snipe_jump` 2000.
 Before any switch: real-server referee with `arena.evaluate --rule paired`, >= 8 games per scenario.
+
+## Live check (real server, 20 seats, final20-s2, 500 ticks; selection only — the jump needs X's runtime)
+2 seats A + `select_top_mult` 1.5 + `select_min_owned` 1 (Alpha, Gamma), 2 seats champion A (Beta, Delta), 12 zoo, 4
+baseline. 0 errors in all seats; every seat ended with 2 stores. All 4 seats bid in 17-30 rounds and lost most
+last-second +1 races (selection seats won rounds 27+34 and 29+33, A seats 11+17 and 23+25, all for 1-3 credits):
+the live auction is a coin flip without a jump bid, exactly the premise of this work. Scores (one game, noise):
+selection 2.32M / 1.56M, A 3.59M / 1.61M. `live/select-summary.json`.
