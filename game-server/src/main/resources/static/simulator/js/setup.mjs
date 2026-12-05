@@ -12,6 +12,8 @@ export const BOT_PRESETS = {
     champion: 3, cpp_baseline: 2 },
   'Value bidder vs champion · 20': { value_bidder: 4, champion: 4, bid_live3: 3, cpp_baseline: 3, py_baseline: 3,
     zoo_aggressive: 3 },
+  'Jump A/B: value bidder ± jump · 20': { value_bidder: 5, value_bidder_jump: 5, bid_live3: 4, champion: 3,
+    zoo_aggressive: 3 },
   'Champion vs rivals · 7': { champion: 2, bid_live3: 1, cpp_baseline: 1, py_baseline: 1, zoo_aggressive: 2 },
   'Quick test · 4': { champion: 1, bid_live3: 1, cpp_baseline: 1, zoo_aggressive: 1 },
 };
