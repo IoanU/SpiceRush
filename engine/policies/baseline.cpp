@@ -57,6 +57,7 @@ BaselineParams BaselineParams::from_json(const std::string& params_json) {
     set("disc_fill_guard", p.disc_fill_guard);
     set("select_top_mult", p.select_top_mult);
     set("select_min_owned", p.select_min_owned);
+    set("cap_rel_gamma", p.cap_rel_gamma);
     set("second_fallback_rounds", p.second_fallback_rounds);
     set("final_frac_mustwin", p.final_frac_mustwin);
     set("final_frac_target", p.final_frac_target);
@@ -269,6 +270,15 @@ int64_t BaselinePolicy::single_cap(const AuctionObs& o, int si) const {
     store_value(o, si);  // restore the explain fields (A1 keeps the last valuation)
     if (better >= want) value = 0;
     else floor_frac_ = p_.final_frac_target;  // a store we chose for this slot
+  }
+  if (p_.cap_rel_gamma > 0 && value > 0 && spendable > 0 && !o.closed_winner.empty()) {
+    const double mine = rank_value(o, si);
+    double best = mine;
+    for (int j = 0; j < static_cast<int>(o.map->stores.size()); ++j)
+      if (j != si && j < static_cast<int>(o.closed_winner.size()) && o.closed_winner[j] == -2)
+        best = std::max(best, rank_value(o, j));
+    store_value(o, si);  // restore the explain fields
+    if (mine > 0 && best > 0) value = spendable * std::pow(std::min(1.0, mine / best), p_.cap_rel_gamma);
   }
   if (second_fallback(o) && value > 0) floor_frac_ = p_.final_frac_target;
   double cap = std::min(value, spendable);
