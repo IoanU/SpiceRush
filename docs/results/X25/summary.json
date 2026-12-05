@@ -1,0 +1,42 @@
+{
+  "card": "X25 post-bidding (PLAYING phase) strategy",
+  "verdict": "ACCEPT in the engine sims: rr_lambda 1 + stock_buffer_frac 0.02 on top of length_robust passes every gate in every field (2000 paired fresh-seed games per field, auction identical in 100 % of pairs). Live: one sanity game only (noise): the rating climbs much faster as designed, score equal to length_robust in that game.",
+  "best_params_on_top_of_champion": {"playing_ticks": 0, "prior_playing_ticks": 200, "rr_lambda": 1.0, "stock_buffer_frac": 0.02},
+  "simulator_candidate": "workflow/candidates/after_bid.json",
+  "method": "learn.after_bid_lab: paired CRN, final shape (20 seats, 2 subject seats), sniper regime, auction outcome asserted identical per pair; screens 300 games/field (seeds 11M-15M), confirmation 2000 games/field on fresh seeds 20M+ (300/600-tick checks 500 games, seeds 23M+)",
+  "gates": "median CI lower > 1, median gain >= 1.5 %, p10, zero-store delta",
+  "confirm_vs_length_robust_T500": {
+    "AA_identical": {"all_fields": "1.0000 [1.0000, 1.0000], same_auction 100 %"},
+    "rr1_buf0.02": {
+      "team": {"median": 1.0794, "ci": [1.0764, 1.0833], "mean": 1.0895, "p10": 1.018, "better": 0.95, "zero": 0},
+      "mix": {"median": 1.0800, "ci": [1.0762, 1.0830], "mean": 1.0949, "p10": 1.015, "better": 0.94, "zero": 0},
+      "zoo": {"median": 1.0686, "ci": [1.0650, 1.0723], "mean": 1.0854, "p10": 0.995, "better": 0.89, "zero": 0},
+      "clone18": {"median": 1.0474, "ci": [1.0453, 1.0502], "mean": 1.0521, "p10": 0.997, "better": 0.89, "zero": 0}
+    },
+    "rr1_only": {"team": 1.0455, "mix": 1.0450, "zoo": 1.0329, "clone18": 1.0150, "p10_min": 0.954},
+    "buf0.02_only": {"team": 1.0199, "mix": 1.0223, "zoo": 1.0249, "clone18": 1.0196, "p10_min": 0.987},
+    "rr1_buf0.15": {"team": 1.0613, "mix": 1.0648, "zoo": 1.0530, "clone18": 1.0312, "p10_min": 0.977},
+    "buf0.15_only": {"team": 1.0096, "mix": 1.0103, "zoo": 1.0120, "clone18": 1.0091, "p10_min": 0.980}
+  },
+  "confirm_vs_plain_champion_T500_rr1_buf0.02": {"team": "1.0727 [1.0698, 1.0759] p10 1.015", "mix": "1.0765 [1.0731, 1.0793] p10 1.009", "zoo": "1.0666 [1.0630, 1.0696] p10 0.994", "clone18": "1.0586 [1.0552, 1.0614] p10 1.000"},
+  "length_checks_vs_length_robust_rr1_buf0.02": {
+    "T300": {"team": 1.0537, "mix": 1.0652, "zoo": 1.0597, "clone18": 1.0403},
+    "T600": {"team": 1.0778, "mix": 1.0814, "zoo": 1.0656, "clone18": 1.0441}
+  },
+  "rejected": {
+    "rr_push (aggressive zone-average term)": "hurts: zoo 0.960 at push 1, never better than rr alone",
+    "eg_ticks (endgame run-down)": "no effect (1.0000 +- 0.0001): leftover stock is worth ~ its cost",
+    "fixed discount retune": "disc 5 (champion) is near optimal; disc 8 / 12 lose in clone18",
+    "rr_lambda >= 1.5 or horizon 300": "over-discounts; clone18 < 1",
+    "supplier capacity grab": "not built: live usedCapacity <= 204 of 1283-2260 per supplier, no contention",
+    "cash-aware sizing": "not built: Insufficient-balance errors only in the UI simulator at clock speed 10x (stale balance); 0 in live games at 500 ms ticks"
+  },
+  "diagnosis": {
+    "auction_vs_play": "Revenue per customer share is the same for champion and length_robust (~14.7k per pop-share unit); length_robust wins by owning 2-zone stores (pop-share ~460-500 vs ~280-300).",
+    "rating_path": "Ratings start at 3.0 and our bots reach 5.0 only near tick 400 (live_d1_rating_path.txt); customers split by rating, so the climb is the playing-phase lever. With rr pricing the live rating was 4.21 at tick 200 vs 3.48 for length_robust (live1_rating_path.txt).",
+    "pricing": "Prices sit at 40-43 vs the myopic optimum (R + c) / 2 ~ 42: the per-customer price is already right; the gain comes from buying rating with a temporary discount where rivals share the zone.",
+    "stock": "Sim fulfilment 99.9 %, stock-outs ~1 % of ticks; the 30 % buffer ties up cash for no fulfilment gain (0.02 buffer +2 %)."
+  },
+  "live_sanity_game": {"run": "runs/20261205-194432-x25live1 (final20-s1, 500 ticks)", "mean_scores_M": {"after_bid": 2.61, "length_robust": 2.63, "champion": 1.28}, "note": "one game = noise; seats/stores differ"},
+  "limitations": ["live evidence is one sanity game", "rr assumes the zone average ~ our myopic optimum (rivals' prices are hidden)", "default rating constants (0.02 / 0.05 / 0.8) hard-coded in the rr objective"]
+}

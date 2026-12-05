@@ -1,0 +1,44 @@
+supplier id price cap used
+  Supplier 1   19   1908     64
+  Supplier 2   22   1283      0
+  Supplier 3   21   1685    204
+  Supplier 4   22   1654      0
+  Supplier 5   23   2120      0
+  Supplier 6   21   2260     97
+  Supplier 7   22   2259      0
+Team Iota      length_robust    score  4.04M rev  8.90M stores 2 paid [3565, 5268] ratings [4.896121747144783, 4.931494135493615] price [[42], [41]] inv_end [133, 102] shelf [380, 630] zones [2, 2] popshare 838 contracts {'CANCELLED': 1, 'EXPIRED': 271} units~246661 over_sup_price med 1 insuff 7
+Team Kappa     length_robust    score  3.36M rev  7.40M stores 2 paid [5372, 5047] ratings [5.0, 5.0] price [[41], [41]] inv_end [81, 43] shelf [610, 480] zones [2, 1] popshare 593 contracts {'CANCELLED': 142, 'EXPIRED': 25} units~199479 over_sup_price med 0 insuff 10
+Team Mu        length_robust    score  3.16M rev  6.79M stores 2 paid [6388, 4327] ratings [4.9942697673851, 5.0] price [[43], [41]] inv_end [81, 103] shelf [310, 470] zones [1, 2] popshare 578 contracts {'CANCELLED': 158, 'EXPIRED': 20} units~179632 over_sup_price med 0 insuff 13
+Team Upsilon   zoo_aggressive   score  2.52M rev  5.32M stores 2 paid [2433, 3] ratings [3.372930491869791, 3.0991487562379145] price [[43], [42]] inv_end [215, 220] shelf [470, 390] zones [1, 2] popshare 598 contracts {'CANCELLED': 3, 'EXPIRED': 76, 'ACTIVE': 8} units~137357 over_sup_price med 0 insuff 12
+Team Tau       zoo_aggressive   score  2.48M rev  5.22M stores 2 paid [2, 2978] ratings [3.332306706084985, 2.646342850161899] price [[42], [43]] inv_end [74, 134] shelf [530, 700] zones [2, 1] popshare 623 contracts {'EXPIRED': 54, 'CANCELLED': 3, 'ACTIVE': 3} units~135651 over_sup_price med 0 insuff 2
+Team Alpha     champion         score  2.37M rev  5.13M stores 2 paid [4102, 4348] ratings [5.0, 5.0] price [[40], [41]] inv_end [74, 220] shelf [680, 510] zones [1, 1] popshare 397 contracts {'CANCELLED': 105, 'EXPIRED': 9} units~138152 over_sup_price med 0 insuff 3
+Team Rho       zoo_aggressive   score  2.02M rev  3.95M stores 2 paid [2436, 2] ratings [4.347027960646997, 3.6102042393687754] price [[42], [43]] inv_end [154, 46] shelf [500, 620] zones [1, 1] popshare 383 contracts {'CANCELLED': 56, 'EXPIRED': 19} units~98019 over_sup_price med 0 insuff 1
+Team Lambda    length_robust    score  1.99M rev  4.32M stores 2 paid [2893, 5095] ratings [5.0, 5.0] price [[42], [43]] inv_end [42, 24] shelf [590, 350] zones [1, 1] popshare 332 contracts {'CANCELLED': 119, 'EXPIRED': 16} units~117100 over_sup_price med 0 insuff 11
+Team Delta     champion         score  1.93M rev  4.24M stores 2 paid [1893, 5157] ratings [4.9456770023200765, 5.0] price [[42], [41]] inv_end [404, 147] shelf [500, 360] zones [1, 1] popshare 347 contracts {'CANCELLED': 104, 'EXPIRED': 14} units~116779 over_sup_price med 0 insuff 8
+Team Epsilon   bid_live3        score  1.89M rev  3.53M stores 1 paid [4842] ratings [4.90150402955565] price [[41]] inv_end [52] shelf [620] zones [1] popshare 320 contracts {'CANCELLED': 114, 'EXPIRED': 17} units~87860 over_sup_price med 1 insuff 5
+Team Beta      champion         score  1.87M rev  3.76M stores 2 paid [5518, 5112] ratings [5.0, 4.768772252918225] price [[43], [41]] inv_end [300, 33] shelf [370, 390] zones [1, 1] popshare 328 contracts {'CANCELLED': 116, 'EXPIRED': 14} units~96066 over_sup_price med 0 insuff 4
+Team Pi        rival_aware      score  1.81M rev  3.53M stores 1 paid [2954] ratings [4.893630342507647] price [[41]] inv_end [52] shelf [550] zones [1] popshare 320 contracts {'CANCELLED': 85, 'EXPIRED': 16} units~87810 over_sup_price med 0 insuff 6
+Team Sigma     zoo_aggressive   score  1.77M rev  3.52M stores 2 paid [5293, 2198] ratings [3.6440130882338373, 3.216873698934724] price [[42], [41]] inv_end [3, 6] shelf [400, 430] zones [1, 2] popshare 392 contracts {'EXPIRED': 63, 'CANCELLED': 2} units~87563 over_sup_price med 0 insuff 3
+Team Gamma     champion         score  1.74M rev  3.85M stores 2 paid [2142, 3800] ratings [4.932233038460978, 4.845544870178243] price [[41], [40]] inv_end [26, 438] shelf [370, 540] zones [1, 1] popshare 343 contracts {'CANCELLED': 78, 'EXPIRED': 8} units~106653 over_sup_price med 0 insuff 5
+Team Omicron   rival_aware      score  1.68M rev  3.65M stores 1 paid [1] ratings [5.0] price [[42]] inv_end [51] shelf [480] zones [2] popshare 307 contracts {'CANCELLED': 55, 'EXPIRED': 16} units~100105 over_sup_price med 0 insuff 6
+Team Nu        rival_aware      score  0.93M rev  1.86M stores 1 paid [1730] ratings [4.918465753417544] price [[41]] inv_end [44] shelf [360] zones [1] popshare 160 contracts {'CANCELLED': 30, 'EXPIRED': 4} units~52300 over_sup_price med 1 insuff 0
+Team Xi        rival_aware      score  0.87M rev  1.82M stores 1 paid [2] ratings [4.89328054209692] price [[41]] inv_end [26] shelf [450] zones [1] popshare 160 contracts {'CANCELLED': 27, 'EXPIRED': 5} units~50700 over_sup_price med 0 insuff 2
+Team Zeta      bid_live3        score  0.10M rev  0.00M stores 0 paid [] ratings [] price [] inv_end [] shelf [] zones [] popshare 0 contracts {} units~0 over_sup_price med - insuff 0
+Team Eta       bid_live3        score  0.10M rev  0.00M stores 0 paid [] ratings [] price [] inv_end [] shelf [] zones [] popshare 0 contracts {} units~0 over_sup_price med - insuff 0
+Team Theta     bid_live3        score  0.10M rev  0.00M stores 0 paid [] ratings [] price [] inv_end [] shelf [] zones [] popshare 0 contracts {} units~0 over_sup_price med - insuff 0
+
+other warnings:
+  Team Alpha     champion         1  cancel N failed: HTTP N  Contract already EXPIRED
+  Team Beta      champion         4  cancel N failed: HTTP N  Contract already EXPIRED
+  Team Delta     champion         5  cancel N failed: HTTP N  Contract already EXPIRED
+  Team Epsilon   bid_live3        4  cancel N failed: HTTP N  Contract already EXPIRED
+  Team Gamma     champion         1  cancel N failed: HTTP N  Contract already EXPIRED
+  Team Kappa     length_robust    6  cancel N failed: HTTP N  Contract already EXPIRED
+  Team Lambda    length_robust    5  cancel N failed: HTTP N  Contract already EXPIRED
+  Team Mu        length_robust    8  cancel N failed: HTTP N  Contract already EXPIRED
+  Team Nu        rival_aware      1  cancel N failed: HTTP N  Contract already EXPIRED
+  Team Omicron   rival_aware     11  cancel N failed: HTTP N  Contract already EXPIRED
+  Team Pi        rival_aware      4  cancel N failed: HTTP N  Contract already EXPIRED
+  Team Rho       zoo_aggressive   8  cancel N failed: HTTP N  Contract already EXPIRED
+  Team Upsilon   zoo_aggressive  65  cancel N failed: HTTP N  Contract already EXPIRED
+  Team Upsilon   zoo_aggressive   1  set_price N on N failed: HTTP N WRONG_PHASE Prices can only change du
