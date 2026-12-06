@@ -412,6 +412,7 @@ void Sniper::run() {
   while (!stop_) {
     double offset, due_at = 0;
     int64_t due_round = -1, probe_round = -1;
+    std::vector<int64_t> skipped;
     {
       std::lock_guard<std::mutex> lk(mu_);  // target pointers are only valid under the lock
       std::vector<Target*> live;
@@ -429,6 +430,7 @@ void Sniper::run() {
         const double fire_at = fire_at0 - (t->mustwin ? extra_mustwin : 0.0);  // VB-12: safer z when must-win
         if (static_cast<double>(t->ends_at_ms) - offset - now < cfg_.min_send_before_ms) {
           t->dead = true;
+          skipped.push_back(t->round_id);  // VB-12: a wanted shot that never left (too late) is logged
           continue;
         }
         // the server stamps the cooldown when the request ARRIVES: anywhere up to the moment our
@@ -464,6 +466,7 @@ void Sniper::run() {
         }
       }
     }
+    for (int64_t rid : skipped) on_record_({{"skipped_shot", true}, {"round", rid}});
     if (probe_round >= 0) {
       probe(probe_round);
       continue;
