@@ -18,7 +18,9 @@ _s.loader.exec_module(ga)
 from learn import compare  # noqa: E402
 from sim import engine  # noqa: E402
 
-VB09, CHAMP = ga.rival("value_bidder_afford"), ga.rival("champion")
+import os
+CAND = os.environ.get("HELDOUT_CAND", "value_bidder_afford")
+VB09, CHAMP = ga.rival(CAND), ga.rival("champion")
 ARMS_RACE = {
     "clone16 (all rivals VB-09)": ["value_bidder_afford"] * 16,
     "high payers (VB-09/VB-07/value bidders)": ["value_bidder_afford"] * 6 + ["value_bidder_plus_plus"] * 4 +
@@ -63,7 +65,7 @@ def show(name, s):
 def main():
     ga.low_priority()
     w = int(sys.argv[1]) if len(sys.argv) > 1 else 8
-    res = {"cand": "value_bidder_afford (VB-09)", "base": "champion", "results": {}}
+    res = {"cand": CAND, "base": "champion", "results": {}}
     plan = [("sniper", 1500, 50_000_000), ("mixed", 250, 51_000_000)]
     for regime, games, start in plan:
         t0 = time.time()
@@ -75,7 +77,7 @@ def main():
                      sum(r.get("cand_zero", 0) for r in rr), sum(r.get("base_zero", 0) for r in rr))
             res["results"][f"{f} / {regime}"] = s
             show(f"{f} / {regime}", s)
-        (HERE / "heldout.json").write_text(json.dumps(res, indent=1), encoding="utf-8")
+        (HERE / f"heldout_{CAND}.json").write_text(json.dumps(res, indent=1), encoding="utf-8")
     with ProcessPoolExecutor(max_workers=w) as pool:
         for k, field in enumerate(ARMS_RACE):
             t0 = time.time()
@@ -86,7 +88,7 @@ def main():
             res["results"][f"{field} / sniper"] = s
             print(f"== {field} ({time.time() - t0:.0f}s)", flush=True)
             show(field, s)
-            (HERE / "heldout.json").write_text(json.dumps(res, indent=1), encoding="utf-8")
+            (HERE / f"heldout_{CAND}.json").write_text(json.dumps(res, indent=1), encoding="utf-8")
 
 
 if __name__ == "__main__":
