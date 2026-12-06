@@ -274,3 +274,23 @@ TEST_CASE("VB-12 insurance: outbid after the insurance shot -> the final shot st
   CHECK(srv->bids[1].first < deadline);      // in time
   CHECK(srv->bids[1].first > srv->bids[0].first + cfg.cooldown_ms);  // after the cooldown of the insurance bid
 }
+
+TEST_CASE("VB-12 insurance at the cap (insure_cap_frac 1): the insurance bid is the cap") {
+  auto srv_owned = std::make_unique<FakeServer>();
+  FakeServer* srv = srv_owned.get();
+  SniperConfig cfg;
+  cfg.cooldown_ms = 200;
+  cfg.attempts = 2;
+  cfg.insure_full = true;
+  cfg.insure_cap_frac = 1.0;
+  Sniper sn(std::move(srv_owned), cfg);
+  sn.start();
+  sleep_ms(3500);
+  double deadline = now_ms() + 2500;
+  sn.update(1, static_cast<int64_t>(deadline), 10, false, 1000, 1, 1.0, /*floor=*/600);
+  sleep_ms(2800);
+  sn.stop();
+  std::lock_guard<std::mutex> lk(srv->mu);
+  REQUIRE(srv->bids.size() == 1);
+  CHECK(srv->bids[0].second == 1000);  // the cap
+}

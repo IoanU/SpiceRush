@@ -46,6 +46,7 @@ struct BaselineParams {
   double snipe_probe_window_frac = 0.7, snipe_probe_stop_ms = 3000, snipe_probe_block_ms = 1500;
   int snipe_probe_need = 8;
   bool snipe_insure_full = false;
+  double snipe_insure_cap_frac = 0;
   bool snipe_clock_mid = false;
   double snipe_clock_mid_max_ms = 100;
   // pricing

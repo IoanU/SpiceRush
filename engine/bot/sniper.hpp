@@ -143,6 +143,9 @@ struct SniperConfig {
   //  With attempts 2 the first shot is an insurance bid ~cooldown + RTT before the final one; the final shot is only
   //  sent if we were outbid meanwhile, so a late final shot can no longer cost the round on its own.
   bool insure_full = false;
+  //  insure_cap_frac: the insurance bid (first attempt) is at least floor + frac x (cap - floor). 1 = our cap: a rival
+  //  who beats it is above what we would pay anyway, so no late answer is ever needed (at the price of paying more).
+  double insure_cap_frac = 0;
   int probe_need = 8;
   //  lead_model 1 = quantile: lead = exp(mu + z sd) of log(one-way latency = bid RTT / 2) + clock term + p99 of our own
   //  send lag, clamped to [lead_min_ms, lead_max_ms]; z = lead_z, or lead_z_mustwin in must-win rounds. 0 = old rule.

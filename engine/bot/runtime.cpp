@@ -177,6 +177,8 @@ void apply_sniper_params(SniperConfig& sc, const std::string& params_json) {
   num("snipe_probe_stop_ms", sc.probe_stop_ms);
   num("snipe_probe_block_ms", sc.probe_block_ms);
   flag("snipe_insure_full", sc.insure_full);
+  num("snipe_insure_cap_frac", sc.insure_cap_frac);
+  sc.insure_cap_frac = std::max(0.0, std::min(1.0, sc.insure_cap_frac));
   integer("snipe_probe_need", sc.probe_need, 0, 40);
   integer("snipe_lead_model", sc.lead_model, 0, 1);
   num("snipe_lead_z", sc.lead_z);

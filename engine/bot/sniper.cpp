@@ -368,6 +368,12 @@ void Sniper::fire(int64_t rid, double offset) {
     const bool last = cfg_.insure_full || static_cast<double>(t.ends_at_ms) - offset - now_ms() < cfg_.cooldown_ms;
     const int64_t j = last ? final_jump(cfg_, t.jump, t.high, t.cap) : 0;
     amount = shot_amount(t.high, t.min_bid, cfg_.inc_frac, j, t.cap, last ? t.floor : 0, last ? t.shot : -1);
+    if (cfg_.insure_full && cfg_.attempts >= 2 && t.attempts == 0 && cfg_.insure_cap_frac > 0 && amount > 0) {
+      // VB-12 insurance bid: up to floor + frac x (cap - floor), never above the cap
+      const int64_t f = std::max<int64_t>(t.floor, 0);
+      const int64_t target = f + static_cast<int64_t>(std::llround(cfg_.insure_cap_frac * static_cast<double>(t.cap - f)));
+      amount = std::min(t.cap, std::max(amount, target));
+    }
     if (amount <= 0) return;
     t.attempts += 1;
     if (static_cast<double>(t.ends_at_ms) - offset - now_ms() < cfg_.min_send_before_ms) {
