@@ -4,7 +4,7 @@ auction dominates. Per variant: final shots, missed closes (ROUND_EXPIRED), skip
 lead before the close, shots accepted on arrival, outposts won, score.
 Run from SpiceRush/bots:  uv run python <path>/sweep.py SERVER GAMES ROUND_S REF  -> sweep_<label>.json + table
 """
-import glob, json, os, random, statistics, sys
+import glob, json, os, random, statistics, subprocess, sys, time
 from pathlib import Path
 
 sys.path.insert(0, os.getcwd())
@@ -15,6 +15,7 @@ HERE = Path(__file__).parent
 WT = HERE.parents[2]  # the vb12 worktree (candidates, champion)
 SERVER, GAMES, ROUND_S, REF = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), sys.argv[4]
 ARRIVALS = sys.argv[5]  # the proxy's bid-arrival log (ground truth)
+PROXY_PORT = SERVER.rsplit(":", 1)[1]
 VARIANT_FILTER = sys.argv[6].split(",") if len(sys.argv) > 6 else None
 
 ch = json.loads((WT / "workflow/champion.json").read_text())["params"]
@@ -40,14 +41,22 @@ def new_tot():
 
 
 def load_arrivals():
-    arr = {}
+    arr, names = {}, {}
     for line in open(ARRIVALS, encoding="utf-8"):
         try:
             a = json.loads(line)
         except ValueError:
             continue
-        arr.setdefault((a.get("round"), a.get("amount")), []).append(a["t_ms"])
-    return arr
+        if "map" in a:
+            names[a["map"]] = a["teamName"]
+            continue
+        arr.setdefault((a.get("round"), a.get("amount"), a.get("team")), []).append(a["t_ms"])
+    # (round, amount, teamName) -> arrival times; a hash seen for two names would be a join error -> dropped
+    out = {}
+    for (rnd, amt, h), ts in arr.items():
+        if h in names:
+            out[(rnd, amt, names[h])] = ts
+    return out
 
 
 def stats_of(run_dir, team_kind, arrivals):
@@ -94,31 +103,45 @@ def stats_of(run_dir, team_kind, arrivals):
                 o["expired"] += exp
                 o["errors"] += "error" in d
                 o["offset_err"].append(d.get("offset_ms", 0))  # truth is 0: bot, proxy and server share one clock
-                ts = arrivals.get((d.get("round"), d.get("amount")))
+                ts = arrivals.get((d.get("round"), d.get("amount"), team))
                 if ts and d.get("round") in ends:
                     # the arrival closest after our send instant (same round+amount from another team is rare)
-                    t = min(ts, key=lambda x: abs(x - d["sent_ms"] - d.get("rtt_ms", 0) / 2))
+                    t = min(ts, key=lambda x: abs(x - d["sent_ms"]))  # same team, round and amount: retries only
                     m = ends[d["round"]] - t
                     o["matched"] += 1
                     o["true_margin"].append(m)
                     o["true_late"] += m < 0
-                    o["mismatch"] += (m < 0) != exp and "error" not in d  # log vs ground truth disagree
+                    # log vs truth: the server said "expired" although the bid arrived in time = a real inconsistency.
+                    # (late + too low answers BID_TOO_LOW: the server checks the amount first -> not a mismatch)
+                    o["mismatch"] += exp and m >= 0
     return out
 
 
 def main():
     maps = ["final20-s1", "final20-s2", "final20-s3", "final20-s4"]
     total = {k: new_tot() for k in VARIANTS}
+    nets = []
     for g in range(GAMES):
         names = [k for k in VARIANTS if not VARIANT_FILTER or any(f in k for f in VARIANT_FILTER)]
         per = 18 // len(names)
         seats = [k for k in names for _ in range(per)]
         rng = random.Random(9000 + g)
         rng.shuffle(seats)
+        # a fresh proxy per game: one random network for every team (seed per game), arrivals appended to ARRIVALS
+        proxy = subprocess.Popen([sys.executable, "-u", str(HERE / "latency_proxy.py"), PROXY_PORT, "8089", "shared",
+                                  str(7000 + g), ARRIVALS], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        time.sleep(1.5)
         specs = [TAG[k] for k in seats] + ["cpp@" + REF + ":zoo_aggressive"] * (20 - len(seats))
         s = run_match(specs, server=SERVER, ticks=10, tick_ms=500, round_s=ROUND_S, auction_strategy="SEQUENTIAL",
                       game_overrides={"auctionMaxStoresPerTeam": 2}, label=f"vb12-sweep-g{g}", quiet=True, connect_timeout_s=180,
                       map_zip=map_path(maps[g % 4]))
+        proxy.terminate()
+        try:
+            net = [ln.strip() for ln in proxy.communicate(timeout=5)[0].splitlines() if ln.startswith("team")]
+        except subprocess.TimeoutExpired:
+            proxy.kill()
+            net = []
+        nets.append(net[0] if net else "?")
         run_dir = s["out"]
         # team -> variant: seat i of game.json carries spec i (label "i:spec"), the specs list is in seat order
         seat_recs = json.load(open(os.path.join(run_dir, "game.json")))["seats"]
@@ -147,6 +170,7 @@ def main():
                      "true_margin_p10": q(t["true_margin"], 0.1), "true_margin_med": q(t["true_margin"], 0.5),
                      "offset_err_med": q(t["offset_err"], 0.5)})
     tag = os.environ.get("SWEEP_TAG", f"r{ROUND_S}")
+    print("networks per game:", *nets, sep="\n  ")
     (HERE / f"sweep_{tag}.json").write_text(json.dumps(rows, indent=1))
     print(f"\n{'variant':22} seats shots | missed: late(truth) expired(log) err timing-skip busy late_send | late_want repeat"
           f" | accepted | TRUE margin min/p1/p10/med ms | believed lead med | clock err med | outposts/seat score/seat | probes(acc) | log=truth")

@@ -290,7 +290,13 @@ void Sniper::observe_date(const HttpResponse& r) {
 void Sniper::ping() {
   double t0 = mono_ms();
   last_ping_ms_ = now_ms();
+  const double ping_start = now_ms();
   HttpResponse r = http_->send("GET", "/teams/me", nullptr);
+  {
+    std::lock_guard<std::mutex> lk(mu_);
+    req_start_ms_ = ping_start;
+    req_end_ms_ = now_ms();
+  }
   if (r.transport_error()) return;
   double rtt = mono_ms() - t0;
   {
@@ -556,7 +562,14 @@ void Sniper::run() {
     }
     double wait = due_at - now_ms();
     if (wait > 30) {  // coarse sleep, but stay responsive to updates
-      if (wait > 300 && now_ms() >= ping_at) {  // never ping right before a bid
+      // never ping right before a bid: the ping holds this thread for its whole round trip. VB-12 (lead_model 1): the
+      // guard is 3 x the slowest round trip seen (min 300, max 2500 ms), since a 700 ms network made a ping eat the slot
+      double ping_guard = 300;
+      if (cfg_.lead_model == 1) {
+        std::lock_guard<std::mutex> lk(mu_);
+        if (!rtts_.empty()) ping_guard = std::min(2500.0, std::max(300.0, 3 * *std::max_element(rtts_.begin(), rtts_.end())));
+      }
+      if (wait > ping_guard && now_ms() >= ping_at) {
         ping();
         continue;
       }

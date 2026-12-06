@@ -1,26 +1,34 @@
 """TCP proxy that adds one-way latency in both directions, for VB-12 real-server tests.
     python latency_proxy.py LISTEN_PORT TARGET_PORT MEDIAN_MS [LOG_SIGMA] [ARRIVALS_JSONL]
-    python latency_proxy.py LISTEN_PORT TARGET_PORT random [-] [ARRIVALS_JSONL]
+    python latency_proxy.py LISTEN_PORT TARGET_PORT random|shared [SEED|-] [ARRIVALS_JSONL]
+- shared: like random, but ONE draw for all teams (every variant sees the same network; the next game draws a new one).
 - fixed: log-normal one-way delay around MEDIAN_MS, 2 % spikes x3.
 - random: every TEAM (X-Api-Key, hashed in memory, never logged) draws its own unknown network once: median U[10, 300] ms,
   log-sigma U[0.2, 0.8], spikes 1-5 % x U[2, 5]. All connections of a team (bids, probes, SSE) share it, like a real link.
 - Order is kept per connection (a chunk waits max(its own delay, the previous chunk's release)).
 - ARRIVALS_JSONL: one line per POST /auction/bid at the instant it is handed to the server (same machine as the server):
-  {"t_ms": wall ms, "round": id, "amount": n, "team": 8-hex hash}  -> ground truth of the real arrival margin.
+  {"t_ms": wall ms, "round": id, "amount": n, "team": 8-hex hash}  -> ground truth of the real arrival margin;
+  {"map": 8-hex hash, "teamName": name} from the reply to the bot's own GET /teams/me (team join for the analysis).
 """
 import asyncio, hashlib, json, math, random, re, sys, time
 
 LISTEN, TARGET = int(sys.argv[1]), int(sys.argv[2])
-RANDOM = sys.argv[3] == "random"
+RANDOM = sys.argv[3] in ("random", "shared")
+SHARED = sys.argv[3] == "shared"  # one random network for every team (paired comparisons)
 MED = 0.0 if RANDOM else float(sys.argv[3])
-SIG = float(sys.argv[4]) if len(sys.argv) > 4 and sys.argv[4] != "-" else 0.4
+SIG = float(sys.argv[4]) if len(sys.argv) > 4 and sys.argv[4] != "-" and not RANDOM else 0.4
+SEED = int(sys.argv[4]) if RANDOM and len(sys.argv) > 4 and sys.argv[4] != "-" else None
 OUT = open(sys.argv[5], "a", encoding="utf-8") if len(sys.argv) > 5 else None
-rng = random.Random()
+rng = random.Random(SEED)
 profiles: dict[str, tuple] = {}
 KEY_RE = re.compile(rb"\r\nx-api-key:\s*([^\r\n]+)", re.I)
+NAME_RE = re.compile(rb'"teamName"\s*:\s*"([^"]+)"')
+mapped: set = set()
 
 
 def profile(team: str):
+    if SHARED:
+        team = "all"
     if team not in profiles:
         profiles[team] = ((rng.uniform(10, 300), rng.uniform(0.2, 0.8), rng.uniform(0.01, 0.05), rng.uniform(2, 5))
                           if RANDOM else (MED, SIG, 0.02, 3.0))
@@ -91,7 +99,16 @@ async def pipe(reader, writer, state, upstream):
             if not data:
                 break
             bids = []
+            if not upstream and state.get("last_path") == b"/teams/me" and state.get("team") not in mapped and OUT:
+                m = NAME_RE.search(data)
+                if m:
+                    mapped.add(state["team"])
+                    OUT.write(json.dumps({"map": state["team"], "teamName": m.group(1).decode()}) + "\n")
+                    OUT.flush()
             if upstream:
+                pm = re.match(rb"(GET|POST|PUT|DELETE) (\S+)", data)
+                if pm:
+                    state["last_path"] = pm.group(2)
                 if "team" not in state:
                     m = KEY_RE.search(data)
                     if m:
