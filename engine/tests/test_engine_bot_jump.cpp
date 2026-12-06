@@ -120,3 +120,22 @@ TEST_CASE("X23 shot_amount with a policy shot: replaces the jump, never below hi
   CHECK(shot_amount(5000, 1, 0.02, 2000, 100000, 0, 3301) == 5100);  // high moved: at least high + 2 %
   CHECK(shot_amount(2, 1, 0.02, 2000, 900, 0, 3301) == 900);    // capped by our value
 }
+
+TEST_CASE("VB-12 apply_sniper_params: probe / quantile lead / clock-mid keys; defaults keep the old timing") {
+  SniperConfig d;
+  apply_sniper_params(d, R"({"a1_haircut": 0.2})");
+  CHECK((!d.probe && d.lead_model == 0 && !d.clock_mid));
+  SniperConfig sc;
+  apply_sniper_params(sc, R"({"snipe_probe": true, "snipe_probe_max_round": 3, "snipe_probe_max_game": 50, "snipe_lead_model": 1,
+                             "snipe_lead_z": 1.64, "snipe_lead_z_mustwin": 3.09, "snipe_lead_min_ms": 80, "snipe_lead_max_ms": 50,
+                             "snipe_clock_mid": true, "snipe_clock_mid_max_ms": 90})");
+  CHECK((sc.probe && sc.probe_max_round == 3 && sc.probe_max_game == 50 && sc.lead_model == 1 && sc.clock_mid));
+  CHECK(sc.lead_z == doctest::Approx(1.64));
+  CHECK(sc.lead_max_ms == 80);  // max < min -> raised to min
+  CHECK(sc.clock_mid_max_ms == 90);
+  CHECK(sc.probe_window_frac == doctest::Approx(0.7));  // default
+  SniperConfig w;
+  apply_sniper_params(w, R"({"snipe_probe_window_frac": 1.5, "snipe_probe_stop_ms": 2500})");
+  CHECK(w.probe_window_frac == 1.0);  // clamped
+  CHECK(w.probe_stop_ms == 2500);
+}

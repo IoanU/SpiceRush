@@ -39,6 +39,14 @@ struct BaselineParams {
   int snipe_jump_min = 0, snipe_jump_max = 0;
   double snipe_jump_headroom = 0.0;  // live runtime: J >= this x (cap - high), docs/results/jump-rule
   int snipe_attempts = 2;  // live runtime: shots per round in the final window (1 final snipe, 5 bidding war)
+  // VB-12 live runtime timing (read by bot/runtime apply_sniper_params; the sim ignores them), all off by default
+  bool snipe_probe = false;
+  int snipe_probe_max_round = 2, snipe_probe_max_game = 40, snipe_lead_model = 0;
+  double snipe_lead_z = 2.33, snipe_lead_z_mustwin = 3.09, snipe_lead_min_ms = 60, snipe_lead_max_ms = 400;
+  double snipe_probe_window_frac = 0.7, snipe_probe_stop_ms = 3000, snipe_probe_block_ms = 1500;
+  int snipe_probe_need = 8;
+  bool snipe_clock_mid = false;
+  double snipe_clock_mid_max_ms = 100;
   // pricing
   int price_discount = 0;
   // C++-only (default off = Python parity): in long games price below the myopic optimum. The
