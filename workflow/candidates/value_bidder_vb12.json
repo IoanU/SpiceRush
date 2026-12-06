@@ -36,6 +36,8 @@
     "snipe_lead_min_ms": 60,
     "snipe_lead_max_ms": 400,
     "snipe_clock_mid": true,
-    "snipe_clock_mid_max_ms": 100
+    "snipe_clock_mid_max_ms": 100,
+    "snipe_probe_window_frac": 0.7,
+    "snipe_probe_stop_ms": 3000
   }
 }

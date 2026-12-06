@@ -171,6 +171,9 @@ void apply_sniper_params(SniperConfig& sc, const std::string& params_json) {
   flag("snipe_probe", sc.probe);
   integer("snipe_probe_max_round", sc.probe_max_round, 0, 10);
   integer("snipe_probe_max_game", sc.probe_max_game, 0, 400);
+  num("snipe_probe_window_frac", sc.probe_window_frac);
+  sc.probe_window_frac = std::max(0.0, std::min(1.0, sc.probe_window_frac));
+  num("snipe_probe_stop_ms", sc.probe_stop_ms);
   integer("snipe_lead_model", sc.lead_model, 0, 1);
   num("snipe_lead_z", sc.lead_z);
   num("snipe_lead_z_mustwin", sc.lead_z_mustwin);

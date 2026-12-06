@@ -182,6 +182,10 @@ void Sniper::remove(int64_t round_id) {
 void Sniper::observe_open(double ends_at_ms, double duration_ms, double recv_local_ms) {
   std::lock_guard<std::mutex> lk(mu_);
   clock_.observe_open(ends_at_ms, duration_ms, recv_local_ms);
+  if (duration_ms > 0) {
+    round_len_ms_[static_cast<int64_t>(ends_at_ms)] = duration_ms;
+    while (round_len_ms_.size() > 64) round_len_ms_.erase(round_len_ms_.begin());
+  }
 }
 
 double Sniper::margin_locked() const {
@@ -441,7 +445,19 @@ void Sniper::run() {
           if (t->probes >= cfg_.probe_max_round || now < ready) continue;
           const double final_slot = static_cast<double>(t->ends_at_ms) - offset - lead_safe;
           const double next_due = due_round >= 0 ? due_at : final_slot;
-          if (now + 2 * cfg_.cooldown_ms + gap < std::min(final_slot, next_due)) {
+          // probe window: the probe must be back (p99 round trip) before start + frac x length of the round
+          double rt99 = 2 * gap;
+          if (!bid_one_way_.empty()) {
+            std::vector<double> xs(bid_one_way_.begin(), bid_one_way_.end());
+            std::sort(xs.begin(), xs.end());
+            rt99 = 2 * xs[std::min(xs.size() - 1, static_cast<size_t>(0.99 * static_cast<double>(xs.size())))];
+          }
+          const double close_local = static_cast<double>(t->ends_at_ms) - offset;
+          auto len = round_len_ms_.find(t->ends_at_ms);
+          const double window_end = len != round_len_ms_.end()
+                                        ? close_local - (1.0 - cfg_.probe_window_frac) * len->second
+                                        : close_local - cfg_.probe_stop_ms;
+          if (now + rt99 <= window_end && now + 2 * cfg_.cooldown_ms + gap < std::min(final_slot, next_due)) {
             probe_round = t->round_id;
             break;
           }

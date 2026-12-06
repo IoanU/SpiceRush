@@ -129,6 +129,11 @@ struct SniperConfig {
   //         never within cooldown + lead (+ the cooldown the probe itself starts) of the round's final slot
   bool probe = false;
   int probe_max_round = 2, probe_max_game = 40;
+  //  probe window (user rule): a probe must be BACK (send + p99 measured round trip) before
+  //  round start + probe_window_frac x round length (0.7 -> second 7 of a 10 s round), leaving the rest of the round to
+  //  re-check the high and re-arm the final shot; probe_stop_ms = the same limit before the close when the round length
+  //  is unknown
+  double probe_window_frac = 0.7, probe_stop_ms = 3000;
   //  lead_model 1 = quantile: lead = exp(mu + z sd) of log(one-way latency = bid RTT / 2) + clock term + p99 of our own
   //  send lag, clamped to [lead_min_ms, lead_max_ms]; z = lead_z, or lead_z_mustwin in must-win rounds. 0 = old rule.
   int lead_model = 0;
@@ -187,6 +192,7 @@ class Sniper {
   std::deque<double> bid_one_way_;  // VB-12: bid-path RTT / 2 (probes and real bids), maxlen 40
   std::deque<double> send_lag_;     // VB-12: actual send instant - planned instant (our own overhead), maxlen 40
   int probes_sent_ = 0;
+  std::map<int64_t, double> round_len_ms_;  // VB-12: ends_at (server clock) -> round length, from round openings
   double planned_ms_ = 0;  // VB-12: the planned send instant of the shot being fired
   double last_attempt_ms_ = 0, blocked_until_ms_ = 0, last_ping_ms_ = 0, ping_plan_ms_ = 0;
   std::atomic<bool> stop_{false};
