@@ -277,9 +277,10 @@ void Sniper::probe(int64_t rid) {
     auto it = targets_.find(rid);
     if (it == targets_.end()) return;
     Target& t = *it->second;
-    if (t.high <= 0) return;  // amount = high is only a sure rejection once someone has bid
     round_id = t.round_id;
-    amount = t.high;          // <= the server's high (it only grows) -> BID_TOO_LOW, never accepted
+    // never accepted: <= the server's high (it only grows) -> BID_TOO_LOW; nobody bid yet -> 0 (< the @Min(1)
+    // validation -> 400). Both pass the same HTTP path and the rate limiter as a real bid.
+    amount = t.high > 0 ? t.high : 0;
     t.probes += 1;
     probes_sent_ += 1;
   }
@@ -437,7 +438,7 @@ void Sniper::run() {
         const double ready = std::max(last_attempt_ms_ + cfg_.cooldown_ms + 5, blocked_until_ms_);
         const double lead_safe = std::max(margin, margin + extra_mustwin);
         for (Target* t : live) {
-          if (t->probes >= cfg_.probe_max_round || t->high <= 0 || now < ready) continue;
+          if (t->probes >= cfg_.probe_max_round || now < ready) continue;
           const double final_slot = static_cast<double>(t->ends_at_ms) - offset - lead_safe;
           const double next_due = due_round >= 0 ? due_at : final_slot;
           if (now + 2 * cfg_.cooldown_ms + gap < std::min(final_slot, next_due)) {
