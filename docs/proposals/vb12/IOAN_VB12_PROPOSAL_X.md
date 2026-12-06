@@ -1,6 +1,11 @@
 # VB-12 proposal for Ioan (from X): a measured, later final bid + insurance
 
-Status (2026-12-06, X): implemented on branch `vb12` and merged to main with every new param default off; candidate `workflow/candidates/value_bidder_vb12.json`. **Champion unchanged** - a switch needs the team's approval. Earlier status: proposal + models. Base: VB-11 (`workflow/candidates/value_bidder_dnq.json`). Nothing here changes the
+> **Naming:** Ioan's VB-12 on main is `value_bidder_split` (VB-11 + supplier split 0.03, playing phase). This proposal is an
+> **auction-timing add-on to it**: candidate `value_bidder_vb12` = `value_bidder_split` + the timing params below
+> ("VB-12 + X timing"). The timing params only act in the live bot (the engine sim's auction has no clock), so every sim result
+> of VB-12 is unchanged by them; the evidence for them is the real-server tests in section 10.
+
+Status (2026-12-06, X): implemented on branch `vb12` and merged to main with every new param default off; candidate `workflow/candidates/value_bidder_vb12.json`. **Champion unchanged** - a switch needs the team's approval. Earlier status: proposal + models. Base: Ioan's VB-12 (`workflow/candidates/value_bidder_split.json`; the tests in section 10 ran on the VB-11 base, which has the same auction). Nothing here changes the
 champion; every new param is default off.
 
 ## 1. The question (team chat, 00:56)
