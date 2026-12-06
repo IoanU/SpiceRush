@@ -231,3 +231,9 @@ dialog.setup::backdrop { background: rgba(5, 5, 4, .7); }
 .won { white-space: nowrap; font-size: 13px; }
 .waiting { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; }
 .waiting .wchip .chip { width: 18px; height: 18px; font-size: 11px; border-radius: 5px; }
+
+/* model under test (★) and the GOAT */
+.bot-row .star { border: 0; background: none; padding: 0 .35em 0 0; cursor: pointer; color: var(--muted, #888); font-size: 1.05em; line-height: 1; }
+.bot-row .star.on { color: #e0a100; }
+.bot-row.starred { background: color-mix(in srgb, #e0a100 12%, transparent); border-radius: 6px; }
+.bot.starred { color: #b07f00; font-weight: 600; }

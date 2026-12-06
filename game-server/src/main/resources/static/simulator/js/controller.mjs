@@ -2,6 +2,7 @@
 // by comparing consecutive server snapshots (bids, sales, contracts, prices, stock, bot crashes).
 import { admin, adminHeaders } from './api.mjs';
 import { state, notify, resetMatch, addLog, placeName, snapshotFrame } from './state.mjs';
+import { botName } from './labels.mjs';
 import { shortName } from './colors.mjs';
 import { fmt } from './dom.mjs';
 import { connectWithHeaders } from '/player/js/sse.mjs';
@@ -39,7 +40,8 @@ export function importGame(data) {
   m.game = { ...data.configuration, status: data.configuration.status ?? 'FINISHED' };
   m.phase = 'FINISHED';
   m.results = data.officialResults ?? null;
-  m.bots = (data.bots ?? []).map(b => ({ teamName: b.team, label: b.bot, alive: false, exitCode: b.exitCode ?? 0 }));
+  m.bots = (data.bots ?? []).map(b => ({ teamName: b.team, label: b.bot, bot: b.id, star: b.star, goat: b.goat, alive: false,
+    exitCode: b.exitCode ?? 0 }));
   m.history = data.observed.history ?? [];
   m.log = data.observed.log ?? [];
   for (const r of data.observed.auctionRounds ?? []) m.rounds.set(r.roundId, r);
@@ -88,7 +90,7 @@ async function follow(gameId) {
 const progress = text => { state.match.progress = text; notify('match'); };
 
 /** Seats → game (draft → published lobby) → bots started → auction starts once every bot joined. */
-export async function runSimulation({ config, seats, startPaused, speed }) {
+export async function runSimulation({ config, seats, startPaused, speed, star = null }) {
   if (state.match.gameId && ['CREATED', 'AUCTION', 'PLAYING'].includes(state.match.game?.status)) {
     progress('Cancelling the previous game…');
     await admin.cancel(state.match.gameId).catch(() => {});
@@ -102,6 +104,7 @@ export async function runSimulation({ config, seats, startPaused, speed }) {
   await admin.publish(gameId);
   await admin.clock({ paused: false, speed, pauseAtPlay: !!startPaused });
   await follow(gameId);
+  state.match.star = star;  // the model under test (★)
   startStream(true);
   progress(`Starting ${seats.length} bots…`);
   state.match.bots = await admin.launch(teams.map((t, i) => ({ teamId: t.id, bot: seats[i] })));
@@ -271,7 +274,7 @@ function applyBots(rows) {
   const before = new Map(m.bots.map(b => [b.teamName, b]));
   if (logging) for (const b of rows) {
     const was = before.get(b.teamName);
-    if (was?.alive && !b.alive && b.exitCode !== 0) addLog('alert', `${b.label} bot crashed (exit ${b.exitCode})`, b.teamName);
+    if (was?.alive && !b.alive && b.exitCode !== 0) addLog('alert', `${botName(b)} bot crashed (exit ${b.exitCode})`, b.teamName);
   }
   m.bots = rows;
 }

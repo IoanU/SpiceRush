@@ -2,6 +2,7 @@
 // Geographic when the map ships coordinates; otherwise a schematic layout where each store sits
 // next to the zones it serves. Plain SVG, rebuilt on every update (≤ 40 stores, cheap).
 import { state, subscribe, notify, placeName, current } from './state.mjs';
+import { botName } from './labels.mjs';
 import { colorOf, symbolOf, shortName } from './colors.mjs';
 import { el, fmt } from './dom.mjs';
 
@@ -196,7 +197,8 @@ function tooltip(name, ev) {
   const st = current().stores.get(name); if (!st) { tip.hidden = true; return; }
   const zones = (st.zones ?? []).map(z => state.match.zones.find(x => x.name === z)).filter(Boolean);
   const cap = st.shelfCapacity, inv = st.inventory;
-  const bot = state.match.bots.find(b => b.teamName === st.owner)?.label;
+  const ownerBot = state.match.bots.find(b => b.teamName === st.owner);
+  const bot = ownerBot ? botName(ownerBot) : undefined;
   tip.replaceChildren(
     el('b', {}, placeName(st.name)),
     el('div', {}, st.owner ? [el('span', { class: 'dot', style: { background: colorOf(st.owner) } }), ` ${shortName(st.owner)}`, bot ? el('span', { class: 'muted' }, ` · ${bot}`) : null]

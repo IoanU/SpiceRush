@@ -7,6 +7,8 @@ import { colorOf, symbolOf, PALETTE } from './colors.mjs';
 import { state, resetMatch, addLog, current, snapshotFrame } from './state.mjs';
 import { buildExport, standingsRows, botState, doingNow, wonAtAuction } from './board.mjs';
 import { importGame } from './controller.mjs';
+import { botName, randomField, GOAT_ID } from './labels.mjs';
+import { PRESET_STAR, RANDOM_FIELDS } from './setup.mjs';
 
 const results = [];
 function test(name, fn) { try { fn(); results.push([name, null]); } catch (error) { results.push([name, error]); } }
@@ -14,7 +16,8 @@ function eq(a, b, msg = '') { if (JSON.stringify(a) !== JSON.stringify(b)) throw
 function ok(v, msg = 'expected truthy') { if (!v) throw new Error(msg); }
 
 const cfg = { playingTicks: 100, tickIntervalMs: 1000, auctionRoundDurationSeconds: 2, startingBalance: 100000 };
-const CATALOG = ['champion', 'volume', 'value_bidder', 'champion_matei', 'bid_uniform', 'bid_global', 'bid_top2', 'bid_live3', 'bid_live3_snipe', 'cpp_baseline', 'py_baseline', 'zoo_aggressive', 'zoo_passive', 'zoo_undercut', 'zoo_premium',
+const CATALOG = ['value_bidder_vb12', 'value_bidder_dnq', 'value_bidder_second', 'value_bidder_afford', 'value_bidder_startup',
+  'value_bidder_plus_plus', 'champion', 'volume', 'value_bidder', 'champion_matei', 'bid_uniform', 'bid_global', 'bid_top2', 'bid_live3', 'bid_live3_snipe', 'cpp_baseline', 'py_baseline', 'zoo_aggressive', 'zoo_passive', 'zoo_undercut', 'zoo_premium',
   'zoo_go', 'zoo_random', 'go_reference'].map(id => ({ id }));
 
 test('validate accepts a normal setup', () => eq(validate(cfg, ['champion', 'zoo_go']), []));
@@ -28,6 +31,25 @@ test('the default bot preset is the 20-team competition field', () => {
   eq(expandSeats(Object.values(BOT_PRESETS)[0], CATALOG).length, 20);
   for (const counts of Object.values(BOT_PRESETS)) ok(expandSeats(counts, CATALOG).length <= MAX_SEATS);
   eq(Object.values(GAME_PRESETS)[0], { playingTicks: 500, tickIntervalMs: 2000, auctionRoundDurationSeconds: 10 });
+});
+test('botName: (GOAT) after Zoo aggressive, star before the model under test only', () => {
+  eq(botName({ bot: 'zoo_aggressive', label: 'Zoo aggressive' }, null), 'Zoo aggressive (GOAT)');
+  eq(botName({ bot: 'value_bidder_vb12', label: 'VB-12' }, 'value_bidder_vb12'), '★ VB-12');
+  eq(botName({ bot: 'value_bidder_dnq', label: 'VB-11' }, 'value_bidder_vb12'), 'VB-11');
+  eq(botName({ label: 'Zoo aggressive' }, null), 'Zoo aggressive (GOAT)');          // imported row without the id
+  eq(botName({ label: 'VB-12', star: true, goat: false }, null), '★ VB-12');         // imported flags win
+  eq(botName(null), '—');
+});
+test('presets: every star is in its preset; random field = star x4 + GOAT x4 + 12 others, 20 seats', () => {
+  for (const [name, star] of Object.entries(PRESET_STAR)) ok((BOT_PRESETS[name] ?? {})[star] > 0, name);
+  const ids = CATALOG.map(b => b.id);
+  let seed = 1; const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (const star of Object.values(RANDOM_FIELDS)) {
+    const c = randomField(ids, star, { rand });
+    eq(c[star], 4); eq(c[GOAT_ID], 4);
+    eq(expandSeats(c, CATALOG).length, 20);
+  }
+  eq(randomField(['a', GOAT_ID], 'a', { rand })[GOAT_ID], 4);   // nothing else available: no crash, fewer seats
 });
 test('expandSeats keeps catalog order, one bot per seat', () =>
   eq(expandSeats({ zoo_go: 2, champion: 1 }, CATALOG), ['champion', 'zoo_go', 'zoo_go']));

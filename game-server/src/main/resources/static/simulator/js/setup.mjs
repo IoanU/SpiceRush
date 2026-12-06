@@ -3,9 +3,16 @@
 import { admin } from './api.mjs';
 import { runSimulation } from './controller.mjs';
 import { el, fmt, toast } from './dom.mjs';
+import { botName, randomField } from './labels.mjs';
 
 export const MAX_SEATS = 20;
 export const BOT_PRESETS = {
+  'Latest: ★ VB-12 vs VB-07..11 + GOAT · 20': { value_bidder_vb12: 4, value_bidder_dnq: 4, value_bidder_second: 2,
+    value_bidder_afford: 2, value_bidder_plus_plus: 2, champion: 2, zoo_aggressive: 4 },
+  'Latest: ★ VB-11 vs VB-07..10 + GOAT · 20': { value_bidder_dnq: 4, value_bidder_second: 3, value_bidder_afford: 3,
+    value_bidder_startup: 2, value_bidder_plus_plus: 2, champion: 2, zoo_aggressive: 4 },
+  'Timing A/B: ★ VB-12 vs VB-11 + GOAT · 20': { value_bidder_vb12: 6, value_bidder_dnq: 6, zoo_aggressive: 4,
+    champion: 2, cpp_baseline: 2 },
   'Volume vs champion · 20': { volume: 4, champion: 4, value_bidder: 4, zoo_aggressive: 4, cpp_baseline: 4 },
   'Value bidder vs champions · 20': { value_bidder: 4, champion: 4, champion_matei: 4, cpp_baseline: 3,
     zoo_aggressive: 2, go_reference: 3 },
@@ -24,6 +31,15 @@ export const BOT_PRESETS = {
   'X ideas · quick · 6': { after_bid: 2, length_robust: 2, champion: 2 },
   'Quick test · 4': { champion: 1, bid_live3: 1, cpp_baseline: 1, zoo_aggressive: 1 },
 };
+// the model under test (★) each preset is about; presets not listed here clear the star
+export const PRESET_STAR = {
+  'Latest: ★ VB-12 vs VB-07..11 + GOAT · 20': 'value_bidder_vb12',
+  'Latest: ★ VB-11 vs VB-07..10 + GOAT · 20': 'value_bidder_dnq',
+  'Timing A/B: ★ VB-12 vs VB-11 + GOAT · 20': 'value_bidder_vb12',
+};
+// "random field" buttons: ★ model x4 + GOAT x4 + 12 seats drawn from every other available bot
+export const RANDOM_FIELDS = { '🎲 ★ VB-12 vs random field + GOAT': 'value_bidder_vb12',
+  '🎲 ★ VB-11 vs random field + GOAT': 'value_bidder_dnq' };
 export const GAME_PRESETS = {
   'Competition day': { playingTicks: 500, tickIntervalMs: 2000, auctionRoundDurationSeconds: 10 },
   'Longer game (600 ticks)': { playingTicks: 600, tickIntervalMs: 2000, auctionRoundDurationSeconds: 10 },
@@ -61,7 +77,7 @@ export function estimate(cfg, storeCount, speed = 1) {
 
 let dialog, catalog = [], maps = [];
 const form = {
-  counts: { ...BOT_PRESETS['Competition field · 20'] }, mapId: null,
+  counts: { ...BOT_PRESETS['Latest: ★ VB-12 vs VB-07..11 + GOAT · 20'] }, star: 'value_bidder_vb12', mapId: null,
   ...GAME_PRESETS['Competition day'], startingBalance: null, mode: 'live', speed: 1,
 };
 
@@ -96,12 +112,22 @@ function render() {
     el('section', {}, [
       el('h3', {}, ['Bots ', el('span', { class: 'count' + (s.length > MAX_SEATS ? ' bad' : '') }, `${s.length} / ${MAX_SEATS}`)]),
       el('div', { class: 'presets' }, [...Object.keys(BOT_PRESETS).map(name => el('button', { type: 'button',
-        onclick: () => { form.counts = { ...BOT_PRESETS[name] }; render(); } }, name)),
-        el('button', { type: 'button', class: 'ghost', onclick: () => { form.counts = {}; render(); } }, 'Clear')]),
+        onclick: () => { form.counts = { ...BOT_PRESETS[name] }; form.star = PRESET_STAR[name] ?? null; render(); } }, name)),
+        ...Object.entries(RANDOM_FIELDS).map(([name, star]) => el('button', { type: 'button',
+          title: 'The ★ model x4 + Zoo aggressive (GOAT) x4 + 12 seats drawn at random from every other available bot; click again for a new draw',
+          onclick: () => { form.star = star; form.counts = randomField(catalog.filter(b => b.available).map(b => b.id), star); render(); } }, name)),
+        el('button', { type: 'button', class: 'ghost', onclick: () => { form.counts = {}; form.star = null; render(); } }, 'Clear')]),
+      el('p', { class: 'muted small' }, ['☆ marks the model under test: it is shown as ★ in the standings, the team panel and the map. ',
+        'Zoo aggressive is tagged (GOAT): the rival to beat.']),
       el('div', { class: 'bot-grid' }, groups.map(g => el('div', {}, [
         el('h4', {}, g),
-        ...catalog.filter(b => b.group === g).map(b => el('div', { class: 'bot-row' + (b.available ? '' : ' off'), title: b.description }, [
-          el('span', {}, [b.label, b.warning ? el('span', { class: 'stale', title: b.warning }, '⚠ old build') : null]),
+        ...catalog.filter(b => b.group === g).map(b => el('div', { class: 'bot-row' + (b.available ? '' : ' off') + (form.star === b.id ? ' starred' : ''), title: b.description }, [
+          el('span', {}, [
+            el('button', { type: 'button', class: 'star' + (form.star === b.id ? ' on' : ''), 'aria-label': 'Model under test',
+              title: form.star === b.id ? 'Model under test (click to clear)' : 'Mark as the model under test',
+              onclick: () => { form.star = form.star === b.id ? null : b.id; render(); } }, form.star === b.id ? '★' : '☆'),
+            botName({ bot: b.id, label: b.label }, form.star).replace(/^★ /, ''),
+            b.warning ? el('span', { class: 'stale', title: b.warning }, '⚠ old build') : null]),
           b.available ? stepper(b.id) : el('small', { class: 'muted', title: b.missing }, 'not built'),
         ])),
       ]))),
@@ -174,6 +200,6 @@ async function go() {
     auctionRoundDurationSeconds: form.auctionRoundDurationSeconds, startingBalance: form.startingBalance,
     auctionStrategy: 'SEQUENTIAL', auctionMaxStoresPerTeam: 2 };
   dialog.close();
-  try { await runSimulation({ config, seats: s, startPaused: form.mode === 'step', speed: form.speed }); }
+  try { await runSimulation({ config, seats: s, startPaused: form.mode === 'step', speed: form.speed, star: s.includes(form.star) ? form.star : null }); }
   catch (error) { toast(error.message); }
 }

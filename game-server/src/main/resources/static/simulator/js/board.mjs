@@ -3,6 +3,7 @@ import { admin } from './api.mjs';
 import { state, subscribe, notify, placeName, current } from './state.mjs';
 import { setClock, startAuction, cancelGame, exitImport } from './controller.mjs';
 import { el, fmt, toast, teamChip } from './dom.mjs';
+import { botName } from './labels.mjs';
 
 const $ = id => document.getElementById(id);
 const SPEEDS = [0.25, 0.5, 1, 2, 4, 10, 40];
@@ -33,7 +34,7 @@ export function botState(bot) {
 }
 function botCell(team) {
   const bot = botOf(team), st = botState(bot);
-  return el('span', { class: 'bot' }, bot ? [bot.label, st.cls === 'bad' ? el('span', { class: 'bad' }, ` · ${st.text}`) : null] : '—');
+  return el('span', { class: 'bot' + (bot && botName(bot).startsWith('★') ? ' starred' : '') }, bot ? [botName(bot), st.cls === 'bad' ? el('span', { class: 'bad' }, ` · ${st.text}`) : null] : '—');
 }
 function row(label, value) { return el('div', { class: 'drow' }, [el('span', { class: 'muted' }, label), el('span', {}, value)]); }
 function back() { return el('button', { class: 'ghost back', onclick: () => select({}) }, '← Back'); }
@@ -241,7 +242,7 @@ function teamDetail(team) {
   const logBox = el('pre', { class: 'bot-log', hidden: true });
   return [back(), el('h2', {}, teamChip(team, { big: true })),
     el('div', { class: 'detail' }, [
-      row('Bot', bot ? [bot.label, el('span', { class: st.cls }, ` · ${st.text}`)] : '—'),
+      row('Bot', bot ? [botName(bot), el('span', { class: st.cls }, ` · ${st.text}`)] : '—'),
       lb ? row('Net worth', fmt.n(lb.score)) : null, lb ? row('Cash', fmt.n(lb.balance)) : null,
       lb ? row('Revenue', fmt.n(lb.totalRevenue)) : null, row('Active contracts', String(contracts)),
       ...stores.map(s => row(placeName(s.name), `${fmt.n(s.inventory)} / ${fmt.n(s.shelfCapacity)} · ★ ${fmt.d(s.rating, 1)}`))]),
@@ -311,7 +312,8 @@ export function buildExport() {
   const dyn = s => ({ owner: s.owner ?? null, rating: s.rating, inventory: s.inventory, prices: s.prices ?? [] });
   return { exportedAt: new Date().toISOString(), gameId: m.gameId,
     configuration: m.game, officialResults: m.results,
-    bots: m.bots.map(b => ({ team: b.teamName, bot: b.label, exitCode: b.exitCode })),
+    bots: m.bots.map(b => ({ team: b.teamName, bot: b.label, id: b.bot, exitCode: b.exitCode,
+      star: botName(b).startsWith('★ '), goat: botName(b).endsWith(' (GOAT)') })),
     observed: { history: m.history, auctionRounds: [...m.rounds.values()], log: m.log },
     // what "Import game" needs to show the map and the timeline again
     replay: { zones: m.zones,

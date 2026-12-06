@@ -6,6 +6,7 @@ const MAX_LOG = 500_000;
 export function emptyMatch() {
   return {
     gameId: null, game: null, phase: null, tick: 0,
+    star: null,             // catalog id of the model under test (★), set by New simulation
     roster: [],             // lobby teams of this game: name, connected
     leaderboard: [],        // latest tick leaderboard (official)
     prevLeaderboard: [],    // the one before, for per-tick deltas
