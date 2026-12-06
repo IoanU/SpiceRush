@@ -176,12 +176,21 @@ const notes = (s, ...lines) => { s.addNotes(lines.join('\n\n')); MODEL[MODEL.len
 const chartBase = { fontFace: BODY, catAxisLabelFontSize: 11, valAxisLabelFontSize: 10, catAxisLabelColor: K.ink, valAxisLabelColor: K.muted, valGridLine: { color: 'E8E2D8', size: 0.5 }, showLegend: true, legendPos: 'b', legendFontSize: 11, dataLabelFontSize: 10, showValue: true };
 
 // ================================================================================================================
-// THE STORY — a 10-minute pitch (+5 min Q&A): the game, how we learn without fooling ourselves, six things the data
-// taught us (each one a human "aha": what we believed, what the data said, what we changed), the bot those lessons
-// built, and the final. Each slide's kicker names its chapter (section labels on the dashboard's /deck page).
-// Speaker notes start with a timing cue and credit who found it.
-const CHAP = ['1 · The game', '2 · How we learn without fooling ourselves', '3 · What the data taught us',
-  '4 · The bot those lessons built', '5 · The final'];
+// POVESTEA (în română; termenii tehnici consacrați rămân în engleză): jocul, cum am împărțit problema, cum am testat,
+// ce am găsit prin research, cum am combinat totul cu un genetic algorithm, ce a rezultat pe bucăți, finala.
+// Champion-ul prezentat este VB-11 (workflow/candidates/value_bidder_dnq.json peste workflow/champion.json), modelul
+// testat și verificat held-out; champion-ul din workflow/champion.json apare ca cel anterior, iar VB-12 ca următorul
+// candidat. Fiecare număr de pe slide e citit dintr-un fișier din repo (sau din git) și ajunge în numbers.json.
+const { execFileSync } = require('child_process');
+const git = (...a) => execFileSync('git', a, { cwd: ROOT, encoding: 'utf8', maxBuffer: 1 << 26 });
+const ro = v => String(v).replace(/(\d)\.(\d)/g, '$1,$2');          // zecimale cu virgulă
+const nfr = x => Math.round(x).toLocaleString('ro-RO');                 // mii cu punct: 20.000
+const de = (x, word) => { const v = Math.round(num(x)), k = v % 100; return `${nfr(v)}${(v !== 0 && k === 0) || k >= 20 ? ' de' : ''} ${word}`; };
+const fxr = (r, d = 3) => `×${ro(r.toFixed(d))}`;
+
+const CHAP = ['1 · Jocul', '2 · Cum am împărțit problema', '3 · Cum am testat', '4 · Ce am găsit prin research',
+  '5 · Combinarea: genetic algorithm', '6 · Ce a rezultat, pe bucăți', '7 · Finala'];
+
 // insight sources (teammates' result write-ups) — every number below is matched out of these files
 const SRCI = { bid: 'docs/results/bidding/README.md', play: 'docs/results/playing-research/README.md', disc: 'docs/results/discount-fields/README.md',
   rule: 'docs/results/referee-rule/README.md', algo: 'team/ALGO_DECISIONS.md' };
@@ -228,9 +237,100 @@ if (!Array.isArray(RND.rounds) || RND.rounds.length !== 3) throw new Error(`buil
 const played = RND.rounds.filter(r => r.net_worth != null);
 const fresh500 = { A: num(fresh[3]), A2: num(fresh[6]) };
 
-// one "aha" per slide: what we believed → what the data said → what we changed, then the numbers that prove it
+// ---- surse noi -------------------------------------------------------------------------------------------------------
+const SRCN = { cat: 'docs/results/bot-catalog/README.md', ctx: 'docs/results/context-strategies/README.md', cmp: 'docs/results/bot-comparison/README.md',
+  xf: 'docs/results/X_FINDINGS.md', ho: 'docs/results/vb09-vs-champion/README.md', galog: 'docs/results/ga/ga_log.jsonl',
+  vb11: 'workflow/candidates/value_bidder_dnq.json', vb12: 'workflow/candidates/value_bidder_split.json',
+  prop: 'docs/proposals/vb12/IOAN_VB12_PROPOSAL_X.md', propSweep: 'git show 11c8e7c:docs/proposals/vb12/IOAN_VB12_PROPOSAL_X.md' };
+const CAT = rd(SRCN.cat), CTX = rd(SRCN.ctx), CMP = rd(SRCN.cmp), XF = rd(SRCN.xf), HO = rd(SRCN.ho), PROP = rd(SRCN.prop);
+const PROPF = git('show', '11c8e7c:docs/proposals/vb12/IOAN_VB12_PROPOSAL_X.md'); // tabelul final al sweep-ului (12 meciuri), pe main
+const sect = (t, from, to) => { const a = t.indexOf(from); if (a < 0) throw new Error(`build_deck: section ${from}`); const b = to ? t.indexOf(to, a + from.length) : -1; return t.slice(a, b < 0 ? undefined : b); };
+
+// git: cine, când (fără merge-uri; toate ramurile)
+const who = a => /mirea/i.test(a) ? 'X' : /matei/i.test(a) ? 'Matei' : /ioan/i.test(a) ? 'Ioan' : 'alții';
+const CL = git('log', '--all', '--no-merges', '--format=%an|%ad', '--date=short').trim().split('\n').map(l => { const [a, d] = l.split('|'); return { w: who(a), d }; });
+const PEOPLE = ['X', 'Matei', 'Ioan'];
+const DAYS = [...new Set(CL.filter(c => c.w !== 'alții').map(c => c.d))].sort();
+const nWho = w => CL.filter(c => c.w === w).length;
+const nTeam = PEOPLE.reduce((a, w) => a + nWho(w), 0);
+const dayRo = d => `${+d.slice(8)} dec.`;
+
+// champion: VB-11 = champion.json + value_bidder_dnq.json; VB-12 = value_bidder_split.json
+const VB11F = js(SRCN.vb11), VB12F = js(SRCN.vb12);
+if (VB11F.version !== 'VB-11' || VB11F.base !== 'champion') throw new Error('build_deck: value_bidder_dnq.json is not VB-11 on the champion');
+const V = { ...CH.params, ...VB11F.params };
+for (const k of ['first_pick_top', 'select_top_mult', 'cap_rel_gamma', 'snipe_jump_headroom', 'reserve_cash', 'second_store_reserve', 'stock_buffer_frac', 'rr_ceiling', 'prior_playing_ticks'])
+  if (V[k] === undefined) throw new Error(`build_deck: VB-11 has no ${k}`);
+const nCand = fs.readdirSync(path.join(ROOT, 'workflow/candidates')).filter(f => f.endsWith('.json')).length;
+const nRes = fs.readdirSync(path.join(ROOT, 'docs/results')).length;
+const nHyp = loops.reduce((a, l) => a + l.rows, 0);
+
+// bot-comparison: liga + perechea value bidder vs champion
+const leagueRow = name => { const l = sect(CMP, '## 1. League', '## 2.').split('\n').find(x => x.startsWith(`| ${name} |`) || x.startsWith(`| **${name}** |`)); if (!l) throw new Error(`league row ${name}`); return l.split('|').slice(1, -1).map(c => c.replace(/\*/g, '').trim()); };
+const lgVB = leagueRow('Value bidder'), lgCH = leagueRow('Champion');
+const effR = must(CMP, /\((\d[\d ]*\d)-(\d[\d ]*\d) per unit of potential/, 'score per potential range');
+const vbPair = must(CMP, /\| \*\*Value bidder\*\* \| \*\*([\d.]+) \[([\d.]+), ([\d.]+)\]\*\* \| \*\*([\d.]+)\*\* \| \*\*(\d+) %\*\*/, 'value bidder vs champion paired');
+const vbPairN = must(CMP, /## 2\. Paired:.*?, (\d+) games, fresh seeds/, 'paired games')[1];
+
+// X_FINDINGS: lungimea jocului (X24) și cursa de rating (X25)
+const x24 = must(XF, /paired referee, (\d+) games each: 500 ticks ACCEPT x([\d.]+) \[[^\]]+\]; 600 ticks ACCEPT x([\d.]+)/, 'X24 live referee');
+const x25 = must(XF, /\*\*([\d,]+) paired sims per field.*?team x([\d.]+), mix x([\d.]+), zoo x([\d.]+), clone18 x([\d.]+)\*\*/, 'X25 sims');
+const x25r = must(XF, /ratings start at ([\d.]+) and reached ([\d.]+) only ~tick (\d+)/, 'rating race');
+const x25lo = Math.min(...[2, 3, 4, 5].map(i => +x25[i])), x25hi = Math.max(...[2, 3, 4, 5].map(i => +x25[i]));
+
+// held-out VB-09 / VB-11
+const hoIn = must(HO, /\| 20\/40, 500 ticks \| (\d+) \| x([\d.]+) \[/, 'VB-09 in-sample');
+const hoN = must(HO, /## 2\. HELD-OUT[^\n]*— ([\d,]+) games/, 'held-out games')[1];
+const ho9 = must(HO, /\*\*x([\d.]+)-([\d.]+) held out\*\*/, 'VB-09 held-out');
+const hoArmsAll = [...sect(HO, '## 2.', '## Verdict').matchAll(/\*\*(\d+) of (\d+) \((\d+) %\)\*\*/g)];
+if (hoArmsAll.length < 2) throw new Error('build_deck: VB-09 arms-race rows');
+const hoArms = hoArmsAll[0], hoArms2 = hoArmsAll[1];
+const HO11 = sect(HO, '## 3.');
+const ho11 = must(HO11, /every held-out field \(x([\d.]+)-([\d.]+)\)/, 'VB-11 held-out');
+const ho11z = [...HO11.matchAll(/\*\*(\d+) of (\d+) \(([\d.]+) %\)\*\*/g)];
+if (ho11z.length < 2) throw new Error('build_deck: VB-11 zero-store rows');
+
+// linia VB (catalog + context-strategies, în română)
+const vb07 = must(CAT, /\| \*\*Value bidder \+\+\*\* \| \*\*×([\d,]+)\*\* \[[^\]]+\] \| \*\*×([\d,]+)\*\*/, 'VB-07 vs VB+');
+const vb08 = must(sect(CTX, '## Confirmare'), /\*\*×([\d,]+)\*\* \[/, 'VB-08 vs VB-07');
+const vb09 = must(sect(CTX, '### Remediul: o rezervă mai mică'), /\*\*×([\d,]+)\*\* \[/, 'VB-09 vs VB-07');
+const vb10 = must(CTX, /\| \*\*15k \(VB-10\)\*\* \| \*\*×([\d,]+)\*\*/, 'VB-10 vs VB-09');
+const vb11z = must(CTX, /\| 16 copii \/ sniper \| 0 \| (\d+) \| (\d+) \| \*\*(\d+)\*\*/, 'VB-11 zero-store (16 copies, sniper)');
+const vb11zN = must(CTX, /câte locuri din ([\d ]+) termină fără magazin/, 'seats per field')[1].replace(/\s/g, '');
+const vb12g = must(CTX, /\| \*\*3% din capacitate\*\* \| \*\*×([\d,]+)\*\*/, 'VB-12 supplier split');
+const vb12s = must(CTX, /după \*\*(\d+)–(\d+) ms, în tick-ul 0\*\*[^\n]*\n?[^\n]*\(înainte, ([\d,]+)–([\d,]+) s/, 'VB-12 startup latency');
+const practice = must(CTX, /VB-10 \([^)]*\) a ieșit pe locul (\d+) din (\d+)/, 'practice game rank');
+const jump = must(CAT, /Rezultat: \*\*×([\d,]+)\*\* \[[^\]]+\]; jump-ul a câștigat (\d+) meciuri din (\d+)/, 'live jump A/B');
+
+// GA
+const gaGenes = must(CAT, /\((\d+) gene, ~(\d+) de milioane/, 'GA genome');
+const gaPop = must(CAT, /\*\*Evoluția\*\*: (\d+) de candidați pe generație\. Primii (\d+)/, 'GA population');
+const gaGames = must(CAT, /se joacă \*\*(\d+) de meciuri noi\*\*/, 'GA games per generation')[1];
+const gaRun = must(CAT, /Am rulat (\d+) generații din (\d+)/, 'GA generations');
+const gaBest = must(CAT, /cu ×([\d,]+) pe ([\d ]+) de meciuri/, 'GA best');
+const gaVal = must(CAT, /pe ([\d ]+) de meciuri noi, la exact 500 de tick-uri, G1 a ieșit \*\*×([\d,]+)\*\*/, 'GA validation');
+const gaLen = must(CAT, /\| \*\*lungime robustă\*\* \| \*\*0,0% \/ \+([\d,]+)%\*\*/, 'GA ablation: robust length');
+const gaFirst = must(CAT, /\| primul magazin după clienți \(top 8\) \| [^|]+\| \*\*\+([\d,]+)%/, 'GA ablation: first pick');
+must(CAT, /Trei gene nu fac nimic/, 'GA ablation: three idle genes');
+const GALOG = rd(SRCN.galog).split('\n').filter(Boolean).map(l => JSON.parse(l));
+const gaSeeds = Object.keys(GALOG[0].seeds).length;
+const gaGenome = Object.keys(GALOG[0].best.genome);
+if (gaGenome.length !== +gaGenes[1]) throw new Error('build_deck: genome size differs from the catalog');
+
+// VB-12: timing (sweep-ul final de pe main, 11c8e7c) + testul la 80 ms (arbore curent)
+const SW = sect(PROPF, '### 10.4', '## 11.');
+const swGames = must(SW, /final \((\d+) games/, 'sweep games')[1];
+const swRows = [...SW.matchAll(/^\| (?:\*\*)?([^|*]+?)(?:\*\*)? \| (\d+) \| (\d+) \(([\d.]+) %\)/gm)].map(m => ({ v: m[1], shots: +m[2], late: +m[3], p: +m[4] }));
+if (swRows.length < 6) throw new Error('build_deck: sweep rows');
+const swLo = Math.min(...swRows.map(r => r.p)), swHi = Math.max(...swRows.map(r => r.p));
+const swAudit = must(SW, /(\d+)\/(\d+) final shots matched/, 'sweep audit')[1];
+const swUnsent = must(SW, /\*\*VB-11 timing left (\d+) wanted shots unsent\*\*/, 'VB-11 unsent shots')[1];
+const swLost = must(SW, /\*\*z 2\.33 \(VB-12 lead\)\*\*[^\n]*\| \*\*(\d+)\*\* \|/, 'stores lost to timing')[1];
+const swProbes = must(SW, /0 accepted probes in (\d+)/, 'probes')[1];
+
+// ---- ajutoare de layout -----------------------------------------------------------------------------------------------
 const insight = (s, { believed, found, changed, kpis }) => {
-  [['We believed', K.muted, believed], ['The data said', K.spice, found], ['So we changed', K.green, changed]].forEach(([h, col, body], i) => {
+  [['Credeam', K.muted, believed], ['Datele au arătat', K.spice, found], ['Așa că am schimbat', K.green, changed]].forEach(([h, col, body], i) => {
     const x = X0 + i * 3.0;
     card(s, `ic${i}`, x, 1.25, 2.85, 2.4);
     s.addShape(pres.shapes.RECTANGLE, { objectName: `ib${i}`, x, y: 1.25, w: 2.85, h: 0.07, fill: { color: col }, line: { color: col, width: 0 } });
@@ -240,146 +340,343 @@ const insight = (s, { believed, found, changed, kpis }) => {
   });
   kpis.forEach(([v, l, col], i) => { kpi(s, `kk${i}`, X0 + i * 3.0, 3.85, 2.85, v, l, col || K.teal); ['c', 'v', 'l'].forEach(q => appear(`kk${i}${q}`, 1800 + i * 200)); });
 };
+const columns = (s, cols, y = 1.3, h = 3.0, fsT = 16, fsD = 13) => cols.forEach(([t, col, d], i) => {
+  const w = (CW - 0.15 * (cols.length - 1)) / cols.length, x = X0 + i * (w + 0.15);
+  card(s, `h${i}`, x, y, w, h);
+  s.addShape(pres.shapes.RECTANGLE, { objectName: `hb${i}`, x, y, w, h: 0.07, fill: { color: col }, line: { color: col, width: 0 } });
+  T(s, t, { objectName: `ht${i}`, x: x + 0.15, y: y + 0.15, w: w - 0.3, h: 0.35, fontSize: fsT, bold: true, color: col });
+  if (Array.isArray(d)) bullets(s, `hd${i}`, d, x + 0.1, y + 0.6, w - 0.22, h - 0.7, fsD);
+  else T(s, d, { objectName: `hd${i}`, x: x + 0.15, y: y + 0.6, w: w - 0.3, h: h - 0.7, fontSize: fsD });
+  [`h${i}`, `hb${i}`, `ht${i}`, `hd${i}`].forEach(k => appear(k, 200 + i * 400));
+});
+const band = (s, name, runs, y = 4.5, h = 0.5, fill = K.soft) => { card(s, name, X0, y, CW, h, fill); T(s, runs, { objectName: name + 't', x: X0 + 0.2, y: y + 0.1, w: CW - 0.4, h: h - 0.18, fontSize: 13, valign: 'middle' }); appear(name, 1700); appear(name + 't', 1700); };
 
-// 1. Title (0:20) ------------------------------------------------------------------------------------------------
+// 1. Titlu ---------------------------------------------------------------------------------------------------------
 let s = slide('TITLE');
-Object.assign(MODEL[MODEL.length - 1], { kicker: 'SpiceRush', title: 'What the data taught us about running spice outposts' });
+Object.assign(MODEL[MODEL.length - 1], { kicker: 'SpiceRush', title: 'Cum am construit, testat și combinat un bot de trading' });
 T(s, 'SpiceRush', { objectName: 'logo', x: X0, y: 1.25, w: CW, h: 0.9, fontSize: 48, bold: true, color: 'FFFFFF' });
-T(s, 'What the data taught us about running spice outposts', { objectName: 'sub', x: X0, y: 2.15, w: CW, h: 0.5, fontSize: 22, color: 'F2D7C6' });
-T(s, `Six lessons — most of them surprises — and the ${reg('live runtime', live, SRC.champ)} they built.`,
+T(s, 'Cum am construit, testat și combinat un bot de trading', { objectName: 'sub', x: X0, y: 2.15, w: CW, h: 0.5, fontSize: 22, color: 'F2D7C6' });
+T(s, `${de(reg('commit-uri ale echipei', nTeam, 'git log --all --no-merges'), 'commit-uri')} în ${reg('zile de lucru', DAYS.length, 'git log --all --no-merges')} zile, trei oameni și un champion verificat: VB-11.`,
   { objectName: 'champ', x: X0, y: 2.95, w: 7.6, h: 0.7, fontSize: 15, color: 'D9D4CC' });
 ['logo', 'sub', 'champ'].forEach((k, i) => appear(k, 150 + i * 350));
-notes(s, `[0:00–0:20] Hi! We are SpiceRush. This is not a list of features — it is six times the data told us we were wrong, and what we did about it. (Pitch rules: ${ORG}.)`);
+notes(s, `Salut! Suntem echipa SpiceRush. În câteva minute vă arătăm cum am împărțit jocul în bucăți, ce am aflat din date, cum am combinat soluțiile cu un genetic algorithm și ce a ieșit din fiecare bucată.`,
+  `Commit-urile sunt numărate din git (toate ramurile, fără merge-uri). Regulile pitch-ului: ${ORG}.`);
 
-// 2. The game (0:40) -----------------------------------------------------------------------------------------------
+// 2. Jocul ---------------------------------------------------------------------------------------------------------
 s = slide();
-head(s, CHAP[0], 'A trading game against ~20 other teams');
-[[reg('tick length (s)', fact.tick, SRC.facts) + ' s', 'per tick: buy spice, set prices, sell'],
- ['≈ ' + reg('playing ticks', fact.ticks, SRC.facts), 'ticks in a match'],
- [reg('outposts', fact.stores[1], SRC.facts) + ' · max ' + reg('max per team', fact.stores[2], SRC.facts), 'outposts, won at auction one by one'],
- [reg('final rounds', fact.rounds[1], SRC.facts) + ' maps', `${fact.rounds[1]} scored rounds, ${fact.rounds[2]} different maps`],
+head(s, CHAP[0], 'Un joc de trading contra a ~20 de echipe');
+[[reg('tick length (s)', fact.tick, SRC.facts) + ' s', 'pe tick: cumperi marfă, pui prețuri, vinzi'],
+ ['≈ ' + reg('playing ticks', fact.ticks, SRC.facts), 'tick-uri într-un meci'],
+ [reg('outposts', fact.stores[1], SRC.facts) + ' · max ' + reg('max per team', fact.stores[2], SRC.facts), 'magazine, licitate unul câte unul'],
+ [reg('final rounds', fact.rounds[1], SRC.facts) + ' hărți', `${fact.rounds[1]} runde punctate, pe hărți diferite`],
 ].forEach(([v, l], i) => { kpi(s, `k${i}`, X0 + i * 2.25, 1.35, 2.1, v, l); ['c', 'v', 'l'].forEach(q => appear(`k${i}${q}`, 200 + i * 150)); });
 bullets(s, 'b', [
-  'Your score is your cash plus what your stock and supplier contracts are worth.',
-  'An outpost only earns if you win it at the auction.',
-  'Rivals\' prices are hidden: we learn demand only from our own sales.',
-  'The map is new every round — so the bot has to understand, not memorise.',
+  'Scorul înseamnă cash plus valoarea stocului și a contractelor cu furnizorii.',
+  'Un magazin aduce bani doar dacă îl câștigi la licitație.',
+  'Prețurile rivalilor sunt ascunse: cererea o afli doar din propriile vânzări.',
+  'Harta se schimbă în fiecare rundă, așa că botul trebuie să înțeleagă jocul, nu să-l învețe pe de rost.',
 ], X0, 2.65, CW, 2.35, 15);
 appear('b', 900);
-notes(s, `[0:20–1:00] Keep it short: the four facts on top, then the one consequence — every map is new. Sources: ${SRC.facts}.`);
+notes(s, `Pe scurt: cele patru cifre de sus, apoi consecința importantă: fiecare hartă e nouă. Sursa: ${SRC.facts}.`);
 
-// 3. How we learn safely (1:00) ------------------------------------------------------------------------------------------
+// 3. Subproblemele -------------------------------------------------------------------------------------------------
 s = slide();
-head(s, CHAP[1], 'Three habits that kept us honest');
-[['An exact copy of the game', K.green, `We rebuilt the server's rules in C++ and replayed real games: ${reg('parity store-ticks identical', par.storeOk, SRC.x5a + ' + ' + SRC.x5b)}/${reg('parity store-ticks', par.storeN, SRC.x5a + ' + ' + SRC.x5b)} outpost-ticks identical. Then made it fast: ${reg('final-like games/s', k3(/final-like games\/s/), SRC.x3)} final-size games per second on a laptop.`],
- ['Worlds nobody has seen', K.teal, `Every practice game gets a freshly generated map (${reg('LV stores min', fact.lvStores[1], SRC.facts)}–${reg('LV stores max', fact.lvStores[2], SRC.facts)} outposts) and freshly drawn hidden rules, game length ${reg('length prior min', lenPrior[3], SRC.mapgen)}–${reg('length prior max', lenPrior[4], SRC.mapgen)} ticks.`],
- ['A strict judge', K.spice, 'Change one thing, play the same games with and without it, and keep it only if it wins game by game — then again on games it has never seen.'],
-].forEach(([t, col, d], i) => {
-  const x = X0 + i * 3.0;
-  card(s, `h${i}`, x, 1.3, 2.85, 3.0);
-  s.addShape(pres.shapes.RECTANGLE, { objectName: `hb${i}`, x, y: 1.3, w: 2.85, h: 0.07, fill: { color: col }, line: { color: col, width: 0 } });
-  T(s, t, { objectName: `ht${i}`, x: x + 0.15, y: 1.45, w: 2.55, h: 0.35, fontSize: 16, bold: true, color: col });
-  T(s, d, { objectName: `hd${i}`, x: x + 0.15, y: 1.9, w: 2.58, h: 2.3, fontSize: 13 });
-  [`h${i}`, `hb${i}`, `ht${i}`, `hd${i}`].forEach(k => appear(k, 200 + i * 450));
+head(s, CHAP[1], 'Trei subprobleme, fiecare cu omul ei');
+columns(s, [
+  ['Licitația', K.spice, ['Cât valorează un magazin?', 'Îl vreau sau aștept unul mai bun?', 'Până unde urc?', 'Când trimit ultima ofertă?']],
+  ['După licitație', K.teal, ['Ce preț pun?', 'Câtă marfă comand și de la cine?', 'Cât cumpără clienții, dacă nu-i vedem?', 'Cum închei jocul?']],
+  ['Infrastructura', K.green, ['Un engine C++ identic cu serverul', 'Botul live (REST, SSE, sniping)', 'Arena și referee-ul', 'Simulation Dashboard']],
+], 1.3, 2.75, 16, 13);
+band(s, 'bnd', [{ text: 'Interfața comună: ', options: { bold: true, color: K.spice } },
+  { text: `orice idee devine un parametru, oprit implicit. Așa am ajuns la ${de(reg('boți candidați', nCand, 'workflow/candidates/*.json'), 'boți candidați')}, fiecare = champion + un fișier de parametri, comparabili între ei.` }], 4.2, 0.75);
+notes(s, `Cine a ținut fiecare parte. Licitația: Matei (modelele A1–A3, M1–M4, bidding-v1), apoi Ioan (value bidder și linia VB). Jocul: Ioan (estimarea cererii, cursa de stoc), Matei (auditul economic, guard-ul de rating), X (X25, cursa de rating). Infrastructura: X (X1 engine C++, X2 botul live, X3 batch runner, X5 paritatea cu serverul), Ioan (arena, referee-ul, Simulation Dashboard).`,
+  `Regula „un parametru, oprit implicit” ne-a lăsat să lucrăm în paralel fără să stricăm champion-ul: fiecare candidat din workflow/candidates/ e champion-ul plus câteva setări.`);
+
+// 4. Ritmul echipei --------------------------------------------------------------------------------------------------
+s = slide();
+head(s, CHAP[1], `${de(nTeam, 'commit-uri')} în ${DAYS.length} zile`);
+const PCOL = { X: K.spice, Matei: K.teal, Ioan: K.gold };
+s.addChart(pres.charts.BAR, PEOPLE.map(w => ({ name: w, labels: DAYS.map(dayRo), values: DAYS.map(d => CL.filter(c => c.w === w && c.d === d).length) })),
+  { ...chartBase, objectName: 'ch', x: X0, y: 1.25, w: 5.6, h: 3.3, barDir: 'col', barGrouping: 'stacked', chartColors: PEOPLE.map(w => PCOL[w]), dataLabelPosition: 'ctr', dataLabelColor: 'FFFFFF', dataLabelFormatCode: '0;;;', valAxisHidden: true, valGridLine: { style: 'none' } });
+log(PEOPLE.map(w => `${w}: ${DAYS.map(d => CL.filter(c => c.w === w && c.d === d).length).join(' / ')}`).join('\n'));
+appear('ch', 200);
+PEOPLE.forEach((w, i) => {
+  const what = { X: 'engine, botul live, testele mari', Matei: 'modele de licitație, audit economic', Ioan: 'arena, GA, linia VB' }[w];
+  kpi(s, `p${i}`, X0 + 5.8, 1.25 + i * 1.13, 3.1, String(reg(`commit-uri ${w}`, nWho(w), 'git log --all --no-merges')), `${w}: ${what}`, PCOL[w]);
+  ['c', 'v', 'l'].forEach(q => appear(`p${i}${q}`, 600 + i * 250));
 });
-T(s, 'Everything that follows was found this way — and most of it surprised us.', { objectName: 'o', x: X0, y: 4.5, w: CW, h: 0.45, fontSize: 15, bold: true });
+T(s, `${dayRo(DAYS[0])}: fundațiile · ${dayRo(DAYS[1])}: licitația, jocul, primul GA · ${dayRo(DAYS[2])}: linia VB, held-out, timing`,
+  { objectName: 'ph', x: X0, y: 4.65, w: CW, h: 0.35, fontSize: 13, color: K.muted });
+appear('ph', 1400);
+notes(s, `Ziua 1 (4 dec.): engine-ul C++ și botul live (X), brațele de research pe licitație și preț (Matei, M1–M9), bucla planner/engineer/evaluator și arena (Ioan). Ziua 2: auditul licitației, discount guard, value bidder, X24 și X25, primul genetic algorithm (16 generații). Ziua 3: VB-08…VB-12, testul held-out de 20.000 de meciuri, timing-ul ofertei finale.`,
+  `Cifrele vin din git log --all --no-merges; commit-urile organizatorilor și ale altor colegi (${CL.filter(c => c.w === 'alții').length}) nu sunt în grafic.`);
+
+// 5. Trei obiceiuri ---------------------------------------------------------------------------------------------------
+s = slide();
+head(s, CHAP[2], 'Trei obiceiuri care ne-au ținut cu picioarele pe pământ');
+columns(s, [
+  ['O copie exactă a jocului', K.green, `Am rescris regulile serverului în C++ și am rejucat meciuri reale: ${nfr(reg('parity store-ticks identical', par.storeOk, SRC.x5a + ' + ' + SRC.x5b))} din ${nfr(reg('parity store-ticks', par.storeN, SRC.x5a + ' + ' + SRC.x5b))} de stări magazin-tick identice. Apoi l-am făcut rapid: ${ro(reg('final-like games/s', k3(/final-like games\/s/), SRC.x3))} meciuri de mărimea finalei pe secundă, pe un laptop.`],
+  ['Lumi noi la fiecare meci', K.teal, `Fiecare meci de antrenament are o hartă generată atunci (${reg('LV stores min', fact.lvStores[1], SRC.facts)}–${reg('LV stores max', fact.lvStores[2], SRC.facts)} de magazine) și reguli ascunse trase din nou; jocul durează ${reg('length prior min', lenPrior[3], SRC.mapgen)}–${reg('length prior max', lenPrior[4], SRC.mapgen)} de tick-uri.`],
+  ['Un arbitru strict', K.spice, 'Schimbăm un singur lucru, jucăm aceleași meciuri cu și fără el și îl păstrăm doar dacă e mai bun meci cu meci. Apoi îl verificăm din nou, pe meciuri noi.'],
+], 1.3, 3.0, 16, 13);
+T(s, 'Tot ce urmează am aflat așa, iar multe lucruri ne-au surprins.', { objectName: 'o', x: X0, y: 4.5, w: CW, h: 0.45, fontSize: 15, bold: true });
 appear('o', 1700);
-notes(s, `[1:00–2:00] The method in one breath. Exact copy (X): ${SRC.x5a}, ${SRC.x5b}; speed ${SRC.x3}; generator ${SRC.mapgen} (priors by IOAN_REGELE). Same games with and without = common random numbers; judged per game, not on averages.`);
+notes(s, `Metoda într-o frază. Copia exactă (X): ${SRC.x5a}, ${SRC.x5b}; viteza: ${SRC.x3}; generatorul de hărți: ${SRC.mapgen} (priorii de la Ioan). „Aceleași meciuri cu și fără” înseamnă paired CRN (common random numbers): aceeași hartă, aceleași setări ascunse, același seed. Judecăm meci cu meci, nu pe medii.`);
 
-// 4. Lesson 1 — lucky wins (0:50) ------------------------------------------------------------------------------------
+// 6. Scara de teste ---------------------------------------------------------------------------------------------------
 s = slide();
-head(s, CHAP[2], 'Lesson 1 · Our first "wins" were luck');
-insight(s, {
-  believed: `Early tuning found +${reg('vanished win 1 %', vanished[1], SRC.loop1)}% and +${reg('vanished win 2 %', vanished[2], SRC.loop1)}% — we thought we had improved the bot.`,
-  found: `On fresh games both gains disappeared. And on the real server our old judge rejected the champion when it played… itself (verdict: ${reg('A/A old verdict', aaRow[1], SRCI.rule)}).`,
-  changed: 'Every keeper is re-tested on brand-new games, and candidate and champion are compared inside the same game, so map and rival luck cancel out.',
-  kpis: [[`${reg('X19 games per test (k)', x19[1], SRC.status)}k × 2`, 'paired games to settle one single question', K.teal],
-    [fx(reg('fresh keeper ratio', num(fresh[11]), SRC.status)), `a real keeper held up on ${reg('fresh paired games', fresh[2], SRC.status)} new games`, K.green],
-    [aaRow[2].toLowerCase(), 'champion vs itself under the per-game judge: no false alarm', K.spice]],
+head(s, CHAP[2], 'Cinci trepte de test, de la ieftin la real');
+const LAD = [
+  ['Paritate', `${nfr(par.storeOk)}/${nfr(par.storeN)}`, 'stări magazin-tick identice cu serverul real'],
+  ['Simulator, paired CRN', nfr(num(reg('meciuri pereche pe câmp (X25)', x25[1], SRCN.xf))), 'meciuri pereche pe câmp, pentru o idee de joc'],
+  ['Held-out', nfr(num(reg('meciuri held-out', hoN, SRCN.ho))), 'meciuri cu rivali și seed-uri nefolosite la tuning'],
+  ['Referee pe server', `${reg('meciuri referee X24', x24[1], SRCN.xf)} + ${x24[1]}`, 'meciuri pereche pe serverul organizatorilor'],
+  ['Rețea aleatoare', nfr(num(reg('oferte finale auditate', swAudit, SRCN.propSweep))), `oferte finale verificate prin proxy, în ${swGames} meciuri`],
+];
+LAD.forEach(([t, v, l], i) => {
+  const w = 1.66, x = X0 + i * (w + 0.15), y = 1.3 + (4 - i) * 0.12, hl = 3.0 - (4 - i) * 0.12;
+  const col = [K.muted, K.teal, K.teal, K.spice, K.spice][i];
+  card(s, `l${i}`, x, y, w, hl);
+  s.addShape(pres.shapes.RECTANGLE, { objectName: `lb${i}`, x, y, w, h: 0.07, fill: { color: col }, line: { color: col, width: 0 } });
+  T(s, `${i + 1}. ${t}`, { objectName: `lt${i}`, x: x + 0.1, y: y + 0.15, w: w - 0.2, h: 0.5, fontSize: 13, bold: true, color: col });
+  T(s, v, { objectName: `lv${i}`, x: x + 0.1, y: y + 0.7, w: w - 0.2, h: 0.5, fontSize: 22, bold: true, color: K.ink });
+  T(s, l, { objectName: `ll${i}`, x: x + 0.1, y: y + 1.25, w: w - 0.2, h: 1.2, fontSize: 12, color: K.muted });
+  [`l${i}`, `lb${i}`, `lt${i}`, `lv${i}`, `ll${i}`].forEach(k => appear(k, 200 + i * 300));
 });
-notes(s, `[2:00–2:50] The winner's curse: pick the best of many noisy tries and you mostly pick luck. Found by X in loop 1 (${SRC.loop1}); per-game referee rule by MATEI (${SRCI.rule}); the 2 × 100,000-game test is X19 (${SRC.status}).`);
+band(s, 'bnd', [{ text: 'De ce toate cinci: ', options: { bold: true, color: K.spice } },
+  { text: `în simulare, VB-09 făcea ${fxr(+reg('VB-09 in-sample', hoIn[2], SRCN.ho))} față de champion; pe held-out a rămas la ×${ro(ho9[1])}–${ro(ho9[2])}.` }], 4.5, 0.5);
+notes(s, `Fiecare treaptă e mai scumpă și mai aproape de ziua finalei. 1) Paritate: meciuri reale rejucate în engine (${SRC.x5a}). 2) Simulator: idei de joc pe ${nfr(num(x25[1]))} de meciuri pereche pe câmp (${SRCN.xf}, X25). 3) Held-out: ${nfr(num(hoN))} de meciuri cu rivali, seed-uri și setări nefolosite la tuning (${SRCN.ho}). 4) Referee-ul pe serverul real, meciuri pereche (X24: câte ${x24[1]} la 500 și la 600 de tick-uri). 5) Pentru timing: un proxy care dă fiecărui meci o rețea aleatoare și notează ora reală la care ajunge fiecare ofertă (${SRCN.prop}, secțiunea 10.4 din commit-ul 11c8e7c).`,
+  `Exemplul din bandă e pe slide-ul cu VB-09: cifra mare era in-sample, adică tocmai pe rivalii pe care a fost reglat.`);
 
-// 5. Lesson 2 — simple + measured (0:50) -------------------------------------------------------------------------------
+// 7. Lecția 1 — câștiguri norocoase -------------------------------------------------------------------------------
 s = slide();
-head(s, CHAP[2], 'Lesson 2 · Clever did not beat simple-and-measured');
+head(s, CHAP[2], 'Lecția 1 · Primele noastre „câștiguri” au fost noroc');
 insight(s, {
-  believed: 'Monte Carlo look-ahead, gradient-boosted models and neural networks would value outposts and predict sales better than a formula.',
-  found: `Against our tuned simple valuation they tied: Monte Carlo ${reg('A2 vs A1 field 1', a2[1], SRCI.algo)} / ${reg('A2 vs A1 field 2', a2[2], SRCI.algo)} at ${reg('A2 slowdown', a2[3].trim().replace(/\s/g, ','), SRCI.algo)}× the cost; the learned model ${reg('A3 vs A1 field 1', a3[1], SRCI.algo)} / ${reg('A3 vs A1 field 2', a3[2], SRCI.algo)}.`,
-  changed: 'We kept the simple valuation and spent our time measuring and tuning it — and on the parts of the game nobody had looked at.',
-  kpis: [[`${a2[1]} / ${a2[2]}`, 'Monte Carlo vs simple (1.00 = tie)', K.muted], [`${a3[1]} / ${a3[2]}`, 'learned model vs simple', K.muted],
-    [`${reg('CfC MAE', cfc[1], SRCI.algo)} vs ${reg('exact formula MAE', cfc[2], SRCI.algo)}`, 'sales error: best neural net vs the exact formula', K.green]],
+  believed: `Primul tuning a găsit +${ro(reg('vanished win 1 %', vanished[1], SRC.loop1))}% și +${ro(reg('vanished win 2 %', vanished[2], SRC.loop1))}%. Credeam că am îmbunătățit botul.`,
+  found: `Pe meciuri noi, ambele câștiguri au dispărut. Iar pe serverul real, vechiul nostru arbitru a respins champion-ul când a jucat… contra lui însuși (verdict: ${reg('A/A old verdict', aaRow[1], SRCI.rule)}).`,
+  changed: 'Orice idee păstrată e retestată pe meciuri noi, iar candidatul și champion-ul joacă în același meci, ca norocul de hartă și de rivali să se anuleze.',
+  kpis: [[`${reg('X19 games per test (k)', x19[1], SRC.status)}k × 2`, 'meciuri pereche pentru o singură întrebare', K.teal],
+    [fxr(reg('fresh keeper ratio', num(fresh[11]), SRC.status)), `o idee bună a rezistat pe ${nfr(num(reg('fresh paired games', fresh[2], SRC.status)))} de meciuri noi`, K.green],
+    ['INCONCLUSIVE', 'champion vs el însuși, cu arbitrul meci cu meci: nicio alarmă falsă', K.spice]],
 });
-notes(s, `[2:50–3:40] MATEI built and tested all of these (${SRCI.algo}, docs/research/ALGOS_REPORT.md). Not wasted: knowing they tie told us where NOT to look.`);
+notes(s, `Winner's curse: dacă alegi cel mai bun dintre multe încercări zgomotoase, alegi de cele mai multe ori noroc. Găsit de X în prima buclă (${SRC.loop1}); regula de referee meci cu meci e a lui Matei (${SRCI.rule}); testul cu 2 × 100.000 de meciuri e X19 (${SRC.status}). Verdictul nou al arbitrului: ${aaRow[2]}.`);
 
-// 6. Lesson 3 — sold out hides demand (0:50) ---------------------------------------------------------------------------
+// 8. Research: ce am încercat ----------------------------------------------------------------------------------------
 s = slide();
-head(s, CHAP[2], 'Lesson 3 · A shop that always sells out learns nothing');
+head(s, CHAP[3], 'Research: multe idei, puține păstrate');
+columns(s, [
+  ['Ce am încercat', K.teal, ['Valoare analitică a magazinului (A1), Monte Carlo (A2), GBDT (A3)', 'Rețele neuronale: CfC, GRU, MLP, SNN, ESN', 'Tuning cu Optuna și CMA-ES', 'Patru modele de licitație (M1–M4) și value bidder-ul']],
+  ['Cum am lucrat', K.spice, ['O ipoteză, un parametru, un test pereche', 'Fiecare rezultat scris în docs/results, cu scriptul care îl reproduce', 'Ce a picat a rămas notat, ca să nu-l mai încercăm o dată']],
+], 1.25, 2.45, 16, 13);
+[[String(reg('ipoteze în bucle', nHyp, loops.map(l => l.f).join(' + '))), 'ipoteze notate în cele 4 bucle de tuning'],
+ [String(reg('experimente documentate', nRes, 'docs/results/')), 'experimente documentate, cu date și scripturi'],
+ [String(nCand), 'boți candidați, toți comparabili cu champion-ul'],
+].forEach(([v, l], i) => { kpi(s, `kk${i}`, X0 + i * 3.0, 3.85, 2.85, v, l, K.teal); ['c', 'v', 'l'].forEach(q => appear(`kk${i}${q}`, 1500 + i * 200)); });
+notes(s, `Brațele de research ale lui Matei (M3a–M8, ${SRCI.algo}, docs/research/ALGOS_REPORT.md); buclele de tuning ale lui X (LOOP–LOOP4, docs/results/LOOP*/hypotheses.jsonl); value bidder-ul și modelele de licitație: ${SRCN.cmp}. Următoarele slide-uri sunt descoperirile care au contat.`);
+
+// 9. Lecția 2 — simplu și măsurat ----------------------------------------------------------------------------------
+s = slide();
+head(s, CHAP[3], 'Lecția 2 · Simplu și bine măsurat a bătut sofisticatul');
 insight(s, {
-  believed: 'The bot re-learns demand from its own sales every tick, so after a few ticks it knows its customers.',
-  found: `In ~${reg('stuck estimator %', cens[1], SRCI.play)}% of games it never learned: the outpost sold out every tick, so every sale only said "at least this much". Knowing the truth was worth +${reg('worth of true settings %', censWorth[1], SRCI.play)}% in those games.`,
-  changed: 'When we sell out, the bot now treats sales as a lower bound and raises its estimate until a tick leaves stock on the shelf.',
-  kpis: [[`${reg('oracle gap before %', censGap[1], SRCI.play)}% → ${reg('oracle gap after %', censGap[2], SRCI.play)}%`, 'gap to a bot that knows the hidden rules', K.green],
-    [`up to ×${reg('best game gain', censWorth[2], SRCI.play)}`, 'what knowing was worth in a stuck game', K.spice],
-    [`~${cens[1]}%`, 'of games affected — invisible in averages', K.muted]],
+  believed: 'Monte Carlo, modelele gradient-boosted și rețelele neuronale vor evalua magazinele și vor prezice vânzările mai bine decât o formulă.',
+  found: `Față de formula simplă, bine reglată, au ieșit la egalitate: Monte Carlo ${ro(reg('A2 vs A1 field 1', a2[1], SRCI.algo))} / ${ro(reg('A2 vs A1 field 2', a2[2], SRCI.algo))}, de ${reg('A2 slowdown', a2[3].trim().replace(/\s/g, '.'), SRCI.algo)} de ori mai lent; modelul învățat ${ro(reg('A3 vs A1 field 1', a3[1], SRCI.algo))} / ${ro(reg('A3 vs A1 field 2', a3[2], SRCI.algo))}.`,
+  changed: 'Am păstrat formula simplă și ne-am folosit timpul ca s-o măsurăm și s-o reglăm, apoi pe părțile jocului la care nu se uitase nimeni.',
+  kpis: [[`${ro(a2[1])} / ${ro(a2[2])}`, 'Monte Carlo vs formula simplă (1,00 = egal)', K.muted], [`${ro(a3[1])} / ${ro(a3[2])}`, 'modelul învățat vs formula simplă', K.muted],
+    [`${ro(reg('CfC MAE', cfc[1], SRCI.algo))} vs ${ro(reg('exact formula MAE', cfc[2], SRCI.algo))}`, 'eroarea la vânzări: cea mai bună rețea vs formula exactă', K.green]],
 });
-notes(s, `[3:40–4:30] Found by IOAN_REGELE with a diagnostic that compares our estimate with the truth (${SRCI.play}, §1). Censored data: a sold-out shelf hides how many more customers wanted to buy.`);
+notes(s, `Matei a construit și a testat toate aceste modele (${SRCI.algo}, docs/research/ALGOS_REPORT.md). Nu a fost timp pierdut: știind că ies la egalitate, am știut unde să nu mai căutăm.`);
 
-// 7. Lesson 4 — discounts depend on neighbours (0:50) ------------------------------------------------------------------
+// 10. Lecția 3 — stocul epuizat ascunde cererea ---------------------------------------------------------------------
 s = slide();
-head(s, CHAP[2], 'Lesson 4 · A discount only works next to similar shops');
+head(s, CHAP[3], 'Lecția 3 · Un magazin care vinde tot nu învață nimic');
 insight(s, {
-  believed: `Cutting our price by ${reg('discount credits', P.price_discount_long, SRC.champ)} credits in long games wins customers — it won big in our practice games.`,
-  found: `It depended on the neighbours: customers follow ratings, and ratings reward being cheaper than the zone average. Next to shops priced like us it paid (×${reg('discount next to clones', discClone[1], SRCI.disc)}); next to extreme pricers it gave money away (×${reg('discount on zoo field', discZoo[1], SRCI.disc)}).`,
-  changed: `A guard: discount only when ≥ ${reg('discount min rivals', P.disc_min_rivals, SRC.champ)} rival outposts share our zone and our rating is below ${reg('discount max rating', P.disc_max_rating, SRC.champ)}.`,
-  kpis: [[`×${discZoo[1]} → ×${reg('guarded discount on zoo field', discZoo[2], SRCI.disc)}`, 'where it used to lose: now never worse', K.green],
-    [`×${reg('guarded discount next to clones', discClone[2], SRCI.disc)}`, 'where it pays, it pays more', K.teal],
-    [`×${reg('X19 discount 500 ticks', x19[2], SRC.status)}`, `discount alone vs our old bot, ${x19[1]}k paired games`, K.teal]],
+  believed: 'Botul reînvață cererea din propriile vânzări la fiecare tick, deci după câteva tick-uri își cunoaște clienții.',
+  found: `În ~${reg('stuck estimator %', cens[1], SRCI.play)}% din meciuri n-a învățat nimic: magazinul vindea tot în fiecare tick, așa că fiecare vânzare spunea doar „cel puțin atât”. Adevărul ar fi valorat +${reg('worth of true settings %', censWorth[1], SRCI.play)}% în acele meciuri.`,
+  changed: 'Când vinde tot, botul tratează vânzările ca limită de jos și își crește estimarea până când rămâne marfă pe raft.',
+  kpis: [[`${ro(reg('oracle gap before %', censGap[1], SRCI.play))}% → ${ro(reg('oracle gap after %', censGap[2], SRCI.play))}%`, 'distanța față de un bot care știe regulile ascunse', K.green],
+    [`până la ×${ro(reg('best game gain', censWorth[2], SRCI.play))}`, 'cât ar fi valorat adevărul într-un meci blocat', K.spice],
+    [`~${cens[1]}%`, 'din meciuri afectate; în medii nu se vede', K.muted]],
 });
-notes(s, `[4:30–5:20] Found by MATEI (${SRCI.disc}): the auction was identical in ${reg('auction identical %', discAuc[1], SRCI.disc)}% of the pairs, so this is pure pricing. X19 (X, unguarded discount vs the old champion on our final-size field): ${SRC.status}.`);
+notes(s, `Găsit de Ioan cu un diagnostic care compară estimarea noastră cu valoarea reală (${SRCI.play}, §1). E un caz de date cenzurate: un raft gol ascunde câți clienți ar mai fi vrut să cumpere.`);
 
-// 8. Lesson 5 — the auction is almost free (0:50) ----------------------------------------------------------------------
+// 11. Lecția 4 — discountul depinde de vecini ----------------------------------------------------------------------
 s = slide();
-head(s, CHAP[2], 'Lesson 5 · Which outposts you win beats any price');
+head(s, CHAP[3], 'Lecția 4 · Discountul merge doar lângă magazine asemănătoare');
 insight(s, {
-  believed: 'Outposts are expensive, and the money is made by pricing well once you have them.',
-  found: `On the real server every outpost sold for ${reg('live clearing min', bidCheap[1], SRCI.bid)}–${reg('live clearing max', bidCheap[2], SRCI.bid)} credits, yet in one game an outpost earned ${reg('store profit min M', bidSpread[1], SRCI.bid)}M and another ${reg('store profit max M', bidSpread[2], SRCI.bid)}M. We took the first two we won, not the best two.`,
-  changed: 'Rank every outpost, want only the best — but always take the first one, so we never end up empty-handed — and win them with one surprise jump bid.',
-  kpis: [[`${bidCheap[1]}–${bidCheap[2]} credits`, 'what outposts really cost live', K.spice],
-    [`+${reg('selection-only extra DNQ', bidDNQ[1], SRCI.bid)}`, 'empty-handed seats in our tests if picky without the guard', K.red],
-    [`×${reg('selection+jump zoo', bidV1[1], SRCI.bid)}–${reg('selection+jump self', bidV1[2], SRCI.bid)}`, 'selection + jump + guard (length unknown)', K.green]],
+  believed: `Dacă scădem prețul cu ${reg('discount credits', P.price_discount_long, SRC.champ)} credite în meciurile lungi, câștigăm clienți. În meciurile noastre de antrenament câștiga mult.`,
+  found: `Depindea de vecini: clienții urmează ratingul, iar ratingul răsplătește prețul sub media zonei. Lângă magazine cu prețuri ca ale noastre a câștigat (×${ro(reg('discount next to clones', discClone[1], SRCI.disc))}); lângă prețuri extreme a dat bani degeaba (×${ro(reg('discount on zoo field', discZoo[1], SRCI.disc))}).`,
+  changed: `Un guard: discount doar când zona are cel puțin ${reg('discount min rivals', P.disc_min_rivals, SRC.champ)} magazine rivale și ratingul nostru e sub ${ro(reg('discount max rating', P.disc_max_rating, SRC.champ))}.`,
+  kpis: [[`×${ro(discZoo[1])} → ×${ro(reg('guarded discount on zoo field', discZoo[2], SRCI.disc))}`, 'unde pierdea: acum nu mai pierde', K.green],
+    [`×${ro(reg('guarded discount next to clones', discClone[2], SRCI.disc))}`, 'unde merge, câștigă și mai mult', K.teal],
+    [`×${ro(reg('X19 discount 500 ticks', x19[2], SRC.status))}`, `doar discountul vs vechiul bot, ${x19[1]}k meciuri pereche`, K.teal]],
 });
-notes(s, `[5:20–6:10] Found by MATEI from a live 20-bot match (${SRCI.bid}). "Never empty-handed": the first outpost is taken as before; pickiness starts from the second.`);
+notes(s, `Găsit de Matei (${SRCI.disc}): licitația a ieșit identic în ${reg('auction identical %', discAuc[1], SRCI.disc)}% din perechi, deci diferența vine numai din preț. X19 (X, discountul fără guard vs vechiul champion, pe un câmp de mărimea finalei): ${SRC.status}.`);
 
-// 9. Lesson 6 — what you know changes the answer (0:50) -----------------------------------------------------------------
+// 12. Lecția 5 — contează ce magazine câștigi ----------------------------------------------------------------------
 s = slide();
-head(s, CHAP[2], 'Lesson 6 · The right bid depends on what you know');
+head(s, CHAP[3], 'Lecția 5 · Contează ce magazine câștigi, nu cât plătești');
 insight(s, {
-  believed: `Bidding an outpost's exact value was our best idea yet: ×${reg('value bid T unknown', valBid[1], SRCI.play)}, better in ${reg('value bid better % T unknown', valBid[2], SRCI.play)}% of games.`,
-  found: `But the organizers announce the game length. Once our champion knows it, it values outposts properly too — and the exact value bid loses (×${reg('value bid T known', valBid[3], SRCI.play)}).`,
-  changed: `No value bid. We kept what still wins with the length known — selection + jump — and now test with exactly the information we will have on the day.`,
-  kpis: [[`×${valBid[1]} → ×${valBid[3]}`, 'same idea, one more fact known', K.red],
-    [`×${reg('bidding-v1 sniper', v1Known[1], SRCI.play)} / ×${reg('bidding-v1 mixed', v1Known[2], SRCI.play)}`, 'what survived (two auction styles)', K.green],
-    [`p10 ${reg('bidding-v1 p10', v1Known[3], SRCI.play)}`, 'the risk we accepted: a bad tenth of games', K.muted]],
+  believed: 'Magazinele sunt scumpe, iar banii se fac din prețurile bune puse după aceea.',
+  found: `Pe serverul real, fiecare magazin s-a vândut cu ${reg('live clearing min', bidCheap[1], SRCI.bid)}–${de(reg('live clearing max', bidCheap[2], SRCI.bid), 'credite')}, dar într-un meci un magazin a adus ${ro(reg('store profit min M', bidSpread[1], SRCI.bid))} mil., iar altul ${ro(reg('store profit max M', bidSpread[2], SRCI.bid))} mil. Noi le luam pe primele două câștigate, nu pe cele mai bune două.`,
+  changed: 'Ordonăm toate magazinele și le vrem doar pe cele mai bune, dar îl luăm mereu pe primul, ca să nu rămânem cu mâna goală.',
+  kpis: [[`${bidCheap[1]}–${de(bidCheap[2], 'credite')}`, 'cât au costat de fapt magazinele, live', K.spice],
+    [`+${reg('selection-only extra DNQ', bidDNQ[1], SRCI.bid)}`, 'locuri fără niciun magazin, dacă eram pretențioși fără guard', K.red],
+    [`×${ro(reg('selection+jump zoo', bidV1[1], SRCI.bid))}–${ro(reg('selection+jump self', bidV1[2], SRCI.bid))}`, 'selecție + jump + guard (lungimea necunoscută)', K.green]],
 });
-notes(s, `[6:10–7:00] Found by IOAN_REGELE re-testing MATEI's bids with the game length known (${SRCI.play}, §2b). The lesson behind all six: test under the conditions you will actually play in.`);
+notes(s, `Găsit de Matei dintr-un meci live cu 20 de boți (${SRCI.bid}). „Niciodată cu mâna goală”: primul magazin îl luăm ca înainte; pretențiile încep de la al doilea.`);
 
-// 10. The bot (1:20) ---------------------------------------------------------------------------------------------------
+// 13. Lecția 6 — ce știi schimbă răspunsul -------------------------------------------------------------------------
 s = slide();
-head(s, CHAP[3], 'One match, start to finish');
+head(s, CHAP[3], 'Lecția 6 · Oferta corectă depinde de ce știi');
+insight(s, {
+  believed: `Să oferim exact cât valorează magazinul părea cea mai bună idee: ×${ro(reg('value bid T unknown', valBid[1], SRCI.play))}, mai bun în ${reg('value bid better % T unknown', valBid[2], SRCI.play)}% din meciuri.`,
+  found: `Organizatorii anunță însă lungimea jocului. Când o știe, și champion-ul evaluează corect magazinele, iar oferta egală cu valoarea pierde (×${ro(reg('value bid T known', valBid[3], SRCI.play))}).`,
+  changed: 'Testăm doar cu informația pe care o vom avea în ziua finalei. Cu aceeași regulă, value bidder-ul lui Ioan, cu o limită relativă la cel mai bun magazin rămas, a câștigat apoi clar.',
+  kpis: [[`×${ro(valBid[1])} → ×${ro(valBid[3])}`, 'aceeași idee, plus un singur fapt cunoscut', K.red],
+    [`×${ro(reg('bidding-v1 sniper', v1Known[1], SRCI.play))} / ×${ro(reg('bidding-v1 mixed', v1Known[2], SRCI.play))}`, 'ce a rezistat atunci (două stiluri de licitație)', K.green],
+    [`p10 ${ro(reg('bidding-v1 p10', v1Known[3], SRCI.play))}`, 'riscul acceptat: zecimea cea mai proastă de meciuri', K.muted]],
+});
+notes(s, `Găsit de Ioan, care a retestat ofertele lui Matei cu lungimea jocului cunoscută (${SRCI.play}, §2b). Value bidder-ul (limită = cash × (V / V_cel_mai_bun_rămas)^γ) a fost testat de la început cu lungimea cunoscută: ${SRCN.cmp}. Lecția din spatele tuturor: testează în condițiile în care vei juca.`);
+
+// 14. Licitația decide clasamentul --------------------------------------------------------------------------------
+s = slide();
+head(s, CHAP[3], 'Lecția 7 · Licitația decide clasamentul');
+insight(s, {
+  believed: 'Câștigă cine își joacă cel mai bine magazinele, după licitație.',
+  found: `Toți boții noștri își joacă magazinele la fel de bine (${reg('scor pe potențial min', effR[1].replace(/\s/g, '.'), SRCN.cmp)}–${reg('scor pe potențial max', effR[2].replace(/\s/g, '.'), SRCN.cmp)} pe unitatea de potențial). Diferența vine din ce magazine câștigă.`,
+  changed: 'Am mutat efortul pe licitație: value bidder-ul urcă mult doar pentru cel mai bun magazin rămas și plătește puțin pentru rest.',
+  kpis: [[`${reg('potențial VB', lgVB[9], SRCN.cmp)} vs ${reg('potențial champion', lgCH[9], SRCN.cmp)}`, 'potențialul magazinelor câștigate: value bidder vs champion', K.green],
+    [`${nfr(num(reg('plătit VB', lgVB[8].replace(/\s/g, ''), SRCN.cmp)))} vs ${nfr(num(reg('plătit champion', lgCH[8].replace(/\s/g, ''), SRCN.cmp)))}`, 'credite plătite pe magazine, în medie', K.teal],
+    [`×${ro(reg('VB vs champion pereche', vbPair[1], SRCN.cmp))}`, `value bidder vs champion, ${vbPairN} de meciuri pereche`, K.green]],
+});
+notes(s, `Liga cu 4.000 de meciuri și perechea value bidder vs champion: ${SRCN.cmp} (Ioan). Potențialul = clienții pe tick ai magazinelor câștigate. Value bidder-ul a fost mai bun în ${vbPair[5]}% din meciuri, cu p10 ${ro(vbPair[4])}.`);
+
+// 15. Încă două descoperiri ---------------------------------------------------------------------------------------
+s = slide();
+head(s, CHAP[3], 'Încă două descoperiri care au contat');
+columns(s, [
+  ['Nu fixa lungimea jocului', K.teal, `Evaluăm magazinele pe un prior de ${V.prior_playing_ticks} de tick-uri și citim lungimea reală din joc, din limita contractelor.`],
+  ['Banii de după licitație: cursa de rating', K.spice, `Ratingul pornește de la ${ro(reg('rating start', x25r[1], SRCN.xf))} și ajunge la ${ro(reg('rating max', x25r[2], SRCN.xf))} abia pe la tick-ul ${reg('tick rating max', x25r[3], SRCN.xf)}, iar clienții se împart după rating. Puțin mai ieftin în zonele comune + un buffer de stoc de 2%.`],
+], 1.25, 2.2, 16, 15);
+kpi(s, 'a0', X0, 3.65, 2.15, fxr(+reg('X24 live 500', x24[2], SRCN.xf)), 'live, 500 de tick-uri', K.green);
+kpi(s, 'a1', X0 + 2.28, 3.65, 2.15, fxr(+reg('X24 live 600', x24[3], SRCN.xf)), 'live, 600 de tick-uri', K.green);
+kpi(s, 'a2', X0 + 4.6, 3.65, 4.3, `×${ro(x25lo.toFixed(3))}–${ro(x25hi.toFixed(3))}`, `pe 4 câmpuri, câte ${nfr(num(x25[1]))} de meciuri pereche fiecare`, K.teal);
+['a0', 'a1', 'a2'].forEach((p, i) => ['c', 'v', 'l'].forEach(q => appear(p + q, 1500 + i * 200)));
+notes(s, `X24 (X): length-robust, acceptat pe serverul real de referee, ${x24[1]} meciuri pereche la fiecare lungime (${SRCN.xf}, workflow/reports/x24-live-*). X25 (X): rr_lambda 1 + stock_buffer_frac 0,02, simulări pereche cu seed-uri noi; referee-ul live pe 8 meciuri a ieșit INCONCLUSIVE (×1,332 [0,813; 1,650]), deci cifra solidă e cea din simulator, unde faza de joc e identică cu serverul.`);
+
+// 16. GA: designul ---------------------------------------------------------------------------------------------------
+s = slide();
+head(s, CHAP[4], 'Genetic algorithm: combinăm ce aveam deja');
+card(s, 'gcard', X0, 1.25, 5.35, 3.2);
+T(s, `Genome-ul: ${gaGenome.length} gene, câte o soluție pentru fiecare feature`, { objectName: 'gt', x: X0 + 0.15, y: 1.35, w: 5.05, h: 0.32, fontSize: 13, bold: true, color: K.spice });
+gaGenome.forEach((g, i) => {
+  const c = i % 3, r = Math.floor(i / 3), x = X0 + 0.15 + c * 1.7, y = 1.76 + r * 0.42;
+  s.addShape(pres.ShapeType.roundRect, { objectName: `g${i}`, x, y, w: 1.6, h: 0.36, rectRadius: 0.06, fill: { color: K.soft }, line: { color: K.line, width: 0.5 } });
+  T(s, g.replace(/_/g, ' '), { objectName: `gl${i}`, x: x + 0.06, y: y + 0.07, w: 1.48, h: 0.24, fontSize: 10, color: K.ink, align: 'center' });
+  appear(`g${i}`, 200 + i * 40); appear(`gl${i}`, 200 + i * 40);
+});
+log(gaGenome.join(', '));
+[[`~${reg('combinații (mil.)', gaGenes[2], SRCN.cat)} mil.`, 'de combinații posibile'],
+ [`${reg('populație', gaPop[1], SRCN.cat)} / gen.`, `candidați; primii ${gaPop[2]} trec neschimbați`],
+ [`${reg('meciuri / generație', gaGames, SRCN.cat)} noi`, 'meciuri pereche la fiecare generație'],
+].forEach(([v, l], i) => { kpi(s, `kg${i}`, X0 + 5.55, 1.25 + i * 1.075, 3.35, v, l, K.teal); ['c', 'v', 'l'].forEach(q => appear(`kg${i}${q}`, 1100 + i * 200)); });
+band(s, 'bnd', [{ text: 'Fitness: ', options: { bold: true, color: K.spice } },
+  { text: `media ln(scor candidat / scor value bidder) pe aceleași meciuri. La start: cei ${reg('boți de start', gaSeeds, SRCN.galog)} boți ai noștri, codați exact.` }], 4.58, 0.5);
+notes(s, `Ioan: ${SRCN.cat} §5, scriptul docs/results/ga/ga.py. Fiecare genă are ca opțiuni exact soluțiile pe care le aveam deja (valoare, selecție, cap, never-DNQ, preț, aprovizionare…). Am verificat că fiecare bot de start, codat ca genome, reproduce exact scorurile originalului în același meci. Crossover genă cu genă, mutație ~1,5 gene, selecție prin turneu din 3. Lungimea jocului variază 450–600, ca să nu câștige cine presupune fix 500. Partea care se vede doar live (ultima ofertă) rămâne ca la champion: simulatorul nu o poate măsura.`);
+
+// 17. GA: rezultat ---------------------------------------------------------------------------------------------------
+s = slide();
+head(s, CHAP[4], 'Ce a găsit GA-ul și cât a rămas pe meciuri noi');
+s.addChart(pres.charts.LINE, [{ name: '× value bidder (cel mai bun din generație)', labels: GALOG.map(g => String(g.gen)), values: GALOG.map(g => g.best.x_value_bidder) }],
+  { ...chartBase, objectName: 'gch', x: X0, y: 1.25, w: 5.4, h: 3.2, chartColors: [K.spice], lineSize: 2, lineDataSymbolSize: 5, showValue: false, showLegend: false,
+    valAxisMinVal: 1.0, valAxisLabelFormatCode: '0.00', catAxisTitle: 'generația', showCatAxisTitle: true, catAxisTitleFontSize: 11, catAxisTitleColor: K.muted });
+log(GALOG.map(g => `${g.gen}: ${g.best.x_value_bidder}`).join(', '));
+appear('gch', 200);
+[[`×${ro(reg('GA best', gaBest[1], SRCN.cat))}`, `în GA, pe ${nfr(num(gaBest[2].replace(/\s/g, '')))} de meciuri`, K.muted],
+ [`×${ro(reg('GA validare', gaVal[2], SRCN.cat))}`, `pe ${nfr(num(gaVal[1].replace(/\s/g, '')))} de meciuri noi: winner's curse`, K.green],
+ [`+${ro(reg('ablație lungime robustă', gaLen[1], SRCN.cat))}%`, 'lungimea robustă, gratis când lungimea variază', K.teal],
+].forEach(([v, l, col], i) => { kpi(s, `kr${i}`, X0 + 5.6, 1.25 + i * 1.13, 3.3, v, l, col); ['c', 'v', 'l'].forEach(q => appear(`kr${i}${q}`, 900 + i * 250)); });
+T(s, `Ablația: trei gene nu făceau nimic și le-am scos; primul magazin ales după clienți aduce +${ro(reg('ablație first pick', gaFirst[1], SRCN.cat))}% și singur.`, { objectName: 'ab', x: X0, y: 4.6, w: CW, h: 0.4, fontSize: 13, color: K.ink });
+appear('ab', 1700);
+notes(s, `Ioan: ${reg('generații rulate', gaRun[1], SRCN.cat)} generații din ${gaRun[2]}, oprit când a ajuns la convergență; din generația 11 a rămas același lider (G1). Pe meciuri noi, G1 a ieșit cam jumătate din cât arăta în GA: cel mai bun dintre multe scoruri zgomotoase e umflat (winner's curse), iar lungimile variate din GA avantajează boții care nu presupun 500. Ablația (${SRCN.cat} §6.2): unele gene (cap γ 1,5, S2, fără cash rescue) ajută doar împreună. Din G1 a ieșit varianta „lean” L4, baza pentru VB-07.`);
+
+// 18. Linia VB ---------------------------------------------------------------------------------------------------------
+s = slide();
+head(s, CHAP[4], 'Linia VB: un pas, un test');
+const VBL = [
+  ['VB-07', `×${ro(reg('VB-07 vs VB+', vb07[1], SRCN.cat))}`, 'vs VB+', 'L4 din GA + cursa de rating + buffer 2%', K.teal],
+  ['VB-08', `×${ro(reg('VB-08 vs VB-07', vb08[1], SRCN.ctx))}`, 'vs VB-07', 'pornire: rezervă și contracte scurte', K.teal],
+  ['VB-09', `×${ro(reg('VB-09 vs VB-07', vb09[1], SRCN.ctx))}`, 'vs VB-07', 'rezervă de 20k: plătește destul', K.teal],
+  ['VB-10', `×${ro(reg('VB-10 vs VB-09', vb10[1], SRCN.ctx))}`, 'vs VB-09', 'bani păstrați pentru al doilea magazin', K.teal],
+  ['VB-11', `${reg('VB-09 locuri fără magazin', vb11z[1], SRCN.ctx)} → ${reg('VB-11 locuri fără magazin', vb11z[3], SRCN.ctx)}`, `locuri fără magazin din ${nfr(num(vb11zN))}`, 'primul magazin din top 12: champion', K.green],
+  ['VB-12', `×${ro(reg('VB-12 vs VB-11', vb12g[1], SRCN.ctx))}`, 'vs VB-11', 'aprovizionare împărțită + timing: în test', K.gold],
+];
+VBL.forEach(([t, v, vs, what, col], i) => {
+  const w = 1.4, x = X0 + i * (w + 0.1), champ = t === 'VB-11';
+  card(s, `v${i}`, x, 1.3, w, 2.75, champ ? 'EEF5EF' : K.card);
+  s.addShape(pres.shapes.RECTANGLE, { objectName: `vb${i}`, x, y: 1.3, w, h: champ ? 0.12 : 0.07, fill: { color: col }, line: { color: col, width: 0 } });
+  T(s, t, { objectName: `vt${i}`, x: x + 0.1, y: 1.48, w: w - 0.2, h: 0.32, fontSize: 15, bold: true, color: col });
+  T(s, v, { objectName: `vv${i}`, x: x + 0.1, y: 1.85, w: w - 0.2, h: 0.45, fontSize: champ ? 17 : 20, bold: true, color: K.ink });
+  T(s, vs, { objectName: `vs${i}`, x: x + 0.1, y: 2.32, w: w - 0.2, h: 0.4, fontSize: 11, color: K.muted });
+  T(s, what, { objectName: `vw${i}`, x: x + 0.1, y: 2.92, w: w - 0.2, h: 1.3, fontSize: 12, color: K.ink });
+  [`v${i}`, `vb${i}`, `vt${i}`, `vv${i}`, `vs${i}`, `vw${i}`].forEach(k => appear(k, 200 + i * 300));
+});
+band(s, 'bnd', [{ text: 'Testat și live: ', options: { bold: true, color: K.spice } },
+  { text: `jump-ul proporțional din VB-07 a jucat ${jump[3]} meciuri reale contra VB fără jump: ${fxr(+reg('jump live', num(jump[1].replace(',', '.')), SRCN.cat))}, câștigând ${reg('jump meciuri câștigate', jump[2], SRCN.cat)}.` }], 4.3, 0.55);
+notes(s, `Ioan a construit linia VB din rezultatele GA-ului și ale tuturor (${SRCN.cat} §6.8, ${SRCN.ctx}). Fiecare pas e comparat cu cel dinainte, pe seed-uri noi, deci câștigurile nu se înmulțesc între ele: sunt pași măsurați fiecare față de baza lui. VB-11 rezolvă riscul de descalificare găsit de X în testul held-out (${vb11z[1]} → ${vb11z[3]} locuri fără magazin din ${nfr(num(vb11zN))}, câmpul cu 16 copii, modelul sniper). VB-12 (Ioan: aprovizionare împărțită la 3% din capacitatea furnizorului, ${SRCN.vb12}; X: timing-ul ofertei finale) e următorul candidat.`);
+
+// 19. Ce a rezultat, pe bucăți -----------------------------------------------------------------------------------------
+s = slide();
+head(s, CHAP[5], 'Ce a adus fiecare bucată');
+const hdr = ['Bucata', 'Ce face acum', 'Cât aduce', 'Cum știm'].map(t => ({ text: t, options: { bold: true, color: 'FFFFFF', fill: { color: K.ink } } }));
+const RES = [
+  ['Licitația', 'urcă mult doar pentru cel mai bun magazin rămas', `×${ro(vbPair[1])}`, `${vbPairN} de meciuri pereche, simulator`],
+  ['Lungimea jocului', `prior de ${V.prior_playing_ticks} de tick-uri, lungimea reală citită din joc`, `${fxr(+x24[2])} / ${fxr(+x24[3])}`, `referee pe server, ${x24[1]} + ${x24[1]} meciuri`],
+  ['Preț și rating', 'cursa de rating + buffer de stoc 2%', `×${ro(x25lo.toFixed(3))}–${ro(x25hi.toFixed(3))}`, `${nfr(num(x25[1]))} de meciuri pereche pe câmp`],
+  ['Bani și pornire', 'rezervă de 20k, bani pentru al doilea magazin', `×${ro(vb09[1])} · ×${ro(vb10[1])}`, 'meciuri noi, față de pasul anterior'],
+  ['Siguranța (DNQ)', 'primul magazin din top 12', `${nfr(+hoArms[1])} → ${nfr(+ho11z[0][1])}`, `locuri fără magazin din ${nfr(+hoArms[2])}, held-out`],
+  ['Pornirea live', 'primele contracte chiar în tick-ul 0', `${ro(vb12s[3])}–${ro(vb12s[4])} s → ${vb12s[1]}–${vb12s[2]} ms`, 'server local, 8 echipe'],
+];
+reg('VB-09 arms race fără magazin', hoArms[1], SRCN.ho); reg('VB-11 arms race fără magazin', ho11z[0][1], SRCN.ho);
+reg('pornire VB-12 (ms)', `${vb12s[1]}–${vb12s[2]}`, SRCN.ctx); reg('pornire înainte (s)', `${vb12s[3]}–${vb12s[4]}`, SRCN.ctx);
+const rrowsR = [hdr].concat(RES.map(r => [{ text: r[0], options: { bold: true } }, r[1], { text: r[2], options: { bold: true, color: K.green } }, { text: r[3], options: { color: K.muted } }]));
+s.addTable(rrowsR, { objectName: 'rt', x: X0, y: 1.25, w: CW, colW: [1.55, 3.3, 1.75, 2.3], fontFace: BODY, fontSize: 12, color: K.ink, border: { type: 'solid', color: K.line, pt: 0.75 }, fill: { color: K.card }, rowH: 0.42, valign: 'middle' });
+log(RES.map(r => r.join(' | ')).join('\n'));
+appear('rt', 200);
+T(s, 'Fiecare cifră e măsurată față de baza ei, deci nu se înmulțesc între ele.', { objectName: 'fn', x: X0, y: 4.65, w: CW, h: 0.35, fontSize: 12, color: K.muted });
+appear('fn', 900);
+notes(s, `Licitația: value bidder vs vechiul champion (${SRCN.cmp}, §2). Lungimea: X24, referee pe serverul real (${SRCN.xf}). Preț și rating: X25, câmpurile team / mix / zoo / clone18 (${SRCN.xf}). Bani și pornire: VB-09 vs VB-07 și VB-10 vs VB-09 (${SRCN.ctx}). Siguranța: arms race cu 16 copii VB-09, held-out (${SRCN.ho}). Pornirea live: fix-ul de runtime al lui Ioan, măsurat cu startup_latency.py (${SRCN.ctx}); se aplică tuturor boților.`);
+
+// 20. In-sample vs held-out --------------------------------------------------------------------------------------------
+s = slide();
+head(s, CHAP[5], 'Cifra mare din simulare nu era cea reală');
+insight(s, {
+  believed: `În simulare, VB-09 făcea ${fxr(+hoIn[2])} față de champion, pe ${nfr(num(reg('VB-09 in-sample meciuri', hoIn[1], SRCN.ho)))} de meciuri.`,
+  found: `Pe rivali și seed-uri nefolosite la tuning a rămas ×${ro(reg('VB-09 held-out min', ho9[1], SRCN.ho))}–${ro(reg('VB-09 held-out max', ho9[2], SRCN.ho))}. Iar când toți licitau mare, ieșea fără niciun magazin în ${reg('VB-09 DNQ %', hoArms[3], SRCN.ho)}% din locuri, adică descalificat.`,
+  changed: 'Ioan a lărgit alegerea primului magazin la top 12 (VB-11). Câștigul a rămas, iar locurile fără magazin au scăzut de ~35 de ori.',
+  kpis: [[`${fxr(+hoIn[2])} → ×${ro(ho9[1])}`, 'in-sample → held-out', K.red],
+    [`${nfr(+hoArms[1])} → ${nfr(+ho11z[0][1])}`, `locuri fără magazin din ${nfr(+hoArms[2])} (arms race)`, K.green],
+    [`×${ro(reg('VB-11 held-out min', ho11[1], SRCN.ho))}–${ro(reg('VB-11 held-out max', ho11[2], SRCN.ho))}`, 'VB-11 vs vechiul champion, held-out', K.green]],
+});
+notes(s, `X a rulat 20.000 de meciuri pereche (${SRCN.ho}): 10.000 in-sample (rivalii pe care a fost reglat VB-09, deci optimist) și ${nfr(num(hoN))} held-out (câmpuri, seed-uri și setări ascunse noi, două modele de licitație). În al doilea arms race (rivali care plătesc mult) locurile fără magazin au scăzut de la ${reg('VB-09 high payers fără magazin', hoArms2[1], SRCN.ho)} la ${ho11z[1][1]}. Vechiul champion avea 0, dar câștiga mult mai puțin; riscul rămas pentru VB-11 e de ${ro(ho11z[1][3])}–${ro(ho11z[0][3])}% din locuri.`);
+
+// 21. Champion-ul: VB-11 ------------------------------------------------------------------------------------------------
+s = slide();
+head(s, CHAP[5], 'Champion-ul nostru: VB-11, de la licitație la ultimul tick');
 const steps = [
-  ['Auction', K.spice, [
-    `Ranks every outpost; wants one only if it is in the top ×${reg('selection multiplier', P.select_top_mult, SRC.champ)} of its free slots.`,
-    `Picky only once it owns ${reg('never-empty guard', P.select_min_owned, SRC.champ)} outpost: never empty-handed.`,
-    `One last-second jump: high + ${nf(reg('jump min', P.snipe_jump_min, SRC.champ))}–${nf(reg('jump max', P.snipe_jump_max, SRC.champ))} credits.`]],
-  ['Supply', K.teal, [
-    `Keeps ${nf(reg('cash kept after auction', P.reserve_cash, SRC.champ))} credits back to always afford spice.`,
-    `Orders expected sales + ${reg('stock buffer %', pc(P.stock_buffer_frac), SRC.champ)}% buffer.`]],
-  ['Pricing', K.gold, [
-    `Re-learns demand every tick${P.est_censored_lb ? ', even when it sells out' : ''}.`,
-    'Discounts in long games only next to similar shops.']],
-  ['Endgame', K.green, [
-    `Probes the game length (a ${reg('probe limit ticks', probe[1], SRC.review)}-tick contract limit → ${reg('probe T low', probe[2], SRC.review)}–${reg('probe T high', probe[3], SRC.review)} ticks).`,
-    'Lands stock and contracts on the last tick.']],
+  ['Licitația', K.spice, [
+    `Primul magazin: unul din top ${reg('first pick top', V.first_pick_top, SRCN.vb11)} după clienți.`,
+    `Apoi doar cele mai bune: top ×${ro(reg('selection multiplier', V.select_top_mult, SRCN.vb11))} din sloturile libere.`,
+    `Limita urcă abrupt doar pentru cel mai bun magazin rămas (γ ${ro(reg('cap gamma', V.cap_rel_gamma, SRCN.vb11))}).`]],
+  ['Bani și marfă', K.teal, [
+    `Păstrează ${nfr(reg('rezervă cash', V.reserve_cash, SRCN.vb11))} de credite pentru marfă și ${nfr(reg('rezervă magazin 2', V.second_store_reserve, SRCN.vb11))} pentru al doilea magazin.`,
+    `Comandă vânzările așteptate + ${reg('stock buffer %', pc(V.stock_buffer_frac), SRCN.vb11)}%.`]],
+  ['Prețul', K.gold, [
+    'Învață cererea la fiecare tick, chiar și când vinde tot.',
+    `Cursa de rating: puțin mai ieftin în zonele comune, până la ratingul ${ro(reg('rating țintă', V.rr_ceiling, SRCN.vb11))}.`]],
+  ['Finalul', K.green, [
+    `Nu fixează lungimea: pornește de la ${reg('prior lungime', V.prior_playing_ticks, SRCN.vb11)} de tick-uri și o citește din joc.`,
+    `Ultima ofertă: high + ${reg('jump headroom %', pc(V.snipe_jump_headroom), SRCN.vb11)}% din distanța până la limită.`]],
 ];
 steps.forEach(([t, col, lines], i) => {
   const x = X0 + i * 2.25;
@@ -389,45 +686,59 @@ steps.forEach(([t, col, lines], i) => {
   bullets(s, `std${i}`, lines, x + 0.06, 1.78, 1.98, 2.12, 12);
   [`st${i}`, `sb${i}`, `stt${i}`, `std${i}`].forEach(k => appear(k, 200 + i * 400));
 });
-kpi(s, 'r0', X0, 4.08, 2.85, `×${reg('new champion vs previous, sniper', finalChk[1], SRCI.play)} / ×${reg('new champion vs previous, mixed', finalChk[2], SRCI.play)}`, 'vs our previous best bot, two auction styles', K.green);
-kpi(s, 'r1', X0 + 3.0, 4.08, 2.85, `${reg('real-server errors', refErr[1], SRC.status)} errors`, `in ${reg('real-server seat-games', refErr[3], SRC.status)} bot-games on the organizers' server`, K.teal);
-kpi(s, 'r2', X0 + 6.0, 4.08, 2.85, `${reg('µs per tick', sp.bid[2], SRC.review)} µs`, `to plan a tick (of ${nf(num(reg('tick budget ms', sp.bid[4], SRC.review)))} ms); restarts itself`, K.teal);
+kpi(s, 'r0', X0, 4.08, 2.85, `×${ro(ho11[1])}–${ro(ho11[2])}`, `vs champion-ul anterior, ${nfr(num(hoN))} de meciuri held-out`, K.green);
+kpi(s, 'r1', X0 + 3.0, 4.08, 2.85, `${ro(ho11z[1][3])}–${ro(ho11z[0][3])}%`, 'locuri fără magazin, chiar când toți plătesc mult', K.teal);
+kpi(s, 'r2', X0 + 6.0, 4.08, 2.85, `locul ${reg('loc meci practică', practice[1], SRCN.ctx)} din ${practice[2]}`, 'VB-10, predecesorul, în meciul de practică', K.teal);
 ['r0', 'r1', 'r2'].forEach((p, i) => ['c', 'v', 'l'].forEach(q => appear(p + q, 1900 + i * 200)));
-notes(s, `[7:00–8:20] Take your time here — every line is one of the lessons. Settings from ${SRC.champ} (${reg('champion tuned settings', Object.keys(P).length, SRC.champ)} in total); the comparison with our previous best is from ${SRCI.play} (seeds 500,000+). Live: same C++ decision code as the practice arena; self-healing launcher (up to ${reg('launcher restarts', maxRestarts, 'scripts/run-champion.sh')} restarts, scripts/run-champion.sh); decision times ${SRC.review}.`);
+notes(s, `VB-11 = ${SRCN.vb11} peste ${SRC.champ} (${de(Object.keys(V).length, 'setări')} în total). E modelul testat și verificat: held-out ×${ro(ho11[1])}–${ro(ho11[2])} față de champion-ul anterior, în toate câmpurile, și riscul de descalificare redus de ~35 de ori (${SRCN.ho}, §3).`,
+  `Champion-ul anterior e cel din ${SRC.champ}: bidding-v1 al lui Matei (valoarea A1, selecție ×${ro(P.select_top_mult)}, jump ${nfr(P.snipe_jump_min)}–${nfr(P.snipe_jump_max)}), cu fix-urile din 5 dec. Același cod C++ de decizie rulează în arenă și live; launcher-ul repornește botul automat (de cel mult ${de(reg('launcher restarts', maxRestarts, 'scripts/run-champion.sh'), 'ori')}), iar botul își planifică un tick în ${ro(reg('µs per tick', sp.bid[2], SRC.review))} µs.`);
 
-// 11. The final: how we played + between rounds (1:10) -----------------------------------------------------------------------
+// 22. Următorul candidat: VB-12 -----------------------------------------------------------------------------------------
 s = slide();
-head(s, CHAP[4], 'How we played the three rounds');
-const dash = v => (v == null || v === '' ? '—' : typeof v === 'number' ? nf(v) : String(v));
-const rrows = [[{ text: 'Round', options: { bold: true } }, { text: 'Net worth', options: { bold: true } }, { text: 'Rank', options: { bold: true } }, { text: 'Outposts won', options: { bold: true } }, { text: 'What we adapted afterwards', options: { bold: true } }]]
+head(s, CHAP[5], 'Următorul candidat: VB-12, în test');
+columns(s, [
+  ['Ioan: pornire și aprovizionare', K.teal, ['Primul contract pleacă în tick-ul 0, nu după 1–2 secunde.', 'O comandă ia cel mult 3% din capacitatea unui furnizor; restul merge la următorul.']],
+  ['X: timing-ul ultimei oferte', K.spice, ['Probe bids măsoară latency-ul real până la server.', 'Ultima ofertă pleacă cât mai târziu, dar la timp.', 'Asigurare: oferta întreagă cu ~1 s înainte; ultima doar dacă am fost depășiți.']],
+], 1.25, 2.2, 15, 14);
+[[`${vb12s[1]}–${vb12s[2]} ms`, `primul contract (înainte: ${ro(vb12s[3])}–${ro(vb12s[4])} s)`, K.green],
+ [`${ro(reg('late min %', swLo, SRCN.propSweep))}–${ro(reg('late max %', swHi.toFixed(1), SRCN.propSweep))}%`, 'oferte finale întârziate, la orice regulă de timing', K.red],
+ [`0 din ${nfr(num(reg('probe trimise', swProbes, SRCN.propSweep)))}`, 'probe acceptate de server: sunt sigure', K.teal],
+].forEach(([v, l, col], i) => { kpi(s, `kk${i}`, X0 + i * 3.0, 3.85, 2.85, v, l, col); ['c', 'v', 'l'].forEach(q => appear(`kk${i}${q}`, 1500 + i * 200)); });
+notes(s, `Partea lui Ioan (${SRCN.vb12}): fix-ul de runtime (botul aștepta evenimentul de la tick-ul 1) și aprovizionarea împărțită, ×${ro(vb12g[1])} față de VB-11 în simulator (${SRCN.ctx}).`,
+  `Partea lui X (${SRCN.prop}, sweep-ul final din commit-ul 11c8e7c): ${swGames} meciuri pe serverul real, fiecare cu altă rețea aleatoare, ${nfr(num(swAudit))} de oferte finale verificate după ora reală de sosire. Nicio regulă de timing nu ajunge la 0 întârzieri, pentru că vârfurile de 1–3 s bat orice marjă. Vechiul timing (VB-11) a lăsat ${reg('oferte netrimise VB-11', swUnsent, SRCN.propSweep)} oferte netrimise; varianta z 2,33 a pierdut ${reg('magazine pierdute din timing', swLost, SRCN.propSweep)} magazine din cauza timing-ului. De aici asigurarea, care e acum în test pe aceleași rețele. Champion-ul rămâne VB-11 până trece testul.`);
+
+// 23. Finala: cele trei runde --------------------------------------------------------------------------------------------
+s = slide();
+head(s, CHAP[6], 'Cum am jucat cele trei runde');
+const dash = v => (v == null || v === '' ? '—' : typeof v === 'number' ? nfr(v) : String(v));
+const rrows = [[{ text: 'Runda', options: { bold: true } }, { text: 'Net worth', options: { bold: true } }, { text: 'Locul', options: { bold: true } }, { text: 'Magazine', options: { bold: true } }, { text: 'Ce am schimbat după', options: { bold: true } }]]
   .concat(RND.rounds.map(r => [String(r.round), dash(reg(`round ${r.round} net worth`, r.net_worth ?? '—', RJ)), dash(reg(`round ${r.round} rank`, r.rank ?? '—', RJ)) + (r.rank != null && r.teams ? ` / ${r.teams}` : ''), dash(r.outposts_won), dash(r.adapted_after)]));
 s.addTable(rrows, { objectName: 'rt', x: X0, y: 1.25, w: CW, colW: [0.8, 1.6, 0.9, 1.4, 4.2], fontFace: BODY, fontSize: 13, color: K.ink, border: { type: 'solid', color: K.line, pt: 0.75 }, fill: { color: K.card }, rowH: 0.4 });
 log(rrows.map(r => r.map(c => (typeof c === 'string' ? c : c.text)).join(' | ')).join('\n'));
 const st = RND.standing || {};
 T(s, played.length
-  ? `Standing after ${played.length} round${played.length > 1 ? 's' : ''}: ${dash(st.total_net_worth)} total net worth, rank ${dash(st.rank)}.${st.takeaway ? ' ' + st.takeaway : ''}`
-  : 'To be filled after the rounds.',
+  ? `După ${played.length === 1 ? 'o rundă' : played.length + ' runde'}: ${dash(st.total_net_worth)} net worth în total, locul ${dash(st.rank)}.${st.takeaway ? ' ' + st.takeaway : ''}`
+  : 'Completăm după runde.',
   { objectName: 'rs', x: X0, y: 3.0, w: CW, h: 0.6, fontSize: played.length ? 15 : 18, bold: true, color: played.length ? K.ink : K.spice });
 card(s, 'bl', X0, 3.75, CW, 1.2, K.soft);
-T(s, [{ text: 'Between rounds: ', options: { bold: true, color: K.spice } },
-  { text: `record what the bot saw → load that world into our simulator → re-check our settings with thousands of games in minutes (${reg('final-like games/s again', k3(/final-like games\/s/), SRC.x3)} per second) → reconnect. Lesson 1 applies here too: no untested change goes live.` }],
+T(s, [{ text: 'Între runde: ', options: { bold: true, color: K.spice } },
+  { text: `ce a văzut botul → aceeași lume în simulator → mii de meciuri în câteva minute (${ro(reg('final-like games/s again', k3(/final-like games\/s/), SRC.x3))} pe secundă) → reconectare. Lecția 1 e valabilă și aici: nimic netestat nu ajunge live.` }],
   { objectName: 'blt', x: X0 + 0.2, y: 3.88, w: CW - 0.4, h: 0.95, fontSize: 13 });
 appear('rt', 200); appear('rs', 700); appear('bl', 1100); appear('blt', 1100);
-notes(s, `[8:20–9:30] ${played.length ? 'Walk through each round: score, rank, and why — then what we changed and whether it paid off.' : '(Fill deck/rounds.json after the rounds, then: cd deck && node build_deck.js.)'} Standings = sum of net worth over the three rounds; between rounds the rules allow edit → test → reconnect (${ORG}). Source: ${RJ}.`);
+notes(s, `${played.length ? 'Luați fiecare rundă pe rând: scorul, locul și de ce; apoi ce am schimbat și dacă a meritat.' : '(Completați deck/rounds.json după runde, apoi: cd deck && node build_deck.js.)'} Clasamentul = suma net worth-ului din cele trei runde; între runde regulile permit editare → test → reconectare (${ORG}). Sursa: ${RJ}.`);
 
-// 12. Close (0:30) ---------------------------------------------------------------------------------------------------------
+// 24. Încheiere ---------------------------------------------------------------------------------------------------------
 s = slide();
-head(s, CHAP[4], 'Why it ranks where it ranks');
+head(s, CHAP[6], 'Pe scurt');
 bullets(s, 'b', [
-  'It is built from lessons, not guesses: six times the data proved us wrong, and the bot changed each time.',
-  'It picks the outposts that earn, and wins them cheaply.',
-  'It learns its customers live — even when it sells out — and prices for its neighbours.',
-  'Everything it does was tested on worlds it had never seen, with the information it will really have.',
+  'Am împărțit jocul în licitație, ce vine după ea și infrastructură, fiecare cu omul ei.',
+  'Am testat fiecare idee pe meciuri pereche, apoi pe lumi nevăzute, apoi pe serverul real.',
+  'Genetic algorithm-ul a combinat ce aveam; linia VB a reparat, pas cu pas, ce nu mergea.',
+  `Champion-ul, VB-11, e verificat held-out: ×${ro(ho11[1])}–${ro(ho11[2])} față de cel anterior, aproape fără risc de descalificare.`,
 ], X0, 1.3, CW, 2.7, 17);
-T(s, 'Thank you! Questions?', { objectName: 'ty', x: X0, y: 4.2, w: CW, h: 0.6, fontSize: 26, bold: true, color: K.spice });
+T(s, 'Mulțumim! Întrebări?', { objectName: 'ty', x: X0, y: 4.2, w: CW, h: 0.6, fontSize: 26, bold: true, color: K.spice });
 appear('b', 200); appear('ty', 1100);
-notes(s, `[9:30–10:00] Close on the four reasons, then open Q&A (5 minutes). Credits: engine, practice arena and the big tests — X; bidding, discount guard, the per-game judge and the model arms — MATEI; the demand fix, game-length testing and the simulator dashboard — IOAN_REGELE. Backup numbers: deck/numbers.json; full record: docs/DESIGN_RECORD.html.`);
-
+notes(s, `Închidem cu cele patru idei, apoi întrebările (5 minute). Credite: engine-ul, arena de practică, testele mari și timing-ul: X; licitația, discount guard-ul, arbitrul meci cu meci și brațele de modele: Matei; estimarea cererii, testele cu lungimea cunoscută, GA-ul, linia VB și Simulation Dashboard: Ioan. Cifre de rezervă: deck/numbers.json; documentul complet: docs/DESIGN_RECORD.html.`);
 // ================================================================================================================
 (async () => {
   const out = path.join(__dirname, process.argv[2] || 'SpiceRush.pptx');
