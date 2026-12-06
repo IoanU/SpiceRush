@@ -30,3 +30,17 @@ Engine built from main a621e65. Scripts: `run.py` (in-sample), `heldout.py` (hel
 - VB-09 is better than the champion against every field we have today: **x1.19-1.25 held out** (not x2; the x2 is in-sample).
 - **Risk: when the other teams also bid big (as the trial winners did: 80-92k of 100k), VB-09 ends with NO store in 11-25 % of seats = disqualified.** The champion never did in the same games.
 - Recommendation: **do not switch to VB-09 as it is.** Fix the zero-store failure first (VB-10: a never-DNQ guard that works against high payers), then switch. If a decision is forced before that, VB-09 beats the champion vs today's fields, but carries the DNQ risk above.
+
+## 3. Same held-out test for VB-11 (`value_bidder_dnq`, Ioan's fix: first_pick_top 12) — 10,000 games
+`HELDOUT_CAND=value_bidder_dnq python heldout.py` -> `heldout_vb11.txt`, `heldout_value_bidder_dnq.json` (the "0-store VB-09" column there = the candidate).
+| Field (regime) | median VB-11 / champion [95 % CI] | better | p10 | zero-store seats VB-11 / champion (VB-09 had) |
+|---|---|---|---|---|
+| zoo / mix / smart18 / self (sniper, 1500 each) | x1.224 / x1.215 / x1.190 / x1.175 | 74-85 % | 0.86-0.95 | 0 / 0 (VB-09: 0 / 0 / 20 / 0) |
+| zoo / mix / smart18 / self (mixed, 250 each) | x1.199 / x1.235 / x1.190 / x1.176 | 75-83 % | 0.86-0.94 | 0 / 0 |
+| **arms race: 16 rivals = VB-09** | **x1.163 [1.144, 1.189]** | 68 % | 0.751 | **40 of 6000 (0.7 %)** / 0 (VB-09: 1485) |
+| **arms race: high payers** | **x1.195 [1.175, 1.223]** | 73 % | 0.838 | **19 of 6000 (0.3 %)** / 0 (VB-09: 681) |
+
+**Verdict (VB-11):** better than the champion in every held-out field (x1.16-1.24), including the arms races where VB-09 failed.
+The zero-store risk drops ~35x (1485 -> 40, 681 -> 19) but is not 0 (the champion has 0). Recommendation: **VB-11 can replace the
+champion** (the team's call, plus a real-server check when possible); the remaining 0.3-0.7 % DNQ seats against high payers are the
+next fix.
