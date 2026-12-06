@@ -275,3 +275,110 @@ Fără regresie în câmpurile normale (față de VB-10): ×1,010 [1,001; 1,019]
 magazin 290 → 137), ×1,016 în self-play, ×0,992 în câmpul ieftin.
 
 **VB-11 „Value bidder ++ never-DNQ"** (`workflow/candidates/value_bidder_dnq.json`) = VB-10 + `first_pick_top` 12.
+
+### Licitarea din „Bid M4 final snipe" pusă pe VB-11 (`m4_on_vb11.py`, `m4_spread.py`, `dnq.py`)
+
+Ce diferă la M4 față de VB-11 pe partea de licitare:
+- vrea doar primele 3 magazine rămase după „dezirabilitate" = valoare / (1 + 0,25 × echipe rivale în zonele lui);
+- limita vine din bugetul împărțit între magazinul de acum și următorul;
+- rezerva acoperă umplerea ambelor rafturi.
+
+Ultima ofertă (un singur shot) o are deja și VB-11 și nu poate fi măsurată în simulator. Rezultate față de VB-11, la
+20/40, 500 de tick-uri, 100k:
+
+| Variantă | cei mai buni boți (600) | self-play (300) | câmp ieftin (300) | locuri cu 1 magazin (cei mai buni boți) |
+|---|---|---|---|---|
+| licitarea M4 (top 3, buget împărțit) pe VB-11 | ×0,596 | ×0,580, 444 locuri fără magazin | ×0,998 | 1 558 (VB-11: 150) |
+| M4, top 5 | ×0,739 | ×0,701 | ×1,023 | 742 |
+| M4, rezervă de marfă 1,0 | ×0,677 | ×0,695 | ×0,981 | 1 348 |
+| VB-11 + evitarea zonelor cu rivali (`rv_rerank` 0,25 / 0,5) | ×0,998 | ×0,993 / ×0,997 | ×0,994 / ×0,991 | ~155 |
+| + suprapunerea cu magazinele proprii (X23) | ×1,003 | ×0,999 | ×0,992 | 142 |
+
+Botul original M4 final snipe față de VB-11:
+
+| Câmp | Rezultat |
+|---|---|
+| cei mai buni boți (250 de meciuri) | ×0,597; mai bun în 0% din meciuri; p90 0,78, cel mai bun ×1,00 |
+| locuri cu un singur magazin | 537 din 1 000 (VB-11: 64) |
+| câmpurile lui X, modelul ascendent | ×0,62–0,64 |
+| câmpurile lui X, modelul sniper | ×0,63, 265–311 locuri din 800 fără magazin |
+
+Aceasta explică de ce M4 snipe a mers foarte bine în câteva meciuri live, dar a căzut pe termen lung. Vrea doar 3
+magazine:
+- când câștigă unul dintre ele, iese foarte bine;
+- altfel rămâne cu un singur magazin (54% din locuri) sau fără niciunul.
+
+E o strategie cu variație mare, iar media ei e mult sub VB-11. Nimic din licitarea M4 nu ajută VB-11; ideea bună
+(evitarea zonelor cu rivali) e neutră. **VB-11 rămâne.**
+
+**Fiecare piesă M4 separat, pe selecția lui VB-11** (`m4_pieces.py`, față de VB-11). Codul e nou și oprit implicit:
+`cap_budget_split`, `reserve_stock_mult`.
+
+| Piesă M4 | cei mai buni boți (600) | self-play (300) | câmp ieftin (300) |
+|---|---|---|---|
+| 1. evitarea zonelor cu rivali (`rv_rerank`, vezi mai sus) | ×0,998–1,003 | ×0,993–0,999 | ×0,991–0,994 |
+| 2. bugetul împărțit cu următorul magazin | ×0,899 | ×0,944 (44 de locuri fără magazin) | ×0,972 |
+| 3. rezervă din marfă 1,0 / 1,5 / 2,0 | ×0,977 / ×0,910 / ×0,859 | ×0,992 / ×0,971 / ×0,938 | ×1,010 / ×1,011 / ×1,005 |
+| 1 + 2 + 3 împreună | ×0,866 | ×0,949 | ×1,004 |
+
+Niciuna nu ajută. Bugetul împărțit și rezerva din marfă reduc ce oferă botul pe magazinele bune, adică exact
+problema reparată în VB-09.
+
+### Economie spre finalul jocului (`endgame_discount.py`)
+
+Ce are deja VB-11 pentru final:
+- contractele nu trec de sfârșitul jocului;
+- S2 cumpără din timp marfa pentru ultimele tick-uri (front-load) și sare peste contractele cu marjă sub 10%;
+- trucul cu anularea e oprit în ultimele 3 tick-uri;
+- în ultimul tick golește raftul;
+- X25 reduce singur cât investește în rating când se apropie sfârșitul.
+
+Testat în plus: discountul fix oprit în ultimele 10 / 20 / 50 / 100 de tick-uri (`discount_off_last`).
+
+Rezultat: **×1,000 în toate cele trei câmpuri** (cei mai buni boți, self-play, câmpul ieftin). În VB-11, pricing-ul
+X25 înlocuiește complet discountul fix, iar gărzile discountului îl opresc oricum la rating ≥ 4,5. Nu există deci
+nicio pierdere de închis. `eg_ticks` (golirea stocului în ultimele N tick-uri, de la X25) a ieșit tot neutru pe
+VB-07 (×1,000) și rămâne oprit.
+
+## Jocul de practică din 2026-12-06 și VB-12 (pornirea aprovizionării)
+
+**Jocul.** VB-10 („Ioan 1") a ieșit pe locul 3 din 20, cu #7 și #11. Primele lui contracte (176 și 158 de unități
+pe tick, la cel mai ieftin furnizor) n-au pornit 8 tick-uri, așa că primele vânzări au venit abia la tick-ul 9–10.
+Echipele de pe primele locuri vindeau de la tick-ul 2. Venitul la tick-ul 25: 74k la noi, 171k la Diana 2 (locul 1),
+249k la Andrei 70% (locul 2).
+
+**Două cauze:**
+1. **Runtime.** Primul contract a plecat la 1,8 s după începutul jocului, deja în tick-ul 1. Celelalte echipe au
+   plecat după 50 ms. Se întâmpla așa:
+   - serverul nu trimite niciun eveniment când se închide ultima rundă;
+   - faza locală a botului devenea „PLAYING" fără ca `start_playing` să fie apelat;
+   - funcția de detecție ieșea din prima linie, iar botul aștepta evenimentul de la tick-ul 1.
+2. **Comenzi prea mari la un singur furnizor.** Cele mai ieftine două furnizori se umpleau la tick-ul 0, iar un
+   contract se activează doar dacă încape întreg.
+
+**Remedii:**
+- **Runtime (pentru toți boții):**
+  - rundele trecute de sfârșitul lor (după ora serverului) sunt considerate închise;
+  - starea e verificată la 100 ms;
+  - dacă faza e „PLAYING", jocul pornește imediat;
+  - un apel la furnizori mai puțin la pornire.
+
+  Verificare live, pe un server local cu 8 echipe: primul contract pleacă după **53–87 ms, în tick-ul 0**, la toate
+  echipele (înainte, 1,3–1,8 s, în tick-ul 1). Script: `startup_latency.py`. Mesajele de diagnostic se activează cu
+  variabila `SPICE_DEBUG_PLAYING=1`.
+- **Politică:** `supplier_split_frac` (oprit implicit). Un contract ia cel mult o fracție din capacitatea
+  furnizorului, iar restul merge la furnizorul următor. Simulatorul modelează aceeași coadă (activare după preț,
+  doar dacă încape întreg). Rezultate față de VB-11 (`supplier_split.py`, 20/40, 500 de tick-uri):
+
+| Plafon pe contract | cei mai buni boți (600) | self-play (300) | câmp ieftin (300) |
+|---|---|---|---|
+| **3% din capacitate** | **×1,031** [1,027; 1,036], 83% mai bun, p10 0,994 | **×1,025** | **×1,027** |
+| 5% | ×1,029 | ×1,017 | ×1,024 |
+| 10% | ×1,019 | ×1,005 | ×1,018 |
+| 20% | ×1,002 | ×1,003 | ×0,999 |
+
+Contractele vor fi de 3–4 ori mai multe, adică ~750–1 000 pe joc, sub limitele serverului: 5 000 pe joc,
+256 active în același timp, 100 de scrieri pe secundă.
+
+**VB-12 „Value bidder ++ split supply"** (`workflow/candidates/value_bidder_split.json`) = VB-11 +
+`supplier_split_frac` 0,03. Remediul de runtime e în binar și se aplică tuturor boților.

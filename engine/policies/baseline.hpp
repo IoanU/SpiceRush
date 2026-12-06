@@ -145,6 +145,13 @@ struct BaselineParams {
   // stores left (this one included) are <= f x the teams with no store; it then also bypasses the first-pick and
   // band preferences (X's arms-race fields: VB-09 waited for its top-8 first pick with the copies and ended with zero)
   double must_win_dynamic = 0;
+  // M4 pieces on the relative-cap path (default off): cap_budget_split = cap spendable x V / (V + V_next best still for
+  // sale) with two free slots (all of it with one) instead of the (V / V_best)^gamma cap; reserve_stock_mult > 0 = the
+  // auction reserve is mult x unit cost x (shelf of the store on sale + shelf of our other outpost) instead of reserve_cash
+  bool cap_budget_split = false;
+  double reserve_stock_mult = 0;
+  // supplier_split_frac > 0: a contract takes at most this share of a supplier's capacity (spread over suppliers)
+  double supplier_split_frac = 0;
   int fallback_best_only = 0;
   // C++-only BID MODELS (MATEI 2026-12-05, default 0 = off). Rivals are not modelled: the CAP is what WE think the
   // store is worth (rank_value = A1 value before the cash clamp, on the known horizon). The live auction is

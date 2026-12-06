@@ -1,3 +1,4 @@
+#include <cstdlib>
 #include "runtime.hpp"
 
 #include <algorithm>
@@ -276,21 +277,56 @@ void Runtime::feed_sniper() {
 }
 
 void Runtime::auction_poll() {
-  if (s_.phase != "AUCTION" || playing_started_) return;
-  if (!s_.auctions.empty()) {
+  if (playing_started_) return;
+  if (s_.phase == "PLAYING") {  // set by a state sync or an event that did not start play itself: start now
+    if (std::getenv("SPICE_DEBUG_PLAYING")) info("dbg auction_poll saw phase=PLAYING, starting");
+    start_playing();
+    return;
+  }
+  if (s_.phase != "AUCTION") {
+    if (std::getenv("SPICE_DEBUG_PLAYING")) {
+      static std::string last;
+      if (last != s_.phase) info("dbg auction_poll idle: phase=" + s_.phase);
+      last = s_.phase;
+    }
+    return;
+  }
+  // The server sends no event when the LAST round closes (it switches to PLAYING; the first "tick" event comes one
+  // tick later), so that round stays in s_.auctions: treat rounds past their end (server time) as closed too.
+  // Practice game 2026-12-06: our first contracts went out 1.8 s after PLAYING (tick 1), the other teams' after 50 ms,
+  // and the cheapest supplier was already full (our orders queued for 8 ticks).
+  const double server_now = now_ms() + (sniper_ ? sniper_->offset_ms() : 0.0);
+  bool all_expired = !s_.auctions.empty();
+  for (const auto& [id, r] : s_.auctions)
+    if (r.ends_at_ms <= 0 || static_cast<double>(r.ends_at_ms) > server_now - 30) all_expired = false;
+  if (std::getenv("SPICE_DEBUG_PLAYING") && !s_.auctions.empty()) {
+    static int dbg = 0;
+    bool near_end = false;
+    for (const auto& [id, r] : s_.auctions) near_end = near_end || static_cast<double>(r.ends_at_ms) - server_now < 400;
+    if (near_end || dbg++ % 20 == 0)
+      for (const auto& [id, r] : s_.auctions)
+        info("dbg auction " + std::to_string(id) + " ends_at " + std::to_string(r.ends_at_ms) + " server_now " +
+             std::to_string(static_cast<int64_t>(server_now)) + " all_expired " + std::to_string(all_expired));
+  }
+  if (!s_.auctions.empty() && !all_expired) {
     no_open_since_ = -1;
     feed_sniper();  // balance/ownership/caps change; the sniper thread does the timing
     return;
   }
-  // no open round: the auction may have just ended -> detect PLAYING before tick 1
+  // no open (or only expired) round: the auction may have just ended -> detect PLAYING before tick 1
   double now = mono_ms();
   if (no_open_since_ < 0) no_open_since_ = now;
-  if (now - no_open_since_ > 500 && now >= next_state_poll_) {
-    next_state_poll_ = now + 200;
+  if (now - no_open_since_ > 60 && now >= next_state_poll_) {
+    next_state_poll_ = now + 100;
+    const double t_call = mono_ms();
     try {
       json gs = client_.state();
+      if (std::getenv("SPICE_DEBUG_PLAYING"))
+        info("dbg state poll phase=" + get_str(gs, "phase") + " took_ms=" + std::to_string(static_cast<int>(mono_ms() - t_call)));
       if (get_str(gs, "phase") == "PLAYING") start_playing();
-    } catch (const std::exception&) {
+    } catch (const std::exception& e) {
+      if (std::getenv("SPICE_DEBUG_PLAYING"))
+        info(std::string("dbg state poll FAILED after ") + std::to_string(static_cast<int>(mono_ms() - t_call)) + " ms: " + e.what());
     }
   }
 }
@@ -300,6 +336,7 @@ void Runtime::start_playing() {
   if (playing_started_) return;
   playing_started_ = true;
   s_.phase = "PLAYING";
+  if (std::getenv("SPICE_DEBUG_PLAYING")) info("dbg start_playing tick=" + std::to_string(s_.tick) + " t=" + std::to_string(static_cast<int64_t>(now_ms())));
   // breadcrumbs: the tick-1 crash happens somewhere in here (records are flushed per line)
   rec_.note("stage", {{"s", "playing:stop_sniper"}});
   if (sniper_) {
@@ -309,8 +346,7 @@ void Runtime::start_playing() {
   try {
     rec_.note("stage", {{"s", "playing:state"}});
     s_.apply_game_state(client_.state());
-    rec_.note("stage", {{"s", "playing:suppliers"}});
-    s_.apply_suppliers(client_.suppliers());
+    // suppliers: fetched by run_tick below (one call fewer before the first orders)
     rec_.note("stage", {{"s", "playing:me"}});
     s_.balance = get_i64(client_.me(), "balance", s_.balance);
     rec_.note("stage", {{"s", "playing:probe"}});
@@ -402,6 +438,10 @@ void Runtime::run_tick(int tick) {
     warn(std::string("policy on_tick failed: ") + e.what());
     return;
   }
+  if (std::getenv("SPICE_DEBUG_PLAYING") && tick <= 3)
+    info("dbg run_tick tick=" + std::to_string(tick) + " t=" + std::to_string(static_cast<int64_t>(now_ms())) + " orders=" +
+         std::to_string(act.orders.size()) + " prices=" + std::to_string(act.prices.size()) + " cap=" + std::to_string(obs.max_contract_duration) +
+         " suppliers=" + std::to_string(obs.map ? obs.map->suppliers.size() : 0) + " stores=" + std::to_string(obs.my_stores.size()));
   double us = (mono_ms() - t0) * 1000.0;
   rec_.note("decide", {{"tick", tick}, {"us", std::round(us)}, {"prices", act.prices.size()},
                        {"orders", act.orders.size()}, {"cancels", act.cancel_ids.size()}});
@@ -520,6 +560,8 @@ int Runtime::run() {
     }
     double now = mono_ms();
     if (now - last_auction_poll_ >= 50) {
+      if (std::getenv("SPICE_DEBUG_PLAYING") && last_auction_poll_ > 0 && now - last_auction_poll_ > 300 && !playing_started_)
+        info("dbg main loop gap " + std::to_string(static_cast<int>(now - last_auction_poll_)) + " ms");
       last_auction_poll_ = now;
       try {
         auction_poll();

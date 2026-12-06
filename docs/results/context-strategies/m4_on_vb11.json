@@ -1,0 +1,298 @@
+{
+ "ref": "value_bidder_dnq",
+ "arms": {
+  "M4 bidding (top-3 desirability, budget split)": {
+   "bid_model": 4,
+   "live_rival_lambda": 0.25,
+   "live_top_k": 3,
+   "stock_reserve_mult": 1.5
+  },
+  "M4 bidding, top-5": {
+   "bid_model": 4,
+   "live_rival_lambda": 0.25,
+   "live_top_k": 5,
+   "stock_reserve_mult": 1.5
+  },
+  "M4 bidding, stock reserve 1.0": {
+   "bid_model": 4,
+   "live_rival_lambda": 0.25,
+   "live_top_k": 3,
+   "stock_reserve_mult": 1.0
+  },
+  "VB-11 caps + avoid rival zones (rv_rerank 0.25)": {
+   "rv_rerank": true,
+   "rv_lambda": 0.25,
+   "rv_overlap": 0.0
+  },
+  "VB-11 caps + avoid rival zones (rv_rerank 0.5)": {
+   "rv_rerank": true,
+   "rv_lambda": 0.5,
+   "rv_overlap": 0.0
+  },
+  "VB-11 caps + avoid rival zones + own overlap (X23)": {
+   "rv_rerank": true,
+   "rv_lambda": 0.25,
+   "rv_overlap": 0.5
+  }
+ },
+ "results": {
+  "best current bots (GA field)": {
+   "M4 bidding (top-3 desirability, budget split)": {
+    "x": 0.5955,
+    "ci95": [
+     0.5847,
+     0.6049
+    ],
+    "better": 0.008,
+    "p10": 0.4528,
+    "zero_store": 14,
+    "ref_zero_store": 0,
+    "games": 600,
+    "one_store": 1558,
+    "ref_one_store": 150
+   },
+   "M4 bidding, top-5": {
+    "x": 0.7388,
+    "ci95": [
+     0.7279,
+     0.7506
+    ],
+    "better": 0.04,
+    "p10": 0.5741,
+    "zero_store": 1,
+    "ref_zero_store": 0,
+    "games": 600,
+    "one_store": 742,
+    "ref_one_store": 150
+   },
+   "M4 bidding, stock reserve 1.0": {
+    "x": 0.6772,
+    "ci95": [
+     0.6644,
+     0.6902
+    ],
+    "better": 0.04,
+    "p10": 0.4964,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 600,
+    "one_store": 1348,
+    "ref_one_store": 150
+   },
+   "VB-11 caps + avoid rival zones (rv_rerank 0.25)": {
+    "x": 0.9976,
+    "ci95": [
+     0.9949,
+     1.0006
+    ],
+    "better": 0.232,
+    "p10": 0.9708,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 600,
+    "one_store": 156,
+    "ref_one_store": 150
+   },
+   "VB-11 caps + avoid rival zones (rv_rerank 0.5)": {
+    "x": 0.9981,
+    "ci95": [
+     0.9945,
+     1.0021
+    ],
+    "better": 0.283,
+    "p10": 0.9573,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 600,
+    "one_store": 155,
+    "ref_one_store": 150
+   },
+   "VB-11 caps + avoid rival zones + own overlap (X23)": {
+    "x": 1.0031,
+    "ci95": [
+     0.9993,
+     1.0071
+    ],
+    "better": 0.268,
+    "p10": 0.969,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 600,
+    "one_store": 142,
+    "ref_one_store": 150
+   }
+  },
+  "self-play (8 copies)": {
+   "M4 bidding (top-3 desirability, budget split)": {
+    "x": 0.5801,
+    "ci95": [
+     0.5381,
+     0.6159
+    ],
+    "better": 0.173,
+    "p10": 0.298,
+    "zero_store": 444,
+    "ref_zero_store": 0,
+    "games": 300,
+    "one_store": 657,
+    "ref_one_store": 589
+   },
+   "M4 bidding, top-5": {
+    "x": 0.7012,
+    "ci95": [
+     0.6642,
+     0.7401
+    ],
+    "better": 0.24,
+    "p10": 0.3918,
+    "zero_store": 354,
+    "ref_zero_store": 0,
+    "games": 300,
+    "one_store": 612,
+    "ref_one_store": 589
+   },
+   "M4 bidding, stock reserve 1.0": {
+    "x": 0.6951,
+    "ci95": [
+     0.6496,
+     0.7433
+    ],
+    "better": 0.283,
+    "p10": 0.3258,
+    "zero_store": 377,
+    "ref_zero_store": 0,
+    "games": 300,
+    "one_store": 639,
+    "ref_one_store": 589
+   },
+   "VB-11 caps + avoid rival zones (rv_rerank 0.25)": {
+    "x": 0.9928,
+    "ci95": [
+     0.9778,
+     1.0067
+    ],
+    "better": 0.35,
+    "p10": 0.8756,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 300,
+    "one_store": 595,
+    "ref_one_store": 589
+   },
+   "VB-11 caps + avoid rival zones (rv_rerank 0.5)": {
+    "x": 0.9973,
+    "ci95": [
+     0.9815,
+     1.0116
+    ],
+    "better": 0.433,
+    "p10": 0.8542,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 300,
+    "one_store": 593,
+    "ref_one_store": 589
+   },
+   "VB-11 caps + avoid rival zones + own overlap (X23)": {
+    "x": 0.9994,
+    "ci95": [
+     0.987,
+     1.0121
+    ],
+    "better": 0.433,
+    "p10": 0.8695,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 300,
+    "one_store": 581,
+    "ref_one_store": 589
+   }
+  },
+  "cheap field": {
+   "M4 bidding (top-3 desirability, budget split)": {
+    "x": 0.9981,
+    "ci95": [
+     0.978,
+     1.0165
+    ],
+    "better": 0.497,
+    "p10": 0.8133,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 300,
+    "one_store": 58,
+    "ref_one_store": 0
+   },
+   "M4 bidding, top-5": {
+    "x": 1.0232,
+    "ci95": [
+     1.005,
+     1.0409
+    ],
+    "better": 0.533,
+    "p10": 0.8611,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 300,
+    "one_store": 6,
+    "ref_one_store": 0
+   },
+   "M4 bidding, stock reserve 1.0": {
+    "x": 0.9814,
+    "ci95": [
+     0.9631,
+     0.9999
+    ],
+    "better": 0.45,
+    "p10": 0.7925,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 300,
+    "one_store": 59,
+    "ref_one_store": 0
+   },
+   "VB-11 caps + avoid rival zones (rv_rerank 0.25)": {
+    "x": 0.9935,
+    "ci95": [
+     0.9834,
+     1.0036
+    ],
+    "better": 0.22,
+    "p10": 0.9235,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 300,
+    "one_store": 0,
+    "ref_one_store": 0
+   },
+   "VB-11 caps + avoid rival zones (rv_rerank 0.5)": {
+    "x": 0.9912,
+    "ci95": [
+     0.9807,
+     1.0026
+    ],
+    "better": 0.267,
+    "p10": 0.9059,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 300,
+    "one_store": 0,
+    "ref_one_store": 0
+   },
+   "VB-11 caps + avoid rival zones + own overlap (X23)": {
+    "x": 0.9918,
+    "ci95": [
+     0.9819,
+     1.0019
+    ],
+    "better": 0.273,
+    "p10": 0.9219,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 300,
+    "one_store": 0,
+    "ref_one_store": 0
+   }
+  }
+ }
+}

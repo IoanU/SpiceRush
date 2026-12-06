@@ -100,6 +100,9 @@ BaselineParams BaselineParams::from_json(const std::string& params_json) {
     set("band_rank_global", p.band_rank_global);
     set("second_store_reserve", p.second_store_reserve);
     set("must_win_dynamic", p.must_win_dynamic);
+    set("cap_budget_split", p.cap_budget_split);
+    set("supplier_split_frac", p.supplier_split_frac);
+    set("reserve_stock_mult", p.reserve_stock_mult);
     set("secondary_band_replaces_select", p.secondary_band_replaces_select);
     set("fallback_best_only", p.fallback_best_only);
     set("premium_band_hi", p.premium_band_hi);
@@ -327,6 +330,22 @@ bool BaselinePolicy::dnq_alarm(const AuctionObs& o) const {
 }
 
 int64_t BaselinePolicy::auction_reserve(const AuctionObs& o) const {
+  if (p_.reserve_stock_mult > 0 && o.map && o.store_index >= 0 && o.store_index < static_cast<int>(o.map->stores.size())) {
+    // M4's reserve (default off): stock_mult x unit cost x (shelf of the store on sale + shelf of our other outpost:
+    // the one we own, else the best other store still for sale)
+    const MapSpec& m = *o.map;
+    const int si = o.store_index;
+    int other = -1;
+    for (int j = 0; j < static_cast<int>(o.closed_winner.size()); ++j)
+      if (j != si && o.closed_winner[j] == o.my_team) other = j;
+    if (other < 0) {  // best other store still for sale by customer potential (no valuation call: store_value uses this)
+      double best = -1;
+      for (int j = 0; j < static_cast<int>(o.closed_winner.size()); ++j)
+        if (j != si && o.closed_winner[j] == -2 && customer_potential(j) > best) { best = customer_potential(j); other = j; }
+    }
+    const double shelf = std::max(0, m.stores[si].shelf_capacity) + (other >= 0 ? std::max(0, m.stores[other].shelf_capacity) : 0);
+    return static_cast<int64_t>(p_.reserve_stock_mult * unit_cost(m) * shelf);
+  }
   return (o.owned >= 1 && p_.second_store_reserve >= 0) ? p_.second_store_reserve : p_.reserve_cash;
 }
 
@@ -419,7 +438,17 @@ int64_t BaselinePolicy::single_cap(const AuctionObs& o, int si) const {
       const double w = std::min(1.0, p_.cap_potential_mix);
       ratio = (1 - w) * ratio + w * pr;
     }
-    if (ratio > 0) value = spendable * std::pow(ratio, p_.cap_rel_gamma);
+    if (p_.cap_budget_split) {  // M4's cap (default off): split the budget with the best other store still for sale
+      const int slots = p_.max_stores_wanted > 0 ? std::min(p_.max_stores_wanted, o.max_stores_per_team) : o.max_stores_per_team;
+      double next = 0;
+      for (int j = 0; j < static_cast<int>(o.map->stores.size()); ++j)
+        if (j != si && j < static_cast<int>(o.closed_winner.size()) && o.closed_winner[j] == -2)
+          next = std::max(next, rank_value(o, j));
+      store_value(o, si);
+      value = (slots - o.owned >= 2 && mine + next > 0) ? spendable * mine / (mine + next) : spendable;
+    } else if (ratio > 0) {
+      value = spendable * std::pow(ratio, p_.cap_rel_gamma);
+    }
   }
   // second-store fallback, best-only (default off): in the fallback window want a store only if fewer than
   // fallback_best_only not-yet-auctioned stores are worth more (the last round always qualifies)
@@ -988,6 +1017,11 @@ void BaselinePolicy::plan_supply(const TickObs& o, int si, int t, int64_t target
     const SupplierSpec& sp = m.suppliers[i];
     const int64_t free = sup_free(i) - (reserved.count(sp.id) ? reserved[sp.id] : 0);
     int64_t qty = std::min<int64_t>({shortfall, free, sp.capacity});
+    // supplier_split_frac > 0 (default off): one contract takes at most this share of the supplier's capacity, the rest
+    // goes to the next supplier. Live, at PLAYING start, many teams order from the cheapest supplier in the same tick and
+    // a contract activates only if it fits whole (practice game 2026-12-06: our 176 and 158/tick orders queued 8 ticks)
+    if (p_.supplier_split_frac > 0)
+      qty = std::min<int64_t>(qty, std::max<int64_t>(minq, static_cast<int64_t>(p_.supplier_split_frac * sp.capacity)));
     if (qty < minq) continue;
     const int64_t offer = sp.price + premium(sp.id);
     const int64_t cash = cash_ - p_.cash_buffer - cash_reserved;
