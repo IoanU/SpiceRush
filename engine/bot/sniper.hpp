@@ -83,12 +83,15 @@ struct Target {
   bool dead = false;
   int64_t jump = 0;  // last-second jump for this round (drawn once per round; 0 = plain +increment)
   int64_t floor = 0;  // the policy's final-shot floor (Policy::final_floor), capped by cap
+  int64_t shot = -1;  // X23: policy-set final amount (rival-aware), -1 = use the jump (+ floor)
 };
 
 int64_t next_amount(int64_t high, int64_t min_bid, double inc_frac);
 // Amount of the next shot (issue #10): max(next_amount, high + jump), capped by cap; 0 = no valid bid
 // (the server needs amount > high and >= min_bid). jump 0 -> exactly next_amount (old behaviour).
-int64_t shot_amount(int64_t high, int64_t min_bid, double inc_frac, int64_t jump, int64_t cap, int64_t floor = 0);
+// shot >= 0 (X23 rival-aware): max(shot, high + increment) instead of the jump and the floor
+int64_t shot_amount(int64_t high, int64_t min_bid, double inc_frac, int64_t jump, int64_t cap, int64_t floor = 0,
+                    int64_t shot = -1);
 // (local fire time, target) for every remaining attempt, earliest first; pure.
 std::vector<std::pair<double, Target*>> plan_slots(const std::vector<Target*>& targets, double offset_ms,
                                                    double margin_ms, double cooldown_ms, double gap_ms = 25.0,
@@ -112,9 +115,19 @@ struct SniperConfig {
   // final-word jump (issue #10): J ~ U[jump_min, jump_max] per round; the last shot of a round bids
   // min(cap, high + J) so a rival's last-moment +1 cannot overtake us (it has no cooldown slot left)
   int64_t jump_min = 0, jump_max = 0;
+  // J is a pure function of (jump_seed, round id): the same seed replays the same jumps, rivals without the seed
+  // still cannot predict them (round ids differ every game). The runtime derives it from --seed and the team.
+  uint64_t jump_seed = 1;
+  // proportional jump (snipe_jump_headroom): J >= jump_headroom x (cap - high), a share of OUR headroom. A rival that
+  // learns our past jumps cannot copy it (cap is private); docs/results/jump-rule: 0.5 is the most robust share.
+  double jump_headroom = 0;
   int attempts = 2;  // shots per round in the final window (snipe_attempts): 1 final snipe, 5 bidding war
   bool jumping() const { return jump_min > 0 || jump_max > 0; }
 };
+// splitmix64 of (seed, round id) -> J in [jump_min, jump_max]
+int64_t round_jump(const SniperConfig& c, int64_t round_id);
+// final-shot jump: max(the round's drawn J, jump_headroom x (cap - high)); 0 = no jump
+int64_t final_jump(const SniperConfig& c, int64_t drawn, int64_t high, int64_t cap);
 
 class Sniper {
  public:
@@ -126,7 +139,7 @@ class Sniper {
 
   // runtime side (thread-safe)
   void update(int64_t round_id, int64_t ends_at_ms, int64_t high, bool leading, int64_t cap, int64_t min_bid,
-              double priority, int64_t floor = 0);
+              double priority, int64_t floor = 0, int64_t shot = -1);
   void remove(int64_t round_id);
   void observe_open(double ends_at_ms, double duration_ms, double recv_local_ms);
   double offset_ms();  // current conservative server-clock offset estimate
@@ -149,7 +162,6 @@ class Sniper {
   std::condition_variable wake_;
   bool woken_ = false;
   std::map<int64_t, std::unique_ptr<Target>> targets_;
-  uint64_t rng_state_ = 0x9E3779B97F4A7C15ULL;  // splitmix64 for the per-round jump
   ClockSync clock_;
   std::deque<double> rtts_;  // maxlen 30
   double last_attempt_ms_ = 0, blocked_until_ms_ = 0, last_ping_ms_ = 0, ping_plan_ms_ = 0;

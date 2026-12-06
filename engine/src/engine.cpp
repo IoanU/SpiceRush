@@ -181,6 +181,8 @@ class Game {
         }
         obs.closed_winner[s] = winner;
         obs.closed_price[s] = paid;
+        if (trace_)
+          for (const auto& x : b) res_.bids.push_back({order, s, x.team, x.team == winner ? paid : x.amount});
         res_.auction.push_back({s, winner, paid, order++});
         ++closed;
       }

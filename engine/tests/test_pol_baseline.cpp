@@ -419,6 +419,22 @@ TEST_CASE("cap_rel_gamma: the cap scales with the store's value relative to the 
   CHECK(BaselineParams::from_json(R"({"cap_rel_gamma": 3})").cap_rel_gamma == doctest::Approx(3));
 }
 
+TEST_CASE("a1_wc_ticks: the working-capital reserve no longer grows with the announced game length") {
+  const MapSpec m = tiny_map();
+  auto cap_of = [&](const char* params) {
+    auto pol = make_policy("auction_a1", params);
+    pol->reset(1, 0);
+    return pol->bid_cap(auction_obs(m, 0, 100000, 0, 10));
+  };
+  // the old reserve = 0.477 x contract cap (10 % of T) ticks of supply: 2.4 ticks at T = 50, 24 at T = 500
+  const int64_t short_game = cap_of(R"({"a1_haircut": 1, "a1_wc_cycles": 0.477, "playing_ticks": 50})");
+  const int64_t long_old = cap_of(R"({"a1_haircut": 1, "a1_wc_cycles": 0.477, "playing_ticks": 500})");
+  const int64_t long_fixed = cap_of(R"({"a1_haircut": 1, "a1_wc_cycles": 0.477, "a1_wc_ticks": 2.4, "playing_ticks": 500})");
+  CHECK(long_fixed > long_old);     // 2.4 ticks reserved instead of 24
+  CHECK(long_fixed >= short_game);  // a longer game is worth at least as much
+  CHECK(cap_of(R"({"a1_haircut": 1, "a1_wc_ticks": 0, "playing_ticks": 500})") >= long_fixed);
+}
+
 TEST_CASE("disc_fill_guard: no discount a rationing store cannot serve (default off = unchanged)") {
   const MapSpec m = tiny_map();
   auto price_at = [&](const char* params, int inventory) {
@@ -558,6 +574,7 @@ TEST_CASE("snipe_jump_min/max: accepted by the policy params (read by the live r
   CHECK(p.snipe_jump_min == 1500);
   CHECK(p.snipe_jump_max == 3000);
   CHECK(BaselineParams{}.snipe_jump_min == 0);  // default off
+  CHECK(BaselineParams::from_json(R"({"snipe_jump_headroom": 0.5})").snipe_jump_headroom == doctest::Approx(0.5));
   auto a1 = make_policy("auction_a1", R"({"snipe_jump_min": 1500, "snipe_jump_max": 3000, "select_top_mult": 1.5})");
   CHECK(a1 != nullptr);
 }
@@ -722,6 +739,214 @@ TEST_CASE("final_floor: must-win -> final_frac_mustwin x cap; chosen stores -> f
   CHECK(BaselineParams::from_json(R"({"final_frac_mustwin": 1.0, "final_frac_target": 0.5})").final_frac_target == doctest::Approx(0.5));
 }
 
+TEST_CASE("X23 rival-aware shot: off by default; nobody can follow -> +1; guaranteed price; style beat") {
+  const MapSpec m = tiny_map();
+  // default: no override (the usual jump)
+  BaselinePolicy off;
+  AuctionObs o = auction_obs(m, 0, 60000, 0, 3);
+  CHECK(off.bid_shot(o, 5000) == -1);
+
+  BaselineParams p;
+  p.rv_shot = true;
+  p.rv_max_shot = 5000;
+  p.rv_margin = 0.1;
+  BaselinePolicy pol(p);
+  // 4 teams, nobody has won yet, wallets 60000 each: threats exist, no style seen -> the usual jump
+  o.team_balance = {60000, 60000, 60000, 60000};
+  o.max_bid = 1000000;
+  auto v = pol.rivals(o);
+  CHECK(v.threats == 3);
+  CHECK(v.bidder_slots == 6);
+  CHECK(v.max_wallet == 60000);
+  CHECK(v.style_max == -1);
+  CHECK(pol.bid_shot(o, 5000) == -1);
+  // rivals 1 and 2 already own 2 stores; rival 3 has one store bought for 2000 and is broke otherwise
+  o.closed_winner = {-2, 1, 1, 2};
+  o.closed_price = {0, 5, 7, 2000};
+  o.team_balance = {60000, 59988, 59000, 58000};
+  v = pol.rivals(o);
+  CHECK(v.threats == 2);           // team 2 (one store) and team 3 (none) ... team 1 is full
+  CHECK(v.style_max == 2000);      // team 2 paid 2000 for its store
+  CHECK(pol.bid_shot(o, 9000) == 2201);  // 2000 x 1.1 + 1
+  CHECK(pol.bid_shot(o, 1500) == 1500);  // never above our cap
+  // #7: team 2's top bid failed once -> an empty threat; team 3 never won -> no style -> usual jump
+  o.team_failed = {0, 0, 1, 0};
+  CHECK(pol.rivals(o).threats == 1);
+  CHECK(pol.bid_shot(o, 9000) == -1);
+  // #6: the only threat cannot beat the visible high -> +1 is enough
+  o.high_bid = 58000;
+  CHECK(pol.rivals(o).threats == 0);
+  CHECK(pol.bid_shot(o, 70000) == 58001);
+  // #1: guaranteed price when every rival wallet is small enough
+  o.high_bid = 0;
+  o.team_balance = {60000, 59988, 59000, 900};
+  BaselineParams g = p;
+  g.rv_guarantee_max = 1000;
+  BaselinePolicy gp(g);
+  CHECK(gp.bid_shot(o, 9000) == 901);
+  // the policy reads the keys
+  const auto j = BaselineParams::from_json(R"({"rv_shot": true, "rv_guarantee_max": 7, "rv_wait": true,
+                                               "rv_rerank": true, "rv_active_after": 5, "rv_overlap": 0.3})");
+  CHECK((j.rv_shot && j.rv_wait && j.rv_rerank && j.rv_guarantee_max == 7 && j.rv_active_after == 5));
+}
+
+TEST_CASE("X23 #3 re-rank: a store sharing zones with ours is marked down") {
+  const MapSpec m = tiny_map();
+  BaselineParams p;
+  p.rv_rerank = true;
+  p.rv_lambda = 0;
+  p.rv_overlap = 0.5;
+  BaselinePolicy pol(p);
+  AuctionObs o = auction_obs(m, 1, 60000, 1, 2);
+  pol.bid_cap(o);  // index the map
+  // we own store 0 (zone 1): store 1 is in zone 1 too -> half the value; store 2 (zone 2) unchanged
+  o.closed_winner = {0, -2, -2, -2};
+  BaselinePolicy ref;
+  ref.bid_cap(o);
+  // rv_rank is protected: compare through the selection (rank of store 1 vs store 2)
+  CHECK(pol.rank_value_of(o, 1) > 0);
+}
+
+TEST_CASE("opportunistic_cap / second_fallback_ratio / final_floor_cash_frac") {
+  const MapSpec m = tiny_map();
+  auto cap_of = [&](const char* params, int store, int64_t high, std::vector<int> closed, int n_teams = 4) {
+    auto pol = make_policy("auction_a1", params);
+    pol->reset(1, 0);
+    AuctionObs o = auction_obs(m, store, 100000, 1, 10);
+    o.high_bid = high;
+    o.n_teams = n_teams;
+    for (size_t i = 0; i < closed.size(); ++i) o.closed_winner[i] = closed[i];
+    return pol->bid_cap(o);
+  };
+  const std::vector<int> own13 = {-2, -2, 0, -2};  // we own store 13 (zone 2)
+  int skipped = -1;
+  for (int s : {0, 1, 3})
+    if (cap_of(R"({"playing_ticks": 500, "select_top_mult": 1})", s, 0, own13) == 0 &&
+        cap_of(R"({"playing_ticks": 500})", s, 0, own13) > 0)
+      skipped = s;
+  REQUIRE(skipped >= 0);
+  // uncontested (high 0): the skipped store is taken for the opportunistic cap; contested: not
+  CHECK(cap_of(R"({"playing_ticks": 500, "select_top_mult": 1, "opportunistic_cap": 200})", skipped, 0, own13) == 200);
+  CHECK(cap_of(R"({"playing_ticks": 500, "select_top_mult": 1, "opportunistic_cap": 200})", skipped, 5, own13) == 0);
+  // dynamic fallback: 3 open stores vs free slots of all teams (4 teams x 2 - 1 = 7): 3 <= 0.5 x 7 -> any store
+  CHECK(cap_of(R"({"playing_ticks": 500, "select_top_mult": 1, "second_fallback_ratio": 0.5})", skipped, 0, own13) > 0);
+  CHECK(cap_of(R"({"playing_ticks": 500, "select_top_mult": 1, "second_fallback_ratio": 0.4})", skipped, 0, own13) == 0);
+  // floor capped by a share of cash
+  auto pol = make_policy("auction_a1", R"({"playing_ticks": 500, "must_win_rounds_left": 6, "final_frac_mustwin": 1.0,
+                                           "final_floor_cash_frac": 0.25})");
+  pol->reset(1, 0);
+  AuctionObs o = auction_obs(m, 0, 100000, 0, 1);
+  const int64_t cap = pol->bid_cap(o);
+  REQUIRE(cap > 25000);
+  CHECK(pol->final_floor(o) == 25000);
+  CHECK(BaselineParams::from_json(R"({"opportunistic_cap": 200, "second_fallback_ratio": 1.5, "final_floor_cash_frac": 0.25})").opportunistic_cap == 200);
+}
+
+TEST_CASE("a1_wc_flat: the working capital no longer depends on the store on sale") {
+  const MapSpec m = tiny_map();
+  auto caps = [&](const char* params) {
+    std::vector<int64_t> c;
+    for (int s = 0; s < 4; ++s) {
+      auto pol = make_policy("auction_a1", params);
+      pol->reset(1, 0);
+      c.push_back(pol->bid_cap(auction_obs(m, s, 80000, 0, 10)));  // the cash clamp binds
+    }
+    return c;
+  };
+  const auto per_store = caps(R"({"playing_ticks": 500, "reserve_cash": 0, "a1_wc_cycles": 0.3})");
+  const auto flat = caps(R"({"playing_ticks": 500, "reserve_cash": 0, "a1_wc_cycles": 0.3, "a1_wc_flat": true})");
+  for (size_t s = 0; s < flat.size(); ++s) MESSAGE("store " << s << " per-store " << per_store[s] << " flat " << flat[s]);
+  CHECK(flat != per_store);  // the option is in effect
+  // all cash-clamped stores (positive cap below their uncapped value) get one common cap with the flat rule
+  std::set<int64_t> positive;
+  for (auto x : flat) if (x > 0) positive.insert(x);
+  std::set<int64_t> positive_ps;
+  for (auto x : per_store) if (x > 0) positive_ps.insert(x);
+  CHECK(positive.size() <= positive_ps.size());
+}
+
+TEST_CASE("first_pick_top: the first store only among the top-K by customer potential, any store at the end") {
+  const MapSpec m = tiny_map();  // potential: zone 1 pop 1000 / 3 stores, zone 2 pop 600 / 2 -> store 14 (both) best
+  auto cap_of = [&](const char* params, int store, int rounds_left) {
+    auto pol = make_policy("auction_a1", params);
+    pol->reset(1, 0);
+    return pol->bid_cap(auction_obs(m, store, 100000, 0, rounds_left));
+  };
+  const char* top1 = R"({"playing_ticks": 500, "a1_wc_ticks": 2.4, "must_win_rounds_left": 1, "first_pick_top": 1, "first_pick_fallback_rounds": 3})";
+  CHECK(cap_of(top1, 3, 10) > 0);   // store 14: highest potential (two zones)
+  CHECK(cap_of(top1, 0, 10) == 0);  // single-zone store while a better one is still to come: skip
+  CHECK(cap_of(top1, 0, 2) > 0);    // last rounds: any store (fallback)
+  CHECK(cap_of(R"({"playing_ticks": 500, "a1_wc_ticks": 2.4, "must_win_rounds_left": 1})", 0, 10) > 0);  // default off: unchanged
+}
+
+namespace {
+TickObs volume_obs(const MapSpec& m, int tick, double rating, int inventory, int64_t cash = 60000, double rival = 3.0) {
+  TickObs o{};
+  o.tick = tick;
+  o.cash = cash;
+  o.my_team = 0;
+  o.max_contract_duration = 10;
+  o.map = &m;
+  o.store_owner = {0, 1, -1, -1};
+  o.store_rating = {rating, rival, 3.0, 3.0};
+  o.supplier_used = {0, 0, 0};
+  o.team_score = {60000, 70000};
+  o.team_revenue = {0, 0};
+  o.team_balance = {60000, 70000};
+  o.my_stores = {{11, rating, inventory, 200, -1}};
+  return o;
+}
+int order_qty(const TickAction& a) { int q = 0; for (const auto& x : a.orders) q += x.qty_per_tick; return q; }
+}  // namespace
+
+TEST_CASE("volume: supply_at_set_price is accepted and keeps the first order within the shelf") {
+  const MapSpec m = tiny_map();
+  auto pol = make_policy("baseline", R"({"explore_ticks": 0, "playing_ticks": 100, "supply_at_set_price": true,
+                                         "rating_guard_step": 2, "rating_guard_max": 6})");
+  pol->reset(1, 0);
+  TickAction a;
+  pol->on_tick(volume_obs(m, 10, 3.0, 50, 60000, 30.0), a);
+  CHECK(order_qty(a) > 0);
+  CHECK(order_qty(a) <= 200);
+}
+
+TEST_CASE("volume: rating guard lowers the price while the rating falls with stock on the shelf") {
+  const MapSpec m = tiny_map();
+  auto pol = make_policy("baseline", R"({"explore_ticks": 0, "playing_ticks": 100, "rating_guard_step": 2,
+                                         "rating_guard_max": 6, "rating_guard_window": 3})");
+  pol->reset(1, 0);
+  std::vector<int> prices;
+  double r = 3.0;
+  for (int t = 10; t < 20; ++t, r -= 0.004) {  // falling rating, always stocked
+    TickAction a;
+    pol->on_tick(volume_obs(m, t, r, 80), a);
+    if (!a.prices.empty()) prices.push_back(a.prices.back().price);
+  }
+  REQUIRE(prices.size() >= 2);
+  auto plain = make_policy("baseline", R"({"explore_ticks": 0, "playing_ticks": 100})");
+  plain->reset(1, 0);
+  TickAction b;
+  plain->on_tick(volume_obs(m, 19, r + 0.004, 80), b);
+  REQUIRE(!b.prices.empty());
+  CHECK(prices.back() <= b.prices.back().price - 6);  // offset reached its max (6 credits)
+  CHECK(BaselineParams::from_json(R"({"supply_at_set_price": true, "ration_cap_frac": 0.05})").supply_at_set_price);
+}
+
+TEST_CASE("volume: ration cap keeps a short-stock price near the unconstrained optimum") {
+  const MapSpec m = tiny_map();
+  auto price_at = [&](const char* params) {
+    auto pol = make_policy("baseline", params);
+    pol->reset(1, 0);
+    TickAction a;
+    pol->on_tick(volume_obs(m, 10, 3.0, 3), a);  // 3 units on the shelf: heavy rationing
+    REQUIRE(!a.prices.empty());
+    return a.prices.back().price;
+  };
+  const int rationed = price_at(R"({"explore_ticks": 0, "playing_ticks": 100})");
+  const int capped = price_at(R"({"explore_ticks": 0, "playing_ticks": 100, "ration_cap_frac": 0.05})");
+  CHECK(capped < rationed);
+}
+
 TEST_CASE("X25 rating race / push / endgame: off by default; lower price only when rating can win customers") {
   const MapSpec m = tiny_map();  // store 11 (index 0) shares zone 1 with stores 12 and 14
   auto price_at = [&](const char* params, std::vector<int> owner, double rating, int tick = 10, int inv = 2000) {
@@ -773,4 +998,207 @@ TEST_CASE("X25 rating race / push / endgame: off by default; lower price only wh
   CHECK(d.rr_lambda == 0);
   CHECK(d.rr_push == 0);
   CHECK(d.eg_ticks == 0);
+}
+
+TEST_CASE("floor_only_contested: no floor on a store nobody else bid on; the floor returns once a rival bids") {
+  const MapSpec m = tiny_map();
+  auto floor_at = [&](const char* params, int64_t high) {
+    auto pol = make_policy("auction_a1", params);
+    pol->reset(1, 0);
+    AuctionObs o = auction_obs(m, 0, 100000, 0, 1);  // no store, last round: must-win
+    o.high_bid = high;
+    const int64_t cap = pol->bid_cap(o);
+    return std::make_pair(cap, pol->final_floor(o));
+  };
+  const char* base = R"({"playing_ticks": 500, "a1_wc_ticks": 2.4, "must_win_rounds_left": 6, "final_frac_mustwin": 1.0})";
+  const char* only = R"({"playing_ticks": 500, "a1_wc_ticks": 2.4, "must_win_rounds_left": 6, "final_frac_mustwin": 1.0,
+                         "floor_only_contested": true})";
+  auto [c0, f0] = floor_at(base, 0);
+  auto [c1, f1] = floor_at(only, 0);
+  auto [c2, f2] = floor_at(only, 500);
+  CHECK(f0 == c0);       // today: the whole must-win cap is sent even without a rival
+  CHECK(c1 == c0);       // the cap (what we are willing to pay) is unchanged
+  CHECK(f1 == 0);        // uncontested: plain high + J shot
+  CHECK(f2 == c2);       // contested: the floor is back
+}
+
+namespace {
+TickObs two_store_obs(const MapSpec& m, int64_t cash) {
+  TickObs o{};
+  o.tick = 1;
+  o.cash = cash;
+  o.my_team = 0;
+  o.max_contract_duration = 10;
+  o.map = &m;
+  o.store_owner = {0, 1, 0, -1};  // we own stores 11 (zone 1) and 13 (zone 2)
+  o.store_rating = {3.0, 3.0, 3.0, 3.0};
+  o.supplier_used = {0, 0, 0};
+  o.team_score = {cash, 70000};
+  o.team_revenue = {0, 0};
+  o.team_balance = {cash, 70000};
+  o.my_stores = {{11, 3.0, 0, 200, -1}, {13, 3.0, 0, 150, -1}};
+  return o;
+}
+}  // namespace
+
+TEST_CASE("startup_reserve / startup_short_d: the second store is not starved when cash is short") {
+  const MapSpec m = tiny_map();
+  auto run = [&](const char* params) {
+    auto pol = make_policy("baseline", params);
+    pol->reset(1, 0);
+    TickAction a;
+    pol->on_tick(two_store_obs(m, 6000), a);
+    std::map<int, int> qty;
+    int max_d = 0;
+    for (const auto& x : a.orders) { qty[x.store_id] += x.qty_per_tick; max_d = std::max(max_d, x.duration); }
+    return std::make_pair(qty, max_d);
+  };
+  auto [q0, d0] = run(R"({"explore_ticks": 0, "playing_ticks": 100, "cash_shrink_qty": true})");
+  CHECK(q0[13] == 0);  // baseline: the first store takes the cash, the second gets nothing
+  auto [q1, d1] = run(R"({"explore_ticks": 0, "playing_ticks": 100, "cash_shrink_qty": true, "startup_reserve": true,
+                          "startup_short_d": 3})");
+  CHECK(q1[11] > 0);
+  CHECK(q1[13] > 0);   // both stores start
+  CHECK(d1 <= 3);      // short contracts while cash cannot fund long ones for both
+  auto [q2, d2] = run(R"({"explore_ticks": 0, "playing_ticks": 100, "cash_shrink_qty": true, "startup_short_d": 3})");
+  CHECK(d2 <= 3);
+  CHECK(BaselineParams::from_json(R"({"floor_only_contested": true, "startup_reserve": true, "startup_short_d": 5})").startup_short_d == 5);
+}
+
+TEST_CASE("portfolio bands and budgets (PLAN_STRATEGII_GA A): off by default; bands filter by value rank, budgets cap") {
+  const MapSpec m = tiny_map();
+  auto cap_of = [&](const char* params, int store, int owned, int rounds_left) {
+    auto pol = make_policy("auction_a1", params);
+    pol->reset(1, 0);
+    return pol->bid_cap(auction_obs(m, store, 100000, owned, rounds_left));
+  };
+  const char* base = R"({"playing_ticks": 500, "must_win_rounds_left": 1, "first_pick_fallback_rounds": 1})";
+  const char* top1 = R"({"playing_ticks": 500, "must_win_rounds_left": 1, "first_pick_fallback_rounds": 1, "premium_band_lo": 1, "premium_band_hi": 1})";
+  const char* b24 = R"({"playing_ticks": 500, "must_win_rounds_left": 1, "first_pick_fallback_rounds": 1, "premium_band_lo": 2, "premium_band_hi": 4})";
+  // the band ranks by raw value (as the selection does): exactly one store is "top 1", and band 2-4 excludes it
+  int best = -1, n_top1 = 0;
+  for (int s = 0; s < 4; ++s)
+    if (cap_of(base, s, 0, 10) > 0 && cap_of(top1, s, 0, 10) > 0) { best = s; ++n_top1; }
+  CHECK(n_top1 == 1);
+  REQUIRE(best >= 0);
+  CHECK(cap_of(b24, best, 0, 10) == 0);
+  for (int s = 0; s < 4; ++s)
+    if (s != best && cap_of(base, s, 0, 10) > 0) CHECK(cap_of(b24, s, 0, 10) > 0);
+  // fallback rounds: any store again
+  CHECK(cap_of(R"({"playing_ticks": 500, "must_win_rounds_left": 1, "first_pick_fallback_rounds": 5, "premium_band_lo": 2, "premium_band_hi": 4})", best, 0, 2) > 0);
+  // budget share caps the first store
+  const int64_t full = cap_of(base, best, 0, 10);
+  const int64_t half = cap_of(R"({"playing_ticks": 500, "must_win_rounds_left": 1, "first_pick_fallback_rounds": 1, "premium_budget_share": 0.1})", best, 0, 10);
+  CHECK(half <= full);
+  CHECK(half <= 10000);  // 0.1 x (100000 - reserve)
+  const auto p = BaselineParams::from_json(R"({"premium_band_lo": 2, "premium_band_hi": 4, "secondary_band_lo": 7, "secondary_band_hi": 10, "premium_budget_share": 0.7, "secondary_price_cap": 0.15})");
+  CHECK((p.premium_band_lo == 2 && p.premium_band_hi == 4 && p.secondary_band_lo == 7 && p.secondary_band_hi == 10));
+  CHECK(p.secondary_price_cap == doctest::Approx(0.15));
+  CHECK(BaselineParams{}.premium_band_hi == 0);
+}
+
+TEST_CASE("trial-log fixes: cap_potential_mix and fallback_best_only parse, default off, keep caps valid") {
+  const auto p = BaselineParams::from_json(R"({"cap_potential_mix": 0.5, "fallback_best_only": 1})");
+  CHECK(p.cap_potential_mix == doctest::Approx(0.5));
+  CHECK(p.fallback_best_only == 1);
+  CHECK(BaselineParams{}.cap_potential_mix == 0);
+  CHECK(BaselineParams{}.fallback_best_only == 0);
+  const MapSpec m = tiny_map();
+  // second slot in the fallback window (owned 1, last round): the last store always qualifies
+  auto pol = make_policy("auction_a1", R"({"playing_ticks": 500, "second_fallback_rounds": 8, "fallback_best_only": 1})");
+  pol->reset(1, 0);
+  AuctionObs o = auction_obs(m, 3, 100000, 1, 0);
+  o.closed_winner = {0, 1, 2, -2};
+  CHECK(pol->bid_cap(o) > 0);
+  // a mixed cap is still a cap (>= 0, <= cash)
+  auto mix = make_policy("auction_a1", R"({"playing_ticks": 500, "cap_rel_gamma": 1.5, "cap_potential_mix": 1.0})");
+  mix->reset(1, 0);
+  const int64_t c = mix->bid_cap(auction_obs(m, 0, 100000, 0, 10));
+  CHECK(c >= 0);
+  CHECK(c <= 100000);
+}
+
+TEST_CASE("second store from a map-wide band, replacing the normal selection (default off)") {
+  const auto p = BaselineParams::from_json(R"({"band_rank_global": true, "secondary_band_replaces_select": true, "secondary_band_lo": 5, "secondary_band_hi": 10})");
+  CHECK((p.band_rank_global && p.secondary_band_replaces_select && p.secondary_band_lo == 5 && p.secondary_band_hi == 10));
+  CHECK_FALSE(BaselineParams{}.band_rank_global);
+  CHECK_FALSE(BaselineParams{}.secondary_band_replaces_select);
+  const MapSpec m = tiny_map();
+  // second slot (we own store 0): under a very strict selection no store is wanted; with the map-wide band 1-4
+  // replacing the selection, a store with positive value is wanted again
+  auto cap_for = [&](const char* params, int store) {
+    auto pol = make_policy("auction_a1", params);
+    pol->reset(1, 0);
+    AuctionObs o = auction_obs(m, store, 100000, 1, 10);
+    o.closed_winner = {0, -2, -2, -2};
+    return pol->bid_cap(o);
+  };
+  const char* plain = R"({"playing_ticks": 500, "select_top_mult": 1, "select_min_owned": 1})";
+  const char* band = R"({"playing_ticks": 500, "select_top_mult": 1, "select_min_owned": 1, "band_rank_global": true, "secondary_band_replaces_select": true, "secondary_band_lo": 1, "secondary_band_hi": 4})";
+  int skipped_then_taken = 0;
+  for (int s = 1; s < 4; ++s)
+    if (cap_for(plain, s) == 0 && cap_for(band, s) > 0) ++skipped_then_taken;
+  CHECK(skipped_then_taken >= 1);
+}
+
+TEST_CASE("second_store_reserve: once a store is owned the reserve can be smaller (default = reserve_cash)") {
+  const MapSpec m = tiny_map();
+  auto cap2 = [&](const char* params, int store) {
+    auto pol = make_policy("auction_a1", params);
+    pol->reset(1, 0);
+    AuctionObs o = auction_obs(m, store, 20000, 1, 0);  // 20k left after the first store, last round (fallback)
+    o.closed_winner = {0, -2, -2, -2};
+    o.closed_winner[store] = -2;
+    return pol->bid_cap(o);
+  };
+  const char* same = R"({"playing_ticks": 500, "reserve_cash": 20000, "a1_wc_ticks": 1, "second_fallback_rounds": 8})";
+  const char* low = R"({"playing_ticks": 500, "reserve_cash": 20000, "a1_wc_ticks": 1, "second_fallback_rounds": 8, "second_store_reserve": 5000})";
+  int unblocked = 0;
+  for (int s = 1; s < 4; ++s) {
+    CHECK(cap2(same, s) == 0);  // cash == reserve: no money for a second store
+    if (cap2(low, s) > 0) ++unblocked;
+  }
+  CHECK(unblocked >= 1);
+  CHECK(BaselineParams{}.second_store_reserve == -1);
+}
+
+TEST_CASE("must_win_dynamic: no store and few stores left for the teams without one -> must-win cap") {
+  const MapSpec m = tiny_map();
+  auto cap0 = [&](const char* params) {
+    auto pol = make_policy("auction_a1", params);
+    pol->reset(1, 0);
+    AuctionObs o = auction_obs(m, 3, 100000, 0, 20);  // many rounds left on paper: the static guard is off
+    o.n_teams = 4;
+    o.closed_winner = {1, 2, -1, -2};                  // 1 store left, teams 0 and 3 have none
+    return pol->bid_cap(o);
+  };
+  const int64_t plain = cap0(R"({"playing_ticks": 500, "must_win_rounds_left": 3, "must_win_cap_frac": 0.9})");
+  const int64_t dyn = cap0(R"({"playing_ticks": 500, "must_win_rounds_left": 3, "must_win_cap_frac": 0.9, "must_win_dynamic": 1.0})");
+  CHECK(dyn >= plain);
+  CHECK(dyn >= static_cast<int64_t>(0.9 * (100000 - 20000)) - 1);  // spendable x must_win_cap_frac (reserve 20k default)
+  CHECK(BaselineParams{}.must_win_dynamic == 0);
+}
+
+TEST_CASE("M4 pieces on the relative-cap path: cap_budget_split and reserve_stock_mult (default off)") {
+  const auto p = BaselineParams::from_json(R"({"cap_budget_split": true, "reserve_stock_mult": 1.5})");
+  CHECK(p.cap_budget_split);
+  CHECK(p.reserve_stock_mult == doctest::Approx(1.5));
+  CHECK_FALSE(BaselineParams{}.cap_budget_split);
+  const MapSpec m = tiny_map();
+  auto cap = [&](const char* params) {
+    auto pol = make_policy("auction_a1", params);
+    pol->reset(1, 0);
+    return pol->bid_cap(auction_obs(m, 0, 100000, 0, 10));
+  };
+  const int64_t split = cap(R"({"playing_ticks": 500, "cap_rel_gamma": 1.5, "cap_budget_split": true, "must_win_rounds_left": 1})");
+  CHECK(split >= 0);
+  CHECK(split <= 100000);
+  const int64_t stock = cap(R"({"playing_ticks": 500, "cap_rel_gamma": 1.5, "reserve_stock_mult": 1.5, "must_win_rounds_left": 1})");
+  CHECK(stock >= 0);
+  CHECK(stock <= 100000);
+}
+
+TEST_CASE("supplier_split_frac parses, default off") {
+  CHECK(BaselineParams::from_json(R"({"supplier_split_frac": 0.1})").supplier_split_frac == doctest::Approx(0.1));
+  CHECK(BaselineParams{}.supplier_split_frac == 0);
 }

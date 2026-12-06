@@ -1,0 +1,10 @@
+== T=500 (1000 games, 134s)
+   value_bidder_plus            vs VB x1.022 [1.020, 1.023] better 84% p10 0.995 0-store 0
+   value_bidder_plus_plus       vs VB x1.071 [1.061, 1.080] better 70% p10 0.905 0-store 0
+   value_bidder_l4              vs VB x1.113 [1.103, 1.123] better 80% p10 0.934 0-store 0
+   value_bidder_l4_x25          vs VB x1.131 [1.120, 1.141] better 82% p10 0.939 0-store 0
+== length mix 450-600 (1000 games, 136s)
+   value_bidder_plus            vs VB x1.022 [1.020, 1.024] better 83% p10 0.995 0-store 0
+   value_bidder_plus_plus       vs VB x1.138 [1.126, 1.150] better 80% p10 0.926 0-store 0
+   value_bidder_l4              vs VB x1.185 [1.173, 1.197] better 86% p10 0.963 0-store 0
+   value_bidder_l4_x25          vs VB x1.204 [1.191, 1.217] better 88% p10 0.979 0-store 0

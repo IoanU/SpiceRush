@@ -1,0 +1,460 @@
+{
+ "base": "value_bidder_plus_plus",
+ "arms": {
+  "reserve + short 12": {
+   "startup_reserve": true,
+   "startup_short_d": 12
+  },
+  "reserve + short 12 + rating target 4.9": {
+   "startup_reserve": true,
+   "startup_short_d": 12,
+   "rr_ceiling": 4.9
+  },
+  "reserve + short 16": {
+   "startup_reserve": true,
+   "startup_short_d": 16
+  },
+  "short 12 only (ablation)": {
+   "startup_short_d": 12
+  },
+  "reserve only (ablation)": {
+   "startup_reserve": true
+  }
+ },
+ "results": {
+  "20/40, 500 ticks": {
+   "reserve + short 12": {
+    "x": 1.0173,
+    "ci95": [
+     1.0148,
+     1.0197
+    ],
+    "better": 0.768,
+    "p10": 0.9901,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 600
+   },
+   "reserve + short 12 + rating target 4.9": {
+    "x": 1.0189,
+    "ci95": [
+     1.0164,
+     1.0214
+    ],
+    "better": 0.785,
+    "p10": 0.9909,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 600
+   },
+   "reserve + short 16": {
+    "x": 1.018,
+    "ci95": [
+     1.0157,
+     1.0204
+    ],
+    "better": 0.783,
+    "p10": 0.9902,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 600
+   },
+   "short 12 only (ablation)": {
+    "x": 1.015,
+    "ci95": [
+     1.0128,
+     1.017
+    ],
+    "better": 0.765,
+    "p10": 0.9901,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 600
+   },
+   "reserve only (ablation)": {
+    "x": 1.011,
+    "ci95": [
+     1.0086,
+     1.0134
+    ],
+    "better": 0.697,
+    "p10": 0.9849,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 600
+   }
+  },
+  "12/24, 500 ticks": {
+   "reserve + short 12": {
+    "x": 1.0185,
+    "ci95": [
+     1.0154,
+     1.0216
+    ],
+    "better": 0.752,
+    "p10": 0.977,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 600
+   },
+   "reserve + short 12 + rating target 4.9": {
+    "x": 1.0203,
+    "ci95": [
+     1.017,
+     1.0236
+    ],
+    "better": 0.767,
+    "p10": 0.9787,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 600
+   },
+   "reserve + short 16": {
+    "x": 1.0184,
+    "ci95": [
+     1.015,
+     1.022
+    ],
+    "better": 0.747,
+    "p10": 0.98,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 600
+   },
+   "short 12 only (ablation)": {
+    "x": 1.0175,
+    "ci95": [
+     1.0144,
+     1.0207
+    ],
+    "better": 0.733,
+    "p10": 0.9797,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 600
+   },
+   "reserve only (ablation)": {
+    "x": 1.0141,
+    "ci95": [
+     1.0115,
+     1.0166
+    ],
+    "better": 0.68,
+    "p10": 0.9783,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 600
+   }
+  },
+  "20/40, 250 ticks": {
+   "reserve + short 12": {
+    "x": 1.0153,
+    "ci95": [
+     1.0119,
+     1.0188
+    ],
+    "better": 0.793,
+    "p10": 0.9848,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 300
+   },
+   "reserve + short 12 + rating target 4.9": {
+    "x": 1.0153,
+    "ci95": [
+     1.0119,
+     1.0188
+    ],
+    "better": 0.793,
+    "p10": 0.9848,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 300
+   },
+   "reserve + short 16": {
+    "x": 1.0151,
+    "ci95": [
+     1.0118,
+     1.0182
+    ],
+    "better": 0.717,
+    "p10": 0.9858,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 300
+   },
+   "short 12 only (ablation)": {
+    "x": 1.0139,
+    "ci95": [
+     1.0108,
+     1.0171
+    ],
+    "better": 0.74,
+    "p10": 0.985,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 300
+   },
+   "reserve only (ablation)": {
+    "x": 1.0109,
+    "ci95": [
+     1.0061,
+     1.0152
+    ],
+    "better": 0.703,
+    "p10": 0.9822,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 300
+   }
+  },
+  "20/40, 1000 ticks": {
+   "reserve + short 12": {
+    "x": 1.0122,
+    "ci95": [
+     1.009,
+     1.0159
+    ],
+    "better": 0.677,
+    "p10": 0.9875,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 300
+   },
+   "reserve + short 12 + rating target 4.9": {
+    "x": 1.0134,
+    "ci95": [
+     1.01,
+     1.0172
+    ],
+    "better": 0.7,
+    "p10": 0.9862,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 300
+   },
+   "reserve + short 16": {
+    "x": 1.0133,
+    "ci95": [
+     1.0101,
+     1.0168
+    ],
+    "better": 0.75,
+    "p10": 0.9875,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 300
+   },
+   "short 12 only (ablation)": {
+    "x": 1.0102,
+    "ci95": [
+     1.0071,
+     1.0137
+    ],
+    "better": 0.657,
+    "p10": 0.9846,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 300
+   },
+   "reserve only (ablation)": {
+    "x": 1.0107,
+    "ci95": [
+     1.0075,
+     1.014
+    ],
+    "better": 0.67,
+    "p10": 0.9886,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 300
+   }
+  },
+  "20/40, starting cash 40k": {
+   "reserve + short 12": {
+    "x": 1.0039,
+    "ci95": [
+     0.9989,
+     1.0094
+    ],
+    "better": 0.527,
+    "p10": 0.9673,
+    "zero_store": 191,
+    "ref_zero_store": 191,
+    "games": 300
+   },
+   "reserve + short 12 + rating target 4.9": {
+    "x": 1.0052,
+    "ci95": [
+     1.0003,
+     1.0105
+    ],
+    "better": 0.533,
+    "p10": 0.9691,
+    "zero_store": 191,
+    "ref_zero_store": 191,
+    "games": 300
+   },
+   "reserve + short 16": {
+    "x": 1.0044,
+    "ci95": [
+     0.9968,
+     1.0104
+    ],
+    "better": 0.563,
+    "p10": 0.9751,
+    "zero_store": 191,
+    "ref_zero_store": 191,
+    "games": 300
+   },
+   "short 12 only (ablation)": {
+    "x": 1.0034,
+    "ci95": [
+     0.9986,
+     1.009
+    ],
+    "better": 0.51,
+    "p10": 0.9674,
+    "zero_store": 191,
+    "ref_zero_store": 191,
+    "games": 300
+   },
+   "reserve only (ablation)": {
+    "x": 1.0029,
+    "ci95": [
+     1.0013,
+     1.0044
+    ],
+    "better": 0.187,
+    "p10": 1.0,
+    "zero_store": 191,
+    "ref_zero_store": 191,
+    "games": 300
+   }
+  },
+  "self-play (8 copies)": {
+   "reserve + short 12": {
+    "x": 1.008,
+    "ci95": [
+     1.0034,
+     1.0134
+    ],
+    "better": 0.607,
+    "p10": 0.971,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 300
+   },
+   "reserve + short 12 + rating target 4.9": {
+    "x": 1.0095,
+    "ci95": [
+     1.0049,
+     1.015
+    ],
+    "better": 0.613,
+    "p10": 0.9727,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 300
+   },
+   "reserve + short 16": {
+    "x": 1.0096,
+    "ci95": [
+     1.0049,
+     1.0154
+    ],
+    "better": 0.63,
+    "p10": 0.9754,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 300
+   },
+   "short 12 only (ablation)": {
+    "x": 1.0085,
+    "ci95": [
+     1.0042,
+     1.0142
+    ],
+    "better": 0.613,
+    "p10": 0.9759,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 300
+   },
+   "reserve only (ablation)": {
+    "x": 1.0026,
+    "ci95": [
+     0.9982,
+     1.0072
+    ],
+    "better": 0.527,
+    "p10": 0.9711,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 300
+   }
+  },
+  "cheap field": {
+   "reserve + short 12": {
+    "x": 1.0151,
+    "ci95": [
+     1.0097,
+     1.0207
+    ],
+    "better": 0.683,
+    "p10": 0.9694,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 300
+   },
+   "reserve + short 12 + rating target 4.9": {
+    "x": 1.0152,
+    "ci95": [
+     1.0098,
+     1.0208
+    ],
+    "better": 0.69,
+    "p10": 0.9691,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 300
+   },
+   "reserve + short 16": {
+    "x": 1.0141,
+    "ci95": [
+     1.009,
+     1.0197
+    ],
+    "better": 0.67,
+    "p10": 0.9698,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 300
+   },
+   "short 12 only (ablation)": {
+    "x": 1.0135,
+    "ci95": [
+     1.0088,
+     1.0183
+    ],
+    "better": 0.72,
+    "p10": 0.9688,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 300
+   },
+   "reserve only (ablation)": {
+    "x": 1.0121,
+    "ci95": [
+     1.0074,
+     1.0168
+    ],
+    "better": 0.687,
+    "p10": 0.9673,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 300
+   }
+  }
+ }
+}

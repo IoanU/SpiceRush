@@ -1,0 +1,18 @@
+== best current bots (GA field) (600 games, 116s), vs VB-09
+   second-store reserve 0                       x0.854 [0.825, 0.880] better 37% p10 0.596 1-store 178 (ref 677) 0-store 0
+   second-store reserve 2k                      x0.938 [0.922, 0.954] better 48% p10 0.718 1-store 197 (ref 677) 0-store 0
+   second-store reserve 5k                      x1.008 [0.996, 1.020] better 60% p10 0.875 1-store 223 (ref 677) 0-store 0
+   second-store reserve 10k                     x1.037 [1.028, 1.047] better 65% p10 0.955 1-store 263 (ref 677) 0-store 0
+   second-store reserve 15k                     x1.041 [1.035, 1.049] better 69% p10 0.973 1-store 315 (ref 677) 0-store 0
+== self-play (8 copies) (300 games, 60s), vs VB-09
+   second-store reserve 0                       x0.861 [0.808, 0.900] better 35% p10 0.614 1-store 677 (ref 795) 0-store 8
+   second-store reserve 2k                      x0.932 [0.906, 0.955] better 42% p10 0.692 1-store 689 (ref 795) 0-store 7
+   second-store reserve 5k                      x0.992 [0.975, 1.009] better 49% p10 0.813 1-store 706 (ref 795) 0-store 4
+   second-store reserve 10k                     x1.005 [0.989, 1.021] better 51% p10 0.856 1-store 750 (ref 795) 0-store 3
+   second-store reserve 15k                     x1.006 [0.992, 1.021] better 52% p10 0.876 1-store 773 (ref 795) 0-store 1
+== cheap field (300 games, 38s), vs VB-09
+   second-store reserve 0                       x0.942 [0.919, 0.965] better 42% p10 0.701 1-store 0 (ref 182) 0-store 0
+   second-store reserve 2k                      x0.964 [0.940, 0.986] better 44% p10 0.760 1-store 0 (ref 182) 0-store 0
+   second-store reserve 5k                      x1.001 [0.982, 1.018] better 50% p10 0.916 1-store 0 (ref 182) 0-store 0
+   second-store reserve 10k                     x1.024 [1.010, 1.038] better 56% p10 0.948 1-store 0 (ref 182) 0-store 0
+   second-store reserve 15k                     x1.041 [1.029, 1.054] better 63% p10 0.967 1-store 0 (ref 182) 0-store 0

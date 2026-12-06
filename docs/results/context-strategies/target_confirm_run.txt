@@ -1,0 +1,12 @@
+== 20/40, 500 ticks (600 games, 75s), vs VB-09
+   fallback best-only k=2                   x1.005 [1.001, 1.009] better 55% p10 0.955 0-store 0 (ref 0)
+   fallback 4 rounds                        x1.002 [0.999, 1.005] better 51% p10 0.966 0-store 0 (ref 0)
+   k=2 + fallback 4 rounds                  x1.005 [1.001, 1.009] better 55% p10 0.955 0-store 0 (ref 0)
+== 12/24, 500 ticks (600 games, 46s), vs VB-09
+   fallback best-only k=2                   x1.051 [1.042, 1.060] better 59% p10 0.969 0-store 0 (ref 0)
+   fallback 4 rounds                        x1.027 [1.019, 1.035] better 52% p10 0.956 0-store 0 (ref 0)
+   k=2 + fallback 4 rounds                  x1.051 [1.042, 1.060] better 59% p10 0.969 0-store 0 (ref 0)
+== 20/40, 250 ticks (300 games, 21s), vs VB-09
+   fallback best-only k=2                   x1.002 [0.995, 1.009] better 53% p10 0.939 0-store 0 (ref 0)
+   fallback 4 rounds                        x1.005 [0.999, 1.012] better 53% p10 0.955 0-store 0 (ref 0)
+   k=2 + fallback 4 rounds                  x1.002 [0.995, 1.009] better 53% p10 0.939 0-store 0 (ref 0)

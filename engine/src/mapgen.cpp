@@ -173,6 +173,16 @@ MapSpec detail::generate_map_stats(uint64_t seed, int players, GenStats& st, int
   players = std::clamp(players, 2, 40);
   std::mt19937_64 rng(seed ^ 0x9E3779B97F4A7C15ull);
   const GenConfig c = sample_config(rng, std::clamp(stores_per_player, 1, 6));   // one parameter draw per map
+  st.population_per_player = c.population_per_player;
+  st.population_variation_pct = c.population_variation_pct;
+  st.target_stores_per_zone = c.target_stores_per_zone;
+  for (int i = 0; i < 4; ++i) st.zones_per_store[i] = c.zones_per_store[i];
+  st.supplier_count = c.supplier_count;
+  st.supplier_variation_pct = c.supplier_variation_pct;
+  st.supplier_capacity_multiplier = c.supplier_capacity_multiplier;
+  st.base_price = c.base_price;
+  st.gen_demand_per_customer = c.demand_per_customer;
+  st.shelf_factor = c.shelf_factor;
   MapSpec m;
   for (st.attempts = 1;; ++st.attempts) {  // Las Vegas: loop until valid (expected < 3 attempts)
     int why = -1;

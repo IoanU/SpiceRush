@@ -1,0 +1,18 @@
+== T=500 (1000 games, 233s)
+   VB+                                              vs VB x1.022 [1.020, 1.024] better 83% p10 0.994 0-store 0
+   L1 = VB+ + robust + first pick + sel 1.5         vs VB x1.046 [1.038, 1.055] better 65% p10 0.878 0-store 0
+   L2 prudent = L1 + cap 1.5 + S2 margin            vs VB x1.057 [1.048, 1.066] better 66% p10 0.887 0-store 0
+   L3 aggressive = L2 - guard/buffer, rescue off    vs VB x1.079 [1.069, 1.088] better 71% p10 0.904 0-store 0
+   L4 = L2 + rescue off                             vs VB x1.112 [1.102, 1.121] better 78% p10 0.935 0-store 0
+   G1 (GA winner)                                   vs VB x1.096 [1.085, 1.106] better 75% p10 0.907 0-store 0
+   L2 + X25                                         vs VB x1.075 [1.065, 1.084] better 70% p10 0.900 0-store 0
+   L3 + X25                                         vs VB x1.085 [1.074, 1.095] better 71% p10 0.895 0-store 0
+== length mix 450-600 (1000 games, 235s)
+   VB+                                              vs VB x1.020 [1.018, 1.022] better 81% p10 0.993 0-store 0
+   L1 = VB+ + robust + first pick + sel 1.5         vs VB x1.109 [1.099, 1.119] better 75% p10 0.908 0-store 0
+   L2 prudent = L1 + cap 1.5 + S2 margin            vs VB x1.120 [1.109, 1.130] better 76% p10 0.914 0-store 0
+   L3 aggressive = L2 - guard/buffer, rescue off    vs VB x1.144 [1.132, 1.155] better 78% p10 0.926 0-store 0
+   L4 = L2 + rescue off                             vs VB x1.179 [1.167, 1.191] better 85% p10 0.962 0-store 0
+   G1 (GA winner)                                   vs VB x1.161 [1.149, 1.174] better 83% p10 0.942 0-store 0
+   L2 + X25                                         vs VB x1.139 [1.127, 1.150] better 79% p10 0.928 0-store 0
+   L3 + X25                                         vs VB x1.149 [1.136, 1.161] better 79% p10 0.914 0-store 0

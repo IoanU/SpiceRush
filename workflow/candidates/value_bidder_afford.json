@@ -1,0 +1,30 @@
+{
+  "label": "VB-09 Value bidder ++ startup, affordable",
+  "version": "VB-09",
+  "description": "VB-08 + auction reserve 20k (was 36 474, inherited from the champion) + working capital 1 tick of supply (was 2.4). Trial logs (games 2-5): team score tracks the quality of the stores owned (Spearman +0.71..+0.88) and the winners pay 80-92k of the 100k start; our VB+ paid 11k (max offer 44k on the best store vs 66-85k winning prices) because the cap was cash - 36k reserve - working capital. Confirmation vs VB-07, fresh seeds: x1.101 20/40 (600 games, better 80 %), x1.099 12/24 (600), x1.075 at 250 ticks, x1.110 at 1000, x2.80 with 40k starting cash (0 zero-store seats vs 195), x1.031 self-play, x1.002 cheap field. docs/results/context-strategies (afford*.py)",
+  "base": "champion",
+  "derived_from": "value_bidder_startup",
+  "params": {
+    "cap_rel_gamma": 1.5,
+    "select_top_mult": 1.5,
+    "snipe_jump_headroom": 0.5,
+    "rating_guard_step": 1,
+    "rating_guard_max": 8,
+    "rating_guard_window": 5,
+    "stock_buffer_frac": 0.02,
+    "playing_ticks": 0,
+    "prior_playing_ticks": 200,
+    "first_pick_top": 8,
+    "first_pick_fallback_rounds": 10,
+    "select_min_owned": 1,
+    "s2_min_margin": 0.1,
+    "s2_frontload": true,
+    "cash_shrink_qty": false,
+    "rr_lambda": 1.0,
+    "startup_reserve": true,
+    "startup_short_d": 12,
+    "rr_ceiling": 4.9,
+    "reserve_cash": 20000,
+    "a1_wc_ticks": 1.0
+  }
+}

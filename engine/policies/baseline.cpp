@@ -47,6 +47,7 @@ BaselineParams BaselineParams::from_json(const std::string& params_json) {
     set("snipe_safety_ms", p.snipe_safety_ms);
     set("snipe_jump_min", p.snipe_jump_min);
     set("snipe_jump_max", p.snipe_jump_max);
+    set("snipe_jump_headroom", p.snipe_jump_headroom);
     set("snipe_attempts", p.snipe_attempts);
     set("price_discount", p.price_discount);
     set("price_discount_long", p.price_discount_long);
@@ -55,12 +56,53 @@ BaselineParams BaselineParams::from_json(const std::string& params_json) {
     set("disc_max_rating", p.disc_max_rating);
     set("disc_min_rivals", p.disc_min_rivals);
     set("disc_fill_guard", p.disc_fill_guard);
+    set("rv_shot", p.rv_shot);
+    set("rv_guarantee_max", p.rv_guarantee_max);
+    set("rv_max_shot", p.rv_max_shot);
+    set("rv_margin", p.rv_margin);
+    set("rv_obs_min", p.rv_obs_min);
+    set("rv_ignore_failed", p.rv_ignore_failed);
+    set("rv_active_after", p.rv_active_after);
+    set("rv_wait", p.rv_wait);
+    set("rv_rerank", p.rv_rerank);
+    set("rv_lambda", p.rv_lambda);
+    set("rv_overlap", p.rv_overlap);
+    set("supply_at_set_price", p.supply_at_set_price);
+    set("rating_guard_step", p.rating_guard_step);
+    set("rating_guard_max", p.rating_guard_max);
+    set("rating_guard_window", p.rating_guard_window);
+    set("ration_cap_frac", p.ration_cap_frac);
     set("select_top_mult", p.select_top_mult);
     set("select_min_owned", p.select_min_owned);
     set("cap_rel_gamma", p.cap_rel_gamma);
     set("second_fallback_rounds", p.second_fallback_rounds);
+    set("second_fallback_ratio", p.second_fallback_ratio);
+    set("first_pick_top", p.first_pick_top);
+    set("first_pick_fallback_rounds", p.first_pick_fallback_rounds);
+    set("opportunistic_cap", p.opportunistic_cap);
+    set("premium_band_lo", p.premium_band_lo);
+    set("cap_potential_mix", p.cap_potential_mix);
+    set("band_rank_global", p.band_rank_global);
+    set("second_store_reserve", p.second_store_reserve);
+    set("must_win_dynamic", p.must_win_dynamic);
+    set("cap_budget_split", p.cap_budget_split);
+    set("supplier_split_frac", p.supplier_split_frac);
+    set("reserve_stock_mult", p.reserve_stock_mult);
+    set("secondary_band_replaces_select", p.secondary_band_replaces_select);
+    set("fallback_best_only", p.fallback_best_only);
+    set("premium_band_hi", p.premium_band_hi);
+    set("secondary_band_lo", p.secondary_band_lo);
+    set("secondary_band_hi", p.secondary_band_hi);
+    set("premium_budget_share", p.premium_budget_share);
+    set("secondary_price_cap", p.secondary_price_cap);
     set("final_frac_mustwin", p.final_frac_mustwin);
     set("final_frac_target", p.final_frac_target);
+    set("final_floor_cash_frac", p.final_floor_cash_frac);
+    set("floor_only_contested", p.floor_only_contested);
+    set("startup_reserve", p.startup_reserve);
+    set("startup_short_d", p.startup_short_d);
+    set("startup_short_until", p.startup_short_until);
+    set("startup_short_always", p.startup_short_always);
     set("bid_model", p.bid_model);
     set("stock_reserve_mult", p.stock_reserve_mult);
     set("bid_model_minus", p.bid_model_minus);
@@ -106,6 +148,8 @@ BaselineParams BaselineParams::from_json(const std::string& params_json) {
 
 void BaselinePolicy::reset(uint64_t seed, int team_index) {
   team_ = team_index;
+  start_cash_ = 0;
+  rv_seen_.clear();
   bid_rng_.seed(seed * 0x9E3779B97F4A7C15ULL + static_cast<uint64_t>(team_index) * 7919 + 17);
   dpc_ = p_.prior_dpc;
   k_ = p_.prior_k;
@@ -254,24 +298,108 @@ double BaselinePolicy::store_value(const AuctionObs& o, int si) const {
   return per_tick * std::max(0, horizon_.plan_T() - 2) * p_.value_haircut;
 }
 
+bool BaselinePolicy::dnq_alarm(const AuctionObs& o) const {
+  // must_win_dynamic f > 0: no store yet and the stores still to be auctioned (this one included) are <= f x the teams
+  // that have none (they all want one now: waiting for a preferred store risks ending with zero)
+  if (p_.must_win_dynamic <= 0 || o.owned > 0 || o.closed_winner.empty()) return false;
+  const int nt = std::max(1, o.n_teams);
+  std::vector<int> owned_by(nt, 0);
+  int remaining = 0;
+  for (int w : o.closed_winner) {
+    if (w >= 0 && w < nt) ++owned_by[w];
+    if (w == -2) ++remaining;
+  }
+  int zero_teams = 0;
+  for (int c : owned_by) zero_teams += c == 0;
+  return remaining <= p_.must_win_dynamic * zero_teams;
+}
+
+int64_t BaselinePolicy::auction_reserve(const AuctionObs& o) const {
+  if (p_.reserve_stock_mult > 0 && o.map && o.store_index >= 0 && o.store_index < static_cast<int>(o.map->stores.size())) {
+    // M4's reserve (default off): stock_mult x unit cost x (shelf of the store on sale + shelf of our other outpost:
+    // the one we own, else the best other store still for sale)
+    const MapSpec& m = *o.map;
+    const int si = o.store_index;
+    int other = -1;
+    for (int j = 0; j < static_cast<int>(o.closed_winner.size()); ++j)
+      if (j != si && o.closed_winner[j] == o.my_team) other = j;
+    if (other < 0) {  // best other store still for sale by customer potential (no valuation call: store_value uses this)
+      double best = -1;
+      for (int j = 0; j < static_cast<int>(o.closed_winner.size()); ++j)
+        if (j != si && o.closed_winner[j] == -2 && customer_potential(j) > best) { best = customer_potential(j); other = j; }
+    }
+    const double shelf = std::max(0, m.stores[si].shelf_capacity) + (other >= 0 ? std::max(0, m.stores[other].shelf_capacity) : 0);
+    return static_cast<int64_t>(p_.reserve_stock_mult * unit_cost(m) * shelf);
+  }
+  return (o.owned >= 1 && p_.second_store_reserve >= 0) ? p_.second_store_reserve : p_.reserve_cash;
+}
+
 int64_t BaselinePolicy::single_cap(const AuctionObs& o, int si) const {
   floor_frac_ = 0;
   if (o.owned >= o.max_stores_per_team) return 0;
   if (p_.max_stores_wanted > 0 && o.owned >= p_.max_stores_wanted) return 0;
   if (p_.bid_model > 0) return model_bid(o, si);
   double value = store_value(o, si);
-  const double spendable = static_cast<double>(o.cash - p_.reserve_cash);
-  if (p_.select_top_mult > 0 && value > 0 && o.owned >= p_.select_min_owned && !second_fallback(o) &&
+  const double raw_value = value;
+  if (p_.first_pick_top > 0 && o.owned == 0 && value > 0 && o.rounds_left + 1 > p_.first_pick_fallback_rounds &&
+      o.rounds_left + 1 > p_.must_win_rounds_left && !dnq_alarm(o) && !o.closed_winner.empty()) {
+    const double mine = customer_potential(si);
+    int better = 0;
+    for (int j = 0; j < static_cast<int>(o.closed_winner.size()) && better < p_.first_pick_top; ++j)
+      if (j != si && o.closed_winner[j] == -2) {
+        const double pj = customer_potential(j);
+        if (pj > mine || (pj == mine && j < si)) ++better;
+      }
+    if (better >= p_.first_pick_top) value = 0;
+  }
+  // portfolio bands (PLAN_STRATEGII_GA A, default off): the first / second store only if its value rank among the
+  // not-yet-auctioned stores (1 = best, ties by index) is inside [lo, hi]; any store in the first-pick fallback rounds,
+  // under the never-DNQ guard and in the second-store fallback
+  bool band_take = false;  // the second store qualified through its band: skip the normal selection
+  if (o.owned < 2 && value > 0 && !o.closed_winner.empty()) {
+    const bool first = o.owned == 0;
+    const int lo = first ? p_.premium_band_lo : p_.secondary_band_lo, hi = first ? p_.premium_band_hi : p_.secondary_band_hi;
+    const bool fallback = first ? (o.rounds_left + 1 <= p_.first_pick_fallback_rounds ||
+                                   o.rounds_left + 1 <= p_.must_win_rounds_left || dnq_alarm(o))
+                                : second_fallback(o);
+    if (hi > 0 && !fallback) {
+      int rank;
+      if (p_.band_rank_global) {  // rank on the whole map (lobby view, fixed for the game), 1 = best
+        const std::vector<int>& lr = lobby_ranking(o);
+        rank = static_cast<int>(std::find(lr.begin(), lr.end(), si) - lr.begin()) + 1;
+      } else {                    // rank among the stores not yet auctioned
+        const double mine = rank_value(o, si);
+        int better = 0;
+        for (int j = 0; j < static_cast<int>(o.closed_winner.size()); ++j)
+          if (j != si && o.closed_winner[j] == -2) {
+            const double vj = rank_value(o, j);
+            if (vj > mine || (vj == mine && j < si)) ++better;
+          }
+        rank = better + 1;
+      }
+      store_value(o, si);  // restore the explain fields
+      if (rank < std::max(1, lo) || rank > hi) value = 0;
+      else if (!first && p_.secondary_band_replaces_select) band_take = true;
+    }
+  }
+  if (start_cash_ == 0 && o.owned == 0) start_cash_ = o.cash;  // the first auction's cash = the starting balance
+  const double spendable = static_cast<double>(o.cash - auction_reserve(o));
+  if (p_.select_top_mult > 0 && value > 0 && !band_take && o.owned >= p_.select_min_owned && !second_fallback(o) &&
       !o.closed_winner.empty()) {
     const int slots = p_.max_stores_wanted > 0 ? std::min(p_.max_stores_wanted, o.max_stores_per_team)
                                               : o.max_stores_per_team;
-    const int want = static_cast<int>(std::ceil(std::max(0, slots - o.owned) * p_.select_top_mult));
+    double mult = p_.select_top_mult;
+    if (p_.rv_wait) {  // X23 #2: more stores left than rival bidder slots -> the late ones go uncontested
+      const RivalView rv = rivals(o);
+      if (rv.stores_left >= rv.bidder_slots + std::max(0, slots - o.owned)) mult = std::min(mult, 1.0);
+    }
+    const int want = static_cast<int>(std::ceil(std::max(0, slots - o.owned) * mult));
     int better = 0;
     const int ns = static_cast<int>(o.map->stores.size());
-    const double mine = rank_value(o, si);
+    const double mine = rv_rank(o, si);
     for (int j = 0; j < ns && better < want; ++j) {
       if (j == si || j >= static_cast<int>(o.closed_winner.size()) || o.closed_winner[j] != -2) continue;
-      if (rank_value(o, j) > mine) ++better;
+      if (rv_rank(o, j) > mine) ++better;
     }
     store_value(o, si);  // restore the explain fields (A1 keeps the last valuation)
     if (better >= want) value = 0;
@@ -284,14 +412,52 @@ int64_t BaselinePolicy::single_cap(const AuctionObs& o, int si) const {
       if (j != si && j < static_cast<int>(o.closed_winner.size()) && o.closed_winner[j] == -2)
         best = std::max(best, rank_value(o, j));
     store_value(o, si);  // restore the explain fields
-    if (mine > 0 && best > 0) value = spendable * std::pow(std::min(1.0, mine / best), p_.cap_rel_gamma);
+    double ratio = (mine > 0 && best > 0) ? std::min(1.0, mine / best) : 0.0;
+    if (p_.cap_potential_mix > 0) {  // blend in the customer-potential ratio (trial logs: revenue tracks it, Spearman ~0.8)
+      const double pm = customer_potential(si);
+      double pb = pm;
+      for (int j = 0; j < static_cast<int>(o.map->stores.size()); ++j)
+        if (j != si && j < static_cast<int>(o.closed_winner.size()) && o.closed_winner[j] == -2)
+          pb = std::max(pb, customer_potential(j));
+      const double pr = pb > 0 ? std::min(1.0, pm / pb) : 0.0;
+      const double w = std::min(1.0, p_.cap_potential_mix);
+      ratio = (1 - w) * ratio + w * pr;
+    }
+    if (p_.cap_budget_split) {  // M4's cap (default off): split the budget with the best other store still for sale
+      const int slots = p_.max_stores_wanted > 0 ? std::min(p_.max_stores_wanted, o.max_stores_per_team) : o.max_stores_per_team;
+      double next = 0;
+      for (int j = 0; j < static_cast<int>(o.map->stores.size()); ++j)
+        if (j != si && j < static_cast<int>(o.closed_winner.size()) && o.closed_winner[j] == -2)
+          next = std::max(next, rank_value(o, j));
+      store_value(o, si);
+      value = (slots - o.owned >= 2 && mine + next > 0) ? spendable * mine / (mine + next) : spendable;
+    } else if (ratio > 0) {
+      value = spendable * std::pow(ratio, p_.cap_rel_gamma);
+    }
+  }
+  // second-store fallback, best-only (default off): in the fallback window want a store only if fewer than
+  // fallback_best_only not-yet-auctioned stores are worth more (the last round always qualifies)
+  if (p_.fallback_best_only > 0 && value > 0 && o.owned >= 1 && second_fallback(o) && !o.closed_winner.empty()) {
+    const double mine = rank_value(o, si);
+    int better = 0;
+    for (int j = 0; j < static_cast<int>(o.closed_winner.size()); ++j)
+      if (j != si && o.closed_winner[j] == -2 && rank_value(o, j) > mine) ++better;
+    store_value(o, si);
+    if (better >= p_.fallback_best_only) value = 0;
   }
   if (second_fallback(o) && value > 0) floor_frac_ = p_.final_frac_target;
+  if (value <= 0 && raw_value > 0 && p_.opportunistic_cap > 0 && o.high_bid == 0)  // uncontested: take it cheap
+    return std::max<int64_t>(0, std::min<int64_t>(p_.opportunistic_cap, static_cast<int64_t>(spendable)));
   double cap = std::min(value, spendable);
+  // portfolio budget (PLAN A, default off): the first store takes at most premium_budget_share of the spendable cash,
+  // the second at most secondary_price_cap x the starting cash (the never-DNQ raise below still applies)
+  if (o.owned == 0 && p_.premium_budget_share > 0) cap = std::min(cap, p_.premium_budget_share * spendable);
+  if (o.owned == 1 && p_.secondary_price_cap > 0 && start_cash_ > 0)
+    cap = std::min(cap, p_.secondary_price_cap * static_cast<double>(start_cash_));
   int rounds_left = o.rounds_left + 1;  // spicebot counts the open round too
   if (p_.must_win_batch_aware && o.open_rounds.size() > 1)  // rounds after this batch, + this one
     rounds_left = std::max(1, o.rounds_left + 2 - static_cast<int>(o.open_rounds.size()));
-  if (o.owned == 0 && rounds_left <= p_.must_win_rounds_left) {
+  if (o.owned == 0 && (rounds_left <= p_.must_win_rounds_left || dnq_alarm(o))) {
     cap = std::max(cap, spendable * p_.must_win_cap_frac);
     floor_frac_ = p_.final_frac_mustwin;
   }
@@ -382,7 +548,7 @@ int64_t BaselinePolicy::model_bid(const AuctionObs& o, int si) const {
   vb_budget_ = B;
   floor_frac_ = 0;
   if (B < 1) return 0;
-  const bool must_win = o.owned == 0 && o.rounds_left + 1 <= p_.must_win_rounds_left;
+  const bool must_win = o.owned == 0 && (o.rounds_left + 1 <= p_.must_win_rounds_left || dnq_alarm(o));
   double bid = 0;
   if (must_win) {
     bid = B;
@@ -439,32 +605,156 @@ int64_t BaselinePolicy::model_bid(const AuctionObs& o, int si) const {
     }
   }
   bid -= p_.bid_model_minus;
+  if (bid < 1 && V > 0 && p_.opportunistic_cap > 0 && o.high_bid == 0) {  // uncontested store: take it cheap
+    vb_bid_ = static_cast<double>(std::min<int64_t>(p_.opportunistic_cap, static_cast<int64_t>(B)));
+    return vb_bid_ >= 1 ? static_cast<int64_t>(vb_bid_) : 0;
+  }
   if (bid >= 1) floor_frac_ = must_win ? p_.final_frac_mustwin : p_.final_frac_target;  // every model bid is a choice
   vb_share_ = B > 0 ? bid / B : 0;
   vb_bid_ = bid;
   return bid >= 1 ? static_cast<int64_t>(bid) : 0;
 }
 
+double BaselinePolicy::min_list_price(const MapSpec& m) const {
+  if (m.suppliers.empty()) return 0;
+  int mn = m.suppliers[0].price;
+  for (const auto& sp : m.suppliers) mn = std::min(mn, sp.price);
+  return mn;
+}
+
+double BaselinePolicy::customer_potential(int si) const {
+  double s = 0;
+  if (!map_ || si < 0 || si >= static_cast<int>(map_->stores.size())) return 0;
+  for (int zid : map_->stores[si].zones) {
+    auto zp = zone_pop_.find(zid);
+    auto zm = zone_members_.find(zid);
+    if (zp == zone_pop_.end()) continue;
+    const size_t n = zm == zone_members_.end() ? 1 : std::max<size_t>(1, zm->second.size());
+    s += static_cast<double>(zp->second) / static_cast<double>(n);
+  }
+  return s;
+}
+
 bool BaselinePolicy::second_fallback(const AuctionObs& o) const {
-  if (p_.second_fallback_rounds <= 0 || o.owned < 1) return false;
+  if ((p_.second_fallback_rounds <= 0 && p_.second_fallback_ratio <= 0) || o.owned < 1) return false;
   const int slots = p_.max_stores_wanted > 0 ? std::min(p_.max_stores_wanted, o.max_stores_per_team)
                                             : o.max_stores_per_team;
-  return o.owned < slots && o.rounds_left + 1 <= p_.second_fallback_rounds;
+  if (o.owned >= slots) return false;
+  if (o.rounds_left + 1 <= p_.second_fallback_rounds) return true;
+  if (p_.second_fallback_ratio > 0) {
+    std::vector<int> owned_by(std::max(1, o.n_teams), 0);
+    int remaining = 0;
+    for (int w : o.closed_winner) {
+      if (w >= 0 && w < static_cast<int>(owned_by.size())) ++owned_by[w];
+      if (w == -2) ++remaining;
+    }
+    int free_all = 0;
+    for (int c : owned_by) free_all += std::max(0, o.max_stores_per_team - c);
+    if (remaining <= p_.second_fallback_ratio * free_all) return true;
+  }
+  return false;
+}
+
+// ------------------------------------------------------------------ X23 rival-aware auction
+BaselinePolicy::RivalView BaselinePolicy::rivals(const AuctionObs& o) const {
+  RivalView v;
+  const int nt = std::max(o.n_teams, static_cast<int>(o.team_balance.size()));
+  const int ns = static_cast<int>(o.closed_winner.size());
+  std::vector<int> owned(std::max(0, nt), 0);
+  std::vector<int64_t> paid(std::max(0, nt), 0), style(std::max(0, nt), -1);
+  int closed = 0;
+  for (int j = 0; j < ns; ++j) {
+    const int w = o.closed_winner[j];
+    if (w == -2) {
+      if (j != o.store_index) ++v.stores_left;
+      continue;
+    }
+    ++closed;
+    if (w < 0 || w >= nt) continue;
+    ++owned[w];
+    const int64_t pr = j < static_cast<int>(o.closed_price.size()) ? o.closed_price[j] : 0;
+    paid[w] += pr;
+    if (w != o.my_team) {
+      ++v.rival_wins;
+      style[w] = std::max(style[w], pr);
+    }
+  }
+  // starting balance (all teams start equal): our cash + what we paid; used when the leaderboard is missing
+  const int64_t start = o.cash + (o.my_team >= 0 && o.my_team < nt ? paid[o.my_team] : 0);
+  for (int r = 0; r < nt; ++r) {
+    if (r == o.my_team || owned[r] >= o.max_stores_per_team) continue;
+    if (p_.rv_ignore_failed && r < static_cast<int>(o.team_failed.size()) && o.team_failed[r]) continue;
+    if (p_.rv_active_after > 0 && closed >= p_.rv_active_after &&
+        !(r < static_cast<int>(rv_seen_.size()) && rv_seen_[r]))
+      continue;
+    const int64_t bal = r < static_cast<int>(o.team_balance.size()) && o.team_balance[r] >= 0 ? o.team_balance[r]
+                                                                                                 : start - paid[r];
+    const int64_t can = o.max_bid > 0 ? std::min(bal, o.max_bid) : bal;
+    if (can <= o.high_bid || can < o.min_bid) continue;  // cannot beat the visible high
+    ++v.threats;
+    v.bidder_slots += o.max_stores_per_team - owned[r];
+    v.max_wallet = std::max(v.max_wallet, can);
+    v.style_max = std::max(v.style_max, style[r]);
+  }
+  return v;
+}
+
+double BaselinePolicy::rv_rank(const AuctionObs& o, int si) const {
+  if (!p_.rv_rerank) return rank_value(o, si);
+  const double base = rank_value(o, si);
+  // zones we already serve (stores we own): a second store there cannibalises the first
+  const MapSpec& m = *o.map;
+  std::set<int> mine;
+  for (int j = 0; j < static_cast<int>(o.closed_winner.size()); ++j)
+    if (o.closed_winner[j] == o.my_team && o.my_team >= 0)
+      for (int z : m.stores[j].zones) mine.insert(z);
+  double pop = 0, shared = 0;
+  for (int z : m.stores[si].zones) {
+    auto zp = zone_pop_.find(z);
+    if (zp == zone_pop_.end()) continue;
+    pop += static_cast<double>(zp->second);
+    if (mine.count(z)) shared += static_cast<double>(zp->second);
+  }
+  const double overlap = pop > 0 ? shared / pop : 0.0;
+  return base / (1.0 + p_.rv_lambda * live_rivals(o, si)) * (1.0 - p_.rv_overlap * overlap);
+}
+
+int64_t BaselinePolicy::bid_shot(const AuctionObs& o, int64_t cap) {
+  if (!p_.rv_shot || cap <= 0) return -1;
+  index_map(o.map);
+  const RivalView v = rivals(o);
+  const int64_t next = std::max(o.min_bid, o.high_bid + 1);
+  if (v.threats == 0) return std::min(cap, next);                                // #6/#8: nobody can follow
+  if (p_.rv_guarantee_max > 0 && v.max_wallet + 1 <= std::min(cap, p_.rv_guarantee_max))
+    return v.max_wallet + 1;                                                      // #1: guaranteed win
+  if (v.rival_wins >= p_.rv_obs_min && v.style_max >= 0) {                        // #5: beat the field's style
+    const int64_t s = static_cast<int64_t>(std::ceil(static_cast<double>(v.style_max) * (1 + p_.rv_margin))) + 1;
+    if (s <= p_.rv_max_shot) return std::min(cap, std::max(next, s));
+  }
+  return -1;  // unknown or too rich a field: the usual jump
 }
 
 int64_t BaselinePolicy::bid_cap(const AuctionObs& o) {
   index_map(o.map);
+  if (p_.rv_active_after > 0) {  // X23 #8: remember who ever led or won
+    const int nt = std::max(o.n_teams, static_cast<int>(o.team_balance.size()));
+    if (static_cast<int>(rv_seen_.size()) < nt) rv_seen_.resize(nt, 0);
+    if (o.leader >= 0 && o.leader < nt) rv_seen_[o.leader] = 1;
+    for (int w : o.closed_winner)
+      if (w >= 0 && w < nt) rv_seen_[w] = 1;
+  }
   if (o.open_rounds.size() <= 1) {
     const int64_t cap = single_cap(o, o.store_index);
     last_cap_ = static_cast<double>(cap);
     floor_store_ = o.store_index;
     floor_cap_ = cap;
+    floor_cash_ = o.cash;
     return cap;
   }
   floor_store_ = -1;  // ZONE_PARALLEL: no final floor
   // ZONE_PARALLEL (spicebot feed_sniper): pursue at most `free slots` rounds, best surplus first,
   // each cap limited by spendable cash. In the sim nobody leads yet (simultaneous caps).
-  const int64_t spendable = o.cash - p_.reserve_cash;
+  const int64_t spendable = o.cash - auction_reserve(o);
   const int slots = p_.max_stores_wanted > 0 ? std::min(p_.max_stores_wanted, o.max_stores_per_team)
                                             : o.max_stores_per_team;
   const int free_slots = slots - o.owned;
@@ -489,7 +779,10 @@ int64_t BaselinePolicy::bid_cap(const AuctionObs& o) {
 
 int64_t BaselinePolicy::final_floor(const AuctionObs& o) {
   if (o.store_index != floor_store_ || floor_cap_ <= 0 || floor_frac_ <= 0) return 0;
-  return static_cast<int64_t>(std::floor(std::min(1.0, floor_frac_) * static_cast<double>(floor_cap_)));
+  if (p_.floor_only_contested && o.high_bid <= 0) return 0;  // nobody else bid: a plain high + J shot wins
+  double f = std::min(1.0, floor_frac_) * static_cast<double>(floor_cap_);
+  if (p_.final_floor_cash_frac > 0) f = std::min(f, p_.final_floor_cash_frac * static_cast<double>(floor_cash_));
+  return static_cast<int64_t>(std::floor(f));
 }
 
 // ------------------------------------------------------------------ PLAYING
@@ -676,14 +969,16 @@ int BaselinePolicy::coverage(int store_id, int x) const {
   return q;
 }
 
-void BaselinePolicy::plan_supply(const TickObs& o, int si, int t, int64_t target, TickAction& out) {
+void BaselinePolicy::plan_supply(const TickObs& o, int si, int t, int64_t target, TickAction& out, int64_t cash_reserved,
+                                 int max_d) {
   const MapSpec& m = *o.map;
   const int T = horizon_.plan_T();
   const int store_id = m.stores[si].id;
   const int minq = std::max(p_.min_order_qty, 1);
   int64_t shortfall = target - coverage(store_id, t + 2);
   if (shortfall < minq) return;
-  const int d = std::min(contract_cap(), T - t);
+  int d = std::min(contract_cap(), T - t);
+  if (max_d > 0) d = std::min(d, std::max(2, max_d));
   if (d < 2) return;
   std::map<int, int64_t> reserved;
   for (const auto& p : pending_) reserved[p.supplier_id] += p.qty;
@@ -707,9 +1002,14 @@ void BaselinePolicy::plan_supply(const TickObs& o, int si, int t, int64_t target
     const SupplierSpec& sp = m.suppliers[i];
     const int64_t free = sup_free(i) - (reserved.count(sp.id) ? reserved[sp.id] : 0);
     int64_t qty = std::min<int64_t>({shortfall, free, sp.capacity});
+    // supplier_split_frac > 0 (default off): one contract takes at most this share of the supplier's capacity, the rest
+    // goes to the next supplier. Live, at PLAYING start, many teams order from the cheapest supplier in the same tick and
+    // a contract activates only if it fits whole (practice game 2026-12-06: our 176 and 158/tick orders queued 8 ticks)
+    if (p_.supplier_split_frac > 0)
+      qty = std::min<int64_t>(qty, std::max<int64_t>(minq, static_cast<int64_t>(p_.supplier_split_frac * sp.capacity)));
     if (qty < minq) continue;
     const int64_t offer = sp.price + premium(sp.id);
-    const int64_t cash = cash_ - p_.cash_buffer;
+    const int64_t cash = cash_ - p_.cash_buffer - cash_reserved;
     int dd = d;
     if (p_.cash_shrink_qty && offer * qty * dd > cash && offer > 0) {
       // fewest wasted ticks per unit: longest affordable duration first, then shrink the quantity
@@ -827,7 +1127,8 @@ int BaselinePolicy::rating_race_price(const PriceCtx& c) const {
 
 int BaselinePolicy::supply_price(const PriceCtx& c, int price) const {
   if (p_.fixed_price_frac > 0) return price;
-  if (p_.rr_lambda > 0) return std::min(price, c.ideal);  // X25: stock for the rating-race price
+  // volume (MATEI) / rating race (X25): stock for the price actually set
+  if ((p_.supply_at_set_price || p_.rr_lambda > 0) && price > 0 && price < kHoldPrice) return std::min(price, c.ideal);
   return c.ideal;
 }
 
@@ -877,6 +1178,41 @@ void BaselinePolicy::on_tick(const TickObs& o, TickAction& out) {
   int min_price = m.suppliers[0].price;
   for (const auto& s : m.suppliers) min_price = std::min(min_price, s.price);
   const double aw = avg_w(m);
+  // startup budgeting (default off): every store's uncovered need at t+2 at the myopic price
+  std::map<int, int64_t> startup_need;  // store id -> credits to keep for its startup
+  int startup_max_d = 0;
+  if ((p_.startup_reserve || p_.startup_short_d > 0) && t + 2 <= horizon_.plan_T()) {
+    const int T0 = horizon_.plan_T();
+    const int long_d = std::max(2, std::min(contract_cap(), T0 - t));
+    std::map<int, int64_t> units;
+    double long_cost = 0;
+    for (const auto& so : o.my_stores) {
+      auto f = store_idx_.find(so.store_id);
+      if (f == store_idx_.end()) continue;
+      const auto cust = my_customers(o, f->second);
+      if (cust.empty()) continue;
+      std::vector<int64_t> pl;
+      for (int64_t c : cust) pl.push_back(demand_pool(c, dpc_));
+      disc_gate_ = discount_allowed(o, f->second, so.rating);
+      const int id = choose_price(pl, 0, false, unit_cost(m), avg_w(m));
+      const int64_t need = std::max<int64_t>(0, willing(pl, id, avg_w(m)) - coverage(so.store_id, t + 2));
+      units[so.store_id] = std::min<int64_t>(need, so.shelf_capacity);
+      long_cost += static_cast<double>(units[so.store_id]) * min_list_price(m) * long_d;
+    }
+    const bool short_mode = p_.startup_short_d > 0 &&
+                            (p_.startup_short_until <= 0 || t < p_.startup_short_until) &&
+                            (p_.startup_short_always || static_cast<double>(cash_ - p_.cash_buffer) < long_cost);
+    if (short_mode) startup_max_d = std::min(long_d, std::max(2, p_.startup_short_d));
+    const int d_eff = short_mode ? startup_max_d : long_d;
+    if (p_.startup_reserve) {
+      int64_t total = 0;
+      for (auto& [id, u] : units) total += (startup_need[id] = u * static_cast<int64_t>(min_list_price(m)) * d_eff);
+      // cash short of every store's startup: each store keeps a share proportional to its need
+      const int64_t avail = std::max<int64_t>(0, cash_ - p_.cash_buffer);
+      if (total > avail && total > 0)
+        for (auto& [id, v] : startup_need) v = static_cast<int64_t>(static_cast<double>(v) * avail / total);
+    }
+  }
   for (const auto& so : o.my_stores) {
     auto f = store_idx_.find(so.store_id);
     if (f == store_idx_.end()) continue;
@@ -898,6 +1234,28 @@ void BaselinePolicy::on_tick(const TickObs& o, TickAction& out) {
     const int ideal = choose_price(pools, 0, false, uc, aw);
     const PriceCtx pc{&o, si, &so, customers, pools, stock_next, final_tick, unit_value, uc, ideal, aw, T};
     int price = tick_price(pc);
+    if (price < kHoldPrice && stock_next > 0) {
+      if (p_.ration_cap_frac > 0)  // never ration far above the unconstrained optimum
+        price = std::min(price, static_cast<int>(std::floor(ideal * (1 + p_.ration_cap_frac))));
+      if (p_.rating_guard_step > 0) {  // above the zone average (rating falls with stock on the shelf): go lower
+        GuardState& g = guard_[so.store_id];
+        g.ratings.push_back(so.rating);
+        g.stocked.push_back(so.inventory > 0 ? 1 : 0);
+        const int w = std::max(2, p_.rating_guard_window);
+        if (static_cast<int>(g.ratings.size()) > w + 1) {
+          g.ratings.erase(g.ratings.begin());
+          g.stocked.erase(g.stocked.begin());
+        }
+        if (static_cast<int>(g.ratings.size()) == w + 1) {
+          const double drift = (g.ratings.back() - g.ratings.front()) / w;
+          bool always_stocked = true;
+          for (int x : g.stocked) always_stocked = always_stocked && x;
+          if (drift < -1e-4 && always_stocked) g.offset = std::min(p_.rating_guard_max, g.offset + p_.rating_guard_step);
+          else if (drift > 2e-3) g.offset = std::max(0, g.offset - p_.rating_guard_step);
+        }
+        price = std::max(static_cast<int>(std::ceil(uc)), price - g.offset);
+      }
+    }
     price = std::max(1, std::min(kHoldPrice, price));
     if (so.price != price) out.prices.push_back({so.store_id, price});
     pending_obs_.push_back({so.store_id, {price, stock_next, customers}});
@@ -920,7 +1278,12 @@ void BaselinePolicy::on_tick(const TickObs& o, TickAction& out) {
         target = std::min<int64_t>(static_cast<int64_t>(shelf), target + static_cast<int64_t>(per_tick));
       }
     }
-    plan_supply(o, si, t, target, out);
+    int64_t reserved = 0;  // startup need of the stores planned after this one in this tick
+    if (!startup_need.empty()) {
+      startup_need.erase(so.store_id);
+      for (const auto& [id, v] : startup_need) reserved += v;
+    }
+    plan_supply(o, si, t, target, out, reserved, startup_max_d);
   }
   pending_obs_tick_ = t;
 }

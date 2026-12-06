@@ -1,0 +1,110 @@
+candidate cpp@4973474dab13a975eb36b4d858dcfebf139c5d10:auction_a1:{"a1_haircut":0.1931735499366078,"a1_wc_cycles":0.47666851302986446,"cash_shrink_qty":true,"disc_fill_guard":1.0,"disc_max_rating":4.5,"disc_min_rivals":2,"est_censored_lb":true,"final_frac_mustwin":1.0,"final_frac_target":0.5,"hold_price_until_stock":true,"long_game_ticks":250,"must_win_cap_frac":0.5907087906861901,"must_win_rounds_left":6,"must_win_spread":true,"playing_ticks":0,"price_discount_long":5,"prior_playing_ticks":200,"reserve_cash":36474,"rr_lambda":1.0,"s2_frontload":true,"s2_min_margin":-0.046585569155815076,"second_fallback_rounds":8,"select_min_owned":1,"select_top_mult":1.5,"snipe_attempts":1,"snipe_jump_max":3000,"snipe_jump_min":1500,"stock_buffer_frac":0.02}
+champion  cpp@4973474dab13a975eb36b4d858dcfebf139c5d10:auction_a1:{"a1_haircut":0.1931735499366078,"a1_wc_cycles":0.47666851302986446,"cash_shrink_qty":true,"disc_fill_guard":1.0,"disc_max_rating":4.5,"disc_min_rivals":2,"est_censored_lb":true,"final_frac_mustwin":1.0,"final_frac_target":0.5,"hold_price_until_stock":true,"long_game_ticks":250,"must_win_cap_frac":0.5907087906861901,"must_win_rounds_left":6,"must_win_spread":true,"playing_ticks":0,"price_discount_long":5,"prior_playing_ticks":200,"reserve_cash":36474,"s2_frontload":true,"s2_min_margin":-0.046585569155815076,"second_fallback_rounds":8,"select_min_owned":1,"select_top_mult":1.5,"snipe_attempts":1,"snipe_jump_max":3000,"snipe_jump_min":1500,"stock_buffer_frac":0.29971277193888446}
+scenarios ['final-500']
+-- The CXX compiler identification is GNU 16.2.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: C:/Users/alexandru.mirea/AppData/Local/Microsoft/WinGet/Packages/BrechtSanders.WinLibs.POSIX.UCRT_Microsoft.Winget.Source_8wekyb3d8bbwe/mingw64/bin/c++.exe - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE
+-- Configuring done (8.6s)
+-- Generating done (2.8s)
+-- Build files have been written to: C:/Users/alexandru.mirea/PycharmProjects/SpiceRush/runs/.cpp-snapshots/tmpa_nxyx9e/build
+[  3%] Building CXX object CMakeFiles/spice_core.dir/src/batch.cpp.obj
+[  6%] Building CXX object CMakeFiles/spice_core.dir/src/maps.cpp.obj
+[ 10%] Building CXX object CMakeFiles/spice_core.dir/src/engine.cpp.obj
+[ 13%] Building CXX object CMakeFiles/spice_core.dir/src/mapgen.cpp.obj
+[ 17%] Building CXX object CMakeFiles/spice_core.dir/policies/auction_analytic.cpp.obj
+[ 20%] Building CXX object CMakeFiles/spice_core.dir/policies/auction_learned.cpp.obj
+[ 24%] Building CXX object CMakeFiles/spice_core.dir/policies/auction_mc.cpp.obj
+[ 27%] Building CXX object CMakeFiles/spice_core.dir/policies/baseline.cpp.obj
+[ 31%] Building CXX object CMakeFiles/spice_core.dir/policies/control_rst.cpp.obj
+[ 34%] Building CXX object CMakeFiles/spice_core.dir/policies/gbdt_features.cpp.obj
+[ 37%] Building CXX object CMakeFiles/spice_core.dir/policies/gbdt_models.cpp.obj
+[ 41%] Building CXX object CMakeFiles/spice_core.dir/policies/pricing_mpc.cpp.obj
+[ 44%] Building CXX object CMakeFiles/spice_core.dir/policies/record.cpp.obj
+[ 48%] Building CXX object CMakeFiles/spice_core.dir/policies/registry.cpp.obj
+[ 51%] Building CXX object CMakeFiles/spice_core.dir/policies/sniper_wrap.cpp.obj
+[ 55%] Building CXX object CMakeFiles/spice_core.dir/policies/valuation_probe.cpp.obj
+[ 58%] Building CXX object CMakeFiles/spice_core.dir/policies/zoo.cpp.obj
+[ 62%] Linking CXX static library libspice_core.a
+[ 62%] Built target spice_core
+[ 65%] Building CXX object CMakeFiles/spice_bot.dir/bot/http.cpp.obj
+[ 68%] Building CXX object CMakeFiles/spice_bot.dir/bot/net.cpp.obj
+[ 72%] Building CXX object CMakeFiles/spice_bot.dir/bot/obs.cpp.obj
+[ 75%] Building CXX object CMakeFiles/spice_bot.dir/bot/runtime.cpp.obj
+[ 79%] Building CXX object CMakeFiles/spice_bot.dir/bot/sniper.cpp.obj
+[ 82%] Building CXX object CMakeFiles/spice_bot.dir/bot/sse.cpp.obj
+[ 86%] Building CXX object CMakeFiles/spice_bot.dir/bot/state.cpp.obj
+[ 89%] Building CXX object CMakeFiles/spice_bot.dir/bot/util.cpp.obj
+[ 93%] Linking CXX static library libspice_bot.a
+[ 93%] Built target spice_bot
+[ 96%] Building CXX object CMakeFiles/spicebot_cpp.dir/bot/main.cpp.obj
+[100%] Linking CXX executable spicebot_cpp.exe
+[100%] Built target spicebot_cpp
+  final-500 g1/8: cand=[3930490, 3795862] champ=[3254629, 3045505]
+  final-500 g2/8: cand=[4727226, 2716707] champ=[1453915, 1100573]
+  final-500 g3/8: cand=[2536198, 2002048] champ=[3348949, 2646687]
+  final-500 g4/8: cand=[4535837, 2147543] champ=[2859376, 1190079]
+  final-500 g5/8: cand=[3568976, 3090327] champ=[2669422, 1963513]
+  final-500 g6/8: cand=[4280875, 3506769] champ=[3667447, 1612359]
+  final-500 g7/8: cand=[2981815, 1740539] champ=[3596067, 2212166]
+  final-500 g8/8: cand=[3594514, 3022876] champ=[3062266, 2591433]
+# Evaluation x25-live-after_bid
+
+**Decision: INCONCLUSIVE** — rule `paired`, mean paired gain +33.19%
+
+- rule `median`: ACCEPT, gain +24.10%
+- rule `paired`: INCONCLUSIVE, gain +33.19% [95% CI -18.70%, +65.04%]
+
+- candidate: `cpp@4973474dab13a975eb36b4d858dcfebf139c5d10:auction_a1:{"a1_haircut":0.1931735499366078,"a1_wc_cycles":0.47666851302986446,"cash_shrink_qty":true,"disc_fill_guard":1.0,"disc_max_rating":4.5,"disc_min_rivals":2,"est_censored_lb":true,"final_frac_mustwin":1.0,"final_frac_target":0.5,"hold_price_until_stock":true,"long_game_ticks":250,"must_win_cap_frac":0.5907087906861901,"must_win_rounds_left":6,"must_win_spread":true,"playing_ticks":0,"price_discount_long":5,"prior_playing_ticks":200,"reserve_cash":36474,"rr_lambda":1.0,"s2_frontload":true,"s2_min_margin":-0.046585569155815076,"second_fallback_rounds":8,"select_min_owned":1,"select_top_mult":1.5,"snipe_attempts":1,"snipe_jump_max":3000,"snipe_jump_min":1500,"stock_buffer_frac":0.02}` (4973474dab13)
+- champion: `cpp@4973474dab13a975eb36b4d858dcfebf139c5d10:auction_a1:{"a1_haircut":0.1931735499366078,"a1_wc_cycles":0.47666851302986446,"cash_shrink_qty":true,"disc_fill_guard":1.0,"disc_max_rating":4.5,"disc_min_rivals":2,"est_censored_lb":true,"final_frac_mustwin":1.0,"final_frac_target":0.5,"hold_price_until_stock":true,"long_game_ticks":250,"must_win_cap_frac":0.5907087906861901,"must_win_rounds_left":6,"must_win_spread":true,"playing_ticks":0,"price_discount_long":5,"prior_playing_ticks":200,"reserve_cash":36474,"s2_frontload":true,"s2_min_margin":-0.046585569155815076,"second_fallback_rounds":8,"select_min_owned":1,"select_top_mult":1.5,"snipe_attempts":1,"snipe_jump_max":3000,"snipe_jump_min":1500,"stock_buffer_frac":0.29971277193888446}` (4973474dab13)
+- zoo: -; games per scenario: 8
+
+## How much each bot makes (final net worth; every bot starts with 100,000 cash)
+
+| bot | games | median score | mean score | worst | best | profit (median) | profit (mean) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| **candidate** | 16 | 3,298,548 | 3,261,163 | 1,740,539 | 4,727,226 | +3,198,548 | +3,161,163 |
+| **champion** | 16 | 2,658,054 | 2,517,149 | 1,100,573 | 3,667,447 | +2,558,054 | +2,417,149 |
+| **cash_guard** | 8 | 2,033,884 | 2,419,477 | 1,037,796 | 4,210,769 | +1,933,884 | +2,319,477 |
+| **cpp:zoo_aggressive** | 16 | 2,110,414 | 2,116,248 | 1,274,695 | 3,002,890 | +2,010,414 | +2,016,248 |
+| **cpp:zoo_go** | 16 | 100,000 | 100,000 | 100,000 | 100,000 | +0 | +0 |
+| **cpp:zoo_passive** | 16 | 940,904 | 981,614 | 442,674 | 1,761,371 | +840,904 | +881,614 |
+| **cpp:zoo_premium** | 16 | 579,036 | 713,276 | 431,561 | 2,257,055 | +479,036 | +613,276 |
+| **cpp:zoo_random** | 16 | 138,236 | 165,117 | 30,161 | 379,322 | +38,236 | +65,117 |
+| **cpp:zoo_undercut** | 16 | 1,326,493 | 1,226,865 | 2,133 | 1,890,214 | +1,226,493 | +1,126,865 |
+| **last_call** | 8 | 1,990,203 | 2,125,992 | 1,050,060 | 3,813,716 | +1,890,203 | +2,025,992 |
+| **rating_investor** | 8 | 1,866,658 | 2,054,790 | 739,687 | 3,342,686 | +1,766,658 | +1,954,790 |
+| **supply_pressure** | 8 | 1,936,248 | 2,022,583 | 1,154,395 | 2,704,936 | +1,836,248 | +1,922,583 |
+
+Per scenario (candidate vs champion):
+
+| scenario | candidate median | candidate mean | candidate profit (median) | champion median | champion mean | champion profit (median) | difference (median) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| final-500 | 3,298,548 | 3,261,163 | +3,198,548 | 2,658,054 | 2,517,149 | +2,558,054 | +640,494 |
+
+Research rotation: `py@043b96d4085f1e50b3b6c2630549302f95564e74:baseline:{"hold_price_until_stock":true,"reserve_cash":35000,"value_haircut":0.28}`, `py@043b96d4085f1e50b3b6c2630549302f95564e74:baseline:{"hold_price_until_stock":true,"price_discount":4}`, `py@043b96d4085f1e50b3b6c2630549302f95564e74:baseline:{"hold_price_until_stock":true,"max_supplier_premium":7,"stock_buffer_frac":0.35}`, `py@043b96d4085f1e50b3b6c2630549302f95564e74:baseline:{"hold_price_until_stock":true,"must_win_cap_frac":0.8,"must_win_rounds_left":6}`
+
+Defending elite: `py@043b96d4085f1e50b3b6c2630549302f95564e74:baseline:{"hold_price_until_stock":true,"max_supplier_premium":7,"stock_buffer_frac":0.35}`, `py@043b96d4085f1e50b3b6c2630549302f95564e74:baseline:{"hold_price_until_stock":true,"must_win_cap_frac":0.8,"must_win_rounds_left":6}`
+
+C++ zoo bots (20 seats: zoo_copies seats each, every game; 8 seats: one rotating seat): `cpp@7afbe490702ef8d9d14bc9e45d5bd9a15093fe6b:zoo_aggressive`, `cpp@7afbe490702ef8d9d14bc9e45d5bd9a15093fe6b:zoo_passive`, `cpp@7afbe490702ef8d9d14bc9e45d5bd9a15093fe6b:zoo_undercut`, `cpp@7afbe490702ef8d9d14bc9e45d5bd9a15093fe6b:zoo_premium`, `cpp@7afbe490702ef8d9d14bc9e45d5bd9a15093fe6b:zoo_go`, `cpp@7afbe490702ef8d9d14bc9e45d5bd9a15093fe6b:zoo_random`
+
+| scenario | cand median | champ median | ratio (unpaired) | paired ratio [95% CI over games] | cand min | champ min | zero-store c/h | errors c/h |
+|---|---|---|---|---|---|---|---|---|
+| final-500 | 3298548 | 2658054 | 1.241 | 1.332 [0.813, 1.650] | 1740539 | 1100573 | 0/0 | 0/0 |
+
+Run directories (on the evaluator's machine, git-ignored):
+- runs/20261205-200029-x25-live-after_bid-final-500-g0
+- runs/20261205-200848-x25-live-after_bid-final-500-g1
+- runs/20261205-201448-x25-live-after_bid-final-500-g2
+- runs/20261205-202048-x25-live-after_bid-final-500-g3
+- runs/20261205-202648-x25-live-after_bid-final-500-g4
+- runs/20261205-203249-x25-live-after_bid-final-500-g5
+- runs/20261205-203848-x25-live-after_bid-final-500-g6
+- runs/20261205-204449-x25-live-after_bid-final-500-g7
+
+report -> workflow/reports/x25-live-after_bid-20261205-205049-4a3cca21.md

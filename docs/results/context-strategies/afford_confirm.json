@@ -1,0 +1,632 @@
+{
+ "ref": "value_bidder_plus_plus",
+ "base": "value_bidder_startup",
+ "arms": {
+  "VB-08 as is (reserve 36k)": {},
+  "reserve 30k": {
+   "reserve_cash": 30000
+  },
+  "reserve 25k": {
+   "reserve_cash": 25000
+  },
+  "reserve 20k": {
+   "reserve_cash": 20000
+  },
+  "reserve 15k": {
+   "reserve_cash": 15000
+  },
+  "reserve 20k + working capital 1 tick": {
+   "reserve_cash": 20000,
+   "a1_wc_ticks": 1.0
+  },
+  "reserve 20k + premium band 1-6": {
+   "reserve_cash": 20000,
+   "premium_band_lo": 1,
+   "premium_band_hi": 6
+  }
+ },
+ "results": {
+  "20/40, 500 ticks": {
+   "VB-08 as is (reserve 36k)": {
+    "x": 1.0184,
+    "ci95": [
+     1.0164,
+     1.0205
+    ],
+    "better": 0.81,
+    "p10": 0.9915,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 600
+   },
+   "reserve 30k": {
+    "x": 1.0582,
+    "ci95": [
+     1.0507,
+     1.0658
+    ],
+    "better": 0.79,
+    "p10": 0.9792,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 600
+   },
+   "reserve 25k": {
+    "x": 1.0833,
+    "ci95": [
+     1.0734,
+     1.0922
+    ],
+    "better": 0.788,
+    "p10": 0.9678,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 600
+   },
+   "reserve 20k": {
+    "x": 1.0969,
+    "ci95": [
+     1.0854,
+     1.1079
+    ],
+    "better": 0.795,
+    "p10": 0.9647,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 600
+   },
+   "reserve 15k": {
+    "x": 1.079,
+    "ci95": [
+     1.0653,
+     1.0917
+    ],
+    "better": 0.75,
+    "p10": 0.926,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 600
+   },
+   "reserve 20k + working capital 1 tick": {
+    "x": 1.1006,
+    "ci95": [
+     1.0887,
+     1.1122
+    ],
+    "better": 0.802,
+    "p10": 0.9647,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 600
+   },
+   "reserve 20k + premium band 1-6": {
+    "x": 1.0875,
+    "ci95": [
+     1.0765,
+     1.0986
+    ],
+    "better": 0.74,
+    "p10": 0.9365,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 600
+   }
+  },
+  "12/24, 500 ticks": {
+   "VB-08 as is (reserve 36k)": {
+    "x": 1.0199,
+    "ci95": [
+     1.0164,
+     1.0232
+    ],
+    "better": 0.752,
+    "p10": 0.9855,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 600
+   },
+   "reserve 30k": {
+    "x": 1.0838,
+    "ci95": [
+     1.0718,
+     1.0971
+    ],
+    "better": 0.753,
+    "p10": 0.9599,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 600
+   },
+   "reserve 25k": {
+    "x": 1.0997,
+    "ci95": [
+     1.0857,
+     1.1134
+    ],
+    "better": 0.743,
+    "p10": 0.9486,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 600
+   },
+   "reserve 20k": {
+    "x": 1.0953,
+    "ci95": [
+     1.08,
+     1.1096
+    ],
+    "better": 0.693,
+    "p10": 0.9206,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 600
+   },
+   "reserve 15k": {
+    "x": 1.1017,
+    "ci95": [
+     1.0856,
+     1.119
+    ],
+    "better": 0.72,
+    "p10": 0.9065,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 600
+   },
+   "reserve 20k + working capital 1 tick": {
+    "x": 1.0991,
+    "ci95": [
+     1.0844,
+     1.1138
+    ],
+    "better": 0.707,
+    "p10": 0.9225,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 600
+   },
+   "reserve 20k + premium band 1-6": {
+    "x": 1.1013,
+    "ci95": [
+     1.0855,
+     1.1167
+    ],
+    "better": 0.7,
+    "p10": 0.9151,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 600
+   }
+  },
+  "20/40, 250 ticks": {
+   "VB-08 as is (reserve 36k)": {
+    "x": 1.0204,
+    "ci95": [
+     1.0157,
+     1.0251
+    ],
+    "better": 0.787,
+    "p10": 0.9839,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 300
+   },
+   "reserve 30k": {
+    "x": 1.05,
+    "ci95": [
+     1.0392,
+     1.0605
+    ],
+    "better": 0.74,
+    "p10": 0.9525,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 300
+   },
+   "reserve 25k": {
+    "x": 1.0648,
+    "ci95": [
+     1.0515,
+     1.077
+    ],
+    "better": 0.727,
+    "p10": 0.9572,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 300
+   },
+   "reserve 20k": {
+    "x": 1.0706,
+    "ci95": [
+     1.0569,
+     1.0835
+    ],
+    "better": 0.733,
+    "p10": 0.9374,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 300
+   },
+   "reserve 15k": {
+    "x": 1.0518,
+    "ci95": [
+     1.034,
+     1.0677
+    ],
+    "better": 0.687,
+    "p10": 0.9098,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 300
+   },
+   "reserve 20k + working capital 1 tick": {
+    "x": 1.0754,
+    "ci95": [
+     1.0623,
+     1.0884
+    ],
+    "better": 0.747,
+    "p10": 0.9434,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 300
+   },
+   "reserve 20k + premium band 1-6": {
+    "x": 1.0575,
+    "ci95": [
+     1.0411,
+     1.0722
+    ],
+    "better": 0.69,
+    "p10": 0.9011,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 300
+   }
+  },
+  "20/40, 1000 ticks": {
+   "VB-08 as is (reserve 36k)": {
+    "x": 1.0116,
+    "ci95": [
+     1.0087,
+     1.0149
+    ],
+    "better": 0.677,
+    "p10": 0.9874,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 300
+   },
+   "reserve 30k": {
+    "x": 1.0629,
+    "ci95": [
+     1.0525,
+     1.0732
+    ],
+    "better": 0.763,
+    "p10": 0.9767,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 300
+   },
+   "reserve 25k": {
+    "x": 1.089,
+    "ci95": [
+     1.0761,
+     1.1026
+    ],
+    "better": 0.787,
+    "p10": 0.9739,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 300
+   },
+   "reserve 20k": {
+    "x": 1.1055,
+    "ci95": [
+     1.0901,
+     1.1214
+    ],
+    "better": 0.81,
+    "p10": 0.9695,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 300
+   },
+   "reserve 15k": {
+    "x": 1.1148,
+    "ci95": [
+     1.0962,
+     1.1346
+    ],
+    "better": 0.813,
+    "p10": 0.9615,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 300
+   },
+   "reserve 20k + working capital 1 tick": {
+    "x": 1.1097,
+    "ci95": [
+     1.0941,
+     1.1259
+    ],
+    "better": 0.813,
+    "p10": 0.9733,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 300
+   },
+   "reserve 20k + premium band 1-6": {
+    "x": 1.1049,
+    "ci95": [
+     1.09,
+     1.1216
+    ],
+    "better": 0.803,
+    "p10": 0.9643,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 300
+   }
+  },
+  "20/40, starting cash 40k": {
+   "VB-08 as is (reserve 36k)": {
+    "x": 1.006,
+    "ci95": [
+     0.9951,
+     1.0155
+    ],
+    "better": 0.58,
+    "p10": 0.9785,
+    "zero_store": 195,
+    "ref_zero_store": 195,
+    "games": 300
+   },
+   "reserve 30k": {
+    "x": 2.2069,
+    "ci95": [
+     2.0763,
+     2.3583
+    ],
+    "better": 0.983,
+    "p10": 1.3546,
+    "zero_store": 0,
+    "ref_zero_store": 195,
+    "games": 300
+   },
+   "reserve 25k": {
+    "x": 2.5452,
+    "ci95": [
+     2.384,
+     2.7276
+    ],
+    "better": 1.0,
+    "p10": 1.4909,
+    "zero_store": 0,
+    "ref_zero_store": 195,
+    "games": 300
+   },
+   "reserve 20k": {
+    "x": 2.6576,
+    "ci95": [
+     2.4905,
+     2.854
+    ],
+    "better": 1.0,
+    "p10": 1.4974,
+    "zero_store": 0,
+    "ref_zero_store": 195,
+    "games": 300
+   },
+   "reserve 15k": {
+    "x": 2.6329,
+    "ci95": [
+     2.3893,
+     2.8681
+    ],
+    "better": 0.993,
+    "p10": 1.5684,
+    "zero_store": 0,
+    "ref_zero_store": 195,
+    "games": 300
+   },
+   "reserve 20k + working capital 1 tick": {
+    "x": 2.796,
+    "ci95": [
+     2.6187,
+     3.0055
+    ],
+    "better": 1.0,
+    "p10": 1.6475,
+    "zero_store": 0,
+    "ref_zero_store": 195,
+    "games": 300
+   },
+   "reserve 20k + premium band 1-6": {
+    "x": 2.6341,
+    "ci95": [
+     2.4717,
+     2.8208
+    ],
+    "better": 0.997,
+    "p10": 1.5366,
+    "zero_store": 0,
+    "ref_zero_store": 195,
+    "games": 300
+   }
+  },
+  "self-play (8 copies)": {
+   "VB-08 as is (reserve 36k)": {
+    "x": 1.0059,
+    "ci95": [
+     1.0024,
+     1.01
+    ],
+    "better": 0.587,
+    "p10": 0.9731,
+    "zero_store": 1,
+    "ref_zero_store": 1,
+    "games": 300
+   },
+   "reserve 30k": {
+    "x": 1.0114,
+    "ci95": [
+     0.9984,
+     1.0254
+    ],
+    "better": 0.523,
+    "p10": 0.8985,
+    "zero_store": 0,
+    "ref_zero_store": 1,
+    "games": 300
+   },
+   "reserve 25k": {
+    "x": 1.0191,
+    "ci95": [
+     1.003,
+     1.0364
+    ],
+    "better": 0.537,
+    "p10": 0.8737,
+    "zero_store": 0,
+    "ref_zero_store": 1,
+    "games": 300
+   },
+   "reserve 20k": {
+    "x": 1.0269,
+    "ci95": [
+     1.0078,
+     1.0479
+    ],
+    "better": 0.553,
+    "p10": 0.8539,
+    "zero_store": 1,
+    "ref_zero_store": 1,
+    "games": 300
+   },
+   "reserve 15k": {
+    "x": 1.0187,
+    "ci95": [
+     0.9961,
+     1.0392
+    ],
+    "better": 0.513,
+    "p10": 0.8466,
+    "zero_store": 1,
+    "ref_zero_store": 1,
+    "games": 300
+   },
+   "reserve 20k + working capital 1 tick": {
+    "x": 1.0309,
+    "ci95": [
+     1.0118,
+     1.0498
+    ],
+    "better": 0.58,
+    "p10": 0.8761,
+    "zero_store": 1,
+    "ref_zero_store": 1,
+    "games": 300
+   },
+   "reserve 20k + premium band 1-6": {
+    "x": 1.0284,
+    "ci95": [
+     1.0041,
+     1.0532
+    ],
+    "better": 0.54,
+    "p10": 0.806,
+    "zero_store": 9,
+    "ref_zero_store": 1,
+    "games": 300
+   }
+  },
+  "cheap field": {
+   "VB-08 as is (reserve 36k)": {
+    "x": 1.0121,
+    "ci95": [
+     1.0072,
+     1.0165
+    ],
+    "better": 0.677,
+    "p10": 0.9685,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 300
+   },
+   "reserve 30k": {
+    "x": 1.0049,
+    "ci95": [
+     0.9977,
+     1.0114
+    ],
+    "better": 0.64,
+    "p10": 0.9521,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 300
+   },
+   "reserve 25k": {
+    "x": 0.9991,
+    "ci95": [
+     0.9912,
+     1.0074
+    ],
+    "better": 0.567,
+    "p10": 0.9389,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 300
+   },
+   "reserve 20k": {
+    "x": 0.9989,
+    "ci95": [
+     0.9866,
+     1.0114
+    ],
+    "better": 0.533,
+    "p10": 0.9195,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 300
+   },
+   "reserve 15k": {
+    "x": 0.9754,
+    "ci95": [
+     0.953,
+     0.9976
+    ],
+    "better": 0.55,
+    "p10": 0.8388,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 300
+   },
+   "reserve 20k + working capital 1 tick": {
+    "x": 1.0022,
+    "ci95": [
+     0.9893,
+     1.0152
+    ],
+    "better": 0.537,
+    "p10": 0.9246,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 300
+   },
+   "reserve 20k + premium band 1-6": {
+    "x": 0.9871,
+    "ci95": [
+     0.9697,
+     1.0039
+    ],
+    "better": 0.477,
+    "p10": 0.8722,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 300
+   }
+  }
+ }
+}

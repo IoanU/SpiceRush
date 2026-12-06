@@ -1,0 +1,30 @@
+
+one-way median 40 ms, log-sigma 0.3, clock uncertainty 60 ms, K = 10 probes
+policy                  P(miss)  P(reactive answer)  P(keep|highest)
+current                   0.000               0.154            0.846
+normal z=1.64             0.026               0.001            0.973
+normal z=2.33             0.018               0.002            0.980
+normal z=3.09             0.014               0.005            0.981
+lognorm z=1.64            0.024               0.000            0.976
+lognorm z=2.33            0.014               0.004            0.982
+lognorm z=3.09            0.009               0.018            0.973
+
+one-way median 80 ms, log-sigma 0.4, clock uncertainty 120 ms, K = 10 probes
+policy                  P(miss)  P(reactive answer)  P(keep|highest)
+current                   0.001               0.295            0.703
+normal z=1.64             0.033               0.017            0.950
+normal z=2.33             0.023               0.032            0.945
+normal z=3.09             0.014               0.057            0.930
+lognorm z=1.64            0.028               0.019            0.953
+lognorm z=2.33            0.013               0.069            0.918
+lognorm z=3.09            0.006               0.161            0.833
+
+one-way median 150 ms, log-sigma 0.5, clock uncertainty 200 ms, K = 10 probes
+policy                  P(miss)  P(reactive answer)  P(keep|highest)
+current                   0.021               0.149            0.831
+normal z=1.64             0.045               0.093            0.861
+normal z=2.33             0.030               0.149            0.821
+normal z=3.09             0.019               0.206            0.775
+lognorm z=1.64            0.035               0.122            0.842
+lognorm z=2.33            0.014               0.249            0.736
+lognorm z=3.09            0.006               0.357            0.637

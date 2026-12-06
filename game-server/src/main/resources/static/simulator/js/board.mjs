@@ -1,7 +1,7 @@
 // Top bar (game, progress, pause / step / speed), the phase card and the standings table.
 import { admin } from './api.mjs';
 import { state, subscribe, notify, placeName, current } from './state.mjs';
-import { setClock, startAuction, cancelGame } from './controller.mjs';
+import { setClock, startAuction, cancelGame, exitImport } from './controller.mjs';
 import { el, fmt, toast, teamChip } from './dom.mjs';
 
 const $ = id => document.getElementById(id);
@@ -96,7 +96,7 @@ function wonCell(won, team) {
 
 function topBar() {
   const m = state.match, g = m.game, phase = phaseOf(m);
-  $('game-name').textContent = g?.gameName ?? 'No simulation';
+  $('game-name').textContent = (m.imported ? 'Imported · ' : '') + (g?.gameName ?? 'No simulation');
   const pill = $('phase');
   pill.hidden = !phase; pill.textContent = PHASE_LABEL[phase] ?? ''; pill.className = 'pill ' + (phase ?? '').toLowerCase();
 
@@ -205,11 +205,15 @@ function overview() {
 }
 
 function finished(phase) {
-  const r = state.match.results, winner = r?.standings?.find(x => x.rank === 1);
-  return [el('h2', {}, phase === 'CANCELLED' ? 'Game cancelled' : 'Game over'),
+  const m = state.match, r = m.results, winner = r?.standings?.find(x => x.rank === 1);
+  return [el('h2', {}, m.imported ? 'Imported game' : phase === 'CANCELLED' ? 'Game cancelled' : 'Game over'),
+    m.imported ? el('p', { class: 'muted small' }, m.frames.length
+      ? 'Use the timeline (or ← / →) to replay it tick by tick.' : 'No per-tick frames in this file: final state only.') : null,
     winner ? el('div', { class: 'winner' }, [teamChip(winner.teamName, { big: true }), botCell(winner.teamName),
       el('div', { class: 'big-num' }, fmt.n(winner.finalScore))]) : null,
-    el('div', { class: 'row' }, [
+    el('div', { class: 'row' }, m.imported ? [
+      el('button', { class: 'primary', onclick: guard(exitImport) }, 'Back to live'),
+      el('button', { onclick: () => $('btn-import').click() }, 'Import another')] : [
       el('button', { class: 'primary', onclick: () => $('btn-new').click() }, 'New simulation'),
       el('button', { onclick: exportJson }, 'Export JSON')])];
 }
@@ -304,10 +308,16 @@ function standings() {
 
 export function buildExport() {
   const m = state.match;
+  const dyn = s => ({ owner: s.owner ?? null, rating: s.rating, inventory: s.inventory, prices: s.prices ?? [] });
   return { exportedAt: new Date().toISOString(), gameId: m.gameId,
     configuration: m.game, officialResults: m.results,
     bots: m.bots.map(b => ({ team: b.teamName, bot: b.label, exitCode: b.exitCode })),
-    observed: { history: m.history, auctionRounds: [...m.rounds.values()], log: m.log } };
+    observed: { history: m.history, auctionRounds: [...m.rounds.values()], log: m.log },
+    // what "Import game" needs to show the map and the timeline again
+    replay: { zones: m.zones,
+      stores: [...m.stores.values()].map(s => ({ id: s.id, name: s.name, shelfCapacity: s.shelfCapacity, zones: s.zones ?? [] })),
+      frames: m.frames.map(f => ({ tick: f.tick, leaderboard: f.leaderboard,
+        stores: Object.fromEntries([...f.stores].map(([name, s]) => [name, dyn(s)])) })) } };
 }
 function exportJson() {
   const url = URL.createObjectURL(new Blob([JSON.stringify(buildExport(), null, 2)], { type: 'application/json' }));

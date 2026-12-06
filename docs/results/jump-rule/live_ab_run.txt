@@ -1,0 +1,16 @@
+g0 final20-s1 (636s): B/A x1.2046  median A 1,847,827  B 2,225,971  stores A 10 B 10  0-store A 0 B 0
+g2 final20-s3 (621s): B/A x1.2618  median A 1,882,148  B 2,374,972  stores A 10 B 10  0-store A 0 B 0
+g1 final20-s2 (665s): B/A x1.1381  median A 1,756,158  B 1,998,700  stores A 10 B 10  0-store A 0 B 0
+g4 final20-s1 (633s): B/A x1.281  median A 1,703,275  B 2,181,942  stores A 10 B 10  0-store A 0 B 0
+g3 final20-s4 (604s): B/A x0.7825  median A 2,048,382  B 1,602,872  stores A 10 B 10  0-store A 0 B 0
+g5 final20-s2 (657s): B/A x0.994  median A 1,828,304  B 1,817,275  stores A 10 B 10  0-store A 0 B 0
+g6 final20-s3 (684s): B/A x0.9376  median A 1,952,771  B 1,830,922  stores A 10 B 10  0-store A 0 B 0
+g7 final20-s4 (632s): B/A x0.8865  median A 1,689,837  B 1,498,067  stores A 10 B 10  0-store A 0 B 0
+g8 final20-s1 (640s): B/A x1.0679  median A 1,952,905  B 2,085,525  stores A 10 B 10  0-store A 0 B 0
+g9 final20-s2 (636s): B/A x1.0161  median A 1,665,667  B 1,692,402  stores A 10 B 10  0-store A 0 B 0
+g10 final20-s3 (673s): B/A x0.9247  median A 2,192,383  B 2,027,254  stores A 10 B 10  0-store A 0 B 0
+g11 final20-s4 (696s): B/A x1.1862  median A 1,553,503  B 1,842,771  stores A 10 B 10  0-store A 0 B 0
+g12 final20-s1 (756s): B/A x1.3491  median A 1,500,429  B 2,024,178  stores A 10 B 10  0-store A 0 B 0
+g13 final20-s2 (715s): B/A x1.0361  median A 1,931,181  B 2,000,839  stores A 10 B 10  0-store A 0 B 0
+g14 final20-s3 (659s): B/A x1.4234  median A 1,760,068  B 2,505,316  stores A 10 B 10  0-store A 0 B 0
+g16 final20-s1 (675s): B/A x1.3429  median A 1,589,710  B 2,134,833  stores A 10 B 10  0-store A 0 B 0

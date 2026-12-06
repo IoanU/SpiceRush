@@ -136,7 +136,7 @@ class AuctionA2Policy final : public AuctionA1Policy {
     const double R = pol::reservation_price(avg_w(m), k_);
     const double c = unit_cost(m);
     const double units = std::min<double>(m.stores[si].shelf_capacity, std::max(0.0, last_mean_) / std::max(1.0, R - c));
-    v = std::min(v, static_cast<double>(o.cash - p_.reserve_cash) - a_.wc_cycles * c * units * contract_cap());
+    v = std::min(v, static_cast<double>(o.cash - auction_reserve(o)) - a_.wc_cycles * c * units * contract_cap());
     last_v_ = v;
     return std::max(0.0, v);
   }

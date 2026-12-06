@@ -1,0 +1,28 @@
+{
+  "label": "VB-08 Value bidder ++ startup",
+  "version": "VB-08",
+  "description": "VB-07 (Value bidder ++) + coordinated startup supply (trial 3 B: startup_reserve, new contracts capped at 12 ticks while cash cannot fund long contracts for every store) + rating target 4.9 (rr_ceiling). The only PLAN_STRATEGII_GA family that passed on VB++; portfolio bands (L3), stronger rating acquisition and larger buffers lost. Confirmation vs VB-07 on fresh seeds: x1.019 [1.016, 1.021] 20/40 teams/stores (600 games), x1.020 12/24 (600), x1.015 at 250 ticks, x1.013 at 1000, x1.010 self-play, x1.015 cheap field, x1.005 with 40k starting cash; no zero-store increase. docs/results/context-strategies",
+  "base": "champion",
+  "derived_from": "value_bidder_plus_plus",
+  "params": {
+    "cap_rel_gamma": 1.5,
+    "select_top_mult": 1.5,
+    "snipe_jump_headroom": 0.5,
+    "rating_guard_step": 1,
+    "rating_guard_max": 8,
+    "rating_guard_window": 5,
+    "stock_buffer_frac": 0.02,
+    "playing_ticks": 0,
+    "prior_playing_ticks": 200,
+    "first_pick_top": 8,
+    "first_pick_fallback_rounds": 10,
+    "select_min_owned": 1,
+    "s2_min_margin": 0.1,
+    "s2_frontload": true,
+    "cash_shrink_qty": false,
+    "rr_lambda": 1.0,
+    "startup_reserve": true,
+    "startup_short_d": 12,
+    "rr_ceiling": 4.9
+  }
+}

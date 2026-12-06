@@ -1,0 +1,374 @@
+{
+ "ref": "value_bidder_afford",
+ "arms": {
+  "fallback best-only (k=1)": {
+   "fallback_best_only": 1
+  },
+  "fallback best-only (k=2)": {
+   "fallback_best_only": 2
+  },
+  "fallback 4 rounds": {
+   "second_fallback_rounds": 4
+  },
+  "cap potential mix 0.5": {
+   "cap_potential_mix": 0.5
+  },
+  "cap potential mix 1.0": {
+   "cap_potential_mix": 1.0
+  },
+  "best-only k=1 + mix 0.5": {
+   "fallback_best_only": 1,
+   "cap_potential_mix": 0.5
+  },
+  "best-only k=1 + mix 1.0": {
+   "fallback_best_only": 1,
+   "cap_potential_mix": 1.0
+  }
+ },
+ "results": {
+  "20/40, 500 ticks": {
+   "fallback best-only (k=1)": {
+    "x": 0.9767,
+    "ci95": [
+     0.9691,
+     0.9849
+    ],
+    "better": 0.42,
+    "p10": 0.882,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 400
+   },
+   "fallback best-only (k=2)": {
+    "x": 1.0066,
+    "ci95": [
+     1.0011,
+     1.0119
+    ],
+    "better": 0.537,
+    "p10": 0.9458,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 400
+   },
+   "fallback 4 rounds": {
+    "x": 1.0058,
+    "ci95": [
+     1.0014,
+     1.0103
+    ],
+    "better": 0.55,
+    "p10": 0.9606,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 400
+   },
+   "cap potential mix 0.5": {
+    "x": 0.9978,
+    "ci95": [
+     0.9929,
+     1.0027
+    ],
+    "better": 0.378,
+    "p10": 0.9709,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 400
+   },
+   "cap potential mix 1.0": {
+    "x": 0.9968,
+    "ci95": [
+     0.9916,
+     1.002
+    ],
+    "better": 0.417,
+    "p10": 0.9445,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 400
+   },
+   "best-only k=1 + mix 0.5": {
+    "x": 0.9737,
+    "ci95": [
+     0.9657,
+     0.9815
+    ],
+    "better": 0.407,
+    "p10": 0.8747,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 400
+   },
+   "best-only k=1 + mix 1.0": {
+    "x": 0.9688,
+    "ci95": [
+     0.9604,
+     0.977
+    ],
+    "better": 0.395,
+    "p10": 0.8647,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 400
+   }
+  },
+  "12/24, 500 ticks": {
+   "fallback best-only (k=1)": {
+    "x": 1.0513,
+    "ci95": [
+     1.0391,
+     1.0638
+    ],
+    "better": 0.63,
+    "p10": 0.9258,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 400
+   },
+   "fallback best-only (k=2)": {
+    "x": 1.0406,
+    "ci95": [
+     1.0301,
+     1.0515
+    ],
+    "better": 0.547,
+    "p10": 0.9619,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 400
+   },
+   "fallback 4 rounds": {
+    "x": 1.017,
+    "ci95": [
+     1.0087,
+     1.0265
+    ],
+    "better": 0.472,
+    "p10": 0.9509,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 400
+   },
+   "cap potential mix 0.5": {
+    "x": 0.9978,
+    "ci95": [
+     0.9937,
+     1.0021
+    ],
+    "better": 0.242,
+    "p10": 0.9779,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 400
+   },
+   "cap potential mix 1.0": {
+    "x": 0.9933,
+    "ci95": [
+     0.9879,
+     0.9985
+    ],
+    "better": 0.253,
+    "p10": 0.9613,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 400
+   },
+   "best-only k=1 + mix 0.5": {
+    "x": 1.0511,
+    "ci95": [
+     1.0387,
+     1.0641
+    ],
+    "better": 0.63,
+    "p10": 0.9174,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 400
+   },
+   "best-only k=1 + mix 1.0": {
+    "x": 1.0522,
+    "ci95": [
+     1.0406,
+     1.0646
+    ],
+    "better": 0.64,
+    "p10": 0.9174,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 400
+   }
+  },
+  "self-play (8 copies)": {
+   "fallback best-only (k=1)": {
+    "x": 0.9822,
+    "ci95": [
+     0.9649,
+     1.0002
+    ],
+    "better": 0.476,
+    "p10": 0.8303,
+    "zero_store": 1,
+    "ref_zero_store": 1,
+    "games": 250
+   },
+   "fallback best-only (k=2)": {
+    "x": 1.0055,
+    "ci95": [
+     0.9908,
+     1.0208
+    ],
+    "better": 0.508,
+    "p10": 0.8753,
+    "zero_store": 2,
+    "ref_zero_store": 1,
+    "games": 250
+   },
+   "fallback 4 rounds": {
+    "x": 1.0051,
+    "ci95": [
+     0.9927,
+     1.0193
+    ],
+    "better": 0.528,
+    "p10": 0.8969,
+    "zero_store": 1,
+    "ref_zero_store": 1,
+    "games": 250
+   },
+   "cap potential mix 0.5": {
+    "x": 0.9855,
+    "ci95": [
+     0.9708,
+     1.0015
+    ],
+    "better": 0.416,
+    "p10": 0.8691,
+    "zero_store": 1,
+    "ref_zero_store": 1,
+    "games": 250
+   },
+   "cap potential mix 1.0": {
+    "x": 0.9671,
+    "ci95": [
+     0.9473,
+     0.9868
+    ],
+    "better": 0.384,
+    "p10": 0.8038,
+    "zero_store": 1,
+    "ref_zero_store": 1,
+    "games": 250
+   },
+   "best-only k=1 + mix 0.5": {
+    "x": 0.9793,
+    "ci95": [
+     0.9585,
+     1.0001
+    ],
+    "better": 0.408,
+    "p10": 0.8012,
+    "zero_store": 1,
+    "ref_zero_store": 1,
+    "games": 250
+   },
+   "best-only k=1 + mix 1.0": {
+    "x": 0.9629,
+    "ci95": [
+     0.9407,
+     0.9874
+    ],
+    "better": 0.408,
+    "p10": 0.7684,
+    "zero_store": 2,
+    "ref_zero_store": 1,
+    "games": 250
+   }
+  },
+  "cheap field": {
+   "fallback best-only (k=1)": {
+    "x": 1.0213,
+    "ci95": [
+     1.006,
+     1.0372
+    ],
+    "better": 0.444,
+    "p10": 0.8916,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 250
+   },
+   "fallback best-only (k=2)": {
+    "x": 1.0355,
+    "ci95": [
+     1.0207,
+     1.0496
+    ],
+    "better": 0.476,
+    "p10": 0.9294,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 250
+   },
+   "fallback 4 rounds": {
+    "x": 1.0287,
+    "ci95": [
+     1.015,
+     1.0427
+    ],
+    "better": 0.464,
+    "p10": 0.9273,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 250
+   },
+   "cap potential mix 0.5": {
+    "x": 0.9996,
+    "ci95": [
+     0.9943,
+     1.0055
+    ],
+    "better": 0.444,
+    "p10": 0.9604,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 250
+   },
+   "cap potential mix 1.0": {
+    "x": 0.9934,
+    "ci95": [
+     0.9839,
+     1.0038
+    ],
+    "better": 0.416,
+    "p10": 0.9432,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 250
+   },
+   "best-only k=1 + mix 0.5": {
+    "x": 1.0235,
+    "ci95": [
+     1.006,
+     1.042
+    ],
+    "better": 0.556,
+    "p10": 0.8971,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 250
+   },
+   "best-only k=1 + mix 1.0": {
+    "x": 1.0253,
+    "ci95": [
+     1.0091,
+     1.0438
+    ],
+    "better": 0.544,
+    "p10": 0.8818,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 250
+   }
+  }
+ }
+}

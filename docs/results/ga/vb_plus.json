@@ -1,0 +1,86 @@
+{
+ "T=500": {
+  "VB + (guard, buffer 0.05)": {
+   "x": 1.0205,
+   "ci95": [
+    1.0187,
+    1.0224
+   ],
+   "better": 0.839,
+   "zero_store_seats": 0,
+   "ref_zero_store_seats": 0
+  },
+  "VB + + X25 (rr_lambda 1)": {
+   "x": 1.0456,
+   "ci95": [
+    1.0425,
+    1.0486
+   ],
+   "better": 0.851,
+   "zero_store_seats": 0,
+   "ref_zero_store_seats": 0
+  },
+  "VB + X25 as X (rr_lambda 1, buffer 0.02)": {
+   "x": 1.051,
+   "ci95": [
+    1.0483,
+    1.0535
+   ],
+   "better": 0.911,
+   "zero_store_seats": 0,
+   "ref_zero_store_seats": 0
+  },
+  "VB + guard + X25, buffer 0.02": {
+   "x": 1.05,
+   "ci95": [
+    1.0474,
+    1.0524
+   ],
+   "better": 0.903,
+   "zero_store_seats": 0,
+   "ref_zero_store_seats": 0
+  }
+ },
+ "length mix 450-600": {
+  "VB + (guard, buffer 0.05)": {
+   "x": 1.0221,
+   "ci95": [
+    1.02,
+    1.0242
+   ],
+   "better": 0.832,
+   "zero_store_seats": 0,
+   "ref_zero_store_seats": 0
+  },
+  "VB + + X25 (rr_lambda 1)": {
+   "x": 1.0432,
+   "ci95": [
+    1.04,
+    1.0465
+   ],
+   "better": 0.831,
+   "zero_store_seats": 0,
+   "ref_zero_store_seats": 0
+  },
+  "VB + X25 as X (rr_lambda 1, buffer 0.02)": {
+   "x": 1.0488,
+   "ci95": [
+    1.0455,
+    1.0517
+   ],
+   "better": 0.886,
+   "zero_store_seats": 0,
+   "ref_zero_store_seats": 0
+  },
+  "VB + guard + X25, buffer 0.02": {
+   "x": 1.0476,
+   "ci95": [
+    1.0444,
+    1.0505
+   ],
+   "better": 0.878,
+   "zero_store_seats": 0,
+   "ref_zero_store_seats": 0
+  }
+ }
+}

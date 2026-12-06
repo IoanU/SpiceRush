@@ -1,0 +1,25 @@
+{
+  "label": "VB-07 Value bidder ++",
+  "version": "VB-07",
+  "description": "Final bot of the 2026-12-05 work = Value bidder L4 + X25 with stock buffer 0.02. Value bidder (relative cap) + proportional last-shot jump 0.5 + rating guard + X25 rating-race pricing + robust game length (prior 200, real length at tick 1) + first store among the top 8 by customer potential + selection top x1.5 + cap gamma 1.5 + S2 margin 10 % + front-load + no cash rescue + stock buffer 0.02. Sim vs Value bidder +: x1.107 at 500 ticks, x1.178 over 450-600 (L4 + X25; buffer 0.02 adds ~+0.8 %). Weak spot: a field with many copies of itself. Not played live. docs/results/bot-catalog section 6",
+  "base": "champion",
+  "derived_from": "value_bidder_l4_x25",
+  "params": {
+    "cap_rel_gamma": 1.5,
+    "select_top_mult": 1.5,
+    "snipe_jump_headroom": 0.5,
+    "rating_guard_step": 1,
+    "rating_guard_max": 8,
+    "rating_guard_window": 5,
+    "stock_buffer_frac": 0.02,
+    "playing_ticks": 0,
+    "prior_playing_ticks": 200,
+    "first_pick_top": 8,
+    "first_pick_fallback_rounds": 10,
+    "select_min_owned": 1,
+    "s2_min_margin": 0.1,
+    "s2_frontload": true,
+    "cash_shrink_qty": false,
+    "rr_lambda": 1.0
+  }
+}

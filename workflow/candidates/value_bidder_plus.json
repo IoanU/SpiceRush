@@ -1,0 +1,16 @@
+{
+  "label": "VB-03 Value bidder +",
+  "version": "VB-03",
+  "description": "Value bidder + everything measured to help it before the GA ablation: proportional last-shot jump (0.5 x headroom, live 16 games x1.10 [1.01, 1.19], docs/results/jump-rule), rating guard (step 1, max 8, window 5) and stock buffer 0.05 (MATEI econ-verify, replicated on the value bidder: x1.022 [1.020, 1.024], better in 84 % of 1000 fresh games)",
+  "base": "champion",
+  "derived_from": "value_bidder",
+  "params": {
+    "cap_rel_gamma": 3,
+    "select_top_mult": 6,
+    "snipe_jump_headroom": 0.5,
+    "rating_guard_step": 1,
+    "rating_guard_max": 8,
+    "rating_guard_window": 5,
+    "stock_buffer_frac": 0.05
+  }
+}

@@ -1,0 +1,290 @@
+{
+ "ref": "value_bidder_plus_plus",
+ "base": "value_bidder_startup",
+ "arms": {
+  "VB-08 as is": {},
+  "reserve 20k": {
+   "reserve_cash": 20000
+  },
+  "reserve 10k": {
+   "reserve_cash": 10000
+  },
+  "reserve 5k": {
+   "reserve_cash": 5000
+  },
+  "reserve 10k + working capital 1 tick": {
+   "reserve_cash": 10000,
+   "a1_wc_ticks": 1.0
+  },
+  "reserve 5k + no working capital": {
+   "reserve_cash": 5000,
+   "a1_wc_ticks": 0.0
+  },
+  "reserve 10k + premium band 1-4": {
+   "reserve_cash": 10000,
+   "premium_band_lo": 1,
+   "premium_band_hi": 4
+  },
+  "reserve 10k + premium band 1-6": {
+   "reserve_cash": 10000,
+   "premium_band_lo": 1,
+   "premium_band_hi": 6
+  },
+  "reserve 5k + wc 0 + premium band 1-4": {
+   "reserve_cash": 5000,
+   "a1_wc_ticks": 0.0,
+   "premium_band_lo": 1,
+   "premium_band_hi": 4
+  },
+  "reserve 10k + flatter cap (gamma 1)": {
+   "reserve_cash": 10000,
+   "cap_rel_gamma": 1.0
+  }
+ },
+ "results": {
+  "big": {
+   "VB-08 as is": {
+    "x": 1.0185,
+    "ci95": [
+     1.016,
+     1.0212
+    ],
+    "better": 0.833,
+    "p10": 0.9929,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 400
+   },
+   "reserve 20k": {
+    "x": 1.0991,
+    "ci95": [
+     1.0863,
+     1.1135
+    ],
+    "better": 0.828,
+    "p10": 0.9723,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 400
+   },
+   "reserve 10k": {
+    "x": 1.066,
+    "ci95": [
+     1.0449,
+     1.0874
+    ],
+    "better": 0.73,
+    "p10": 0.9093,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 400
+   },
+   "reserve 5k": {
+    "x": 0.9563,
+    "ci95": [
+     0.9132,
+     0.9926
+    ],
+    "better": 0.555,
+    "p10": 0.6908,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 400
+   },
+   "reserve 10k + working capital 1 tick": {
+    "x": 1.0714,
+    "ci95": [
+     1.0503,
+     1.0918
+    ],
+    "better": 0.745,
+    "p10": 0.9003,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 400
+   },
+   "reserve 5k + no working capital": {
+    "x": 0.9683,
+    "ci95": [
+     0.9268,
+     1.0045
+    ],
+    "better": 0.57,
+    "p10": 0.7043,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 400
+   },
+   "reserve 10k + premium band 1-4": {
+    "x": 1.0362,
+    "ci95": [
+     1.0129,
+     1.0585
+    ],
+    "better": 0.672,
+    "p10": 0.8375,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 400
+   },
+   "reserve 10k + premium band 1-6": {
+    "x": 1.0535,
+    "ci95": [
+     1.0345,
+     1.0722
+    ],
+    "better": 0.695,
+    "p10": 0.8897,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 400
+   },
+   "reserve 5k + wc 0 + premium band 1-4": {
+    "x": 0.9085,
+    "ci95": [
+     0.8517,
+     0.958
+    ],
+    "better": 0.507,
+    "p10": 0.6846,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 400
+   },
+   "reserve 10k + flatter cap (gamma 1)": {
+    "x": 1.0447,
+    "ci95": [
+     1.022,
+     1.0658
+    ],
+    "better": 0.705,
+    "p10": 0.8499,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 400
+   }
+  },
+  "small": {
+   "VB-08 as is": {
+    "x": 1.0185,
+    "ci95": [
+     1.0153,
+     1.0222
+    ],
+    "better": 0.77,
+    "p10": 0.9818,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 400
+   },
+   "reserve 20k": {
+    "x": 1.1076,
+    "ci95": [
+     1.0899,
+     1.1276
+    ],
+    "better": 0.748,
+    "p10": 0.9249,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 400
+   },
+   "reserve 10k": {
+    "x": 1.0994,
+    "ci95": [
+     1.0759,
+     1.1238
+    ],
+    "better": 0.733,
+    "p10": 0.8983,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 400
+   },
+   "reserve 5k": {
+    "x": 0.9938,
+    "ci95": [
+     0.9266,
+     1.0538
+    ],
+    "better": 0.632,
+    "p10": 0.7878,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 400
+   },
+   "reserve 10k + working capital 1 tick": {
+    "x": 1.1037,
+    "ci95": [
+     1.0784,
+     1.1276
+    ],
+    "better": 0.735,
+    "p10": 0.8882,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 400
+   },
+   "reserve 5k + no working capital": {
+    "x": 0.9943,
+    "ci95": [
+     0.9274,
+     1.0556
+    ],
+    "better": 0.645,
+    "p10": 0.7801,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 400
+   },
+   "reserve 10k + premium band 1-4": {
+    "x": 1.0853,
+    "ci95": [
+     1.062,
+     1.1083
+    ],
+    "better": 0.685,
+    "p10": 0.8919,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 400
+   },
+   "reserve 10k + premium band 1-6": {
+    "x": 1.0988,
+    "ci95": [
+     1.076,
+     1.1231
+    ],
+    "better": 0.725,
+    "p10": 0.8981,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 400
+   },
+   "reserve 5k + wc 0 + premium band 1-4": {
+    "x": 0.9938,
+    "ci95": [
+     0.935,
+     1.0436
+    ],
+    "better": 0.605,
+    "p10": 0.7609,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 400
+   },
+   "reserve 10k + flatter cap (gamma 1)": {
+    "x": 1.0816,
+    "ci95": [
+     1.0594,
+     1.1065
+    ],
+    "better": 0.695,
+    "p10": 0.8388,
+    "zero_store": 0,
+    "ref_zero_store": 0,
+    "games": 400
+   }
+  }
+ }
+}

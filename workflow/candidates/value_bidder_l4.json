@@ -1,0 +1,24 @@
+{
+  "label": "VB-05 Value bidder L4",
+  "version": "VB-05",
+  "description": "Value bidder + (jump 0.5, rating guard, buffer 0.05) + the GA genes that matter (ablation): robust game length, first store among the top 8 by customer potential, selection top x1.5, cap gamma 1.5, S2 margin 10 % + front-load, no cash rescue (cash_shrink_qty off). Lean test, 1000 fresh games vs the value bidder: x1.112 at 500 ticks, x1.179 over 450-600, p10 0.935 / 0.962 (better than the GA winner). docs/results/ga/lean.py",
+  "base": "champion",
+  "derived_from": "value_bidder_plus",
+  "params": {
+    "cap_rel_gamma": 1.5,
+    "select_top_mult": 1.5,
+    "snipe_jump_headroom": 0.5,
+    "rating_guard_step": 1,
+    "rating_guard_max": 8,
+    "rating_guard_window": 5,
+    "stock_buffer_frac": 0.05,
+    "playing_ticks": 0,
+    "prior_playing_ticks": 200,
+    "first_pick_top": 8,
+    "first_pick_fallback_rounds": 10,
+    "select_min_owned": 1,
+    "s2_min_margin": 0.1,
+    "s2_frontload": true,
+    "cash_shrink_qty": false
+  }
+}

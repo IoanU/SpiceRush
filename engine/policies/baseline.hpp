@@ -37,6 +37,7 @@ struct BaselineParams {
   double snipe_min_margin_ms = 30.0, snipe_max_margin_ms = 400.0, snipe_safety_ms = 25.0;
   // last-second jump bid (live runtime, issue #10): final shot = min(cap, high + J), J ~ U[min, max]; 0 = off
   int snipe_jump_min = 0, snipe_jump_max = 0;
+  double snipe_jump_headroom = 0.0;  // live runtime: J >= this x (cap - high), docs/results/jump-rule
   int snipe_attempts = 2;  // live runtime: shots per round in the final window (1 final snipe, 5 bidding war)
   // pricing
   int price_discount = 0;
@@ -55,6 +56,17 @@ struct BaselineParams {
   // customers it can serve from a discount, and fulfilment below the target costs rating. With f > 0 the
   // discount shrinks until stock >= f x willing demand at the discounted price.
   double disc_fill_guard = 0;
+  // C++-only "volume" levers (MATEI 2026-12-05, default off). Colleagues' games: the best teams reinvest every credit
+  // in stock (cash ~8k at tick 10 vs our 28-42k), price under the zone average (rating +2..+7e-3/tick) and sell
+  // more; we sized supply for the myopic price, rationed the short stock by raising the price (40-44) and lost
+  // rating (-1..-4e-3/tick).
+  //   supply_at_set_price: size supply for the price actually set (discount / guard included), not the myopic one
+  //   rating_guard_*: a store whose rating fell over the last window ticks while it never ran out of stock is
+  //     priced above its zones' average -> lower its price by step credits (up to max); rising again -> back off
+  //   ration_cap_frac > 0: the stock-rationing price never exceeds (1 + frac) x the unconstrained optimum
+  bool supply_at_set_price = false;
+  int rating_guard_step = 0, rating_guard_max = 0, rating_guard_window = 5;
+  double ration_cap_frac = 0;
   // C++-only RATING RACE pricing (X25, default 0 = off). Customers split by rating, and a store's rating
   // moves by fulfilment (reward / penalty around the 0.8 target) + 0.05 x (zone average - price) / average.
   // With rr_lambda > 0 the price maximises  profit(p) + rr_lambda x V x rating_delta(p),  where
@@ -88,6 +100,50 @@ struct BaselineParams {
   // with >= 1 store owned and <= second_fallback_rounds rounds left (incl. the open one), any store is wanted
   // (selection and bid-model targets no longer filter); 0 = off
   int second_fallback_rounds = 0;
+  // dynamic version (UI sim 15:10: 15 mid stores went unsold while every clone waited for the same top stores):
+  // also want any store once the not-yet-auctioned stores <= second_fallback_ratio x the free slots of ALL
+  // teams (waiting is pointless when every remaining store will be contested); 0 = off
+  double second_fallback_ratio = 0;
+  // FIRST store: want it only if fewer than first_pick_top not-yet-auctioned stores have a higher customer
+  // potential (sum over its zones of population / stores in the zone; two-zone stores rank high); in the last
+  // first_pick_fallback_rounds rounds (and under the never-DNQ guard) any store. 0 = off. Colleagues' games
+  // 2026-12-05: the score tracked the customer potential (300 customers -> 400-480k, ~97 -> 180-210k).
+  int first_pick_top = 0;
+  int first_pick_fallback_rounds = 10;
+  // a store nobody is bidding on (high bid 0) that selection / the model would skip: still take it for
+  // opportunistic_cap credits if a slot is free (it would otherwise go unsold); 0 = off
+  int64_t opportunistic_cap = 0;
+  // portfolio (docs/research/PLAN_STRATEGII_GA.md A, default off = unchanged): value-rank bands among the stores not yet
+  // auctioned (1 = best) for the first ("premium") and second store; 0 = no band. Budget: the first store at most
+  // premium_budget_share x spendable cash, the second at most secondary_price_cap x the starting cash. Fallbacks
+  // (first-pick fallback rounds, never-DNQ, second-store fallback) still want any store.
+  int premium_band_lo = 0, premium_band_hi = 0, secondary_band_lo = 0, secondary_band_hi = 0;
+  double premium_budget_share = 0, secondary_price_cap = 0;
+  // trial-log fixes (default off). cap_potential_mix w in [0, 1]: the relative cap uses
+  // (1 - w) x V / V_best + w x P / P_best, P = customer potential (sum over zones of population / stores in the zone).
+  // fallback_best_only k > 0: in the second-store fallback window want a store only if fewer than k remaining stores
+  // are worth more (the fallback took the first store of the window while better ones came later, some unsold).
+  double cap_potential_mix = 0;
+  // band_rank_global: the portfolio bands rank a store on the whole map (lobby ranking) instead of among the stores
+  // not yet auctioned. secondary_band_replaces_select: a second store inside its band is wanted even when the normal
+  // selection (select_top_mult) would wait for better ones (take a top 5-10 store when it comes, at a smaller cap)
+  bool band_rank_global = false, secondary_band_replaces_select = false;
+  // second_store_reserve >= 0 (default -1 = reserve_cash): the auction reserve once we own a store. With a low
+  // reserve_cash the first store can take the cash down to the reserve, leaving a cap of 0 for any second store
+  // (VB-09: 173 of 174 one-store seats left stores go unsold after the first purchase without a single bid).
+  int64_t second_store_reserve = -1;
+  // must_win_dynamic f > 0 (default 0 = off): the never-DNQ escalation also starts when we own no store and the
+  // stores left (this one included) are <= f x the teams with no store; it then also bypasses the first-pick and
+  // band preferences (X's arms-race fields: VB-09 waited for its top-8 first pick with the copies and ended with zero)
+  double must_win_dynamic = 0;
+  // M4 pieces on the relative-cap path (default off): cap_budget_split = cap spendable x V / (V + V_next best still for
+  // sale) with two free slots (all of it with one) instead of the (V / V_best)^gamma cap; reserve_stock_mult > 0 = the
+  // auction reserve is mult x unit cost x (shelf of the store on sale + shelf of our other outpost) instead of reserve_cash
+  bool cap_budget_split = false;
+  double reserve_stock_mult = 0;
+  // supplier_split_frac > 0: a contract takes at most this share of a supplier's capacity (spread over suppliers)
+  double supplier_split_frac = 0;
+  int fallback_best_only = 0;
   // C++-only BID MODELS (MATEI 2026-12-05, default 0 = off). Rivals are not modelled: the CAP is what WE think the
   // store is worth (rank_value = A1 value before the cash clamp, on the known horizon). The live auction is
   // ascending (re-bids allowed): the runtime climbs by increments up to the cap and its last shot bids
@@ -110,11 +166,49 @@ struct BaselineParams {
   //   final_frac_target : a store we chose (bid-model target, selected 2nd store, second-slot fallback)
   // 0 = off (plain jump). UI sim 14:55: two M4 bots DNQ'd with an 80k cap because their last shot was high + 2k.
   double final_frac_mustwin = 0, final_frac_target = 0;
+  double final_floor_cash_frac = 0;
+  // trial game 3 (2026-12-05): must-win / fallback floors were sent in full on stores nobody else bid on (Camel 37 525,
+  // Drywell 13 000, sole bidder both times). true: the floor applies only when a rival bid is visible (high > 0);
+  // otherwise the last shot is high + J. The cap (what we are willing to pay) is unchanged.
+  bool floor_only_contested = false;
+  // startup supply (trial game 3: the first store's 50-tick contract took 46 550 of 49 475 cash; the second store got
+  // its first contract at tick 22 and 5 units/tick for dozens of ticks):
+  //   startup_reserve: before ordering for a store, keep the uncovered startup need of the other stores
+  //   startup_short_d > 0: while cash cannot fund long contracts for every store's uncovered need, cap new
+  //     contracts at this many ticks (back to long contracts once it can)
+  bool startup_reserve = false;
+  int startup_short_d = 0;
+  int startup_short_until = 0;      // > 0: short mode only before this tick (startup only)
+  bool startup_short_always = false;  // diagnostic: short contracts whatever the cash  // > 0: the floor never exceeds this share of our cash (stock money)
   int bid_model = 0;
   double stock_reserve_mult = 1.5;
   int bid_model_minus = 0;  // optional: subtract this from every model cap
   double live_rival_lambda = 0.25;
   int live_top_k = 3;
+  // C++-only RIVAL-AWARE AUCTION (X23, default off = champion). Rivals = other teams with a free slot (< max
+  // stores), not flagged as failed payers (#7, rv_ignore_failed), and active (#8: seen leading/winning once
+  // rv_active_after rounds have closed; 0 = everyone counts). Their balances come from the leaderboard (sim:
+  // exact cash), their bidding level from the closing prices of the rounds they won (#5; ascending auction:
+  // a close is the winner's last accepted bid).
+  //  rv_shot  (#1/#5/#6): the LAST shot of a round is set from the rivals instead of high + random jump:
+  //     no rival can follow (none left, or none has more than the visible high) -> high + 1 (#6);
+  //     G = max rival min(balance, max bid) + 1 <= rv_guarantee_max -> G (guaranteed win, #1);
+  //     else S = highest price a current rival paid (needs rv_obs_min rival wins) -> S x (1 + rv_margin) + 1
+  //     if that is <= rv_max_shot (beat the field's style), otherwise -1 (the champion's jump).
+  //  rv_wait  (#2): bidder slots (free slots of rivals that can pay) < stores left after this one ->
+  //     late stores go uncontested: want only the top `free slots` remaining stores (select mult 1).
+  //  rv_rerank (#3): selection ranks stores by rank_value / (1 + rv_lambda x distinct rival teams in the
+  //     store's zones) x (1 - rv_overlap x population share of zones we already serve).
+  bool rv_shot = false;
+  int64_t rv_guarantee_max = 0;  // 0 = never pay a wallet-guaranteed price
+  int64_t rv_max_shot = 5000;
+  double rv_margin = 0.1;
+  int rv_obs_min = 1;
+  bool rv_ignore_failed = true;
+  int rv_active_after = 0;
+  bool rv_wait = false;
+  bool rv_rerank = false;
+  double rv_lambda = 0.25, rv_overlap = 0.5;
   // supply
   bool use_cancel_trick = true;
   int min_order_qty = 5;
@@ -167,7 +261,19 @@ class BaselinePolicy : public Policy {
   void reset(uint64_t seed, int team_index) override;
   int64_t bid_cap(const AuctionObs& obs) override;
   int64_t final_floor(const AuctionObs& obs) override;
+  int64_t bid_shot(const AuctionObs& obs, int64_t cap) override;  // X23 rv_shot (-1 = off / the usual jump)
   void on_tick(const TickObs& obs, TickAction& out) override;
+
+  // X23: what we can infer about the rivals at this auction round (tests + explain)
+  struct RivalView {
+    int threats = 0;          // rivals that can still bid (free slot, not failed, active, money above high)
+    int bidder_slots = 0;     // their free slots
+    int64_t max_wallet = 0;   // max over threats of min(balance, max bid)
+    int64_t style_max = -1;   // highest first-price close won by a current threat (-1 = none observed)
+    int rival_wins = 0;       // closes won by any rival so far
+    int stores_left = 0;      // not yet auctioned, excluding the store on sale
+  };
+  RivalView rivals(const AuctionObs& o) const;
   void explain(std::vector<std::pair<std::string, double>>& out) const override;
 
   // --- learned / believed settings (tests + explain)
@@ -189,6 +295,8 @@ class BaselinePolicy : public Policy {
   // clamp (clamped values tie at the cash limit and hide which store is better). Default = store_value.
   virtual double rank_value(const AuctionObs& o, int store_index) const { return store_value(o, store_index); }
   bool second_fallback(const AuctionObs& o) const;
+  double customer_potential(int si) const;
+  double min_list_price(const MapSpec& m) const;
   int64_t model_bid(const AuctionObs& o, int si) const;
   const std::vector<int>& lobby_ranking(const AuctionObs& o) const;  // stores by rank_value, best first
 
@@ -199,6 +307,10 @@ class BaselinePolicy : public Policy {
 
  protected:
   int64_t single_cap(const AuctionObs& o, int store_index) const;
+  int64_t auction_reserve(const AuctionObs& o) const;
+  bool dnq_alarm(const AuctionObs& o) const;  // must_win_dynamic condition  // reserve_cash, or second_store_reserve once a store is owned
+  double rv_rank(const AuctionObs& o, int si) const;  // X23 #3 (rank_value when rv_rerank is off)
+  std::vector<char> rv_seen_;  // X23 #8: teams seen leading or winning
 
   struct LiveC {  // live contract as the Python sees it (end = submitted + duration)
     int64_t id;
@@ -234,7 +346,8 @@ class BaselinePolicy : public Policy {
   int choose_price(const std::vector<int64_t>& pools, int64_t stock, bool capped, double unit_value, double aw) const;
   int explore(int price);
   void learn_from_tick(const TickObs& o);
-  void plan_supply(const TickObs& o, int store_index, int t, int64_t target, TickAction& out);
+  void plan_supply(const TickObs& o, int store_index, int t, int64_t target, TickAction& out, int64_t reserved = 0,
+                   int max_d = 0);
   int coverage(int store_id, int x) const;
 
   BaselineParams p_;
@@ -259,6 +372,8 @@ class BaselinePolicy : public Policy {
   int explore_count_ = 0;
   // supply state
   std::map<int, int> supplier_premium_;
+  struct GuardState { std::vector<double> ratings; std::vector<int> stocked; int offset = 0; };
+  std::map<int, GuardState> guard_;  // per store id: rating-guard history and current price offset
   std::set<int64_t> cancelled_;
   std::vector<LiveC> live_;
   std::vector<Pending> pending_;
@@ -276,7 +391,8 @@ class BaselinePolicy : public Policy {
   mutable std::vector<int> lobby_rank_;
   mutable double floor_frac_ = 0;   // floor class of the last bid_cap decision (0 / target / must-win)
   mutable int floor_store_ = -1;
-  mutable int64_t floor_cap_ = 0;
+  mutable int64_t floor_cap_ = 0, floor_cash_ = 0;
+  mutable int64_t start_cash_ = 0;  // cash at the first auction decision (= starting balance)
   mutable uint64_t lobby_rank_sig_ = 0;  // per-store discount guard result for the store being priced (on_tick)
   bool discount_allowed(const TickObs& o, int si, double rating) const;
   bool topology_complete_ = false;

@@ -1,0 +1,22 @@
+{
+  "label": "VB-04 Value bidder ++ (v1)",
+  "version": "VB-04",
+  "description": "First version of Value bidder ++ (2026-12-05 21:14, kept as history): Value bidder + (jump 0.5, rating guard) + what was confirmed after it, each measured on the value bidder on 1000 fresh games: X25 rating-race pricing with stock buffer 0.02 (x1.051, better in 91 %), robust game length (prior 200, real length at tick 1: +0 at exactly 500 ticks, +5.9 % when the length differs), first store among the top 8 by customer potential (+2.4 %), selection top x1.5 (+1.1 %). docs/results/ga (ablation.py, vb_plus.py) Replaced by VB-07 (L4 + X25 + buffer 0.02). Sim vs VB+: x1.048 at 500 ticks, x1.114 over 450-600.",
+  "base": "champion",
+  "derived_from": "value_bidder_plus",
+  "params": {
+    "cap_rel_gamma": 3,
+    "select_top_mult": 1.5,
+    "snipe_jump_headroom": 0.5,
+    "rating_guard_step": 1,
+    "rating_guard_max": 8,
+    "rating_guard_window": 5,
+    "stock_buffer_frac": 0.02,
+    "rr_lambda": 1.0,
+    "playing_ticks": 0,
+    "prior_playing_ticks": 200,
+    "first_pick_top": 8,
+    "first_pick_fallback_rounds": 10,
+    "select_min_owned": 1
+  }
+}

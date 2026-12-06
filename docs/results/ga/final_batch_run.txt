@@ -1,0 +1,25 @@
+== combinations, T=500 (400 games, 75s)
+   L4+X25                             vs VB x1.126 [1.109, 1.142] better 81% p10 0.918 0-store 0
+   buffer 0.02                        vs VB x1.135 [1.117, 1.151] better 83% p10 0.933 0-store 0
+   second fallback 4 rounds           vs VB x1.123 [1.106, 1.140] better 80% p10 0.930 0-store 0
+   rating guard off                   vs VB x1.127 [1.110, 1.144] better 81% p10 0.922 0-store 0
+   P3 instead of X25                  vs VB x1.104 [1.088, 1.121] better 77% p10 0.909 0-store 0
+   haircut 0.3                        vs VB x1.126 [1.109, 1.142] better 81% p10 0.918 0-store 0
+== robustness T=250 (200 games, 9s)
+   L4+X25                             vs VB x1.045 [1.025, 1.066] better 60% p10 0.885 0-store 0
+   VB+                                vs VB x1.010 [1.006, 1.014] better 63% p10 0.980 0-store 0
+== robustness T=400 (200 games, 15s)
+   L4+X25                             vs VB x1.110 [1.088, 1.133] better 78% p10 0.916 0-store 0
+   VB+                                vs VB x1.022 [1.018, 1.027] better 84% p10 0.995 0-store 0
+== robustness T=800 (200 games, 22s)
+   L4+X25                             vs VB x1.871 [1.830, 1.912] better 100% p10 1.571 0-store 0
+   VB+                                vs VB x1.016 [1.013, 1.019] better 78% p10 0.992 0-store 0
+== robustness T=1000 (200 games, 25s)
+   L4+X25                             vs VB x2.317 [2.279, 2.364] better 100% p10 1.994 0-store 0
+   VB+                                vs VB x1.016 [1.013, 1.020] better 78% p10 0.993 0-store 0
+== robustness: field with 8 copies of L4+X25 (200 games, 18s)
+   L4+X25                             vs VB x1.026 [0.999, 1.057] better 55% p10 0.793 0-store 0
+   VB+                                vs VB x1.034 [1.028, 1.041] better 86% p10 0.996 0-store 0
+== robustness: cheap field (baseline + zoo) (200 games, 11s)
+   L4+X25                             vs VB x1.077 [1.056, 1.098] better 70% p10 0.921 0-store 0
+   VB+                                vs VB x1.021 [1.016, 1.025] better 85% p10 0.994 0-store 0

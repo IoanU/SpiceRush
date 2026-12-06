@@ -1,0 +1,21 @@
+== 20/40, 500 ticks (3000 games, 395s), vs champion
+   value_bidder_afford        x2.048 [2.028, 2.069] better 100% p10 1.470 0-store 0 (champion 0)
+   value_bidder_plus_plus     x1.845 [1.825, 1.865] better 99% p10 1.304 0-store 0 (champion 0)
+== 12/24, 500 ticks (2000 games, 176s), vs champion
+   value_bidder_afford        x1.848 [1.821, 1.875] better 97% p10 1.220 0-store 0 (champion 0)
+   value_bidder_plus_plus     x1.662 [1.637, 1.687] better 93% p10 1.077 0-store 0 (champion 0)
+== 20/40, 300 ticks (1000 games, 101s), vs champion
+   value_bidder_afford        x1.903 [1.871, 1.934] better 100% p10 1.386 0-store 0 (champion 0)
+   value_bidder_plus_plus     x1.755 [1.728, 1.784] better 99% p10 1.292 0-store 0 (champion 0)
+== 20/40, 600 ticks (1000 games, 218s), vs champion
+   value_bidder_afford        x2.526 [2.482, 2.565] better 100% p10 1.783 0-store 0 (champion 0)
+   value_bidder_plus_plus     x2.270 [2.229, 2.305] better 100% p10 1.597 0-store 0 (champion 0)
+== 20/40, starting cash 40k (1000 games, 116s), vs champion
+   value_bidder_afford        x4.039 [3.921, 4.163] better 100% p10 2.356 0-store 0 (champion 253)
+   value_bidder_plus_plus     x1.428 [1.380, 1.478] better 84% p10 0.863 0-store 643 (champion 253)
+== self-play (8 copies) (1000 games, 113s), vs champion
+   value_bidder_afford        x1.220 [1.198, 1.242] better 75% p10 0.840 0-store 0 (champion 0)
+   value_bidder_plus_plus     x1.179 [1.159, 1.202] better 70% p10 0.792 0-store 5 (champion 0)
+== cheap field (1000 games, 81s), vs champion
+   value_bidder_afford        x1.323 [1.304, 1.342] better 90% p10 1.001 0-store 0 (champion 0)
+   value_bidder_plus_plus     x1.325 [1.307, 1.342] better 90% p10 1.007 0-store 0 (champion 0)

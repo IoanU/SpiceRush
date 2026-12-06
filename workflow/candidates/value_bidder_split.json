@@ -1,0 +1,32 @@
+{
+  "label": "VB-12 Value bidder ++ split supply",
+  "version": "VB-12",
+  "description": "VB-11 + supplier_split_frac 0.03: one contract takes at most 3 % of a supplier's capacity, the rest goes to the next supplier. Practice game 2026-12-06 (VB-10, 3rd of 20): its first orders (176 and 158 units/tick from the cheapest supplier) queued for 8 ticks because other teams had filled that supplier and a contract only activates if it fits whole; first sale at tick 9-10 vs tick 2 for the top teams (revenue at tick 25: 74k vs 171-249k). Sim vs VB-11 at 20/40, 500 ticks, 100k: x1.031 best current bots (600 games, better 83 %, p10 0.994), x1.025 self-play, x1.027 cheap field. Runtime fix in the same build (all bots): PLAYING is detected when the last auction round is past its end, not at the first tick event (our first contracts came 1.8 s after PLAYING, the other teams' after 50 ms). docs/results/context-strategies",
+  "base": "champion",
+  "derived_from": "value_bidder_dnq",
+  "params": {
+    "cap_rel_gamma": 1.5,
+    "select_top_mult": 1.5,
+    "snipe_jump_headroom": 0.5,
+    "rating_guard_step": 1,
+    "rating_guard_max": 8,
+    "rating_guard_window": 5,
+    "stock_buffer_frac": 0.02,
+    "playing_ticks": 0,
+    "prior_playing_ticks": 200,
+    "first_pick_top": 12,
+    "first_pick_fallback_rounds": 10,
+    "select_min_owned": 1,
+    "s2_min_margin": 0.1,
+    "s2_frontload": true,
+    "cash_shrink_qty": false,
+    "rr_lambda": 1.0,
+    "startup_reserve": true,
+    "startup_short_d": 12,
+    "rr_ceiling": 4.9,
+    "reserve_cash": 20000,
+    "a1_wc_ticks": 1.0,
+    "second_store_reserve": 15000,
+    "supplier_split_frac": 0.03
+  }
+}

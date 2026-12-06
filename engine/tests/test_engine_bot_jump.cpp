@@ -57,6 +57,26 @@ TEST_CASE("apply_sniper_params: snipe_* and jump keys from --params, defaults ot
   CHECK(inv.jump_max == 2000);  // max >= min
 }
 
+TEST_CASE("round_jump: deterministic per (seed, round), inside [jump_min, jump_max], varies across rounds") {
+  SniperConfig a, b;
+  apply_sniper_params(a, R"({"snipe_jump_min": 1500, "snipe_jump_max": 3000})");
+  apply_sniper_params(b, R"({"snipe_jump_min": 1500, "snipe_jump_max": 3000})");
+  a.jump_seed = b.jump_seed = 42;
+  std::set<int64_t> seen;
+  for (int64_t r = 1; r <= 40; ++r) {
+    const int64_t j = round_jump(a, r);
+    CHECK(j == round_jump(b, r));  // same seed, same round -> same jump (replayable)
+    CHECK(j >= 1500);
+    CHECK(j <= 3000);
+    seen.insert(j);
+  }
+  CHECK(seen.size() > 30);  // still varies round to round
+  b.jump_seed = 43;
+  int same = 0;
+  for (int64_t r = 1; r <= 40; ++r) same += round_jump(a, r) == round_jump(b, r);
+  CHECK(same < 5);  // another seed (team / --seed) -> other jumps
+}
+
 TEST_CASE("snipe_attempts from --params; bid models only give the cap (no exact bid any more)") {
   SniperConfig a;
   apply_sniper_params(a, R"({"bid_model": 2, "snipe_attempts": 5, "snipe_jump_min": 1500, "snipe_jump_max": 3000})");
@@ -76,4 +96,27 @@ TEST_CASE("final floor: the last shot reaches at least the policy's floor (cappe
   CHECK(shot_amount(3, 1, 0.02, 2000, 80000, 1000) == 2003);     // high + J above the floor
   CHECK(shot_amount(3, 1, 0.02, 2000, 30000, 40000) == 30000);   // never above the cap
   CHECK(shot_amount(50000, 1, 0.02, 0, 30000, 40000) == 0);      // cap below the high bid: no bid
+}
+
+TEST_CASE("proportional jump: J = max(drawn J, headroom x (cap - high)); param clamped to [0, 1]") {
+  SniperConfig c;
+  apply_sniper_params(c, R"({"snipe_jump_min": 1500, "snipe_jump_max": 3000, "snipe_jump_headroom": 0.5})");
+  CHECK(c.jump_headroom == doctest::Approx(0.5));
+  CHECK(final_jump(c, 2000, 1000, 81000) == 40000);       // half of our 80 000 headroom
+  CHECK(shot_amount(1000, 1, 0.02, final_jump(c, 2000, 1000, 81000), 81000) == 41000);
+  CHECK(final_jump(c, 2000, 79000, 81000) == 2000);       // little headroom left: the drawn J still applies
+  CHECK(final_jump(c, 2000, 90000, 81000) == 2000);       // cap below high: no negative headroom
+  SniperConfig off;
+  CHECK(final_jump(off, 2500, 1000, 81000) == 2500);      // default 0 = old rule
+  SniperConfig hi;
+  apply_sniper_params(hi, R"({"snipe_jump_headroom": 3})");
+  CHECK(hi.jump_headroom == doctest::Approx(1.0));
+}
+
+TEST_CASE("X23 shot_amount with a policy shot: replaces the jump, never below high + increment, capped") {
+  CHECK(shot_amount(2, 1, 0.02, 2000, 100000, 0, -1) == 2002);  // -1 = the jump as before
+  CHECK(shot_amount(2, 1, 0.02, 2000, 100000, 0, 3) == 3);      // nobody can follow: +1
+  CHECK(shot_amount(2, 1, 0.02, 2000, 100000, 0, 3301) == 3301);
+  CHECK(shot_amount(5000, 1, 0.02, 2000, 100000, 0, 3301) == 5100);  // high moved: at least high + 2 %
+  CHECK(shot_amount(2, 1, 0.02, 2000, 900, 0, 3301) == 900);    // capped by our value
 }

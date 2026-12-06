@@ -1,0 +1,94 @@
+{
+ "T=500": {
+  "value_bidder_plus": {
+   "x": 1.0217,
+   "ci95": [
+    1.0198,
+    1.0233
+   ],
+   "better": 0.844,
+   "zero_store_seats": 0,
+   "ref_zero_store_seats": 0,
+   "p10": 0.9951
+  },
+  "value_bidder_plus_plus": {
+   "x": 1.0705,
+   "ci95": [
+    1.0608,
+    1.08
+   ],
+   "better": 0.704,
+   "zero_store_seats": 0,
+   "ref_zero_store_seats": 0,
+   "p10": 0.9053
+  },
+  "value_bidder_l4": {
+   "x": 1.1132,
+   "ci95": [
+    1.1032,
+    1.1233
+   ],
+   "better": 0.795,
+   "zero_store_seats": 0,
+   "ref_zero_store_seats": 0,
+   "p10": 0.9337
+  },
+  "value_bidder_l4_x25": {
+   "x": 1.1305,
+   "ci95": [
+    1.1199,
+    1.1413
+   ],
+   "better": 0.816,
+   "zero_store_seats": 0,
+   "ref_zero_store_seats": 0,
+   "p10": 0.9389
+  }
+ },
+ "length mix 450-600": {
+  "value_bidder_plus": {
+   "x": 1.0221,
+   "ci95": [
+    1.0201,
+    1.0239
+   ],
+   "better": 0.83,
+   "zero_store_seats": 0,
+   "ref_zero_store_seats": 0,
+   "p10": 0.9951
+  },
+  "value_bidder_plus_plus": {
+   "x": 1.1383,
+   "ci95": [
+    1.126,
+    1.1499
+   ],
+   "better": 0.801,
+   "zero_store_seats": 0,
+   "ref_zero_store_seats": 0,
+   "p10": 0.9259
+  },
+  "value_bidder_l4": {
+   "x": 1.1854,
+   "ci95": [
+    1.1726,
+    1.1974
+   ],
+   "better": 0.865,
+   "zero_store_seats": 0,
+   "ref_zero_store_seats": 0,
+   "p10": 0.9627
+  },
+  "value_bidder_l4_x25": {
+   "x": 1.2042,
+   "ci95": [
+    1.1912,
+    1.2168
+   ],
+   "better": 0.88,
+   "zero_store_seats": 0,
+   "ref_zero_store_seats": 0,
+   "p10": 0.9793
+  }
+ }
+}
