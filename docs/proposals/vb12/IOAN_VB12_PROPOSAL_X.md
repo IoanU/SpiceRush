@@ -1,6 +1,6 @@
-# VB-12 proposal: a measured, later final bid ("bid last")
+# VB-12 proposal for Ioan (from X): a measured, later final bid + insurance
 
-Status: proposal + models (2026-12-06, X). Base: VB-11 (`workflow/candidates/value_bidder_dnq.json`). Nothing here changes the
+Status (2026-12-06, X): implemented on branch `vb12` and merged to main with every new param default off; candidate `workflow/candidates/value_bidder_vb12.json`. **Champion unchanged** - a switch needs the team's approval. Earlier status: proposal + models. Base: VB-11 (`workflow/candidates/value_bidder_dnq.json`). Nothing here changes the
 champion; every new param is default off.
 
 ## 1. The question (team chat, 00:56)
@@ -96,44 +96,80 @@ The best lead is ~150-250 ms, and it depends on the latency -> it must be **meas
 
 ---
 
-## 9. Implementation (branch `vb12`, commits 028bce0, b076914, e70ac69) — all default off, champion unchanged
-| param | default | VB-12 candidate | where |
+## 9. Implementation (branch `vb12`) - all default off, champion unchanged
+| param | default | VB-12 candidate | what it does |
 |---|---|---|---|
-| `snipe_probe` | false | true | `Sniper::probe`: amount = current high (-> `BID_TOO_LOW`) or **0 while nobody has bid** (-> 400, `@Min(1)` validation); never accepted |
-| `snipe_probe_max_round` / `_game` | 2 / 40 | 2 / 40 | per round / per game cap |
-| `snipe_probe_window_frac` / `snipe_probe_stop_ms` | 0.7 / 3000 | 0.7 / 3000 | **user rule:** a probe must be back (send + p99 measured round trip) before start + 0.7 x round length (second 7 of a 10 s round); the rest of the round stays free to re-check the high and re-arm the final shot. Also never within 2 cooldowns of the final slot |
-| `snipe_lead_model` | 0 | 1 | lead = exp(mu + z sd) of log(one-way = bid RTT / 2, probes + real bids) + clock term + **p99 of our own send lag** (planned vs actual send instant) |
-| `snipe_lead_z` / `_mustwin` | 2.33 / 3.09 | 2.33 / 3.09 | must-win = the policy's floor equals its cap |
+| `snipe_attempts` + `snipe_insure_full` | 1 / false | **2 / true** | **insurance** (section 11): a first bid with the full final amount ~cooldown + RTT before the final shot; the final shot only if outbid meanwhile |
+| `snipe_lead_model` | 0 | 1 | final-shot lead = exp(mu + z sd) of log(one-way = bid RTT / 2; probes + real bids) + clock term + **p99 of our own send lag** |
+| `snipe_lead_z` / `_mustwin` | 2.33 / 3.09 | 2.33 / 3.09 | must-win round = the policy's floor equals its cap -> the safer z |
 | `snipe_lead_min_ms` / `_max_ms` | 60 / 400 | 60 / 400 | clamp |
-| `snipe_clock_mid` / `_max_ms` | false / 100 | true / 100 | midpoint of the clock bounds once narrower than 100 ms; the lead adds min(clk/2, z x clk/sqrt 12) |
-Candidate: `workflow/candidates/value_bidder_vb12.json` = VB-11 + the column above. The amount of the final shot is still computed at
-the send instant from the latest known high (SSE updates + our own responses), so a bid placed just before is taken into account
-(except rivals' bids in the last ~250 ms: the server broadcasts every 250 ms).
-Tests: ctest 15/15 (new: quantile lead, param parsing + clamps, defaults = old timing).
+| `snipe_clock_mid` / `_max_ms` | false / 100 | true / 100 | midpoint of the clock bounds once narrower than 100 ms (+ min(clk/2, z clk/sqrt 12) in the lead) |
+| `snipe_probe` | false | true | probe bids: amount 0 while nobody has bid (rejected by the `@Min(1)` validation, 400) or = the high (`BID_TOO_LOW`); never accepted |
+| (probe thread) | - | - | probes run on **their own thread and HTTP connection**: they only feed latency samples and never hold the thread that decides and sends the final shot |
+| `snipe_probe_max_round` / `_game` | 2 / 40 | 2 / 40 | caps |
+| `snipe_probe_window_frac` / `_stop_ms` | 0.7 / 3000 | 0.7 / 3000 | a probe must be back (p99 RTT) before start + 0.7 x round length |
+| `snipe_probe_block_ms` / `snipe_probe_need` | 1500 / 8 | 1500 / 8 | rounds we do not want are probed first (free); a wanted round only while < 8 samples exist and a 1.5 s spike + cooldown still ends before its final slot (the server's cooldown is per team) |
+| (clock ping guard) | 300 ms | 3 x slowest RTT (300-2500) | with lead_model 1 the clock ping is never sent that close to a bid (on a 700 ms network a ping ate the final slot) |
+
+Logs (for audits): every probe (also timeouts), every final shot (sent instant, believed lead, clock offset, RTT, answer), and every
+wanted shot that never left with its cause: `late_want` (the policy made it biddable after its slot), `busy` (thread inside a
+request), `timing`, `late_send`, `repeat` (a later attempt after one already left - not a miss).
+Tests: ctest 15/15, incl. quantile lead, params, a probe stuck 2 s does not delay the final shot, insurance (full amount, no second
+shot when still leading; outbid -> the final shot answers above the rival, in time). Note: the sniper tests are wall-clock tests;
+one insurance run failed once while a 20-bot sweep loaded the machine and passed 21 times in a row after.
 
 ## 10. Results
-### 10.1 Is a probe bid of 0 safe? (smoke game, local server, 1 game)
-| request | n | status | RTT median / max |
-|---|---|---|---|
-| probe, amount 0 | 16 | **400 (rejected, 16 of 16)** | 2.91 / 13.8 ms |
-| probe, amount = high | 2 | BID_TOO_LOW | 4.26 / 5.2 ms |
-| real bids | 525 | 200 / BID_TOO_LOW | 3.70-3.84 / 30 ms |
-The 0 bid is rejected by validation before the auction logic: never accepted, same HTTP path and rate limiter, ~1 ms faster than a
-real bid (it skips the service); real bids feed the same latency sample, so the difference is absorbed.
-A first smoke game found a bug: **0 probes** were sent, because snipers keep the high at 0 until the last second (fixed by the 0 probe).
-
-### 10.2 Injected latency 80 ms one-way (log-normal, 2 % spikes), 4 paired games VB-12 vs VB-11, 2 s rounds (`latency_proxy.py 8189 8089 80`)
-| | VB-12 | VB-11 |
+### 10.1 Is a probe bid of 0 safe?
+| request | n | answer |
 |---|---|---|
-| final-shot lead before the close: p10 / median / p90 | **193 / 268 / 395 ms** | 389 / 394 / 400 ms |
-| missed closes (`ROUND_EXPIRED`) | **0** | 0 |
-| probes | 6, all rejected | - |
-| shots accepted when they arrived | **21 of 66 (32 %)** | 43 of 61 (70 %) |
-| outposts won | 16 (2.00 / seat) | 16 (2.00 / seat) |
-| mean score | 32 397 | 31 112 |
-| referee (paired) | x1.017 [0.831, 1.258], INCONCLUSIVE (4 games) | |
-- The bid lands ~125 ms later with **no missed close**.
-- **New finding:** landing later means other snipers' bids (fired ~400 ms before the close) arrive first; our amount was computed
-  from a high that is already stale, the server rejects it as too low, and there is no time left to retry. Here it cost no outposts
-  (the second-store fallback covered it), but it is the main risk of "bid last". Follow-up (VB-12b): when the shot is late, bid
-  `max(high + J, floor)` with a higher floor (closer to the cap), since nobody can answer it anyway.
+| probe, amount 0 | 1700+ (sweep games) | **400, rejected every time** |
+| probe, amount = high | 2 (smoke) | BID_TOO_LOW |
+| real bids rejected by the rate limit because of a probe | | **0** |
+The 0 bid is rejected by validation before the auction logic: never accepted, same HTTP path and rate limiter (~1 ms faster than a
+real bid at the server; real bids feed the same latency sample).
+
+### 10.2 Fixed latency 80 ms one-way, 4 paired games VB-12 (no insurance yet) vs VB-11 (`latency_proxy.py 8189 8089 80`)
+Final shot lead p10/median/p90 193/268/395 ms (VB-11 389/394/400); 0 late shots for both; outposts 16 vs 16; mean score 32 397 vs
+31 112; referee x1.017 [0.831, 1.258], INCONCLUSIVE. Landing later also means arriving after other snipers more often: more of our
+shots were answered BID_TOO_LOW (32 % accepted vs 70 %), with no outpost lost here.
+
+### 10.3 How the measurements were made exact (audit)
+- `latency_proxy.py shared SEED`: ONE random network per game for every team (median U[10, 300] ms, log-sigma U[0.2, 0.8], spikes
+  1-5 % x U[2, 5]), a new draw each game -> variants compared on identical conditions, the network unknown to the bots.
+- Ground truth: the proxy sits on the server's machine and logs the instant each bid is handed to the server; joined on team
+  (from the reply to the bot's own `GET /teams/me`), round and amount. The bot's believed lead is NOT used: its clock estimate was
+  65-130 ms off in these tests.
+- `audit.py` (independent of `sweep.py`) checks every game. Over the audited games: every final shot matched its real arrival
+  (742/742 in the first 3), 0 unlogged bids except one probe that timed out (now logged), 0 accepted probes, 0 rate-limit hits, the
+  server's late answers agree with the true arrival both ways, every store won is explained by a logged accepted bid at that price.
+- Problems the audit found and fixed before these numbers: a probe in a 2.2 s spike held the shot thread (-> own thread); the
+  clock ping did the same on slow networks (-> guard); same-amount bids of several teams were joined to the wrong seat (-> team
+  join); `ROUND_CLOSED` / `NO_OPEN_ROUND` are late answers too; a late bid that is also too low answers `BID_TOO_LOW`.
+
+### 10.4 Timing sweep on random networks (real server, 4 s rounds, 6 variants x 3 seats + 2 zoo_aggressive per game; first 4 of 12 games)
+| variant | final shots | late (true arrival after the close) | worst arrival | stores won |
+|---|---|---|---|---|
+| VB-11 timing (today) | 192 | 4 (2.1 %) | 321 ms late | 14 |
+| z 1.0, min 30 | 218 | 7 (3.2 %) | 712 ms late | 19 |
+| z 1.64 | 214 | 6 (2.8 %) | 1084 ms late | 18 |
+| z 2.33 (VB-12 lead) | 197 | 5 (2.5 %) | 245 ms late | 16 |
+| z 3.09 | 179 | 3 (1.7 %) | 1002 ms late | 18 |
+| z 2.33, min 100, max 600 | 172 | 2 (1.2 %) | 329 ms late | 15 |
+**Every timing rule misses 1-3 % of final shots on a random network, today's included**: delay spikes of 0.3-1 s arrive after
+any lead we can afford. A better z alone cannot make it zero -> section 11. (Full 12-game table: `sweep_shared12.txt`.)
+
+## 11. Insurance: never lose a round to a late final shot
+- **Insurance bid**: the first of 2 attempts, ~cooldown (500 ms) + slowest RTT before the final slot, already carrying the full
+  final amount (the policy's floor / jump / shot), not high + 1.
+- **Final shot**: late as in section 9, sent **only if we were outbid meanwhile**. If nobody outbids the insurance, nothing is sent
+  and nothing can be late.
+- A round is lost to timing only if the insurance itself is late (a > ~1 s spike) AND the final shot is late too.
+- Cost: our full bid is visible ~1 s before the close, so reactive rivals can answer it; the final shot then answers them, after the
+  cooldown. Next step: the same random-network sweep with insured variants (VB-12 insured vs VB-11 vs VB-12 without insurance),
+  counting rounds lost to a late arrival (target 0) and stores / score.
+
+## 12. Open items
+1. Insured sweep on random networks (section 11) -> confirm 0 rounds lost to timing, then pick z with a small safety margin.
+2. Measured RTT/2 assumes a symmetric path; on the real competition network the upload may be slower than the download. The
+   insurance covers it; the first rounds of the competition give the real samples.
+3. Champion switch to VB-11 / VB-12: team decision + a live check when possible.
