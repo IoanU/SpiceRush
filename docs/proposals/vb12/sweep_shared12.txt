@@ -1,0 +1,33 @@
+game 1/12 done (C:\Users\alexandru.mirea\PycharmProjects\SpiceRush\runs\20261206-093432-vb12-sweep-g0)
+game 2/12 done (C:\Users\alexandru.mirea\PycharmProjects\SpiceRush\runs\20261206-093756-vb12-sweep-g1)
+game 3/12 done (C:\Users\alexandru.mirea\PycharmProjects\SpiceRush\runs\20261206-094102-vb12-sweep-g2)
+game 4/12 done (C:\Users\alexandru.mirea\PycharmProjects\SpiceRush\runs\20261206-094423-vb12-sweep-g3)
+game 5/12 done (C:\Users\alexandru.mirea\PycharmProjects\SpiceRush\runs\20261206-094807-vb12-sweep-g4)
+game 6/12 done (C:\Users\alexandru.mirea\PycharmProjects\SpiceRush\runs\20261206-095115-vb12-sweep-g5)
+game 7/12 done (C:\Users\alexandru.mirea\PycharmProjects\SpiceRush\runs\20261206-095427-vb12-sweep-g6)
+game 8/12 done (C:\Users\alexandru.mirea\PycharmProjects\SpiceRush\runs\20261206-100044-vb12-sweep-g7)
+game 9/12 done (C:\Users\alexandru.mirea\PycharmProjects\SpiceRush\runs\20261206-100427-vb12-sweep-g8)
+game 10/12 done (C:\Users\alexandru.mirea\PycharmProjects\SpiceRush\runs\20261206-100805-vb12-sweep-g9)
+game 11/12 done (C:\Users\alexandru.mirea\PycharmProjects\SpiceRush\runs\20261206-101140-vb12-sweep-g10)
+game 12/12 done (C:\Users\alexandru.mirea\PycharmProjects\SpiceRush\runs\20261206-101513-vb12-sweep-g11)
+networks per game:
+  team all: median 104 ms, log-sigma 0.40, spikes 1.9% x3.6
+  team all: median 44 ms, log-sigma 0.39, spikes 3.6% x3.1
+  team all: median 172 ms, log-sigma 0.51, spikes 4.6% x4.0
+  team all: median 201 ms, log-sigma 0.27, spikes 4.8% x2.3
+  team all: median 54 ms, log-sigma 0.27, spikes 4.3% x2.6
+  team all: median 128 ms, log-sigma 0.37, spikes 1.2% x4.2
+  team all: median 114 ms, log-sigma 0.22, spikes 1.0% x3.5
+  team all: median 186 ms, log-sigma 0.42, spikes 3.1% x3.9
+  team all: median 229 ms, log-sigma 0.63, spikes 4.5% x2.9
+  team all: median 101 ms, log-sigma 0.71, spikes 2.6% x4.9
+  team all: median 284 ms, log-sigma 0.26, spikes 4.8% x3.0
+  team all: median 286 ms, log-sigma 0.41, spikes 3.6% x3.8
+
+variant                seats shots | missed: late(truth) expired(log) err timing-skip busy late_send | late_want repeat | accepted | TRUE margin min/p1/p10/med ms | believed lead med | clock err med | outposts/seat score/seat | probes(acc) | log=truth
+VB-11 (old timing)        36   528 |  20  18   2   0  15   0 |  16   0 |   30% | -1932/-321/168/367 (528/528 matched) | 390 | 139 | 1.33 70,366 | 0(0) | OK
+z1.0 min30                36   598 |  24  24   0   0   0   0 |   4   0 |   15% | -789/-527/58/210 (598/598 matched) | 249 | 113 | 1.50 63,659 | 793(0) | OK
+z1.64 min60               36   570 |  17  17   3   0   0   0 |  10   0 |   14% | -1084/-220/89/277 (570/570 matched) | 358 | 143 | 1.39 63,488 | 802(0) | OK
+z2.33 min60 (VB-12)       36   555 |  12  12   0   0   0   0 |  26   0 |   14% | -477/-163/112/307 (555/555 matched) | 388 | 151 | 1.25 69,425 | 772(0) | OK
+z3.09 min60               36   522 |  15  14   2   0   0   0 |  27   0 |   20% | -3053/-283/134/331 (522/522 matched) | 389 | 137 | 1.42 64,445 | 808(0) | OK
+z2.33 min100 max600       36   584 |   9   8   1   0   0   0 |  15   0 |   30% | -3140/-66/134/370 (584/584 matched) | 424 | 143 | 1.11 74,658 | 821(0) | OK

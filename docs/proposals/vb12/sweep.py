@@ -21,14 +21,26 @@ VARIANT_FILTER = sys.argv[6].split(",") if len(sys.argv) > 6 else None
 ch = json.loads((WT / "workflow/champion.json").read_text())["params"]
 vb11 = {**ch, **json.loads((WT / "workflow/candidates/value_bidder_dnq.json").read_text())["params"]}
 vb12 = {**ch, **json.loads((WT / "workflow/candidates/value_bidder_vb12.json").read_text())["params"]}
-VARIANTS = {
-    "VB-11 (old timing)": vb11,
-    "z1.0 min30": {**vb12, "snipe_lead_z": 1.0, "snipe_lead_min_ms": 30},
-    "z1.64 min60": {**vb12, "snipe_lead_z": 1.64},
-    "z2.33 min60 (VB-12)": vb12,
-    "z3.09 min60": {**vb12, "snipe_lead_z": 3.09},
-    "z2.33 min100 max600": {**vb12, "snipe_lead_min_ms": 100, "snipe_lead_max_ms": 600},
-}
+INSURE = {"snipe_attempts": 2, "snipe_insure_full": True}
+if os.environ.get("SWEEP_SET") == "insured":
+    VARIANTS = {
+        "VB-11 (old timing)": vb11,
+        "VB-11 timing + insurance": {**vb11, **INSURE},
+        "VB-12 z2.33 no insurance": {**vb12, "snipe_attempts": 1, "snipe_insure_full": False},
+        "VB-12 z1.64 + insurance": {**vb12, **INSURE, "snipe_lead_z": 1.64},
+        "VB-12 z2.33 + insurance": {**vb12, **INSURE},
+        "VB-12 z3.09 + insurance": {**vb12, **INSURE, "snipe_lead_z": 3.09},
+    }
+else:
+    vb12 = {**vb12, "snipe_attempts": 1, "snipe_insure_full": False}  # the first sweep: timing only
+    VARIANTS = {
+        "VB-11 (old timing)": vb11,
+        "z1.0 min30": {**vb12, "snipe_lead_z": 1.0, "snipe_lead_min_ms": 30},
+        "z1.64 min60": {**vb12, "snipe_lead_z": 1.64},
+        "z2.33 min60 (VB-12)": vb12,
+        "z3.09 min60": {**vb12, "snipe_lead_z": 3.09},
+        "z2.33 min100 max600": {**vb12, "snipe_lead_min_ms": 100, "snipe_lead_max_ms": 600},
+    }
 TAG = {k: f"cpp@{REF}:auction_a1:" + json.dumps(p, separators=(",", ":")) for k, p in VARIANTS.items()}
 
 

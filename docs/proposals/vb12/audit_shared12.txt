@@ -1,0 +1,113 @@
+team map: 164 hashes, ambiguous 0
+
+== 20261206-093432-vb12-sweep-g0: rounds 401-440 (40), median measured shot RTT 255 ms (p90 366)
+  VB-11 timing                 seats 3 shots  45 matched  45 no-arrival 0 err 0 | LATE(truth) 0 LOST-TO-TIMING 0 | true margin min/med 189 / 390 ms | accepted 17 | stores 3 | probes 0
+  z1.0 min30 max400            seats 3 shots  72 matched  72 no-arrival 0 err 0 | LATE(truth) 1 LOST-TO-TIMING 0 | true margin min/med -112 / 160 ms | accepted 8 | stores 6 | probes 96
+  z1.64 min60 max400           seats 3 shots  64 matched  64 no-arrival 0 err 0 | LATE(truth) 0 LOST-TO-TIMING 0 | true margin min/med 38 / 224 ms | accepted 5 | stores 5 | probes 103
+  z2.33 min100 max600          seats 3 shots  54 matched  54 no-arrival 0 err 0 | LATE(truth) 0 LOST-TO-TIMING 0 | true margin min/med 38 / 256 ms | accepted 10 | stores 4 | probes 105
+  z2.33 min60 max400           seats 3 shots  53 matched  53 no-arrival 0 err 0 | LATE(truth) 1 LOST-TO-TIMING 1 | true margin min/med -163 / 207 ms | accepted 7 | stores 4 | probes 118
+  z3.09 min60 max400           seats 3 shots  47 matched  47 no-arrival 0 err 0 | LATE(truth) 0 LOST-TO-TIMING 0 | true margin min/med 38 / 337 ms | accepted 14 | stores 6 | probes 120
+  zoo_aggressive               seats 2 shots  19 matched  19 no-arrival 0 err 0 | LATE(truth) 0 LOST-TO-TIMING 0 | true margin min/med 46 / 1284 ms | accepted 10 | stores 4 | probes 0
+
+== 20261206-093756-vb12-sweep-g1: rounds 441-480 (40), median measured shot RTT 118 ms (p90 173)
+  VB-11 timing                 seats 3 shots  75 matched  75 no-arrival 0 err 0 | LATE(truth) 0 LOST-TO-TIMING 0 | true margin min/med 264 / 358 ms | accepted 28 | stores 3 | probes 0
+  z1.0 min30 max400            seats 3 shots  49 matched  49 no-arrival 0 err 0 | LATE(truth) 1 LOST-TO-TIMING 0 | true margin min/med -4 / 67 ms | accepted 6 | stores 5 | probes 120
+  z1.64 min60 max400           seats 3 shots  49 matched  49 no-arrival 0 err 0 | LATE(truth) 2 LOST-TO-TIMING 0 | true margin min/med -12 / 92 ms | accepted 5 | stores 5 | probes 118
+  z2.33 min100 max600          seats 3 shots  32 matched  32 no-arrival 0 err 0 | LATE(truth) 1 LOST-TO-TIMING 0 | true margin min/med -66 / 145 ms | accepted 9 | stores 5 | probes 120
+  z2.33 min60 max400           seats 3 shots  42 matched  42 no-arrival 0 err 0 | LATE(truth) 0 LOST-TO-TIMING 0 | true margin min/med 46 / 128 ms | accepted 10 | stores 5 | probes 120
+  z3.09 min60 max400           seats 3 shots  48 matched  48 no-arrival 0 err 0 | LATE(truth) 0 LOST-TO-TIMING 0 | true margin min/med 76 / 208 ms | accepted 7 | stores 3 | probes 108
+  zoo_aggressive               seats 2 shots  13 matched  13 no-arrival 0 err 0 | LATE(truth) 0 LOST-TO-TIMING 0 | true margin min/med 84 / 1063 ms | accepted 12 | stores 4 | probes 0
+
+== 20261206-094102-vb12-sweep-g2: rounds 483-520 (38), median measured shot RTT 468 ms (p90 790)
+  VB-11 timing                 seats 3 shots  28 matched  28 no-arrival 0 err 0 | LATE(truth) 3 LOST-TO-TIMING 0 | true margin min/med -321 / 347 ms | accepted 7 | stores 4 | probes 0
+  z1.0 min30 max400            seats 3 shots  43 matched  43 no-arrival 0 err 0 | LATE(truth) 1 LOST-TO-TIMING 0 | true margin min/med -712 / 338 ms | accepted 8 | stores 4 | probes 28
+  z1.64 min60 max400           seats 3 shots  47 matched  47 no-arrival 0 err 1 | LATE(truth) 3 LOST-TO-TIMING 0 | true margin min/med -1084 / 302 ms | accepted 4 | stores 3 | probes 28
+  z2.33 min100 max600          seats 3 shots  41 matched  41 no-arrival 0 err 0 | LATE(truth) 0 LOST-TO-TIMING 0 | true margin min/med 186 / 535 ms | accepted 17 | stores 2 | probes 31
+  z2.33 min60 max400           seats 3 shots  49 matched  49 no-arrival 0 err 0 | LATE(truth) 4 LOST-TO-TIMING 0 | true margin min/med -245 / 346 ms | accepted 8 | stores 3 | probes 38
+  z3.09 min60 max400           seats 3 shots  40 matched  40 no-arrival 0 err 0 | LATE(truth) 3 LOST-TO-TIMING 0 | true margin min/med -1002 / 397 ms | accepted 11 | stores 4 | probes 13
+  zoo_aggressive               seats 2 shots   8 matched   8 no-arrival 0 err 0 | LATE(truth) 1 LOST-TO-TIMING 1 | true margin min/med -54 / 1771 ms | accepted 6 | stores 4 | probes 0
+
+== 20261206-094423-vb12-sweep-g3: rounds 521-560 (40), median measured shot RTT 451 ms (p90 679)
+  VB-11 timing                 seats 3 shots  44 matched  44 no-arrival 0 err 0 | LATE(truth) 1 LOST-TO-TIMING 0 | true margin min/med -13 / 345 ms | accepted 5 | stores 4 | probes 0
+  z1.0 min30 max400            seats 3 shots  54 matched  54 no-arrival 0 err 0 | LATE(truth) 4 LOST-TO-TIMING 0 | true margin min/med -237 / 330 ms | accepted 5 | stores 4 | probes 65
+  z1.64 min60 max400           seats 3 shots  54 matched  54 no-arrival 0 err 0 | LATE(truth) 1 LOST-TO-TIMING 0 | true margin min/med -326 / 352 ms | accepted 6 | stores 5 | probes 57
+  z2.33 min100 max600          seats 3 shots  45 matched  45 no-arrival 0 err 0 | LATE(truth) 1 LOST-TO-TIMING 0 | true margin min/med -329 / 408 ms | accepted 17 | stores 4 | probes 65
+  z2.33 min60 max400           seats 3 shots  53 matched  53 no-arrival 0 err 0 | LATE(truth) 0 LOST-TO-TIMING 0 | true margin min/med 98 / 363 ms | accepted 8 | stores 4 | probes 65
+  z3.09 min60 max400           seats 3 shots  44 matched  44 no-arrival 0 err 0 | LATE(truth) 0 LOST-TO-TIMING 0 | true margin min/med 65 / 369 ms | accepted 6 | stores 5 | probes 73
+  zoo_aggressive               seats 2 shots  14 matched  14 no-arrival 0 err 0 | LATE(truth) 0 LOST-TO-TIMING 0 | true margin min/med 120 / 1512 ms | accepted 9 | stores 4 | probes 0
+
+== 20261206-094807-vb12-sweep-g4: rounds 561-600 (40), median measured shot RTT 131 ms (p90 181)
+  VB-11 timing                 seats 3 shots  78 matched  78 no-arrival 0 err 0 | LATE(truth) 0 LOST-TO-TIMING 0 | true margin min/med 238 / 382 ms | accepted 35 | stores 3 | probes 0
+  z1.0 min30 max400            seats 3 shots  56 matched  56 no-arrival 0 err 0 | LATE(truth) 2 LOST-TO-TIMING 0 | true margin min/med -2 / 77 ms | accepted 7 | stores 5 | probes 114
+  z1.64 min60 max400           seats 3 shots  42 matched  42 no-arrival 0 err 0 | LATE(truth) 1 LOST-TO-TIMING 0 | true margin min/med -27 / 113 ms | accepted 6 | stores 5 | probes 120
+  z2.33 min100 max600          seats 3 shots  38 matched  38 no-arrival 0 err 0 | LATE(truth) 0 LOST-TO-TIMING 0 | true margin min/med 21 / 134 ms | accepted 8 | stores 4 | probes 120
+  z2.33 min60 max400           seats 3 shots  48 matched  48 no-arrival 0 err 0 | LATE(truth) 1 LOST-TO-TIMING 0 | true margin min/med -1 / 125 ms | accepted 7 | stores 5 | probes 118
+  z3.09 min60 max400           seats 3 shots  51 matched  51 no-arrival 0 err 0 | LATE(truth) 0 LOST-TO-TIMING 0 | true margin min/med 88 / 150 ms | accepted 10 | stores 5 | probes 120
+  zoo_aggressive               seats 2 shots  21 matched  21 no-arrival 0 err 0 | LATE(truth) 0 LOST-TO-TIMING 0 | true margin min/med 109 / 970 ms | accepted 15 | stores 4 | probes 0
+
+== 20261206-095115-vb12-sweep-g5: rounds 602-640 (39), median measured shot RTT 307 ms (p90 438)
+  VB-11 timing                 seats 3 shots  41 matched  41 no-arrival 0 err 0 | LATE(truth) 0 LOST-TO-TIMING 0 | true margin min/med 113 / 387 ms | accepted 16 | stores 5 | probes 0
+  z1.0 min30 max400            seats 3 shots  60 matched  60 no-arrival 0 err 0 | LATE(truth) 2 LOST-TO-TIMING 0 | true margin min/med -249 / 196 ms | accepted 5 | stores 5 | probes 92
+  z1.64 min60 max400           seats 3 shots  53 matched  53 no-arrival 0 err 0 | LATE(truth) 1 LOST-TO-TIMING 0 | true margin min/med -82 / 266 ms | accepted 4 | stores 3 | probes 98
+  z2.33 min100 max600          seats 3 shots  52 matched  52 no-arrival 0 err 0 | LATE(truth) 1 LOST-TO-TIMING 0 | true margin min/med -13 / 273 ms | accepted 6 | stores 6 | probes 113
+  z2.33 min60 max400           seats 3 shots  47 matched  47 no-arrival 0 err 0 | LATE(truth) 0 LOST-TO-TIMING 0 | true margin min/med 195 / 340 ms | accepted 9 | stores 4 | probes 105
+  z3.09 min60 max400           seats 3 shots  43 matched  43 no-arrival 0 err 0 | LATE(truth) 0 LOST-TO-TIMING 0 | true margin min/med 121 / 319 ms | accepted 10 | stores 4 | probes 118
+  zoo_aggressive               seats 2 shots  11 matched  11 no-arrival 0 err 0 | LATE(truth) 1 LOST-TO-TIMING 1 | true margin min/med -29 / 1396 ms | accepted 7 | stores 4 | probes 0
+
+== 20261206-095427-vb12-sweep-g6: rounds 641-680 (40), median measured shot RTT 246 ms (p90 307)
+  VB-11 timing                 seats 3 shots   6 matched   6 no-arrival 0 err 0 | LATE(truth) 0 LOST-TO-TIMING 0 | true margin min/med 366 / 418 ms | accepted 2 | stores 2 | probes 0
+  z1.0 min30 max400            seats 3 shots  39 matched  39 no-arrival 0 err 0 | LATE(truth) 0 LOST-TO-TIMING 0 | true margin min/med 101 / 139 ms | accepted 9 | stores 6 | probes 120
+  z1.64 min60 max400           seats 3 shots  31 matched  31 no-arrival 0 err 0 | LATE(truth) 0 LOST-TO-TIMING 0 | true margin min/med 71 / 160 ms | accepted 5 | stores 4 | probes 96
+  z2.33 min100 max600          seats 3 shots  26 matched  26 no-arrival 0 err 0 | LATE(truth) 0 LOST-TO-TIMING 0 | true margin min/med 129 / 211 ms | accepted 9 | stores 4 | probes 95
+  z2.33 min60 max400           seats 3 shots  11 matched  11 no-arrival 0 err 0 | LATE(truth) 0 LOST-TO-TIMING 0 | true margin min/med 78 / 208 ms | accepted 0 | stores 0 | probes 47
+  z3.09 min60 max400           seats 3 shots  13 matched  13 no-arrival 0 err 0 | LATE(truth) 0 LOST-TO-TIMING 0 | true margin min/med 154 / 222 ms | accepted 5 | stores 3 | probes 73
+  zoo_aggressive               seats 2 shots  12 matched  12 no-arrival 0 err 0 | LATE(truth) 0 LOST-TO-TIMING 0 | true margin min/med 16 / 1194 ms | accepted 8 | stores 4 | probes 0
+
+== 20261206-100044-vb12-sweep-g7: rounds 681-720 (40), median measured shot RTT 459 ms (p90 719)
+  VB-11 timing                 seats 3 shots  45 matched  45 no-arrival 0 err 0 | LATE(truth) 2 LOST-TO-TIMING 0 | true margin min/med -769 / 351 ms | accepted 7 | stores 5 | probes 0
+  z1.0 min30 max400            seats 3 shots  59 matched  59 no-arrival 0 err 0 | LATE(truth) 3 LOST-TO-TIMING 0 | true margin min/med -789 / 267 ms | accepted 7 | stores 4 | probes 57
+  z1.64 min60 max400           seats 3 shots  56 matched  56 no-arrival 0 err 1 | LATE(truth) 1 LOST-TO-TIMING 0 | true margin min/med -102 / 377 ms | accepted 14 | stores 3 | probes 55
+  z2.33 min100 max600          seats 3 shots  53 matched  53 no-arrival 0 err 0 | LATE(truth) 0 LOST-TO-TIMING 0 | true margin min/med 70 / 448 ms | accepted 16 | stores 2 | probes 62
+  z2.33 min60 max400           seats 3 shots  54 matched  54 no-arrival 0 err 0 | LATE(truth) 1 LOST-TO-TIMING 0 | true margin min/med -218 / 308 ms | accepted 6 | stores 5 | probes 42
+  z3.09 min60 max400           seats 3 shots  53 matched  53 no-arrival 0 err 0 | LATE(truth) 0 LOST-TO-TIMING 0 | true margin min/med 165 / 371 ms | accepted 14 | stores 5 | probes 60
+  zoo_aggressive               seats 2 shots  18 matched  18 no-arrival 0 err 0 | LATE(truth) 1 LOST-TO-TIMING 1 | true margin min/med -94 / 1629 ms | accepted 11 | stores 4 | probes 0
+
+== 20261206-100427-vb12-sweep-g8: rounds 725-760 (36), median measured shot RTT 561 ms (p90 1050)
+  VB-11 timing                 seats 3 shots  26 matched  26 no-arrival 0 err 0 | LATE(truth) 4 LOST-TO-TIMING 0 | true margin min/med -518 / 354 ms | accepted 4 | stores 4 | probes 0
+  z1.0 min30 max400            seats 3 shots  21 matched  21 no-arrival 0 err 0 | LATE(truth) 2 LOST-TO-TIMING 0 | true margin min/med -764 / 524 ms | accepted 10 | stores 3 | probes 16
+  z1.64 min60 max400           seats 3 shots  29 matched  29 no-arrival 0 err 0 | LATE(truth) 3 LOST-TO-TIMING 0 | true margin min/med -218 / 398 ms | accepted 7 | stores 4 | probes 18
+  z2.33 min100 max600          seats 3 shots  52 matched  52 no-arrival 0 err 0 | LATE(truth) 1 LOST-TO-TIMING 0 | true margin min/med -30 / 557 ms | accepted 15 | stores 1 | probes 8
+  z2.33 min60 max400           seats 3 shots  47 matched  47 no-arrival 0 err 0 | LATE(truth) 5 LOST-TO-TIMING 1 | true margin min/med -477 / 315 ms | accepted 6 | stores 3 | probes 15
+  z3.09 min60 max400           seats 3 shots  33 matched  33 no-arrival 0 err 1 | LATE(truth) 3 LOST-TO-TIMING 0 | true margin min/med -208 / 353 ms | accepted 5 | stores 4 | probes 19
+  zoo_aggressive               seats 2 shots   5 matched   5 no-arrival 0 err 0 | LATE(truth) 0 LOST-TO-TIMING 0 | true margin min/med 4 / 1269 ms | accepted 5 | stores 4 | probes 0
+
+== 20261206-100805-vb12-sweep-g9: rounds 761-800 (40), median measured shot RTT 271 ms (p90 568)
+  VB-11 timing                 seats 3 shots  50 matched  50 no-arrival 0 err 0 | LATE(truth) 1 LOST-TO-TIMING 0 | true margin min/med -73 / 406 ms | accepted 19 | stores 4 | probes 0
+  z1.0 min30 max400            seats 3 shots  61 matched  61 no-arrival 0 err 0 | LATE(truth) 3 LOST-TO-TIMING 0 | true margin min/med -530 / 247 ms | accepted 6 | stores 5 | probes 64
+  z1.64 min60 max400           seats 3 shots  55 matched  55 no-arrival 0 err 0 | LATE(truth) 1 LOST-TO-TIMING 0 | true margin min/med -357 / 353 ms | accepted 7 | stores 4 | probes 101
+  z2.33 min100 max600          seats 3 shots  72 matched  72 no-arrival 0 err 1 | LATE(truth) 2 LOST-TO-TIMING 0 | true margin min/med -3140 / 467 ms | accepted 27 | stores 1 | probes 79
+  z2.33 min60 max400           seats 3 shots  59 matched  59 no-arrival 0 err 0 | LATE(truth) 0 LOST-TO-TIMING 0 | true margin min/med 77 / 324 ms | accepted 5 | stores 4 | probes 91
+  z3.09 min60 max400           seats 3 shots  51 matched  51 no-arrival 0 err 1 | LATE(truth) 3 LOST-TO-TIMING 0 | true margin min/med -3053 / 352 ms | accepted 9 | stores 5 | probes 98
+  zoo_aggressive               seats 2 shots  12 matched  12 no-arrival 0 err 0 | LATE(truth) 0 LOST-TO-TIMING 0 | true margin min/med 76 / 1506 ms | accepted 8 | stores 4 | probes 0
+
+== 20261206-101140-vb12-sweep-g10: rounds 805-840 (36), median measured shot RTT 635 ms (p90 986)
+  VB-11 timing                 seats 3 shots  41 matched  41 no-arrival 0 err 0 | LATE(truth) 2 LOST-TO-TIMING 0 | true margin min/med -292 / 329 ms | accepted 6 | stores 5 | probes 0
+  z1.0 min30 max400            seats 3 shots  33 matched  33 no-arrival 0 err 0 | LATE(truth) 2 LOST-TO-TIMING 0 | true margin min/med -390 / 405 ms | accepted 9 | stores 4 | probes 11
+  z1.64 min60 max400           seats 3 shots  46 matched  46 no-arrival 0 err 0 | LATE(truth) 2 LOST-TO-TIMING 0 | true margin min/med -550 / 390 ms | accepted 8 | stores 5 | probes 3
+  z2.33 min100 max600          seats 3 shots  58 matched  58 no-arrival 0 err 0 | LATE(truth) 2 LOST-TO-TIMING 0 | true margin min/med -88 / 545 ms | accepted 25 | stores 2 | probes 14
+  z2.33 min60 max400           seats 3 shots  50 matched  50 no-arrival 0 err 0 | LATE(truth) 0 LOST-TO-TIMING 0 | true margin min/med 211 / 358 ms | accepted 4 | stores 3 | probes 5
+  z3.09 min60 max400           seats 3 shots  46 matched  46 no-arrival 0 err 0 | LATE(truth) 3 LOST-TO-TIMING 0 | true margin min/med -549 / 401 ms | accepted 5 | stores 4 | probes 2
+  zoo_aggressive               seats 2 shots   6 matched   6 no-arrival 0 err 0 | LATE(truth) 0 LOST-TO-TIMING 0 | true margin min/med 1378 / 2083 ms | accepted 5 | stores 4 | probes 0
+
+== 20261206-101513-vb12-sweep-g11: rounds 841-880 (40), median measured shot RTT 673 ms (p90 1036)
+  VB-11 timing                 seats 3 shots  49 matched  49 no-arrival 0 err 2 | LATE(truth) 7 LOST-TO-TIMING 0 | true margin min/med -1932 / 280 ms | accepted 11 | stores 6 | probes 0
+  z1.0 min30 max400            seats 3 shots  51 matched  51 no-arrival 0 err 0 | LATE(truth) 3 LOST-TO-TIMING 0 | true margin min/med -535 / 328 ms | accepted 9 | stores 3 | probes 10
+  z1.64 min60 max400           seats 3 shots  44 matched  44 no-arrival 0 err 1 | LATE(truth) 2 LOST-TO-TIMING 0 | true margin min/med -220 / 287 ms | accepted 8 | stores 4 | probes 5
+  z2.33 min100 max600          seats 3 shots  61 matched  61 no-arrival 0 err 0 | LATE(truth) 1 LOST-TO-TIMING 0 | true margin min/med -77 / 472 ms | accepted 19 | stores 5 | probes 9
+  z2.33 min60 max400           seats 3 shots  42 matched  42 no-arrival 0 err 0 | LATE(truth) 0 LOST-TO-TIMING 0 | true margin min/med 96 / 333 ms | accepted 8 | stores 5 | probes 8
+  z3.09 min60 max400           seats 3 shots  53 matched  53 no-arrival 0 err 0 | LATE(truth) 3 LOST-TO-TIMING 0 | true margin min/med -690 / 342 ms | accepted 6 | stores 3 | probes 4
+  zoo_aggressive               seats 2 shots  11 matched  11 no-arrival 0 err 0 | LATE(truth) 0 LOST-TO-TIMING 0 | true margin min/med 117 / 1482 ms | accepted 6 | stores 4 | probes 0
+
+PROBLEMS:
+     1 x bid reached the server but is not in the bot log (Team Mu (501, 0))
+     1 x bid reached the server but is not in the bot log (Team Omicron (793, 0))

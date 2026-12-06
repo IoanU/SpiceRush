@@ -15,9 +15,10 @@ def variant(spec):
     if ":zoo_" in spec:
         return "zoo_aggressive"
     p = json.loads(spec.split(":", 2)[2])
+    ins = " +insurance" if p.get("snipe_insure_full") and p.get("snipe_attempts", 1) >= 2 else ""
     if not p.get("snipe_lead_model"):
-        return "VB-11 (old timing)"
-    return f"z{p['snipe_lead_z']} min{p['snipe_lead_min_ms']} max{p['snipe_lead_max_ms']}"
+        return "VB-11 timing" + ins
+    return f"z{p['snipe_lead_z']} min{p['snipe_lead_min_ms']} max{p['snipe_lead_max_ms']}{ins}"
 
 
 def main():
@@ -34,6 +35,9 @@ def main():
     team_of = {h: next(iter(n)) for h, n in names.items() if len(n) == 1}
     problems = Counter()
     for run in runs:
+        if not os.path.exists(os.path.join(run, "results.json")):
+            print(f"(skipped, not finished: {os.path.basename(run)})")
+            continue
         g = json.load(open(os.path.join(run, "game.json")))
         seat_var = {s["team"]: variant(s["spec"]) for s in g["seats"]}
         res = json.load(open(os.path.join(run, "results.json")))
@@ -54,7 +58,7 @@ def main():
                     if isinstance(d, dict) and "roundId" in d and "endsAtEpochMs" in d:
                         rid = d["roundId"]
                         rounds_seen.add(rid)
-                        if rid in ends and ends[rid] != d["endsAtEpochMs"]:
+                        if rid in ends and abs(ends[rid] - d["endsAtEpochMs"]) > 2:  # 1 ms = rounding
                             problems["endsAt differs between teams/events"] += 1
                         ends[rid] = d["endsAtEpochMs"]
                         if d.get("status") == "CLOSED":
@@ -95,10 +99,9 @@ def main():
                     rtts.append(d["rtt_ms"])
                 cands = [a for a in game_arr.get(team, []) if a["round"] == d["round"] and a["amount"] == d["amount"]]
                 if "error" in d:
-                    st["transport_error"] += 1
-                    continue
+                    st["transport_error"] += 1  # no answer in time; it may still have reached the server (late)
                 if not cands:
-                    st["shot_without_arrival"] += 1
+                    st["shot_without_arrival" if "error" not in d else "error_never_arrived"] += 1
                     continue
                 a = min(cands, key=lambda x: abs(x["t_ms"] - d["sent_ms"]))
                 m = ends[d["round"]] - a["t_ms"]
@@ -106,6 +109,9 @@ def main():
                 server_late = d.get("code") in LATE
                 if m < 0:
                     st["late_truth"] += 1
+                    c = closed.get(d["round"])
+                    if c and c[0] != team and (c[1] or 0) < d["amount"]:
+                        st["lost_to_timing"] += 1  # we would have won this store with the late bid
                 if server_late and m >= 0:
                     problems[f"server said late but arrived {m:.0f} ms before close ({team} r{d['round']})"] += 1
                 if m < 0 and not server_late and d.get("status") == 200:
@@ -134,7 +140,7 @@ def main():
             M = sorted(margins[v])
             mm = f"{M[0]:.0f} / {statistics.median(M):.0f}" if M else "-"
             print(f"  {v:28} seats {st['seats']} shots {st['shots']:3} matched {len(M):3} no-arrival {st['shot_without_arrival']} "
-                  f"err {st['transport_error']} | LATE(truth) {st['late_truth']} | true margin min/med {mm} ms | "
+                  f"err {st['transport_error']} | LATE(truth) {st['late_truth']} LOST-TO-TIMING {st['lost_to_timing']} | true margin min/med {mm} ms | "
                   f"accepted {st['accepted']} | stores {st['stores']} | probes {st['probes']}")
     print("\nPROBLEMS:" if problems else "\nPROBLEMS: none")
     for k, n in problems.most_common():

@@ -151,17 +151,31 @@ shots were answered BID_TOO_LOW (32 % accepted vs 70 %), with no outpost lost he
   clock ping did the same on slow networks (-> guard); same-amount bids of several teams were joined to the wrong seat (-> team
   join); `ROUND_CLOSED` / `NO_OPEN_ROUND` are late answers too; a late bid that is also too low answers `BID_TOO_LOW`.
 
-### 10.4 Timing sweep on random networks (real server, 4 s rounds, 6 variants x 3 seats + 2 zoo_aggressive per game; first 4 of 12 games)
-| variant | final shots | late (true arrival after the close) | worst arrival | stores won |
-|---|---|---|---|---|
-| VB-11 timing (today) | 192 | 4 (2.1 %) | 321 ms late | 14 |
-| z 1.0, min 30 | 218 | 7 (3.2 %) | 712 ms late | 19 |
-| z 1.64 | 214 | 6 (2.8 %) | 1084 ms late | 18 |
-| z 2.33 (VB-12 lead) | 197 | 5 (2.5 %) | 245 ms late | 16 |
-| z 3.09 | 179 | 3 (1.7 %) | 1002 ms late | 18 |
-| z 2.33, min 100, max 600 | 172 | 2 (1.2 %) | 329 ms late | 15 |
-**Every timing rule misses 1-3 % of final shots on a random network, today's included**: delay spikes of 0.3-1 s arrive after
-any lead we can afford. A better z alone cannot make it zero -> section 11. (Full 12-game table: `sweep_shared12.txt`.)
+### 10.4 Timing sweep on random networks - final (12 games, real server, 4 s rounds)
+Setup: 6 timing variants x 3 seats + 2 zoo_aggressive per game, seats shuffled per game, VB-11 base for every variant (same
+auction policy), one random network per game shared by all teams. The 12 networks drawn (one-way median / log-sigma / spikes):
+104/0.40/1.9 % x3.6, 44/0.39/3.6 % x3.1, 172/0.51/4.6 % x4.0, 201/0.27/4.8 % x2.3, 54/0.27/4.3 % x2.6, 128/0.37/1.2 % x4.2,
+114/0.22/1.0 % x3.5, 186/0.42/3.1 % x3.9, 229/0.63/4.5 % x2.9, 101/0.71/2.6 % x4.9, 284/0.26/4.8 % x3.0, 286/0.41/3.6 % x3.8.
+
+| variant | final shots | late (true arrival after the close) | worst late | true margin p10 / median | wanted shots never sent (`timing`) | stores lost to timing | stores won / 36 seats |
+|---|---|---|---|---|---|---|---|
+| VB-11 timing (today) | 528 | 20 (3.8 %) | 1932 ms | 168 / 367 ms | **15** | 0 | 48 |
+| z 1.0, min 30 | 598 | 24 (4.0 %) | 789 ms | 58 / 210 ms | 0 | 0 | 54 |
+| z 1.64 | 570 | 17 (3.0 %) | 1084 ms | 89 / 277 ms | 0 | 0 | 50 |
+| **z 2.33 (VB-12 lead)** | 555 | 12 (2.2 %) | 477 ms | 112 / 307 ms | 0 | **2** | 45 |
+| z 3.09 | 522 | 15 (2.9 %) | 3053 ms | 134 / 331 ms | 0 | 0 | 51 |
+| z 2.33, min 100, max 600 | 584 | 9 (1.5 %) | 3140 ms | 134 / 370 ms | 0 | 0 | 40 |
+- "Stores lost to timing" = a late shot of ours was above the price the store was sold at, to someone else: a store we would have
+  won. Most late shots would not have won anyway.
+- **No timing rule reaches 0 late shots**: 1-3 s spikes beat every lead, and a shot whose HTTP call timed out (2 s) can still
+  reach the server up to 3 s late. A higher z or floor only lowers the rate (z 2.33/min 100: 1.5 %), at the price of firing earlier.
+- **VB-11 timing left 15 wanted shots unsent**: its clock ping held the shot thread on slow networks (fixed by the ping guard,
+  section 9; 0 in every VB-12 variant).
+- Stores / score per variant differ by +-15 % between variants with the same auction policy: noise of 3 seats x 12 games, not a
+  timing effect; this sweep measures timing, not strength.
+- Audit (`audit.py`, `audit_shared12.txt`): 3357/3357 final shots matched to their true arrival; the audit and the sweep table
+  (`sweep_shared12.txt`) agree on every count; 0 accepted probes in 3996; 0 rate-limit hits; endsAt never moves (1 round with a
+  1 ms rounding difference); 2 probes that timed out were not logged (fixed since).
 
 ## 11. Insurance: never lose a round to a late final shot
 - **Insurance bid**: the first of 2 attempts, ~cooldown (500 ms) + slowest RTT before the final slot, already carrying the full
