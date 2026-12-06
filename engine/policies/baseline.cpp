@@ -86,6 +86,7 @@ BaselineParams BaselineParams::from_json(const std::string& params_json) {
     set("second_store_reserve", p.second_store_reserve);
     set("must_win_dynamic", p.must_win_dynamic);
     set("cap_budget_split", p.cap_budget_split);
+    set("supplier_split_frac", p.supplier_split_frac);
     set("reserve_stock_mult", p.reserve_stock_mult);
     set("secondary_band_replaces_select", p.secondary_band_replaces_select);
     set("fallback_best_only", p.fallback_best_only);
@@ -1001,6 +1002,11 @@ void BaselinePolicy::plan_supply(const TickObs& o, int si, int t, int64_t target
     const SupplierSpec& sp = m.suppliers[i];
     const int64_t free = sup_free(i) - (reserved.count(sp.id) ? reserved[sp.id] : 0);
     int64_t qty = std::min<int64_t>({shortfall, free, sp.capacity});
+    // supplier_split_frac > 0 (default off): one contract takes at most this share of the supplier's capacity, the rest
+    // goes to the next supplier. Live, at PLAYING start, many teams order from the cheapest supplier in the same tick and
+    // a contract activates only if it fits whole (practice game 2026-12-06: our 176 and 158/tick orders queued 8 ticks)
+    if (p_.supplier_split_frac > 0)
+      qty = std::min<int64_t>(qty, std::max<int64_t>(minq, static_cast<int64_t>(p_.supplier_split_frac * sp.capacity)));
     if (qty < minq) continue;
     const int64_t offer = sp.price + premium(sp.id);
     const int64_t cash = cash_ - p_.cash_buffer - cash_reserved;

@@ -1197,3 +1197,8 @@ TEST_CASE("M4 pieces on the relative-cap path: cap_budget_split and reserve_stoc
   CHECK(stock >= 0);
   CHECK(stock <= 100000);
 }
+
+TEST_CASE("supplier_split_frac parses, default off") {
+  CHECK(BaselineParams::from_json(R"({"supplier_split_frac": 0.1})").supplier_split_frac == doctest::Approx(0.1));
+  CHECK(BaselineParams{}.supplier_split_frac == 0);
+}

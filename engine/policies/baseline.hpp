@@ -141,6 +141,8 @@ struct BaselineParams {
   // auction reserve is mult x unit cost x (shelf of the store on sale + shelf of our other outpost) instead of reserve_cash
   bool cap_budget_split = false;
   double reserve_stock_mult = 0;
+  // supplier_split_frac > 0: a contract takes at most this share of a supplier's capacity (spread over suppliers)
+  double supplier_split_frac = 0;
   int fallback_best_only = 0;
   // C++-only BID MODELS (MATEI 2026-12-05, default 0 = off). Rivals are not modelled: the CAP is what WE think the
   // store is worth (rank_value = A1 value before the cash clamp, on the known horizon). The live auction is

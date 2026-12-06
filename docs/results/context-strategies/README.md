@@ -339,3 +339,46 @@ Rezultat: **×1,000 în toate cele trei câmpuri** (cei mai buni boți, self-pla
 X25 înlocuiește complet discountul fix, iar gărzile discountului îl opresc oricum la rating ≥ 4,5. Nu există deci
 nicio pierdere de închis. `eg_ticks` (golirea stocului în ultimele N tick-uri, de la X25) a ieșit tot neutru pe
 VB-07 (×1,000) și rămâne oprit.
+
+## Jocul de practică din 2026-12-06 și VB-12 (pornirea aprovizionării)
+
+**Jocul.** VB-10 („Ioan 1") a ieșit pe locul 3 din 20, cu #7 și #11. Primele lui contracte (176 și 158 de unități
+pe tick, la cel mai ieftin furnizor) n-au pornit 8 tick-uri, așa că primele vânzări au venit abia la tick-ul 9–10.
+Echipele de pe primele locuri vindeau de la tick-ul 2. Venitul la tick-ul 25: 74k la noi, 171k la Diana 2 (locul 1),
+249k la Andrei 70% (locul 2).
+
+**Două cauze:**
+1. **Runtime.** Primul contract a plecat la 1,8 s după începutul jocului, deja în tick-ul 1. Celelalte echipe au
+   plecat după 50 ms. Se întâmpla așa:
+   - serverul nu trimite niciun eveniment când se închide ultima rundă;
+   - faza locală a botului devenea „PLAYING" fără ca `start_playing` să fie apelat;
+   - funcția de detecție ieșea din prima linie, iar botul aștepta evenimentul de la tick-ul 1.
+2. **Comenzi prea mari la un singur furnizor.** Cele mai ieftine două furnizori se umpleau la tick-ul 0, iar un
+   contract se activează doar dacă încape întreg.
+
+**Remedii:**
+- **Runtime (pentru toți boții):**
+  - rundele trecute de sfârșitul lor (după ora serverului) sunt considerate închise;
+  - starea e verificată la 100 ms;
+  - dacă faza e „PLAYING", jocul pornește imediat;
+  - un apel la furnizori mai puțin la pornire.
+
+  Verificare live, pe un server local cu 8 echipe: primul contract pleacă după **53–87 ms, în tick-ul 0**, la toate
+  echipele (înainte, 1,3–1,8 s, în tick-ul 1). Script: `startup_latency.py`. Mesajele de diagnostic se activează cu
+  variabila `SPICE_DEBUG_PLAYING=1`.
+- **Politică:** `supplier_split_frac` (oprit implicit). Un contract ia cel mult o fracție din capacitatea
+  furnizorului, iar restul merge la furnizorul următor. Simulatorul modelează aceeași coadă (activare după preț,
+  doar dacă încape întreg). Rezultate față de VB-11 (`supplier_split.py`, 20/40, 500 de tick-uri):
+
+| Plafon pe contract | cei mai buni boți (600) | self-play (300) | câmp ieftin (300) |
+|---|---|---|---|
+| **3% din capacitate** | **×1,031** [1,027; 1,036], 83% mai bun, p10 0,994 | **×1,025** | **×1,027** |
+| 5% | ×1,029 | ×1,017 | ×1,024 |
+| 10% | ×1,019 | ×1,005 | ×1,018 |
+| 20% | ×1,002 | ×1,003 | ×0,999 |
+
+Contractele vor fi de 3–4 ori mai multe, adică ~750–1 000 pe joc, sub limitele serverului: 5 000 pe joc,
+256 active în același timp, 100 de scrieri pe secundă.
+
+**VB-12 „Value bidder ++ split supply"** (`workflow/candidates/value_bidder_split.json`) = VB-11 +
+`supplier_split_frac` 0,03. Remediul de runtime e în binar și se aplică tuturor boților.
