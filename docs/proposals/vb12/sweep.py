@@ -22,7 +22,27 @@ ch = json.loads((WT / "workflow/champion.json").read_text())["params"]
 vb11 = {**ch, **json.loads((WT / "workflow/candidates/value_bidder_dnq.json").read_text())["params"]}
 vb12 = {**ch, **json.loads((WT / "workflow/candidates/value_bidder_vb12.json").read_text())["params"]}
 INSURE = {"snipe_attempts": 2, "snipe_insure_full": True}
-if os.environ.get("SWEEP_SET") == "insured":
+ioan = {**ch, **json.loads((WT / "workflow/candidates/value_bidder_split.json").read_text())["params"]}
+OTHERS = []  # other players filling the remaining seats (label -> spec)
+if os.environ.get("SWEEP_SET") == "field":
+    VARIANTS = {
+        "Ioan VB-12 (split)": ioan,
+        "X timing, no insurance": {**vb12, "snipe_attempts": 1, "snipe_insure_full": False},
+        "X timing + insurance 0.5": {**vb12, **INSURE, "snipe_insure_cap_frac": 0.5},
+        "X timing + insurance 1.0": {**vb12, **INSURE, "snipe_insure_cap_frac": 1.0},
+    }
+    OTHERS = ["value_bidder_dnq", "value_bidder_second", "value_bidder_afford", "value_bidder_plus_plus", "champion",
+              "champion_matei", "zoo_aggressive", "zoo_undercut"]
+elif os.environ.get("SWEEP_SET") == "insured2":
+    VARIANTS = {
+        "Ioan VB-12 (split)": ioan,
+        "X timing, no insurance": {**vb12, "snipe_attempts": 1, "snipe_insure_full": False},
+        "X timing + insurance 0": {**vb12, **INSURE, "snipe_insure_cap_frac": 0.0},
+        "X timing + insurance 0.5": {**vb12, **INSURE, "snipe_insure_cap_frac": 0.5},
+        "X timing + insurance 1.0": {**vb12, **INSURE, "snipe_insure_cap_frac": 1.0},
+        "X z3.09 + insurance 0.5": {**vb12, **INSURE, "snipe_insure_cap_frac": 0.5, "snipe_lead_z": 3.09},
+    }
+elif os.environ.get("SWEEP_SET") == "insured":
     VARIANTS = {
         "VB-11 (old timing)": vb11,
         "VB-11 timing + insurance": {**vb11, **INSURE},
@@ -41,6 +61,18 @@ else:
         "z3.09 min60": {**vb12, "snipe_lead_z": 3.09},
         "z2.33 min100 max600": {**vb12, "snipe_lead_min_ms": 100, "snipe_lead_max_ms": 600},
     }
+def other_spec(label):
+    if label.startswith("zoo_"):
+        return f"cpp@{REF}:{label}"
+    if label == "champion":
+        p = ch
+    else:
+        c = json.loads((WT / f"workflow/candidates/{label}.json").read_text())
+        p = {**({} if c.get("base") == "none" else ch), **c["params"]}
+    return f"cpp@{REF}:auction_a1:" + json.dumps(p, separators=(",", ":"))
+
+
+TICKS = int(os.environ.get("SWEEP_TICKS", "10"))
 TAG = {k: f"cpp@{REF}:auction_a1:" + json.dumps(p, separators=(",", ":")) for k, p in VARIANTS.items()}
 
 
@@ -135,16 +167,18 @@ def main():
     nets = []
     for g in range(GAMES):
         names = [k for k in VARIANTS if not VARIANT_FILTER or any(f in k for f in VARIANT_FILTER)]
-        per = 18 // len(names)
-        seats = [k for k in names for _ in range(per)]
+        per = (20 - len(OTHERS)) // len(names) if OTHERS else 18 // len(names)
+        seats = [k for k in names for _ in range(per)] + list(OTHERS)
         rng = random.Random(9000 + g)
         rng.shuffle(seats)
         # a fresh proxy per game: one random network for every team (seed per game), arrivals appended to ARRIVALS
         proxy = subprocess.Popen([sys.executable, "-u", str(HERE / "latency_proxy.py"), PROXY_PORT, "8089", "shared",
                                   str(7000 + g), ARRIVALS], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
         time.sleep(1.5)
-        specs = [TAG[k] for k in seats] + ["cpp@" + REF + ":zoo_aggressive"] * (20 - len(seats))
-        s = run_match(specs, server=SERVER, ticks=10, tick_ms=500, round_s=ROUND_S, auction_strategy="SEQUENTIAL",
+        if proxy.poll() is not None:  # it could not bind the port (e.g. a stale proxy is still there): never test through another network
+            raise SystemExit(f"latency proxy did not start: {proxy.communicate()[0][-300:]}")
+        specs = [TAG[k] if k in TAG else other_spec(k) for k in seats] + ["cpp@" + REF + ":zoo_aggressive"] * (20 - len(seats))
+        s = run_match(specs, server=SERVER, ticks=TICKS, tick_ms=500, round_s=ROUND_S, auction_strategy="SEQUENTIAL",
                       game_overrides={"auctionMaxStoresPerTeam": 2}, label=f"vb12-sweep-g{g}", quiet=True, connect_timeout_s=180,
                       map_zip=map_path(maps[g % 4]))
         proxy.terminate()
@@ -155,12 +189,16 @@ def main():
             net = []
         nets.append(net[0] if net else "?")
         run_dir = s["out"]
+        # seat -> bot name for audit.py (other players included)
+        recs0 = json.load(open(os.path.join(run_dir, "game.json")))["seats"]
+        json.dump({r["team"]: seats[int(str(r["label"]).split(":", 1)[0])] if int(str(r["label"]).split(":", 1)[0]) < len(seats)
+                   else "zoo_aggressive" for r in recs0}, open(os.path.join(run_dir, "seat_names.json"), "w"), indent=1)
         # team -> variant: seat i of game.json carries spec i (label "i:spec"), the specs list is in seat order
         seat_recs = json.load(open(os.path.join(run_dir, "game.json")))["seats"]
         team_kind = {}
         for rec in seat_recs:
             i = int(str(rec["label"]).split(":", 1)[0])
-            if i < len(seats):
+            if i < len(seats) and seats[i] in VARIANTS:
                 team_kind[rec["team"]] = seats[i]
         part = stats_of(run_dir, team_kind, load_arrivals())
         for k, v in part.items():

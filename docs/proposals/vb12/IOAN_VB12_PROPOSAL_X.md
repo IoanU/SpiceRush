@@ -192,3 +192,62 @@ auction policy), one random network per game shared by all teams. The 12 network
 2. Measured RTT/2 assumes a symmetric path; on the real competition network the upload may be slower than the download. The
    insurance covers it; the first rounds of the competition give the real samples.
 3. Champion switch to VB-11 / VB-12: team decision + a live check when possible.
+
+## 13. How to take it and test it (for Ioan)
+Everything is on `main` (code, candidate, scripts). All new params default off: the champion and your `value_bidder_split`
+play exactly as before; only `value_bidder_vb12` turns them on.
+
+**1. Get it**
+```
+git pull origin main
+```
+- Candidate: `workflow/candidates/value_bidder_vb12.json` = your VB-12 (`value_bidder_split`) + the timing params (section 9).
+  The insurance amount `snipe_insure_cap_frac` is still being chosen (section 14); until then it is 0.
+- Code: `engine/bot/sniper.{hpp,cpp}` (probes, quantile lead, insurance), `engine/bot/runtime.cpp` (param parsing).
+- Bot spec for any candidate: `python docs/proposals/vb12/spec.py value_bidder_vb12 [--ref main] [--params-only]`.
+
+**2. Unit tests**
+```
+cmake --build engine/build -j 8 && (cd engine/build && ctest)       # 15/15; sniper tests: test_engine_bot_clock
+```
+
+**3. Real-server paired test vs your VB-12** (local game server on :8089)
+```
+cd bots
+uv run python -m arena.evaluate --rule paired --games 4 --server http://127.0.0.1:8089 \
+  --candidate "$(python ../docs/proposals/vb12/spec.py value_bidder_vb12)" \
+  --champion  "$(python ../docs/proposals/vb12/spec.py value_bidder_split)"
+```
+The arena builds `spicebot_cpp` from the git ref in the spec (`cpp@main`), so no manual build is needed.
+
+**4. Same test with network latency** (the part that matters for timing; on localhost the latency is ~3 ms)
+```
+python docs/proposals/vb12/latency_proxy.py 8191 8089 shared 1 arrivals.jsonl   # one random network; or: 8191 8089 80 = fixed 80 ms
+# then the command from step 3 with --server http://127.0.0.1:8191
+```
+
+**5. Our audited sweeps** (several variants + other players, random network per game, true arrival times)
+```
+cd bots
+SWEEP_SET=field SWEEP_TICKS=100 uv run python ../docs/proposals/vb12/sweep.py http://127.0.0.1:8191 12 4 main ../arrivals.jsonl
+python ../docs/proposals/vb12/audit.py ../arrivals.jsonl <run dirs printed by the sweep>
+```
+The sweep starts its own proxy per game (port of the URL) and refuses to run if it cannot (a stale proxy on the port).
+
+**6. Simulator UI** (branch X): preset "Timing A/B: ★ VB-12 vs VB-11 + GOAT". In the engine sim the timing params do nothing
+(its auction has no clock), so sim results of `value_bidder_vb12` = `value_bidder_split`.
+
+**7. Live bot** (competition): the same params through the normal runtime
+```
+engine/build/spicebot_cpp --server <url> --api-key <key> --policy auction_a1 \
+  --params "$(python docs/proposals/vb12/spec.py value_bidder_vb12 --params-only)"
+```
+The bot logs every probe, final shot (sent instant, believed lead, RTT, answer) and every wanted shot that never left
+(`skipped_shot` + cause) in its jsonl: check them after the first rounds.
+
+## 14. In progress
+- Insurance amount: the plain insurance bid was only ~0.55 x the final price (placed ~1 s early on a lower high), so a rival outbid
+  it and the late answer was needed anyway. `snipe_insure_cap_frac` places it at floor + frac x (cap - floor). Real-server test
+  running now with other players in the field (VB-11, VB-10, VB-09, VB-07, champion, champion_matei, zoo_aggressive,
+  zoo_undercut) and 100-tick games: your VB-12 vs X timing without insurance vs insurance 0.5 vs 1.0 - stores lost to late
+  bids, first-bid strength, price paid per store, score. The candidate gets the chosen value afterwards.

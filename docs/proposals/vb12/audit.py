@@ -15,9 +15,10 @@ def variant(spec):
     if ":zoo_" in spec:
         return "zoo_aggressive"
     p = json.loads(spec.split(":", 2)[2])
-    ins = " +insurance" if p.get("snipe_insure_full") and p.get("snipe_attempts", 1) >= 2 else ""
+    ins = (f" +insurance {p.get('snipe_insure_cap_frac', 0)}" if p.get("snipe_insure_full") and p.get("snipe_attempts", 1) >= 2
+           else "")
     if not p.get("snipe_lead_model"):
-        return "VB-11 timing" + ins
+        return ("Ioan VB-12 (split)" if p.get("supplier_split_frac") else "VB-11 timing") + ins
     return f"z{p['snipe_lead_z']} min{p['snipe_lead_min_ms']} max{p['snipe_lead_max_ms']}{ins}"
 
 
@@ -40,6 +41,9 @@ def main():
             continue
         g = json.load(open(os.path.join(run, "game.json")))
         seat_var = {s["team"]: variant(s["spec"]) for s in g["seats"]}
+        nm = os.path.join(run, "seat_names.json")
+        if os.path.exists(nm):  # the sweep's own names (other players included)
+            seat_var.update(json.load(open(nm)))
         res = json.load(open(os.path.join(run, "results.json")))
         owned = {r["teamName"]: r.get("ownedStores", 0) for r in res.get("standings", [])}
         ends, closed, rounds_seen = {}, {}, set()
@@ -125,8 +129,17 @@ def main():
                     problems[f"bid reached the server but is not in the bot log ({team} {k})"] += n - logged.get(k, 0)
             # wins explained
             won = [rid for rid, (leader, price, out) in closed.items() if leader == team and out == "HIGH_BIDDER"]
+            first_seen = set()
+            for d in L:
+                if d.get("what") == "snipe" and "to_deadline_ms" in d and d["round"] not in first_seen:
+                    first_seen.add(d["round"])
+                    c = closed.get(d["round"])
+                    if c and c[1]:
+                        st["first_ratio_sum"] += d["amount"] / c[1]
+                        st["first_n"] += 1
             for rid in won:
                 price = closed[rid][1]
+                st["paid"] += price or 0
                 ok = any(d.get("round") == rid and d.get("amount") == price and d.get("status") == 200 for d in L)
                 if not ok:
                     problems[f"store won in round {rid} at {price} without a logged accepted bid ({team})"] += 1
@@ -141,7 +154,8 @@ def main():
             mm = f"{M[0]:.0f} / {statistics.median(M):.0f}" if M else "-"
             print(f"  {v:28} seats {st['seats']} shots {st['shots']:3} matched {len(M):3} no-arrival {st['shot_without_arrival']} "
                   f"err {st['transport_error']} | LATE(truth) {st['late_truth']} LOST-TO-TIMING {st['lost_to_timing']} | true margin min/med {mm} ms | "
-                  f"accepted {st['accepted']} | stores {st['stores']} | probes {st['probes']}")
+                  f"accepted {st['accepted']} | stores {st['stores']} | price/store {st['paid'] / max(1, st['stores']):,.0f} | "
+                  f"first bid/final {st['first_ratio_sum'] / max(1, st['first_n']):.2f} | probes {st['probes']}")
     print("\nPROBLEMS:" if problems else "\nPROBLEMS: none")
     for k, n in problems.most_common():
         print(f"  {n:4} x {k}")
