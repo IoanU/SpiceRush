@@ -161,6 +161,24 @@ void apply_sniper_params(SniperConfig& sc, const std::string& params_json) {
   sc.jump_headroom = std::max(0.0, std::min(1.0, sc.jump_headroom));
   if (p.contains("snipe_attempts") && p["snipe_attempts"].is_number_integer())
     sc.attempts = std::max(1, std::min(20, p["snipe_attempts"].get<int>()));
+  // VB-12 (docs/proposals/vb12/VB-12.md): probe bids, quantile lead, must-win z, clock midpoint
+  auto flag = [&](const char* k, bool& dst) {
+    if (p.contains(k) && p[k].is_boolean()) dst = p[k].get<bool>();
+  };
+  auto integer = [&](const char* k, int& dst, int lo, int hi) {
+    if (p.contains(k) && p[k].is_number_integer()) dst = std::max(lo, std::min(hi, p[k].get<int>()));
+  };
+  flag("snipe_probe", sc.probe);
+  integer("snipe_probe_max_round", sc.probe_max_round, 0, 10);
+  integer("snipe_probe_max_game", sc.probe_max_game, 0, 400);
+  integer("snipe_lead_model", sc.lead_model, 0, 1);
+  num("snipe_lead_z", sc.lead_z);
+  num("snipe_lead_z_mustwin", sc.lead_z_mustwin);
+  num("snipe_lead_min_ms", sc.lead_min_ms);
+  num("snipe_lead_max_ms", sc.lead_max_ms);
+  if (sc.lead_max_ms < sc.lead_min_ms) sc.lead_max_ms = sc.lead_min_ms;
+  flag("snipe_clock_mid", sc.clock_mid);
+  num("snipe_clock_mid_max_ms", sc.clock_mid_max_ms);
 }
 
 // issue #12: value every store as if it were on sale now (before round 1 = all stores unauctioned) and log

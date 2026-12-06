@@ -96,6 +96,18 @@ double margin_from_rtts(const std::deque<double>& rtts, double safety_ms, double
   return std::min(max_ms, std::max(min_ms, 2 * p90 + safety_ms));
 }
 
+double quantile_lead_ms(const std::deque<double>& one_way_ms, double z, double clock_term_ms, double overhead_ms,
+                        double min_ms, double max_ms) {
+  if (one_way_ms.size() < 3) return -1;
+  double mu = 0, ss = 0;
+  for (double x : one_way_ms) mu += std::log(std::max(0.1, x));
+  mu /= static_cast<double>(one_way_ms.size());
+  for (double x : one_way_ms) ss += std::pow(std::log(std::max(0.1, x)) - mu, 2);
+  const double sd = std::sqrt(ss / static_cast<double>(one_way_ms.size() - 1));
+  const double lead = std::exp(mu + z * sd) + clock_term_ms + overhead_ms;
+  return std::min(max_ms, std::max(min_ms, lead));
+}
+
 std::optional<int64_t> parse_high_bid(const std::string& msg) {
   static const std::regex re(R"(current high bid of (\d+))");
   std::smatch m;
@@ -156,6 +168,7 @@ void Sniper::update(int64_t round_id, int64_t ends_at_ms, int64_t high, bool lea
     slot->min_bid = min_bid;
     slot->priority = priority;
     slot->shot = shot;
+    slot->mustwin = floor > 0 && floor >= cap;
     woken_ = true;
   }
   wake_.notify_all();
@@ -176,8 +189,28 @@ double Sniper::margin_locked() const {
 }
 
 double Sniper::offset_locked() const {
+  if (cfg_.clock_mid && std::isfinite(clock_.lo) && std::isfinite(clock_.hi) && clock_.hi - clock_.lo <= cfg_.clock_mid_max_ms)
+    return (clock_.lo + clock_.hi) / 2;  // VB-12: the lead carries the clock error instead
   double rtt = rtts_.empty() ? 50.0 : *std::max_element(rtts_.begin(), rtts_.end());
   return clock_.estimate(cfg_.broadcast_delay_ms, rtt);
+}
+
+double Sniper::lead_locked(bool mustwin) const {
+  if (cfg_.lead_model != 1) return margin_locked();
+  const double z = mustwin ? cfg_.lead_z_mustwin : cfg_.lead_z;
+  double clock_term = 0;
+  if (cfg_.clock_mid && std::isfinite(clock_.lo) && std::isfinite(clock_.hi) && clock_.hi - clock_.lo <= cfg_.clock_mid_max_ms) {
+    const double clk = clock_.hi - clock_.lo;
+    clock_term = std::min(clk / 2, z * clk / std::sqrt(12.0));
+  }
+  double overhead = 0;  // p99 of our own send lag
+  if (!send_lag_.empty()) {
+    std::vector<double> xs(send_lag_.begin(), send_lag_.end());
+    std::sort(xs.begin(), xs.end());
+    overhead = std::max(0.0, xs[std::min(xs.size() - 1, static_cast<size_t>(0.99 * static_cast<double>(xs.size())))]);
+  }
+  const double lead = quantile_lead_ms(bid_one_way_, z, clock_term, overhead, cfg_.lead_min_ms, cfg_.lead_max_ms);
+  return lead < 0 ? margin_locked() : lead;
 }
 
 double Sniper::margin_ms() {
@@ -237,6 +270,48 @@ void Sniper::ping() {
   observe_date(r);
 }
 
+void Sniper::probe(int64_t rid) {
+  int64_t round_id, amount;
+  {
+    std::lock_guard<std::mutex> lk(mu_);
+    auto it = targets_.find(rid);
+    if (it == targets_.end()) return;
+    Target& t = *it->second;
+    if (t.high <= 0) return;  // amount = high is only a sure rejection once someone has bid
+    round_id = t.round_id;
+    amount = t.high;          // <= the server's high (it only grows) -> BID_TOO_LOW, never accepted
+    t.probes += 1;
+    probes_sent_ += 1;
+  }
+  double t0 = mono_ms();
+  std::string body = json{{"roundId", round_id}, {"amount", amount}}.dump();
+  HttpResponse r = http_->send("POST", "/auction/bid", &body);
+  double recv = now_ms();
+  last_attempt_ms_ = recv;  // a rejected bid starts the cooldown too
+  if (r.transport_error()) return;
+  double rtt = mono_ms() - t0;
+  observe_date(r);
+  json resp = parse_body(r.body);
+  std::string code = get_str(resp, "code");
+  {
+    std::lock_guard<std::mutex> lk(mu_);
+    if (r.status == 429) {
+      const json& ra = field(resp, "retryAfterMs");
+      blocked_until_ms_ = recv + (ra.is_number() ? ra.get<double>() : 500.0);
+    } else {
+      bid_one_way_.push_back(rtt / 2);
+      if (bid_one_way_.size() > 40) bid_one_way_.pop_front();
+      rtts_.push_back(rtt);
+      if (rtts_.size() > 30) rtts_.pop_front();
+      auto it = targets_.find(round_id);
+      if (it != targets_.end() && code == "BID_TOO_LOW")
+        if (auto h = parse_high_bid(get_str(resp, "error"))) it->second->high = std::max(it->second->high, *h);
+    }
+  }
+  on_record_({{"probe", true}, {"round", round_id}, {"amount", amount}, {"status", r.status},
+              {"code", code.empty() ? json(nullptr) : json(code)}, {"rtt_ms", std::round(rtt * 100.0) / 100.0}});
+}
+
 void Sniper::fire(int64_t rid, double offset) {
   int64_t round_id, amount, ends_at, jump = 0, floor = 0, shot = -1;
   {
@@ -260,6 +335,11 @@ void Sniper::fire(int64_t rid, double offset) {
     shot = last ? t.shot : -1;
   }
   double sent = now_ms();
+  if (planned_ms_ > 0) {  // VB-12: our own overhead between the planned and the actual send instant
+    std::lock_guard<std::mutex> lk(mu_);
+    send_lag_.push_back(sent - planned_ms_);
+    if (send_lag_.size() > 40) send_lag_.pop_front();
+  }
   double t0 = mono_ms();
   json rec = {{"round", round_id}, {"amount", amount}, {"sent_ms", r1(sent)},
               {"to_deadline_ms", r1(static_cast<double>(ends_at) - offset - sent)}, {"offset_ms", r1(offset)}};
@@ -284,6 +364,10 @@ void Sniper::fire(int64_t rid, double offset) {
     std::lock_guard<std::mutex> lk(mu_);
     rtts_.push_back(rtt);
     if (rtts_.size() > 30) rtts_.pop_front();
+    if (r.status != 429) {
+      bid_one_way_.push_back(rtt / 2);
+      if (bid_one_way_.size() > 40) bid_one_way_.pop_front();
+    }
     auto it = targets_.find(round_id);
     Target* t = it == targets_.end() ? nullptr : it->second.get();
     if (r.status == 200) {
@@ -322,7 +406,7 @@ void Sniper::run() {
   };
   while (!stop_) {
     double offset, due_at = 0;
-    int64_t due_round = -1;
+    int64_t due_round = -1, probe_round = -1;
     {
       std::lock_guard<std::mutex> lk(mu_);  // target pointers are only valid under the lock
       std::vector<Target*> live;
@@ -334,7 +418,10 @@ void Sniper::run() {
       // slot spacing must cover the RTT, since the cooldown counts from response receipt
       double gap = std::max(25.0, (rtts_.empty() ? 50.0 : *std::max_element(rtts_.begin(), rtts_.end())) + 10.0);
       double now = now_ms();
-      for (auto& [fire_at, t] : plan_slots(live, offset, margin, cfg_.cooldown_ms, gap, std::max(1, cfg_.attempts))) {
+      if (cfg_.lead_model == 1) margin = lead_locked(false);
+      const double extra_mustwin = cfg_.lead_model == 1 ? std::max(0.0, lead_locked(true) - margin) : 0.0;
+      for (auto& [fire_at0, t] : plan_slots(live, offset, margin, cfg_.cooldown_ms, gap, std::max(1, cfg_.attempts))) {
+        const double fire_at = fire_at0 - (t->mustwin ? extra_mustwin : 0.0);  // VB-12: safer z when must-win
         if (static_cast<double>(t->ends_at_ms) - offset - now < cfg_.min_send_before_ms) {
           t->dead = true;
           continue;
@@ -345,6 +432,24 @@ void Sniper::run() {
         due_round = t->round_id;
         break;
       }
+      // VB-12 probe: a round we bid in, early enough that the probe's own cooldown ends before every final slot
+      if (cfg_.probe && probes_sent_ < cfg_.probe_max_game) {
+        const double ready = std::max(last_attempt_ms_ + cfg_.cooldown_ms + 5, blocked_until_ms_);
+        const double lead_safe = std::max(margin, margin + extra_mustwin);
+        for (Target* t : live) {
+          if (t->probes >= cfg_.probe_max_round || t->high <= 0 || now < ready) continue;
+          const double final_slot = static_cast<double>(t->ends_at_ms) - offset - lead_safe;
+          const double next_due = due_round >= 0 ? due_at : final_slot;
+          if (now + 2 * cfg_.cooldown_ms + gap < std::min(final_slot, next_due)) {
+            probe_round = t->round_id;
+            break;
+          }
+        }
+      }
+    }
+    if (probe_round >= 0) {
+      probe(probe_round);
+      continue;
     }
     double ping_at = next_ping_at();
     if (due_round < 0) {
@@ -370,7 +475,9 @@ void Sniper::run() {
     // precise final wait: sleep most of it, spin the last ~2 ms (Windows timer granularity)
     if (wait > 3) sleep_ms(wait - 2);
     while (now_ms() < due_at) std::this_thread::yield();
+    planned_ms_ = due_at;
     fire(due_round, offset);
+    planned_ms_ = 0;
   }
 }
 

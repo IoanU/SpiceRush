@@ -84,6 +84,8 @@ struct Target {
   int64_t jump = 0;  // last-second jump for this round (drawn once per round; 0 = plain +increment)
   int64_t floor = 0;  // the policy's final-shot floor (Policy::final_floor), capped by cap
   int64_t shot = -1;  // X23: policy-set final amount (rival-aware), -1 = use the jump (+ floor)
+  bool mustwin = false;  // VB-12: the policy's floor equals its cap (must-win / never-DNQ round) -> safer lead
+  int probes = 0;        // VB-12: probe bids sent in this round
 };
 
 int64_t next_amount(int64_t high, int64_t min_bid, double inc_frac);
@@ -122,8 +124,24 @@ struct SniperConfig {
   // learns our past jumps cannot copy it (cap is private); docs/results/jump-rule: 0.5 is the most robust share.
   double jump_headroom = 0;
   int attempts = 2;  // shots per round in the final window (snipe_attempts): 1 final snipe, 5 bidding war
+  // VB-12 (docs/proposals/vb12/VB-12.md), all off by default = the old timing:
+  //  probe: send invalid bids (amount = current high -> BID_TOO_LOW) early in a round to measure the bid path's latency;
+  //         never within cooldown + lead (+ the cooldown the probe itself starts) of the round's final slot
+  bool probe = false;
+  int probe_max_round = 2, probe_max_game = 40;
+  //  lead_model 1 = quantile: lead = exp(mu + z sd) of log(one-way latency = bid RTT / 2) + clock term + p99 of our own
+  //  send lag, clamped to [lead_min_ms, lead_max_ms]; z = lead_z, or lead_z_mustwin in must-win rounds. 0 = old rule.
+  int lead_model = 0;
+  double lead_z = 2.33, lead_z_mustwin = 3.09, lead_min_ms = 60, lead_max_ms = 400;
+  //  clock_mid: aim at the midpoint of the server-clock bounds once they are within clock_mid_max_ms (instead of the
+  //  conservative upper bound); the lead then adds min(clk / 2, z x clk / sqrt(12)) for the clock error
+  bool clock_mid = false;
+  double clock_mid_max_ms = 100;
   bool jumping() const { return jump_min > 0 || jump_max > 0; }
 };
+// VB-12 quantile lead (pure): -1 if fewer than 3 one-way samples
+double quantile_lead_ms(const std::deque<double>& one_way_ms, double z, double clock_term_ms, double overhead_ms,
+                        double min_ms, double max_ms);
 // splitmix64 of (seed, round id) -> J in [jump_min, jump_max]
 int64_t round_jump(const SniperConfig& c, int64_t round_id);
 // final-shot jump: max(the round's drawn J, jump_headroom x (cap - high)); 0 = no jump
@@ -154,6 +172,8 @@ class Sniper {
   double next_ping_at();
   double offset_locked() const;
   double margin_locked() const;
+  double lead_locked(bool mustwin) const;  // VB-12: the margin for a round (old rule when lead_model 0 / few samples)
+  void probe(int64_t round_id);             // VB-12
 
   std::unique_ptr<Transport> http_;
   SniperConfig cfg_;
@@ -164,6 +184,10 @@ class Sniper {
   std::map<int64_t, std::unique_ptr<Target>> targets_;
   ClockSync clock_;
   std::deque<double> rtts_;  // maxlen 30
+  std::deque<double> bid_one_way_;  // VB-12: bid-path RTT / 2 (probes and real bids), maxlen 40
+  std::deque<double> send_lag_;     // VB-12: actual send instant - planned instant (our own overhead), maxlen 40
+  int probes_sent_ = 0;
+  double planned_ms_ = 0;  // VB-12: the planned send instant of the shot being fired
   double last_attempt_ms_ = 0, blocked_until_ms_ = 0, last_ping_ms_ = 0, ping_plan_ms_ = 0;
   std::atomic<bool> stop_{false};
   std::thread th_;

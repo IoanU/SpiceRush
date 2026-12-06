@@ -150,3 +150,17 @@ TEST_CASE("sniper thread: final bid lands shortly before the deadline, never aft
   CHECK(records.size() == srv->bids.size());
   CHECK(records[0]["status"] == 200);
 }
+
+TEST_CASE("VB-12 quantile lead: log-normal tail + clock term + own overhead, clamped") {
+  std::deque<double> few{40, 41};
+  CHECK(quantile_lead_ms(few, 2.33, 0, 0, 60, 400) == -1);  // < 3 samples -> caller keeps the old rule
+  std::deque<double> same{50, 50, 50, 50};
+  CHECK(quantile_lead_ms(same, 2.33, 0, 0, 10, 400) == doctest::Approx(50));      // no spread -> the median
+  CHECK(quantile_lead_ms(same, 2.33, 20, 5, 10, 400) == doctest::Approx(75));     // + clock + overhead
+  CHECK(quantile_lead_ms(same, 2.33, 0, 0, 60, 400) == 60);                       // floor
+  std::deque<double> spread{30, 40, 50, 60, 80};
+  const double a = quantile_lead_ms(spread, 1.64, 0, 0, 1, 1000), b = quantile_lead_ms(spread, 3.09, 0, 0, 1, 1000);
+  CHECK(a > 50);
+  CHECK(b > a);                                                                   // must-win z is later-safe
+  CHECK(quantile_lead_ms(spread, 3.09, 0, 0, 1, 100) == 100);                     // ceiling
+}

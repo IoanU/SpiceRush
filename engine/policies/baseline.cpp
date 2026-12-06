@@ -49,6 +49,16 @@ BaselineParams BaselineParams::from_json(const std::string& params_json) {
     set("snipe_jump_max", p.snipe_jump_max);
     set("snipe_jump_headroom", p.snipe_jump_headroom);
     set("snipe_attempts", p.snipe_attempts);
+    set("snipe_probe", p.snipe_probe);
+    set("snipe_probe_max_round", p.snipe_probe_max_round);
+    set("snipe_probe_max_game", p.snipe_probe_max_game);
+    set("snipe_lead_model", p.snipe_lead_model);
+    set("snipe_lead_z", p.snipe_lead_z);
+    set("snipe_lead_z_mustwin", p.snipe_lead_z_mustwin);
+    set("snipe_lead_min_ms", p.snipe_lead_min_ms);
+    set("snipe_lead_max_ms", p.snipe_lead_max_ms);
+    set("snipe_clock_mid", p.snipe_clock_mid);
+    set("snipe_clock_mid_max_ms", p.snipe_clock_mid_max_ms);
     set("price_discount", p.price_discount);
     set("price_discount_long", p.price_discount_long);
     set("discount_off_last", p.discount_off_last);
