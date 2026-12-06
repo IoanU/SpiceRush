@@ -86,6 +86,7 @@ struct Target {
   int64_t shot = -1;  // X23: policy-set final amount (rival-aware), -1 = use the jump (+ floor)
   bool mustwin = false;  // VB-12: the policy's floor equals its cap (must-win / never-DNQ round) -> safer lead
   int probes = 0;        // VB-12: probe bids sent in this round
+  double live_since = -1;  // VB-12 audit: local ms the target was first live (wanted + biddable)
 };
 
 int64_t next_amount(int64_t high, int64_t min_bid, double inc_frac);
@@ -134,6 +135,11 @@ struct SniperConfig {
   //  re-check the high and re-arm the final shot; probe_stop_ms = the same limit before the close when the round length
   //  is unknown
   double probe_window_frac = 0.7, probe_stop_ms = 3000;
+  //  probes are synchronous on the sniper thread: a probe may only start if a delay spike of
+  //  max(probe_block_ms, 4 x p99 RTT) + the cooldown still ends before every wanted final slot. Rounds we do not want
+  //  are probed first (free); a wanted round is probed only while fewer than probe_need samples exist.
+  double probe_block_ms = 1500;
+  int probe_need = 8;
   //  lead_model 1 = quantile: lead = exp(mu + z sd) of log(one-way latency = bid RTT / 2) + clock term + p99 of our own
   //  send lag, clamped to [lead_min_ms, lead_max_ms]; z = lead_z, or lead_z_mustwin in must-win rounds. 0 = old rule.
   int lead_model = 0;
@@ -159,6 +165,9 @@ class Sniper {
   ~Sniper();
   void start();
   void stop();
+  // VB-12: probes run on their own thread over this second connection, so they never hold the thread that decides
+  // and sends the final shot (without it, no probes are sent)
+  void set_probe_transport(std::unique_ptr<Transport> t);
 
   // runtime side (thread-safe)
   void update(int64_t round_id, int64_t ends_at_ms, int64_t high, bool leading, int64_t cap, int64_t min_bid,
@@ -192,11 +201,21 @@ class Sniper {
   std::deque<double> bid_one_way_;  // VB-12: bid-path RTT / 2 (probes and real bids), maxlen 40
   std::deque<double> send_lag_;     // VB-12: actual send instant - planned instant (our own overhead), maxlen 40
   int probes_sent_ = 0;
+  double last_loop_ms_ = -1;
+  double req_start_ms_ = -1, req_end_ms_ = -1;  // VB-12 audit: the last request (probe or shot) held the thread then  // VB-12 audit: previous scheduler pass (a long gap = the thread was busy sending)
   std::map<int64_t, double> round_len_ms_;  // VB-12: ends_at (server clock) -> round length, from round openings
   double planned_ms_ = 0;  // VB-12: the planned send instant of the shot being fired
-  double last_attempt_ms_ = 0, blocked_until_ms_ = 0, last_ping_ms_ = 0, ping_plan_ms_ = 0;
+  // written by the shot thread and the prober thread (VB-12) -> atomic
+  std::atomic<double> last_attempt_ms_{0}, blocked_until_ms_{0};
+  double last_ping_ms_ = 0, ping_plan_ms_ = 0;
   std::atomic<bool> stop_{false};
   std::thread th_;
+  std::unique_ptr<Transport> probe_http_;
+  std::thread probe_th_;
+  std::condition_variable probe_cv_;
+  int64_t probe_pick_ = -1;     // round chosen by the shot thread's scheduler, taken by the prober
+  bool probe_inflight_ = false;
+  void probe_loop();
 };
 
 }  // namespace spicebot

@@ -1,7 +1,7 @@
 {
   "label": "VB-12 Value bidder ++ timed final bid",
   "version": "VB-12",
-  "description": "VB-11 (never-DNQ) + the VB-12 live timing (docs/proposals/vb12/VB-12.md): a few probe bids (amount = current high, always rejected) measure the bid path's latency; the final shot lands at a log-normal tail quantile of the measured one-way latency + our own send lag (+ clock error), instead of 2 x p90 RTT + the conservative clock bound (trial games: our shots left 0.4-1.3 s early, rival snipers at 0.07-0.2 s). Safer z in must-win rounds. Only changes the live auction timing; the sim plays it exactly like VB-11.",
+  "description": "VB-11 + VB-12 timing: probe bids (amount 0 / at the high, always rejected) on a separate thread and connection, first on rounds we do not want; final-shot lead = log-normal quantile of the measured one-way latency + own send lag + clock term; safer z on must-win rounds. docs/proposals/vb12/VB-12.md",
   "base": "champion",
   "derived_from": "value_bidder_dnq",
   "params": {
@@ -38,6 +38,8 @@
     "snipe_clock_mid": true,
     "snipe_clock_mid_max_ms": 100,
     "snipe_probe_window_frac": 0.7,
-    "snipe_probe_stop_ms": 3000
+    "snipe_probe_stop_ms": 3000,
+    "snipe_probe_block_ms": 1500,
+    "snipe_probe_need": 8
   }
 }

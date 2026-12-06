@@ -174,6 +174,8 @@ void apply_sniper_params(SniperConfig& sc, const std::string& params_json) {
   num("snipe_probe_window_frac", sc.probe_window_frac);
   sc.probe_window_frac = std::max(0.0, std::min(1.0, sc.probe_window_frac));
   num("snipe_probe_stop_ms", sc.probe_stop_ms);
+  num("snipe_probe_block_ms", sc.probe_block_ms);
+  integer("snipe_probe_need", sc.probe_need, 0, 40);
   integer("snipe_lead_model", sc.lead_model, 0, 1);
   num("snipe_lead_z", sc.lead_z);
   num("snipe_lead_z_mustwin", sc.lead_z_mustwin);
@@ -497,6 +499,7 @@ int Runtime::run() {
                                 {"jump_min", sc.jump_min}, {"jump_max", sc.jump_max}, {"jump_headroom", sc.jump_headroom}, {"attempts", sc.attempts}});
     sniper_ = std::make_unique<Sniper>(make_http_transport(cfg_.server, cfg_.api_key, 2.0, 2.0), sc,
                                        [this](const json& r) { rec_.note("snipe", r); });
+    if (sc.probe) sniper_->set_probe_transport(make_http_transport(cfg_.server, cfg_.api_key, 2.0, 2.0));
     sniper_->start();
     log_lobby_values();  // issue #12: store ranking before round 1
   }

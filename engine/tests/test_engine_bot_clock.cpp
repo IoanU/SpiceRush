@@ -164,3 +164,55 @@ TEST_CASE("VB-12 quantile lead: log-normal tail + clock term + own overhead, cla
   CHECK(b > a);                                                                   // must-win z is later-safe
   CHECK(quantile_lead_ms(spread, 3.09, 0, 0, 1, 100) == 100);                     // ceiling
 }
+
+namespace {
+// VB-12: a probe connection stuck in a 2 s delay spike
+class SlowProbeServer final : public Transport {
+ public:
+  HttpResponse send(const std::string&, const std::string&, const std::string* body) override {
+    {
+      std::lock_guard<std::mutex> lk(mu);
+      calls.push_back(json::parse(*body));
+    }
+    sleep_ms(2000);
+    HttpResponse r;
+    r.status = 400;
+    r.body = R"({"code":"VALIDATION_ERROR"})";
+    return r;
+  }
+  std::mutex mu;
+  std::vector<json> calls;
+};
+}  // namespace
+
+TEST_CASE("VB-12 prober thread: a probe stuck 2 s never delays the final shot; probes are amount 0 on unwanted rounds") {
+  auto srv_owned = std::make_unique<FakeServer>();
+  FakeServer* srv = srv_owned.get();
+  auto slow_owned = std::make_unique<SlowProbeServer>();
+  SlowProbeServer* slow = slow_owned.get();
+  SniperConfig cfg;
+  cfg.cooldown_ms = 200;
+  cfg.probe = true;
+  cfg.probe_block_ms = 0;  // let the probe start as late as possible: the shot thread must not care
+  cfg.probe_window_frac = 1.0;
+  Sniper sn(std::move(srv_owned), cfg);
+  sn.set_probe_transport(std::move(slow_owned));
+  sn.start();
+  sleep_ms(3500);  // clock warm-up (Date probes on the shot connection)
+  double deadline = now_ms() + 1500;
+  sn.update(2, static_cast<int64_t>(deadline + 10'000), 0, false, 0, 1, 0.0);  // unwanted round -> probed
+  sleep_ms(50);
+  sn.update(1, static_cast<int64_t>(deadline), 10, false, 1000, 1, 1.0);       // wanted round
+  sleep_ms(1800);
+  sn.stop();
+  {
+    std::lock_guard<std::mutex> lk(slow->mu);
+    REQUIRE(slow->calls.size() == 1);
+    CHECK(slow->calls[0]["roundId"] == 2);
+    CHECK(slow->calls[0]["amount"] == 0);
+  }
+  std::lock_guard<std::mutex> lk(srv->mu);
+  REQUIRE(!srv->bids.empty());
+  for (auto& [t, amount] : srv->bids) CHECK(t < deadline);
+  CHECK(srv->bids.back().first > deadline - 1000);  // the shot left on time while the probe was still stuck
+}

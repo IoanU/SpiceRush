@@ -59,6 +59,8 @@ BaselineParams BaselineParams::from_json(const std::string& params_json) {
     set("snipe_lead_max_ms", p.snipe_lead_max_ms);
     set("snipe_probe_window_frac", p.snipe_probe_window_frac);
     set("snipe_probe_stop_ms", p.snipe_probe_stop_ms);
+    set("snipe_probe_block_ms", p.snipe_probe_block_ms);
+    set("snipe_probe_need", p.snipe_probe_need);
     set("snipe_clock_mid", p.snipe_clock_mid);
     set("snipe_clock_mid_max_ms", p.snipe_clock_mid_max_ms);
     set("price_discount", p.price_discount);

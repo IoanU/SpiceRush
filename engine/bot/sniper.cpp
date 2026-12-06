@@ -130,8 +130,33 @@ Sniper::Sniper(std::unique_ptr<Transport> t, SniperConfig cfg, OnRecord on_recor
 
 Sniper::~Sniper() { stop(); }
 
+void Sniper::set_probe_transport(std::unique_ptr<Transport> t) { probe_http_ = std::move(t); }
+
 void Sniper::start() {
   if (!th_.joinable()) th_ = std::thread([this] { run(); });
+  if (probe_http_ && cfg_.probe && !probe_th_.joinable()) probe_th_ = std::thread([this] { probe_loop(); });
+}
+
+void Sniper::probe_loop() {
+  while (!stop_) {
+    int64_t rid;
+    {
+      std::unique_lock<std::mutex> lk(mu_);
+      probe_cv_.wait_for(lk, std::chrono::milliseconds(200), [this] { return probe_pick_ >= 0 || stop_.load(); });
+      if (stop_) break;
+      if (probe_pick_ < 0) continue;
+      rid = probe_pick_;
+      probe_pick_ = -1;
+      probe_inflight_ = true;
+    }
+    probe(rid);
+    {
+      std::lock_guard<std::mutex> lk(mu_);
+      probe_inflight_ = false;
+      woken_ = true;
+    }
+    wake_.notify_all();  // the shot thread re-plans with the new sample / cooldown
+  }
 }
 
 void Sniper::stop() {
@@ -141,7 +166,9 @@ void Sniper::stop() {
     woken_ = true;
   }
   wake_.notify_all();
+  probe_cv_.notify_all();
   if (th_.joinable()) th_.join();
+  if (probe_th_.joinable()) probe_th_.join();
 }
 
 void Sniper::update(int64_t round_id, int64_t ends_at_ms, int64_t high, bool leading, int64_t cap,
@@ -290,7 +317,7 @@ void Sniper::probe(int64_t rid) {
   }
   double t0 = mono_ms();
   std::string body = json{{"roundId", round_id}, {"amount", amount}}.dump();
-  HttpResponse r = http_->send("POST", "/auction/bid", &body);
+  HttpResponse r = probe_http_->send("POST", "/auction/bid", &body);
   double recv = now_ms();
   last_attempt_ms_ = recv;  // a rejected bid starts the cooldown too
   if (r.transport_error()) return;
@@ -319,6 +346,7 @@ void Sniper::probe(int64_t rid) {
 
 void Sniper::fire(int64_t rid, double offset) {
   int64_t round_id, amount, ends_at, jump = 0, floor = 0, shot = -1;
+  bool late = false;
   {
     std::lock_guard<std::mutex> lk(mu_);
     auto it = targets_.find(rid);
@@ -332,12 +360,23 @@ void Sniper::fire(int64_t rid, double offset) {
     amount = shot_amount(t.high, t.min_bid, cfg_.inc_frac, j, t.cap, last ? t.floor : 0, last ? t.shot : -1);
     if (amount <= 0) return;
     t.attempts += 1;
-    if (static_cast<double>(t.ends_at_ms) - offset - now_ms() < cfg_.min_send_before_ms) return;
+    if (static_cast<double>(t.ends_at_ms) - offset - now_ms() < cfg_.min_send_before_ms) {
+      late = t.attempts == 1;  // VB-12 audit: the first shot of the round gave up inside fire()
+      if (!late) return;
+    }
     round_id = t.round_id;
+    if (late) {
+      t.dead = true;
+      round_id = -round_id - 1;  // marker, handled below without the lock
+    }
     ends_at = t.ends_at_ms;
     jump = j;
     floor = last ? t.floor : 0;
     shot = last ? t.shot : -1;
+  }
+  if (late) {
+    on_record_({{"skipped_shot", true}, {"round", -round_id - 1}, {"why", "late_send"}});
+    return;
   }
   double sent = now_ms();
   if (planned_ms_ > 0) {  // VB-12: our own overhead between the planned and the actual send instant
@@ -352,7 +391,13 @@ void Sniper::fire(int64_t rid, double offset) {
   if (floor > 0) rec["floor"] = floor;
   if (shot >= 0) rec["shot"] = shot;
   std::string body = json{{"roundId", round_id}, {"amount", amount}}.dump();
+  const double req_start = now_ms();
   HttpResponse r = http_->send("POST", "/auction/bid", &body);
+  {
+    std::lock_guard<std::mutex> lk(mu_);
+    req_start_ms_ = req_start;
+    req_end_ms_ = now_ms();
+  }
   if (r.transport_error()) {
     last_attempt_ms_ = now_ms();  // no response: assume it arrived just now
     rec["error"] = r.error;
@@ -412,64 +457,90 @@ void Sniper::run() {
   while (!stop_) {
     double offset, due_at = 0;
     int64_t due_round = -1, probe_round = -1;
-    std::vector<int64_t> skipped;
+    std::vector<json> skipped;
     {
       std::lock_guard<std::mutex> lk(mu_);  // target pointers are only valid under the lock
-      std::vector<Target*> live;
-      for (auto& [id, t] : targets_)
-        if (!t->dead && !t->leading && shot_amount(t->high, t->min_bid, cfg_.inc_frac, 0, t->cap) > 0)
+      double now = now_ms();
+      const double loop_gap = last_loop_ms_ < 0 ? 0.0 : now - last_loop_ms_;
+      last_loop_ms_ = now;
+      std::vector<Target*> live, idle;
+      for (auto& [id, t] : targets_) {
+        if (t->dead || t->leading) continue;
+        if (shot_amount(t->high, t->min_bid, cfg_.inc_frac, 0, t->cap) > 0) {
+          if (t->live_since < 0) t->live_since = now;
           live.push_back(t.get());
+        } else if (t->cap <= 0) {
+          idle.push_back(t.get());  // a round we do not want: free to probe
+        }
+      }
       offset = offset_locked();
       double margin = margin_locked();
       // slot spacing must cover the RTT, since the cooldown counts from response receipt
       double gap = std::max(25.0, (rtts_.empty() ? 50.0 : *std::max_element(rtts_.begin(), rtts_.end())) + 10.0);
-      double now = now_ms();
       if (cfg_.lead_model == 1) margin = lead_locked(false);
       const double extra_mustwin = cfg_.lead_model == 1 ? std::max(0.0, lead_locked(true) - margin) : 0.0;
       for (auto& [fire_at0, t] : plan_slots(live, offset, margin, cfg_.cooldown_ms, gap, std::max(1, cfg_.attempts))) {
         const double fire_at = fire_at0 - (t->mustwin ? extra_mustwin : 0.0);  // VB-12: safer z when must-win
         if (static_cast<double>(t->ends_at_ms) - offset - now < cfg_.min_send_before_ms) {
           t->dead = true;
-          skipped.push_back(t->round_id);  // VB-12: a wanted shot that never left (too late) is logged
+          // VB-12 audit: why a wanted shot never left. late_want = the policy made it biddable only after its slot;
+          // busy = the thread was inside a request (loop gap); else timing
+          const double slot = static_cast<double>(t->ends_at_ms) - offset - margin;
+          const char* why = t->attempts > 0                                   ? "repeat"
+                            : t->live_since > slot - 1.0                      ? "late_want"
+                            : (slot >= req_start_ms_ && slot <= req_end_ms_) ? "busy"
+                                                                              : "timing";
+          skipped.push_back({{"skipped_shot", true}, {"round", t->round_id}, {"why", why},
+                             {"live_ms_before_close", std::round(static_cast<double>(t->ends_at_ms) - offset - t->live_since)},
+                             {"loop_gap_ms", std::round(loop_gap)}, {"attempts", t->attempts}});
           continue;
         }
         // the server stamps the cooldown when the request ARRIVES: anywhere up to the moment our
         // response came back -> count from response receipt + 5 ms
-        due_at = std::max({fire_at, last_attempt_ms_ + cfg_.cooldown_ms + 5, blocked_until_ms_});
+        due_at = std::max({fire_at, last_attempt_ms_.load() + cfg_.cooldown_ms + 5, blocked_until_ms_.load()});
         due_round = t->round_id;
         break;
       }
-      // VB-12 probe: a round we bid in, early enough that the probe's own cooldown ends before every final slot
-      if (cfg_.probe && probes_sent_ < cfg_.probe_max_game) {
-        const double ready = std::max(last_attempt_ms_ + cfg_.cooldown_ms + 5, blocked_until_ms_);
+      // VB-12 probe (synchronous: it holds the thread for its whole round trip)
+      if (cfg_.probe && probe_http_ && !probe_inflight_ && probe_pick_ < 0 && probes_sent_ < cfg_.probe_max_game) {
+        const double ready = std::max(last_attempt_ms_.load() + cfg_.cooldown_ms + 5, blocked_until_ms_.load());
         const double lead_safe = std::max(margin, margin + extra_mustwin);
-        for (Target* t : live) {
-          if (t->probes >= cfg_.probe_max_round || now < ready) continue;
-          const double final_slot = static_cast<double>(t->ends_at_ms) - offset - lead_safe;
-          const double next_due = due_round >= 0 ? due_at : final_slot;
-          // probe window: the probe must be back (p99 round trip) before start + frac x length of the round
-          double rt99 = 2 * gap;
-          if (!bid_one_way_.empty()) {
-            std::vector<double> xs(bid_one_way_.begin(), bid_one_way_.end());
-            std::sort(xs.begin(), xs.end());
-            rt99 = 2 * xs[std::min(xs.size() - 1, static_cast<size_t>(0.99 * static_cast<double>(xs.size())))];
-          }
+        double rt99 = 2 * gap;
+        if (!bid_one_way_.empty()) {
+          std::vector<double> xs(bid_one_way_.begin(), bid_one_way_.end());
+          std::sort(xs.begin(), xs.end());
+          rt99 = 2 * xs[std::min(xs.size() - 1, static_cast<size_t>(0.99 * static_cast<double>(xs.size())))];
+        }
+        // worst case the probe holds the thread / the server cooldown: a spike, then the cooldown
+        const double block = std::max(cfg_.probe_block_ms, 4 * rt99) + cfg_.cooldown_ms + gap;
+        double first_final = due_round >= 0 ? due_at : 1e300;  // earliest wanted final slot
+        for (Target* t : live)
+          first_final = std::min(first_final, static_cast<double>(t->ends_at_ms) - offset - lead_safe);
+        const bool safe = now + block < first_final;
+        auto in_window = [&](const Target* t) {
           const double close_local = static_cast<double>(t->ends_at_ms) - offset;
           auto len = round_len_ms_.find(t->ends_at_ms);
           const double window_end = len != round_len_ms_.end()
                                         ? close_local - (1.0 - cfg_.probe_window_frac) * len->second
                                         : close_local - cfg_.probe_stop_ms;
-          if (now + rt99 <= window_end && now + 2 * cfg_.cooldown_ms + gap < std::min(final_slot, next_due)) {
-            probe_round = t->round_id;
-            break;
-          }
+          return now + rt99 <= window_end;
+        };
+        if (now >= ready && safe) {
+          for (Target* t : idle)
+            if (t->probes < cfg_.probe_max_round && in_window(t)) { probe_round = t->round_id; break; }
+          if (probe_round < 0 && static_cast<int>(bid_one_way_.size()) < cfg_.probe_need)
+            for (Target* t : live)
+              if (t->probes < cfg_.probe_max_round && in_window(t)) { probe_round = t->round_id; break; }
         }
       }
     }
-    for (int64_t rid : skipped) on_record_({{"skipped_shot", true}, {"round", rid}});
+    for (auto& rec : skipped) on_record_(rec);
     if (probe_round >= 0) {
-      probe(probe_round);
-      continue;
+      {
+        std::lock_guard<std::mutex> lk(mu_);
+        probe_pick_ = probe_round;
+      }
+      probe_cv_.notify_all();  // the prober sends it; this thread goes on planning the shots
     }
     double ping_at = next_ping_at();
     if (due_round < 0) {
