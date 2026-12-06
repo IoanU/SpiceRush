@@ -139,6 +139,10 @@ struct SniperConfig {
   //  max(probe_block_ms, 4 x p99 RTT) + the cooldown still ends before every wanted final slot. Rounds we do not want
   //  are probed first (free); a wanted round is probed only while fewer than probe_need samples exist.
   double probe_block_ms = 1500;
+  //  insure_full: every attempt carries the full final amount (jump / floor / policy shot), not only the last one.
+  //  With attempts 2 the first shot is an insurance bid ~cooldown + RTT before the final one; the final shot is only
+  //  sent if we were outbid meanwhile, so a late final shot can no longer cost the round on its own.
+  bool insure_full = false;
   int probe_need = 8;
   //  lead_model 1 = quantile: lead = exp(mu + z sd) of log(one-way latency = bid RTT / 2) + clock term + p99 of our own
   //  send lag, clamped to [lead_min_ms, lead_max_ms]; z = lead_z, or lead_z_mustwin in must-win rounds. 0 = old rule.

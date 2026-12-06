@@ -1,9 +1,9 @@
 {
-  "label": "VB-12 Value bidder ++ timed final bid",
+  "label": "VB-12 + X timing (insured late shot)",
   "version": "VB-12",
-  "description": "VB-11 + VB-12 timing: probe bids (amount 0 / at the high, always rejected) on a separate thread and connection, first on rounds we do not want; final-shot lead = log-normal quantile of the measured one-way latency + own send lag + clock term; safer z on must-win rounds. docs/proposals/vb12/VB-12.md",
+  "description": "Ioan's VB-12 (value_bidder_split: VB-11 + supplier_split_frac 0.03) + X's auction timing: an insurance bid with the full final amount ~cooldown + RTT before the final shot; the final shot (log-normal quantile of the measured one-way latency + own send lag + clock term, safer z on must-win rounds) only if outbid; probe bids (always rejected) on their own thread and connection. Timing params only act in the live bot. docs/proposals/vb12/IOAN_VB12_PROPOSAL_X.md",
   "base": "champion",
-  "derived_from": "value_bidder_dnq",
+  "derived_from": "value_bidder_split",
   "params": {
     "cap_rel_gamma": 1.5,
     "select_top_mult": 1.5,
@@ -40,6 +40,9 @@
     "snipe_probe_window_frac": 0.7,
     "snipe_probe_stop_ms": 3000,
     "snipe_probe_block_ms": 1500,
-    "snipe_probe_need": 8
+    "snipe_probe_need": 8,
+    "snipe_attempts": 2,
+    "snipe_insure_full": true,
+    "supplier_split_frac": 0.03
   }
 }

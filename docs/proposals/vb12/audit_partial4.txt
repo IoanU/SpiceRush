@@ -1,0 +1,40 @@
+team map: 80 hashes, ambiguous 0
+
+== 20261206-093432-vb12-sweep-g0: rounds 401-440 (40), median measured shot RTT 255 ms (p90 366)
+  VB-11 (old timing)           seats 3 shots  45 matched  45 no-arrival 0 err 0 | LATE(truth) 0 | true margin min/med 189 / 390 ms | accepted 17 | stores 3 | probes 0
+  z1.0 min30 max400            seats 3 shots  72 matched  72 no-arrival 0 err 0 | LATE(truth) 1 | true margin min/med -112 / 160 ms | accepted 8 | stores 6 | probes 96
+  z1.64 min60 max400           seats 3 shots  64 matched  64 no-arrival 0 err 0 | LATE(truth) 0 | true margin min/med 38 / 224 ms | accepted 5 | stores 5 | probes 103
+  z2.33 min100 max600          seats 3 shots  54 matched  54 no-arrival 0 err 0 | LATE(truth) 0 | true margin min/med 38 / 256 ms | accepted 10 | stores 4 | probes 105
+  z2.33 min60 max400           seats 3 shots  53 matched  53 no-arrival 0 err 0 | LATE(truth) 1 | true margin min/med -163 / 207 ms | accepted 7 | stores 4 | probes 118
+  z3.09 min60 max400           seats 3 shots  47 matched  47 no-arrival 0 err 0 | LATE(truth) 0 | true margin min/med 38 / 337 ms | accepted 14 | stores 6 | probes 120
+  zoo_aggressive               seats 2 shots  19 matched  19 no-arrival 0 err 0 | LATE(truth) 0 | true margin min/med 46 / 1284 ms | accepted 10 | stores 4 | probes 0
+
+== 20261206-093756-vb12-sweep-g1: rounds 441-480 (40), median measured shot RTT 118 ms (p90 173)
+  VB-11 (old timing)           seats 3 shots  75 matched  75 no-arrival 0 err 0 | LATE(truth) 0 | true margin min/med 264 / 358 ms | accepted 28 | stores 3 | probes 0
+  z1.0 min30 max400            seats 3 shots  49 matched  49 no-arrival 0 err 0 | LATE(truth) 1 | true margin min/med -4 / 67 ms | accepted 6 | stores 5 | probes 120
+  z1.64 min60 max400           seats 3 shots  49 matched  49 no-arrival 0 err 0 | LATE(truth) 2 | true margin min/med -12 / 92 ms | accepted 5 | stores 5 | probes 118
+  z2.33 min100 max600          seats 3 shots  32 matched  32 no-arrival 0 err 0 | LATE(truth) 1 | true margin min/med -66 / 145 ms | accepted 9 | stores 5 | probes 120
+  z2.33 min60 max400           seats 3 shots  42 matched  42 no-arrival 0 err 0 | LATE(truth) 0 | true margin min/med 46 / 128 ms | accepted 10 | stores 5 | probes 120
+  z3.09 min60 max400           seats 3 shots  48 matched  48 no-arrival 0 err 0 | LATE(truth) 0 | true margin min/med 76 / 208 ms | accepted 7 | stores 3 | probes 108
+  zoo_aggressive               seats 2 shots  13 matched  13 no-arrival 0 err 0 | LATE(truth) 0 | true margin min/med 84 / 1063 ms | accepted 12 | stores 4 | probes 0
+
+== 20261206-094102-vb12-sweep-g2: rounds 483-520 (38), median measured shot RTT 468 ms (p90 790)
+  VB-11 (old timing)           seats 3 shots  28 matched  28 no-arrival 0 err 0 | LATE(truth) 3 | true margin min/med -321 / 347 ms | accepted 7 | stores 4 | probes 0
+  z1.0 min30 max400            seats 3 shots  43 matched  43 no-arrival 0 err 0 | LATE(truth) 1 | true margin min/med -712 / 338 ms | accepted 8 | stores 4 | probes 28
+  z1.64 min60 max400           seats 3 shots  47 matched  46 no-arrival 0 err 1 | LATE(truth) 3 | true margin min/med -1084 / 307 ms | accepted 4 | stores 3 | probes 28
+  z2.33 min100 max600          seats 3 shots  41 matched  41 no-arrival 0 err 0 | LATE(truth) 0 | true margin min/med 186 / 535 ms | accepted 17 | stores 2 | probes 31
+  z2.33 min60 max400           seats 3 shots  49 matched  49 no-arrival 0 err 0 | LATE(truth) 4 | true margin min/med -245 / 346 ms | accepted 8 | stores 3 | probes 38
+  z3.09 min60 max400           seats 3 shots  40 matched  40 no-arrival 0 err 0 | LATE(truth) 3 | true margin min/med -1002 / 397 ms | accepted 11 | stores 4 | probes 13
+  zoo_aggressive               seats 2 shots   8 matched   8 no-arrival 0 err 0 | LATE(truth) 1 | true margin min/med -54 / 1771 ms | accepted 6 | stores 4 | probes 0
+
+== 20261206-094423-vb12-sweep-g3: rounds 521-560 (40), median measured shot RTT 451 ms (p90 679)
+  VB-11 (old timing)           seats 3 shots  44 matched  44 no-arrival 0 err 0 | LATE(truth) 1 | true margin min/med -13 / 345 ms | accepted 5 | stores 4 | probes 0
+  z1.0 min30 max400            seats 3 shots  54 matched  54 no-arrival 0 err 0 | LATE(truth) 4 | true margin min/med -237 / 330 ms | accepted 5 | stores 4 | probes 65
+  z1.64 min60 max400           seats 3 shots  54 matched  54 no-arrival 0 err 0 | LATE(truth) 1 | true margin min/med -326 / 352 ms | accepted 6 | stores 5 | probes 57
+  z2.33 min100 max600          seats 3 shots  45 matched  45 no-arrival 0 err 0 | LATE(truth) 1 | true margin min/med -329 / 408 ms | accepted 17 | stores 4 | probes 65
+  z2.33 min60 max400           seats 3 shots  53 matched  53 no-arrival 0 err 0 | LATE(truth) 0 | true margin min/med 98 / 363 ms | accepted 8 | stores 4 | probes 65
+  z3.09 min60 max400           seats 3 shots  44 matched  44 no-arrival 0 err 0 | LATE(truth) 0 | true margin min/med 65 / 369 ms | accepted 6 | stores 5 | probes 73
+  zoo_aggressive               seats 2 shots  14 matched  14 no-arrival 0 err 0 | LATE(truth) 0 | true margin min/med 120 / 1512 ms | accepted 9 | stores 4 | probes 0
+
+PROBLEMS:
+     1 x bid reached the server but is not in the bot log (Team Mu (501, 0))

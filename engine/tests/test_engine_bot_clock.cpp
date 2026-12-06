@@ -216,3 +216,61 @@ TEST_CASE("VB-12 prober thread: a probe stuck 2 s never delays the final shot; p
   for (auto& [t, amount] : srv->bids) CHECK(t < deadline);
   CHECK(srv->bids.back().first > deadline - 1000);  // the shot left on time while the probe was still stuck
 }
+
+TEST_CASE("VB-12 insurance: with attempts 2 + insure_full the first shot already carries the full amount; no second "
+          "shot when nobody outbids it") {
+  auto srv_owned = std::make_unique<FakeServer>();
+  FakeServer* srv = srv_owned.get();
+  SniperConfig cfg;
+  cfg.cooldown_ms = 200;
+  cfg.attempts = 2;
+  cfg.insure_full = true;
+  Sniper sn(std::move(srv_owned), cfg);
+  sn.start();
+  sleep_ms(3500);
+  double deadline = now_ms() + 1500;
+  sn.update(1, static_cast<int64_t>(deadline), 10, false, 1000, 1, 1.0, /*floor=*/600);
+  sleep_ms(1800);
+  sn.stop();
+  std::lock_guard<std::mutex> lk(srv->mu);
+  REQUIRE(srv->bids.size() == 1);                     // insured and still leading -> the final shot is not needed
+  CHECK(srv->bids[0].second >= 600);                  // the full final amount (floor), not high + 1
+  CHECK(srv->bids[0].first < deadline - cfg.cooldown_ms);  // a whole cooldown before the close
+}
+
+TEST_CASE("VB-12 insurance: outbid after the insurance shot -> the final shot still goes out, above the rival, "
+          "before the close") {
+  auto srv_owned = std::make_unique<FakeServer>();
+  FakeServer* srv = srv_owned.get();
+  SniperConfig cfg;
+  cfg.cooldown_ms = 200;
+  cfg.attempts = 2;
+  cfg.insure_full = true;
+  Sniper sn(std::move(srv_owned), cfg);
+  sn.start();
+  sleep_ms(3500);
+  double deadline = now_ms() + 2500;
+  sn.update(1, static_cast<int64_t>(deadline), 10, false, 1000, 1, 1.0, /*floor=*/600);
+  // wait for the insurance bid, then a rival outbids it (server high 800) and the SSE tells us
+  double t_end = deadline - 100;
+  while (now_ms() < t_end) {
+    {
+      std::lock_guard<std::mutex> lk(srv->mu);
+      if (!srv->bids.empty()) break;
+    }
+    sleep_ms(5);
+  }
+  {
+    std::lock_guard<std::mutex> lk(srv->mu);
+    REQUIRE(srv->bids.size() == 1);
+    srv->high = 800;
+  }
+  sn.update(1, static_cast<int64_t>(deadline), 800, false, 1000, 1, 1.0, 600);
+  sleep_ms(std::max(0.0, deadline - now_ms()) + 300);
+  sn.stop();
+  std::lock_guard<std::mutex> lk(srv->mu);
+  REQUIRE(srv->bids.size() == 2);
+  CHECK(srv->bids[1].second > 800);          // answers the rival
+  CHECK(srv->bids[1].first < deadline);      // in time
+  CHECK(srv->bids[1].first > srv->bids[0].first + cfg.cooldown_ms);  // after the cooldown of the insurance bid
+}

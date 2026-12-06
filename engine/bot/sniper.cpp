@@ -326,7 +326,11 @@ void Sniper::probe(int64_t rid) {
   HttpResponse r = probe_http_->send("POST", "/auction/bid", &body);
   double recv = now_ms();
   last_attempt_ms_ = recv;  // a rejected bid starts the cooldown too
-  if (r.transport_error()) return;
+  if (r.transport_error()) {  // a spike past the transport timeout: logged too (it may still reach the server)
+    on_record_({{"probe", true}, {"round", round_id}, {"amount", amount}, {"error", r.error},
+                {"rtt_ms", std::round((mono_ms() - t0) * 100.0) / 100.0}});
+    return;
+  }
   double rtt = mono_ms() - t0;
   observe_date(r);
   json resp = parse_body(r.body);
@@ -361,7 +365,7 @@ void Sniper::fire(int64_t rid, double offset) {
     if (t.dead || t.leading) return;
     // the last shot of the round (no further attempt fits before the close) carries the jump, or the
     // policy's rival-aware amount (X23 bid_shot: +1 when nobody can follow, a wallet-guaranteed price, ...)
-    const bool last = static_cast<double>(t.ends_at_ms) - offset - now_ms() < cfg_.cooldown_ms;
+    const bool last = cfg_.insure_full || static_cast<double>(t.ends_at_ms) - offset - now_ms() < cfg_.cooldown_ms;
     const int64_t j = last ? final_jump(cfg_, t.jump, t.high, t.cap) : 0;
     amount = shot_amount(t.high, t.min_bid, cfg_.inc_frac, j, t.cap, last ? t.floor : 0, last ? t.shot : -1);
     if (amount <= 0) return;
