@@ -10,6 +10,7 @@ from pathlib import Path
 sys.path.insert(0, os.getcwd())
 from arena.match import run_match  # noqa: E402
 from arena.evaluate import map_path  # noqa: E402
+from arena.admin import Admin  # noqa: E402
 
 HERE = Path(__file__).parent
 WT = HERE.parents[2]  # the vb12 worktree (candidates, champion)
@@ -171,17 +172,24 @@ def main():
         seats = [k for k in names for _ in range(per)] + list(OTHERS)
         rng = random.Random(9000 + g)
         rng.shuffle(seats)
+        adm = Admin("http://127.0.0.1:8089")  # a game left open by an aborted run (also CREATED) blocks init
+        for og in adm.games():
+            if og.get("status") in ("CREATED", "AUCTION", "PLAYING"):
+                adm.cancel(int(og["gameId"]))
         # a fresh proxy per game: one random network for every team (seed per game), arrivals appended to ARRIVALS
         proxy = subprocess.Popen([sys.executable, "-u", str(HERE / "latency_proxy.py"), PROXY_PORT, "8089", "shared",
                                   str(7000 + g), ARRIVALS], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
         time.sleep(1.5)
         if proxy.poll() is not None:  # it could not bind the port (e.g. a stale proxy is still there): never test through another network
             raise SystemExit(f"latency proxy did not start: {proxy.communicate()[0][-300:]}")
-        specs = [TAG[k] if k in TAG else other_spec(k) for k in seats] + ["cpp@" + REF + ":zoo_aggressive"] * (20 - len(seats))
-        s = run_match(specs, server=SERVER, ticks=TICKS, tick_ms=500, round_s=ROUND_S, auction_strategy="SEQUENTIAL",
-                      game_overrides={"auctionMaxStoresPerTeam": 2}, label=f"vb12-sweep-g{g}", quiet=True, connect_timeout_s=180,
-                      map_zip=map_path(maps[g % 4]))
-        proxy.terminate()
+        try:
+            specs = [TAG[k] if k in TAG else other_spec(k) for k in seats] + ["cpp@" + REF + ":zoo_aggressive"] * (20 - len(seats))
+            s = run_match(specs, server=SERVER, ticks=TICKS, tick_ms=500, round_s=ROUND_S, auction_strategy="SEQUENTIAL",
+                          game_overrides={"auctionMaxStoresPerTeam": 2}, label=f"vb12-sweep-g{g}", quiet=True, connect_timeout_s=180,
+                          map_zip=map_path(maps[g % 4]))
+        finally:
+            # also when the game fails; the whole tree: on Windows the venv python.exe is a launcher with a child interpreter
+            subprocess.run(["taskkill", "/T", "/F", "/PID", str(proxy.pid)], capture_output=True)
         try:
             net = [ln.strip() for ln in proxy.communicate(timeout=5)[0].splitlines() if ln.startswith("team")]
         except subprocess.TimeoutExpired:
